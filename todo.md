@@ -96,6 +96,11 @@ data centre to find the real ceiling.
 
 ## Low priority / blocked
 
+- **Review unused database indexes once launch traffic exists (added 2026-11-29, performance audit).** 127 indexes were
+  never scanned in three months of test traffic (2.3 MB): foreign-key indexes, search indexes that only pay off at scale,
+  small helpers. Nothing was dropped. Re-run the queries in `documentation/changelog.md` (2026-11-29, "Unused indexes")
+  after a month of real use, and drop only what is still unused on a busy table.
+
 - **Decide how the knowledge graph stays current** (added 2026-11-05). `graphify-out/` in the `cosora testing` folder
   goes stale with every merge: nothing reruns `graphify update .`, because that folder isn't a git repo and so can't
   carry a commit hook. Choose between running it by hand after each release (code is free; changed docs cost tokens),

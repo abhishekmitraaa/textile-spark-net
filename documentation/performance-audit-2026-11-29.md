@@ -6,6 +6,15 @@ its companion `performance-implementation-prompts-2026-11-29.md`, and a source-m
 
 **Progress (2026-11-29):** R-2, R-4 and R-3 are live (main 8e29559, Journal e54c639, Cosora-Admin eae7a82; changelog).
 R-1 step 1 waits for the Bunny pull zone Mitra is creating.
+Second round (2026-11-29, Mitra "start working on R6, R12, R13 … then R-5, R-9, R-10, R-11, R-7, R-8, Notifications,
+admin lazy pages, unused indexes"):
+- **Built:** R-6 core catalogues, R-12 speed-script additions, R-13 read-only load test
+  (`load-test-2026-11-29.md`), R-9 (first load 278 → 266 KB), R-7 self-hosted fonts, the Notifications fix (−29 % JS),
+  admin lazy pages (434 → 167 KB).
+- **Measured, no change:** R-5, R-10, R-11.
+- **Skipped:** R-8 (Bunny).
+- **Reviewed:** indexes.
+- Details in the changelog.
 
 Read with: `speed-build-plan-2026-11-27.md` (the plan and its §9 progress table), `speed-retest-2026-11-29.md` (the
 re-test after the plan), `region-move-runbook-2026-11-28.md` (D-2, dropped).

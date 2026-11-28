@@ -1,3 +1,27 @@
+- 2026-11-29 (branch `perf/batch2`; Cosora-Admin branch `perf/admin-lazy-pages`) **Admin pages load on demand; unused-index review;
+  R-8 skipped; the speed script no longer reports lab loads as visitors.**
+  - **Cosora-Admin** (d613870):
+    - 42 pages are lazy, through `page()`. Once a signed-in admin's first page is idle, all of them except Geography are
+      fetched one after another (`prefetchPages()`), so moving between sections stays as instant as before.
+    - Login and the password page stay eager. The Shell shows a skeleton while a section loads.
+    - A page file replaced by a deploy reloads the tab once (`vite:preloadError`, `lib/newDeploy.ts`; there was no such
+      handler).
+    - First load 1,571 KB / 434 KB gzip → 578 KB / 167 KB gzip.
+    - Checked as `demo-admin@cosora.dev` on a local build against production data, with audit and activity calls
+      answered locally: 8 sections render, no errors, 89 page files fetched in the background.
+    - System Health's new page-speed panel shows its rows (p75 per page).
+  - **Unused indexes (review, nothing dropped).** Stats since 2026-08-25:
+    - 127 non-constraint indexes never scanned (2.3 MB); 80 more unused ones back a constraint (keep).
+    - The unused ones on the busiest tables are foreign-key indexes (`*_fki`, for deletes and cascades), indexes that
+      only pay off at scale (`rfqs_embedding_idx` with 7 requests, the trigram name/email search on `profiles`), and
+      small helpers (16–272 KB). Their write cost is nothing measurable today.
+    - One near-duplicate, `search_trend_runs_newest_idx` (same columns as the primary key), is scanned (2,538 times).
+    - Review again with launch traffic (`todo.md`).
+  - **R-8 (WebP thumbnails) skipped**, as the audit made it conditional: Mitra is creating the Bunny pull zone, and
+    Bunny Optimizer serves WebP. It returns only if the Bunny pilot is a no-go.
+  - **`scripts/perf/page-speed.mjs` blocks `/api/web-vitals`.** The lab runs of 2026-11-29 sent 9 rows to production's
+    `admin.web_vitals` (21:55–22:33 UTC, all build `index-B8Sp0fEy`, `high/4g`: the R-3 test visit and the `perf:key`
+    baseline). They are left there until Mitra says to delete them.
 - 2026-11-29 (branch `perf/batch2`) **Notifications: 29 % less JavaScript on a slow phone** (performance audit, the
   Notifications profile).
   - Profiled with a source-mapped build against production data, signed in as the demo seller (47 notifications), 4×

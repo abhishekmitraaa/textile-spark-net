@@ -82,7 +82,8 @@ let blockedWrites = 0;
  * CDP's Fetch interception pauses only the Supabase REST requests and leaves the cache alone.
  */
 async function stub(cdp) {
-  await cdp.send("Network.setBlockedURLs", { urls: ["*clarity.ms*", "*googletagmanager*", "*google-analytics*"] });
+  // /api/web-vitals too: a lab load is not a real visitor (its beacon reached production's web_vitals on 2026-11-29).
+  await cdp.send("Network.setBlockedURLs", { urls: ["*clarity.ms*", "*googletagmanager*", "*google-analytics*", "*/api/web-vitals*"] });
   await cdp.send("Fetch.enable", { patterns: [{ urlPattern: "*/rest/v1/*", requestStage: "Request" }] });
   cdp.on("Fetch.requestPaused", async (e) => {
     const u = e.request.url;
