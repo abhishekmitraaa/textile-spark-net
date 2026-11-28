@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import type { Database } from "@/lib/database.types";
 import { fetchMyContactInfo } from "@/lib/queries/myContact";
-import { countryCodeFor } from "@/data/countries";
 import { isBuyerRoleId, type BuyerRoleId } from "@/data/buyerRoles";
 
 type BuyerProfileInsert = Database["public"]["Tables"]["buyer_profiles"]["Insert"];
@@ -141,7 +140,9 @@ export async function saveProfileFull(userId: string, p: ProfileChanges): Promis
     buyer.country = p.country || null;
     // Its code too (subscriptions P7): it decides whether the buyer's requirements are
     // overseas ones. The database would derive it from the name; sending it keeps the two
-    // together whatever the name's spelling.
+    // together whatever the name's spelling. The country list loads only here, on a save that
+    // changes the country: this file is in the first script and the list isn't (R-9, 2026-11-29).
+    const { countryCodeFor } = await import("@/data/countries");
     buyer.country_code = countryCodeFor(p.country);
   }
   if (p.gstin !== undefined) buyer.gstin = p.gstin || null;

@@ -41,7 +41,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useUserRole } from "@/contexts/UserRoleContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { useVendorPlan } from "@/lib/queries/subscriptions";
+import { useVendorPlan } from "@/lib/queries/vendorPlan";
 import { useVendorEntitlements } from "@/lib/queries/entitlements";
 import { tierStyle, isUnlimited } from "@/lib/plan";
 import { useT } from "@/lib/i18n";

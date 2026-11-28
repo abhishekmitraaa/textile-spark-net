@@ -277,6 +277,12 @@ const normalise = (s: string) =>
   s.toLowerCase().replace(/&/g, " and ").replace(/[^a-z]/g, "");
 
 /** The code for a typed country name (or alias), or null. Mirrors `public.country_code_for()`. */
+/** A country's own name in the reader's language (the generated list carries all three); undefined if unknown. */
+export function countryName(code: string | null | undefined, lang: string): string | undefined {
+  const c = countryByCode(code);
+  return c ? (lang === "hi" ? c.hi : lang === "gu" ? c.gu : c.name) : undefined;
+}
+
 export function countryCodeFor(name: string | null | undefined): string | null {
   if (!name) return null;
   const n = normalise(name);

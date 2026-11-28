@@ -1,3 +1,29 @@
+- 2026-11-29 (branch `perf/batch2`) **Performance audit R-5, R-9, R-10 and R-11** (Mitra: "after completion of those tasks do
+  R-5, R-9, R-10, R-11, …").
+  - **R-9, built: 12 KB gzip out of the first script** (first load 278.3 → 266.1 KB, app code 160.8 → 148.6 KB; budget
+    lowered to 272 / 155).
+    - The country list (`data/countries.ts`, 16.5 KB) no longer rides on every page:
+      - `saveProfileFull()` loads it only when a country is saved;
+      - `InternationalSupplierTag` takes a `countryName` prop, which the store page fills with the new `countryName()`.
+    - `useVendorPlan` / `fetchVendorPlan` moved to `lib/queries/vendorPlan.ts`. `subscriptions.ts` re-exports them,
+      same query key. Before, the seller sidebar pulled the whole checkout code (Razorpay, discounts) into the first
+      script.
+    - `calls.ts` stays: the home feed's Call button needs most of it, and the seller-only part is ~3 KB.
+  - **R-5, measured, no change.** Supabase's edge logs for the last day grouped by second of the minute:
+    - Real app reads: 355 ms average at seconds 0–2 against 429 ms otherwise.
+    - The load test's 20,000 reads: p95 279 against 264 ms.
+    - So the six jobs that start together don't slow visitors. Their 0.9 s is their own run time.
+  - **R-10, measured, no change.** A warm edge-cache miss is about one Sydney round trip (Supabase's origin time
+    260–290 ms) plus 200–250 ms of Vercel function hop; a cold function adds ~0.4–0.5 s. That is no slower than going
+    direct after TLS (0.5–0.6 s against 0.6–0.7 s tonight). R-4 already keeps reference tables from missing; the Edge
+    runtime would save at most a few hundred ms on misses only.
+  - **R-11, measured, no change.** The 18 seller pages on production, signed in as `demo-vendor@cosora.dev` (Cosora's own
+    demo seller, writes answered locally, 0 reached the database), make 19–37 calls in one parallel burst.
+    - The only exact repeats (unread notifications HEAD and `chat_unread_counts` on every page; `seller_home_summary`
+      / `seller_home_chats` on Seller Home) come about 3.4 s later.
+    - They are the live-updates hub's catch-up when its channel joins (`realtimeHub.tsx`, "anything that changed
+      between the first reads and the channel joining"): deliberate, in the background, after the page rendered.
+    - The one later read (`onboarding_complete` at ~1.6 s) doesn't block the page: the stored hint answers meanwhile.
 - 2026-11-29 (branch `perf/r6-r12-r13`) **Read-only load test on production** (performance audit R-13;
   `documentation/load-test-2026-11-29.md`).
   - The synthetic population for the signed-in harness was deleted on 2026-09-23. New `scripts/load/public-read.k6.js`

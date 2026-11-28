@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { openRazorpayCheckout, openRazorpaySubscriptionCheckout } from "@/lib/queries/payments";
 import { DISCOUNT_CHECKOUT_TIMEOUT_S } from "@/lib/queries/discounts";
-import type { Plan, PlanId, VendorPlan } from "@/lib/plan";
+import type { Plan, PlanId } from "@/lib/plan";
 
 // ─────────────────────────────────────────────────────────────
 // Subscription data access + Razorpay checkout for vendor plans.
@@ -32,21 +32,8 @@ export function useSubscriptionPlans() {
   });
 }
 
-// ── The current vendor's effective plan + limits + live usage ──
-export async function fetchVendorPlan(vendorId: string): Promise<VendorPlan | null> {
-  const { data, error } = await supabase.rpc("get_vendor_plan", { v: vendorId });
-  if (error) throw error;
-  return (data as unknown as VendorPlan) ?? null;
-}
-
-export function useVendorPlan(vendorId: string | undefined) {
-  return useQuery({
-    queryKey: ["vendor_plan", vendorId],
-    queryFn: () => fetchVendorPlan(vendorId as string),
-    enabled: Boolean(vendorId),
-    staleTime: 60 * 1000,
-  });
-}
+// ── The current vendor's effective plan + limits + live usage (lib/queries/vendorPlan.ts) ──
+export { fetchVendorPlan, useVendorPlan } from "@/lib/queries/vendorPlan";
 
 // ── Invoices (billing history) ──
 export interface SubscriptionInvoice {

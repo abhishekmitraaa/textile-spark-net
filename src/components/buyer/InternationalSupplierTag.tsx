@@ -1,7 +1,5 @@
 import { Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { countryByCode } from "@/data/countries";
-import { useLang } from "@/lib/i18n";
 import { isInternationalSupplier } from "@/lib/queries/products";
 
 // ─────────────────────────────────────────────────────────────
@@ -12,17 +10,17 @@ import { isInternationalSupplier } from "@/lib/queries/products";
 
 interface Props {
   countryCode: string | null | undefined;
-  /** Add the country's name ("International supplier · United Arab Emirates"): the store header. */
-  withCountry?: boolean;
+  /**
+   * The country's name to add ("International supplier · United Arab Emirates"): the store header, which looks it up
+   * with `countryName()` from data/countries.ts in the reader's language. Passed in so the country list stays out of
+   * the first script, where this tag is (product cards; performance audit 2026-11-29, R-9).
+   */
+  countryName?: string;
   className?: string;
 }
 
-export default function InternationalSupplierTag({ countryCode, withCountry, className }: Props) {
-  const lang = useLang();
+export default function InternationalSupplierTag({ countryCode, countryName: country, className }: Props) {
   if (!isInternationalSupplier(countryCode)) return null;
-  const c = withCountry ? countryByCode(countryCode) : undefined;
-  // The country's own name in the reader's language (the generated list carries all three).
-  const country = c ? (lang === "hi" ? c.hi : lang === "gu" ? c.gu : c.name) : undefined;
   return (
     <span
       data-testid="international-supplier"

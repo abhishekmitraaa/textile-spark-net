@@ -39,6 +39,8 @@ import { useCategoryPicture } from "@/hooks/useCategoryPicture";
 import { tileForSellerSub } from "@/lib/categoryPicture";
 import { categoryTileSlot } from "@/lib/categoryImageSlots";
 import InternationalSupplierTag from "@/components/buyer/InternationalSupplierTag";
+import { countryName } from "@/data/countries";
+import { useLang } from "@/lib/i18n";
 import { ReportReviewButton } from "@/components/reviews/ReportReviewButton";
 import CardLinkOverlay, { ABOVE_CARD_LINK } from "@/components/buyer/CardLinkOverlay";
 import { useStepBack } from "@/hooks/useStepBack";
@@ -89,6 +91,7 @@ type GenderFilter = "Men" | "Women" | "Unisex";
 // MAIN
 // ─────────────────────────────────────────────────────────────
 const VendorProfile = () => {
+  const lang = useLang();
   const { showText } = useDisplayCurrency();
   const navigate = useNavigate();
   const goBack = useStepBack("/home/new-arrivals");
@@ -440,7 +443,7 @@ const VendorProfile = () => {
               {/* Wraps on a phone: the International label would otherwise squeeze the business type onto two lines. */}
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {vendor.businessType && <p className="text-xs text-white/80 font-medium">{vendor.businessType}</p>}
-                <InternationalSupplierTag countryCode={vendor.countryCode} withCountry
+                <InternationalSupplierTag countryCode={vendor.countryCode} countryName={countryName(vendor.countryCode, lang)}
                   className="bg-white/20 px-2 text-[10px] font-bold text-white backdrop-blur" />
                 {vendor?.international && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur">
