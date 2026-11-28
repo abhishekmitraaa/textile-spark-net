@@ -72,6 +72,8 @@ const IGNORE = new Set([
   "What happened:", "(Screenshots attached, if any.)",
   // hooks/useVoiceRecorder.ts: MediaRecorder formats (a MIME type with a codec), not text.
   "audio/webm;codecs=opus", "audio/ogg;codecs=opus",
+  // lib/analytics/routePattern.ts: the page-speed row's label for a path that is no app route. Stored, never shown.
+  "(other)",
 ]);
 
 const DISPLAY_ATTRS = new Set([
