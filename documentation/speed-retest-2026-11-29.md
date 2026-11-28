@@ -116,7 +116,14 @@ Checked read-only. Vercel: the three projects' deployments and `public/`. Supaba
 every text, JSON and array column in `public` and `admin`, every edge function against its callers (both apps, other
 functions, jobs, database code), and every scheduled job's last 24 hours.
 
-### 3.1 Not needed (proposed for removal, waiting for Mitra's go-ahead)
+### 3.1 Not needed — all five groups deleted 2026-11-29 (Mitra: "delete the 5 groups")
+
+Done: the 164 Storage files (22 + 70 + 72) through the Storage API (`supabase storage rm --linked`), after their list
+was matched to the database's by fingerprint (164 names, same md5); `product-images` went 424 files / 72.9 MB → 260 /
+45.0 MB, thumbnails untouched, no live listing lost a photo. The 35 Unsplash rows were deleted from `product_images`
+(drafts of 6 demo and test accounts seeded 2026-07-04; the demo accounts themselves stay, AR-L49). The two SVGs were
+removed from `public/`. Not done: a cleanup for a registration's uploads when it is never submitted (§3.1, row 1's
+cause).
 
 | What | Where | Size | Notes |
 |---|---|---:|---|
