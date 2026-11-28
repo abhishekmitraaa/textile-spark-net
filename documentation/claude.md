@@ -1100,8 +1100,8 @@ undocumented. Deep technical rationale for each lives in
   pick-time upload put a PAN scan under an account with no vendor profile the moment a
   buyer chose a file, and abandoning left it there. Onboarding holds `File` objects and
   uploads at submit; a refused submit removes what it uploaded (`cleanupRegistrationUploads()`), but a submit whose
-  answer was lost keeps them, because the registration may have been saved (2026-11-13). Any new identity-document
-  input follows the same rule.
+  answer was lost keeps them, because the registration may have been saved (2026-11-13); the daily sweep below removes
+  them after 30 days. Any new identity-document input follows the same rule.
 - **Authorization for a moderation verdict goes INSIDE a SECURITY DEFINER function.** A
   client UPDATE that RLS denies matches zero rows and returns success. This repo has been
   bitten by that; `set_vendor_document_verified()` follows `set_account_status()` — same
@@ -1476,6 +1476,15 @@ undocumented. Deep technical rationale for each lives in
   player cost `/seller` ~2 s of main-thread work on a phone whether or not anyone pressed play (TBT 1316 → 539 ms).
 - **A deleted account's live listings go to draft** (Mitra, 2026-11-19, review M-37, "Hide deleted only"):
   `trg_profiles_products_off_when_deleted`. Suspension leaves them live.
+- **Registration uploads nothing uses are deleted after 30 days** (Mitra, 2026-11-29, "yes add a cleanup"; migration
+  `20261129100000`). The daily job `registration-uploads-sweep` (03:53 UTC) posts to the edge function of that name, which
+  deletes through the Storage API what `admin.registration_upload_orphans()` lists: files in registration's folders
+  (`product-images/<account>/office|onboarding-product/`, `business-docs/<account>/kyc|contract/`,
+  `catalogues/<account>/*.pdf`), uploaded over 30 days ago, not pinned by `storage_object_in_use()` and not named in any
+  text, JSON or text-array column of `public`, `admin` or `auth`. More than 50 due at once deletes nothing ("braked") and
+  the job fails until someone looks; every run is in `admin.registration_upload_sweeps`. A new place that keeps a
+  registration file's path keeps it as text in one of those schemas (or in `storage_object_in_use()`), or the sweep
+  will delete the file. A new upload folder is outside the sweep until it is added in both the function and the SQL.
 - **A browser sets pictures only from this project's Storage** (2026-11-20, review M-75): `admin.image_urls_check` on
   `profiles.avatar_url` and `vendor_profiles.logo_url` / `banner_url` / `office_photos`, for a browser's new or changed
   value (`admin.own_storage_url`, which fails closed without `admin.storage_origin`). A new picture column gets the trigger.

@@ -1,3 +1,16 @@
+- 2026-11-29 (main; migration `20261129100000_registration_uploads_sweep.sql`, applied with the CLI, not in the ledger;
+  edge function `registration-uploads-sweep` v1 deployed with the CLI; **LIVE 2026-11-29**)
+  **Registration uploads nothing uses are deleted after 30 days** (Mitra, "yes add a cleanup", after the speed re-test
+  found 22 premises photos of 6 non-sellers in the public `product-images` bucket; `documentation/speed-retest-2026-11-29.md` §3.1).
+  - `admin.registration_upload_orphans(age, limit)`: registration's folders only, uploaded over `age` (7 days at least),
+    not pinned by `storage_object_in_use()`, not named in any text/JSON/text-array column of `public`, `admin`, `auth`.
+  - The daily job (03:53 UTC) posts to the function, which lists through `registration_uploads_sweep_due()`, brakes at
+    more than 50, re-checks each path's folder, deletes through the Storage API and records the run
+    (`registration_uploads_sweep_record()`, `admin.registration_upload_sweeps`); the job fails after a braked, failed
+    or partial run. Both RPCs are service role only.
+  - Checked: on the local stack inside a rolled-back transaction (4 tiny test PDFs listed; 0 referenced files listed;
+    272 referenced files in scope kept; 0 outside the folders; `authenticated` refused); on production 0 due, a dry run
+    through `net.http_post` recorded "none", and the function answers 403 to the public key and 401 with no key.
 - 2026-11-23 (branch `fix/admin-review-low3-2026-11-23` in both repos, on top of Low batch 2; migration
   `20261123110000_admin_review_low3.sql`; plan `documentation/admin-review-low3-plan-2026-11-23.md`; **LIVE 2026-11-23 (buyer main `344ddb3`, Cosora-Admin main `fd35854`; migrations `20261122140000`, `20261123100000`, `20261123110000` applied with the CLI, not in the ledger)**)
   **Cosora-Admin review: Low batch 3 (AR-L41–L48, L50–L52).** Mitra kept the demo restore tables (L49 open) and confirmed

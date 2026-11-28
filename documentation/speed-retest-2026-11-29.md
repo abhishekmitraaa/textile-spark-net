@@ -122,8 +122,9 @@ Done: the 164 Storage files (22 + 70 + 72) through the Storage API (`supabase st
 was matched to the database's by fingerprint (164 names, same md5); `product-images` went 424 files / 72.9 MB → 260 /
 45.0 MB, thumbnails untouched, no live listing lost a photo. The 35 Unsplash rows were deleted from `product_images`
 (drafts of 6 demo and test accounts seeded 2026-07-04; the demo accounts themselves stay, AR-L49). The two SVGs were
-removed from `public/`. Not done: a cleanup for a registration's uploads when it is never submitted (§3.1, row 1's
-cause).
+removed from `public/`. The cause of row 1 is fixed the same day (Mitra: "yes add a cleanup"): the daily
+`registration-uploads-sweep` deletes registration uploads nothing uses 30 days after upload (migration
+`20261129100000`, `documentation/claude.md`).
 
 | What | Where | Size | Notes |
 |---|---|---:|---|

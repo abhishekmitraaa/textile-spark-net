@@ -133,6 +133,12 @@ verify_jwt = true
 [functions.billing-reconcile]
 verify_jwt = true
 
+# 2026-11-29 (Mitra): deletes registration uploads nothing uses, 30 days after upload. Posted
+# to by the daily registration-uploads-sweep cron job with the service-role key from Vault;
+# the handler also requires role = service_role.
+[functions.registration-uploads-sweep]
+verify_jwt = true
+
 # Subscriptions P1 (2026-10-08): renders an invoice as a PDF for its vendor (or a finance
 # or support admin) and answers a 5-minute signed link. The caller is confirmed by Auth.
 [functions.invoice-render]
