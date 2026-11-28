@@ -1,3 +1,21 @@
+- 2026-11-29 (branch `perf/batch2`) **Notifications: 29 % less JavaScript on a slow phone** (performance audit, the
+  Notifications profile).
+  - Profiled with a source-mapped build against production data, signed in as the demo seller (47 notifications), 4×
+    CPU, writes answered locally.
+  - The page's own hooks stood out: `usePublishedHeight` 160–270 ms and `useIsMobile` 75–140 ms of self time (forced
+    layouts), plus framer-motion's per-card work (~200–770 ms).
+  - Changed:
+    - Each card's entrance is CSS (`tailwindcss-animate`: same fade, 10 px rise, 260 ms, easing and 50 ms stagger;
+      none with reduced motion) instead of 47 framer-motion elements.
+    - The card's action button scales on press with CSS.
+    - `usePublishedHeight` takes the height from the ResizeObserver entry and writes the variable only when it changes
+      (it read `offsetHeight` after every render and restyled the whole page).
+    - `useIsMobile` answers from the first render with `matchMedia`. It started false, so on a phone every user rendered
+      the desktop variant first, then read `innerWidth`.
+  - Paired runs, old vs new build, median of 3: TBT 1,730 → 1,526 ms, JavaScript 2,498 → 1,768 ms, framer-motion
+    588 → 237 ms, layout/style 2,542 → 1,802 ms. Screenshots identical; 47 cards at full opacity, with and without
+    reduced motion.
+  - Seller Home was also profiled. Its TBT varies ±40 % run to run on production data, so no claim either way.
 - 2026-11-29 (branch `perf/batch2`) **The six font families are self-hosted** (performance audit R-7; speed plan D-5).
   - `scripts/fonts/self-host-fonts.mjs` takes the same families and weights `index.html` loaded from Google (latin +
     latin-ext, 18 woff2 files, 556 KB in the repo) and writes `src/styles/fonts.css`, imported by `main.tsx`. Vite

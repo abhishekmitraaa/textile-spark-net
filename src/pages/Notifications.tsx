@@ -49,8 +49,6 @@ const TAP = { scale: 0.97 };
 const TAP_T = { duration: 0.13, ease: E };
 const page = { hidden: {}, show: { transition: { staggerChildren: 0.07, delayChildren: 0.04 } } };
 const section = { hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { ease: E, duration: 0.38 } } };
-const listContainer = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
-const listItem = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { ease: E, duration: 0.26 } } };
 
 // Icon is chosen by type (what happened); colour by tone (how much it matters).
 const TYPE_ICON: Record<NotifType, typeof Bell> = {
@@ -130,17 +128,26 @@ function NoticeTitle({ title }: { title: string }) {
   return <>{prefix.trimEnd()} <span data-no-translate>{title.slice(prefix.length)}</span></>;
 }
 
+// Each card's entrance is CSS, not a framer-motion element (performance audit 2026-11-29, Notifications profile): 47
+// animated cards were 47 motion elements plus their projection work on a slow phone. Same fade and 10 px rise, 260 ms,
+// the same easing and 50 ms between cards; none with reduced motion (motion-safe).
+const CARD_IN =
+  "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2.5 motion-safe:fill-mode-both " +
+  "motion-safe:[animation-duration:260ms] motion-safe:[animation-timing-function:cubic-bezier(0.23,1,0.32,1)]";
+
 function NotificationCard({
   n,
+  index,
   onRead,
   onDismiss,
 }: {
   n: VendorNotification;
+  /** Position in its group: the entrance waits 50 ms per card before it. */
+  index: number;
   onRead: (id: string) => void;
   onDismiss: (id: string) => void;
 }) {
   const navigate = useNavigate();
-  const reduced = useReducedMotion();
   const Icon = TYPE_ICON[n.type];
   const tone = TONE_STYLE[n.tone];
   const primary = n.type === "requirement";
@@ -152,9 +159,10 @@ function NotificationCard({
   };
 
   return (
-    <motion.div
-      variants={reduced ? {} : listItem}
+    <div
+      style={{ animationDelay: `${index * 50}ms` }}
       className={cn(
+        CARD_IN,
         "group relative rounded-2xl border transition-all duration-200",
         "hover:border-gray-300 hover:shadow-[0_4px_16px_-6px_rgba(16,24,40,0.12)]",
         n.read ? "border-gray-200 bg-white" : "border-brand-vendor/25 bg-brand-vendor/[0.035]",
@@ -221,12 +229,11 @@ function NotificationCard({
 
           {n.href && (
           <div className="mt-3.5">
-            <motion.button
-              whileTap={reduced ? undefined : TAP}
-              transition={TAP_T}
+            <button
+              type="button"
               onClick={open}
               className={cn(
-                "pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-all active:translate-y-px",
+                "pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-all active:translate-y-px motion-safe:active:scale-[0.97]",
                 primary
                   ? "bg-brand-vendor text-white shadow-sm hover:bg-brand-vendor/90"
                   : "border border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50",
@@ -234,12 +241,12 @@ function NotificationCard({
             >
               {n.actionLabel}
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.4} />
-            </motion.button>
+            </button>
           </div>
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -464,16 +471,11 @@ const Notifications = () => {
             {grouped.map(({ bucket, items }) => (
               <motion.div key={bucket} variants={section}>
                 <p className="mb-2.5 px-1 text-xs font-semibold text-gray-400">{bucket}</p>
-                <motion.div
-                  variants={reduced ? {} : listContainer}
-                  initial="hidden"
-                  animate="show"
-                  className="space-y-2.5"
-                >
-                  {items.map((n) => (
-                    <NotificationCard key={n.id} n={n} onRead={onRead} onDismiss={onDismiss} />
+                <div className="space-y-2.5">
+                  {items.map((n, i) => (
+                    <NotificationCard key={n.id} n={n} index={i} onRead={onRead} onDismiss={onDismiss} />
                   ))}
-                </motion.div>
+                </div>
               </motion.div>
             ))}
             {more && (

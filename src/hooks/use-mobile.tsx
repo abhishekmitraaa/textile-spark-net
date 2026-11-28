@@ -2,20 +2,28 @@ import * as React from "react";
 
 const MOBILE_BREAKPOINT = 768;
 
+const MOBILE_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`;
+
+/**
+ * True below 768 px, from the first render (performance audit 2026-11-29, Notifications profile): it used to start as
+ * false and read `window.innerWidth` after the first render, so on a phone every user rendered the desktop variant
+ * first and then again, and the read forced a layout of the whole page. `matchMedia` answers the same question
+ * (`max-width: 767px` is `innerWidth < 768`) without a layout.
+ */
 export function useIsMobile() {
-  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined);
+  const [isMobile, setIsMobile] = React.useState(
+    () => typeof window !== "undefined" && window.matchMedia(MOBILE_QUERY).matches,
+  );
 
   React.useEffect(() => {
-    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
-    const onChange = () => {
-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-    };
+    const mql = window.matchMedia(MOBILE_QUERY);
+    const onChange = () => setIsMobile(mql.matches);
     mql.addEventListener("change", onChange);
-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
+    onChange();
     return () => mql.removeEventListener("change", onChange);
   }, []);
 
-  return !!isMobile;
+  return isMobile;
 }
 
 const DESKTOP_BREAKPOINT = 1024; // Tailwind's `lg`
