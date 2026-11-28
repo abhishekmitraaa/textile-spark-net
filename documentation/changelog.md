@@ -23,6 +23,7 @@
       in Cosora-Admin › System Health, which also gains the descriptions of `registration-uploads-sweep` and the new
       job `web-vitals-prune` (daily 03:27 UTC, 90 days).
     - First load unchanged (278.1 KB gzip).
+    - Privacy Policy §9 says so (Mitra chose the sentence, 2026-11-29); "Last updated" 29 November 2026.
     - Checked:
       - `scripts/web-vitals-check.mjs` 20/20.
       - On the local stack: migration self-check; PostgREST ingest 1 of 2 (the id route refused); anon refused the

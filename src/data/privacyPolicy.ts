@@ -21,7 +21,7 @@ export interface PolicySection {
   links?: { label: string; href: string; external?: boolean }[];
 }
 
-export const PRIVACY_LAST_UPDATED = "24 November 2026";
+export const PRIVACY_LAST_UPDATED = "29 November 2026";
 
 export const PRIVACY_INTRO =
   "This policy explains what Cosora collects when you use our website and app, why, who else handles it, how we contact you, how long we keep it, and what you can ask us to do with it. It covers buyers, sellers and visitors. We've written it in plain English; if anything is unclear, ask us.";
@@ -125,6 +125,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
     heading: "9. Analytics",
     paragraphs: [
       "We record which products, stores and searches are viewed and which buttons are pressed, to run the marketplace and to show sellers how their listings perform. When you're signed in, these records are linked to your account.",
+      "We also measure how quickly pages load in your browser. These timings record the page, your language and your type of device and connection, and aren't linked to you or your account.",
     ],
   },
   {
