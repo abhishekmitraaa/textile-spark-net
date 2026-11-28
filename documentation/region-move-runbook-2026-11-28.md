@@ -1,5 +1,10 @@
 # Region move: Sydney → Mumbai (speed plan D-2), 2026-11-28
 
+> **Dropped for now (Mitra, 2026-11-28: "drop the mumbai plan for now, drop the local dump").** The rehearsal project
+> `cosora-mumbai` and every local dump and key file were deleted the same day; production was not changed. To pick the
+> move up again, create a new Mumbai project and redo §2 with `scripts/region-move/`: the steps and gotchas below still
+> hold, but the inventory counts and the measured gain (§1, §3) will be out of date.
+
 Mitra's choice (2026-11-28): **prepare the move on the Free plan**, rehearse it on a new Mumbai project, and change
 nothing on the live site until a maintenance window is agreed. Plan: `speed-build-plan-2026-11-27.md` §6 (D-2) and §7.
 
@@ -143,8 +148,6 @@ production was changed except the revoked writes and the switched-off jobs.
 
 ## 5. The rehearsal project now
 
-`cosora-mumbai` holds **a full copy of production's data, including people's accounts and documents** (taken
-2026-11-28). Its jobs are off and it has none of the function secrets, so it sends nothing and takes no payments; its
-keys are on this machine only. If the move isn't going ahead soon, delete it (Supabase dashboard → project settings),
-and delete `.claude/tmp/region-move/`: a free project left idle is paused after a week, but the copy stays until
-deleted.
+Deleted 2026-11-28 (`supabase projects delete muactehisspwdejvwflr`), together with `.claude/tmp/region-move/` (the
+dumps, `mumbai.env`, `keys.env`, the CLI workdir). The org has Cosora and the paused "hybrid-flow" again. A future
+rehearsal is a new project with a new ref: every `muactehisspwdejvwflr` above is the old one.
