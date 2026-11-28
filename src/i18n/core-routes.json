@@ -1,0 +1,9 @@
+[
+ "/",
+ "/auth/callback",
+ "/auth/login",
+ "/auth/otp-verify",
+ "/home/new-arrivals",
+ "/login",
+ "/register"
+]

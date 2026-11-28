@@ -1,3 +1,19 @@
+- 2026-11-29 (branch `perf/r6-r12-r13`) **Hindi and Gujarati first screens paint with a 30 KB core catalogue** (performance
+  audit R-6; Mitra, "start working on R6, R12, R13").
+  - A Hindi or Gujarati visit used to wait for the whole catalogue (940 KB, 230 KB gzip) before anything rendered (capped
+    at 3 s).
+  - `scripts/i18n-coverage-check.mjs --write-core` (`npm run i18n:core`, run by `npm run build`) writes:
+    - `src/i18n/hi.core.json` / `gu.core.json`: 1,228 of 8,212 strings, 29.6 KB gzip. They are the strings of the 165
+      files the first screens can show (the first script, plus what it loads without opening another page; not the
+      seller category tables), plus the database groups `categories`, `dates`, `words`, `otp_server` and `computed`;
+    - `src/i18n/core-routes.json`: the routes whose page is in the first script (`/`, `/home/new-arrivals`, `/login`,
+      `/auth/login`, `/register`, `/auth/otp-verify`, `/auth/callback`).
+  - `i18n:check` fails when the three files are stale.
+  - `main.tsx`: those routes await `loadCoreCatalog()`, then load the whole one. Every other route waits for the whole
+    catalogue as before, so no page flashes English.
+  - Measured, same build with and without the core routes (phone profile: 4× CPU, 150 ms, 1.6 Mbps), Hindi first paint:
+    `/` 4.92 → 3.53 s, `/home/new-arrivals` 5.06 → 3.89 s, `/login` 4.45 → 3.31 s; `/terms` (not a core route)
+    unchanged. The words on screen at first paint were identical in both (no English flash). First load 278.3 KB gzip.
 - 2026-11-29 (main 8e29559; migration `20261129120000_web_vitals.sql` applied with the CLI, md5 equal to the tested local
   copy, job 61; cosora-blogs main e54c639; Cosora-Admin main eae7a82; **LIVE 2026-11-29**) **Performance audit P0 items** (Mitra, "start with the big gain, low risk list items";
   `documentation/performance-audit-2026-11-29.md`, prompts in `performance-implementation-prompts-2026-11-29.md`).

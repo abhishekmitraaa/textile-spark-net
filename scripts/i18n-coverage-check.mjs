@@ -29,6 +29,16 @@
  *   node scripts/i18n-coverage-check.mjs                 exit 1 on anything missing
  *   node scripts/i18n-coverage-check.mjs --write-missing out.json
  *        writes { "<english>": ["file", …] } for what either catalogue lacks
+ *   node scripts/i18n-coverage-check.mjs --write-core     (npm run i18n:core; run by npm run build)
+ *        writes the core catalogues and the list of routes they cover (below); never fails on missing strings
+ *
+ * Core catalogues (performance audit 2026-11-29, R-6). A Hindi or Gujarati visit waited for the whole catalogue
+ * (249 KB gzip) before the first paint. src/i18n/hi.core.json and gu.core.json hold only what the first script can
+ * render: the strings of every file reachable from src/main.tsx through static imports, plus the database text those
+ * first screens show (CORE_EXTERNAL). src/i18n/core-routes.json lists the routes whose page is in the first script
+ * (a <Route> in App.tsx whose element is a statically imported page). main.tsx paints those routes with the core and
+ * loads the whole catalogue right after; any other route still waits for the whole catalogue, so no page flashes
+ * English. Without --write-core this check also fails when the three files are out of date.
  */
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from "node:fs";
@@ -125,6 +135,30 @@ const reachable = new Set();
     ts.forEachChild(n, find);
   })(parse(p));
   for (const s of specs) { const r = resolveImport(p, s); if (r) reach(r); }
+})(path.join(SRC, "main.tsx"));
+
+// What the first screens can show before the whole catalogue arrives: the first script (static imports from
+// main.tsx), plus what it loads on its own without opening another page (tap-to-open dialogs, rails below the fold:
+// an import() of anything outside src/pages/). A page loaded by the router is not followed.
+const PAGES_DIR = path.join(SRC, "pages") + path.sep;
+// The seller forms' category questions and size charts: loaded on demand by lib/queries/products.ts for product pages
+// and seller forms, never shown on a first screen, and 2,500 strings (~35 KB gzip) of the core if followed.
+const NOT_FIRST_SCREEN = [/data[\\/]sellerCategories\.ts$/, /data[\\/]sizeCharts\.ts$/];
+const eager = new Set();
+(function reachFirst(p) {
+  if (eager.has(p) || NOT_FIRST_SCREEN.some((r) => r.test(p))) return;
+  eager.add(p);
+  const specs = [];
+  (function find(n) {
+    if ((ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier)
+        && !(ts.isImportDeclaration(n) && n.importClause?.isTypeOnly)) specs.push([n.moduleSpecifier.text, false]);
+    if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword && n.arguments[0] && ts.isStringLiteral(n.arguments[0])) specs.push([n.arguments[0].text, true]);
+    ts.forEachChild(n, find);
+  })(parse(p));
+  for (const [s, dynamic] of specs) {
+    const r = resolveImport(p, s);
+    if (r && !(dynamic && r.startsWith(PAGES_DIR))) reachFirst(r);
+  }
 })(path.join(SRC, "main.tsx"));
 
 // ── Collect ──
@@ -234,6 +268,40 @@ for (const [group, list] of Object.entries(external)) {
 }
 for (const s of IGNORE) found.delete(s);
 
+// ── Core catalogues (R-6) ──
+// Database text the first screens show: category names (home tiles, cards), dates, status words, the sign-in code
+// screen's server messages, and computed labels (not tied to a file). FAQs, notifications, plans and the rest wait.
+const CORE_EXTERNAL = ["categories", "dates", "words", "otp_server", "computed"];
+const eagerRel = new Set([...eager].map((p) => path.relative(SRC, p).split(path.sep).join("/")));
+const coreKeys = [...found.entries()]
+  .filter(([, files]) => [...files].some((f) => eagerRel.has(f) || CORE_EXTERNAL.some((g) => f === `external-strings.json:${g}`)))
+  .map(([k]) => k)
+  .sort();
+// Routes whose element is a page imported statically by App.tsx.
+const appSrc = readFileSync(path.join(SRC, "App.tsx"), "utf8");
+const eagerPages = new Set([...appSrc.matchAll(/^import (\w+) from "\.\/pages\/[\w/]+";/gm)].map((m) => m[1]));
+const coreRoutes = [...appSrc.matchAll(/<Route path="([^"]+)" element=\{(.*?)\} \/>/g)]
+  .filter(([, route, el]) => route !== "*" && [...el.matchAll(/<(\w+)/g)].some((m) => eagerPages.has(m[1])))
+  .map(([, route]) => route)
+  .sort();
+const fullCatalogs = Object.fromEntries(["hi", "gu"].map((l) => [l, JSON.parse(readFileSync(path.join(SRC, "i18n", `${l}.json`), "utf8"))]));
+const NL = String.fromCharCode(10);
+const coreOf = (l) => Object.fromEntries(coreKeys.filter((k) => typeof fullCatalogs[l][k] === "string").map((k) => [k, fullCatalogs[l][k]]));
+const coreFiles = {
+  "hi.core.json": JSON.stringify(coreOf("hi"), null, 1) + NL,
+  "gu.core.json": JSON.stringify(coreOf("gu"), null, 1) + NL,
+  "core-routes.json": JSON.stringify(coreRoutes, null, 1) + NL,
+};
+if (process.argv.includes("--write-core")) {
+  for (const [f, body] of Object.entries(coreFiles)) writeFileSync(path.join(SRC, "i18n", f), body);
+  console.log(`core catalogues: ${coreKeys.length} of ${found.size} strings from ${eager.size} first-script files; routes ${coreRoutes.join(", ")}`);
+  process.exit(0);
+}
+const staleCore = Object.entries(coreFiles).filter(([f, body]) => {
+  const p = path.join(SRC, "i18n", f);
+  return !existsSync(p) || readFileSync(p, "utf8").split(String.fromCharCode(13)).join("") !== body;
+}).map(([f]) => f);
+
 // ── Compare ──
 const placeholders = (s) => [...s.matchAll(/\{(\d)\}/g)].map((m) => m[1]).sort().join(",");
 const catalogs = Object.fromEntries(["hi", "gu"].map((l) => [l, JSON.parse(readFileSync(path.join(SRC, "i18n", `${l}.json`), "utf8"))]));
@@ -256,6 +324,10 @@ if (outIdx > 0) {
 } else if (missing.size) {
   [...missing.keys()].slice(0, 25).forEach((s) => console.log(`  missing: ${JSON.stringify(s)} (${missing.get(s)[0]})`));
   if (missing.size > 25) console.log(`  … and ${missing.size - 25} more (--write-missing <file> lists them all)`);
+}
+if (staleCore.length) {
+  console.log(`  out of date: ${staleCore.join(", ")} (run npm run i18n:core)`);
+  failed = true;
 }
 console.log(`${reachable.size} files scanned.`);
 process.exit(failed ? 1 : 0);

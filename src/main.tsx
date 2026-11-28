@@ -1,7 +1,8 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
-import { getLang, loadCatalog } from "./lib/i18n";
+import { getLang, loadCatalog, loadCoreCatalog } from "./lib/i18n";
+import CORE_ROUTES from "./i18n/core-routes.json";
 import { startClarity } from "./lib/analytics/clarity";
 import { startWebVitals } from "./lib/analytics/webVitals";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
@@ -16,7 +17,17 @@ window.addEventListener("vite:preloadError", (event) => {
 // A Hindi or Gujarati session loads its catalogue before the first paint, so
 // the page never flashes English. Capped, so a failed download can't hold the
 // app back: it renders in English and translates if the catalogue arrives.
-const catalogReady = Promise.race([loadCatalog(getLang()), new Promise((r) => setTimeout(r, 3000))]);
+// A page in the first script (src/i18n/core-routes.json) needs only the core
+// catalogue (~30 KB gzip instead of ~230 KB; performance audit 2026-11-29,
+// R-6); the whole one follows straight after, before any other page can open.
+const lang = getLang();
+const path = window.location.pathname.replace(/\/+$/, "") || "/";
+const coreOnly = lang !== "en" && (CORE_ROUTES as string[]).includes(path);
+const catalogReady = Promise.race([
+  coreOnly ? loadCoreCatalog(lang) : loadCatalog(lang),
+  new Promise((r) => setTimeout(r, 3000)),
+]);
+if (coreOnly) void catalogReady.then(() => loadCatalog(lang));
 
 catalogReady.finally(() => {
   // The outer boundary catches what the in-app one can't (the providers around the router).

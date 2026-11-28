@@ -599,6 +599,13 @@ undocumented. Deep technical rationale for each lives in
     a library (a `notify()` title, an FAQ, a plan feature, a category) goes in
     `src/i18n/external-strings.json` first. An admin-edited FAQ shows in English until its new text
     is added there and translated.
+  - **The first screens paint with a core catalogue** (performance audit 2026-11-29, R-6): `src/i18n/hi.core.json` /
+    `gu.core.json` (~30 KB gzip of ~230) hold the strings of what the first script can show, and
+    `src/i18n/core-routes.json` the routes whose page is in it. They are generated (`npm run i18n:core`, also run by
+    `npm run build`; `npm run i18n:check` fails when they are stale): never edit them by hand. A Hindi or Gujarati
+    visit to one of those routes paints with the core and loads the whole catalogue straight after; any other route
+    waits for the whole catalogue, so no page flashes English. Database text a first screen shows belongs in a
+    `CORE_EXTERNAL` group of the script.
   - **What people type is never translated:** chat, reviews, quote comments, requirement titles
     carry `data-no-translate`. A new surface that shows user-written text must too. Vendors' own
     product and business names stay as entered.
