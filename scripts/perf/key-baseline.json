@@ -1,0 +1,550 @@
+{
+ "base": "https://www.cosora.in",
+ "runs": 3,
+ "at": "2026-11-28T22:35:58.849Z",
+ "results": [
+  {
+   "path": "/",
+   "mobile": {
+    "navErr": null,
+    "finalPath": "/",
+    "fcp": 3676,
+    "lcp": 4216,
+    "cls": 0.026,
+    "ttfb": 694,
+    "lcpImageTtfb": 470,
+    "interactMs": null,
+    "tbt": 72,
+    "dataDone": 0,
+    "networkDone": 8795,
+    "requests": 74,
+    "kb": 821,
+    "scriptKb": 493,
+    "imgKb": 141,
+    "supabaseCalls": 0,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 4,
+    "oversizedImages": 0,
+    "domNodes": 355,
+    "runs": [
+     4300,
+     4156,
+     4216
+    ],
+    "warm": {
+     "lcp": 1780,
+     "kb": 1,
+     "cached": 71,
+     "revalidated": 0
+    }
+   },
+   "desktop": {
+    "navErr": null,
+    "finalPath": "/",
+    "fcp": 1664,
+    "lcp": 2084,
+    "cls": 0.026,
+    "ttfb": 670,
+    "lcpImageTtfb": 193,
+    "interactMs": null,
+    "tbt": 0,
+    "dataDone": 0,
+    "networkDone": 5303,
+    "requests": 74,
+    "kb": 854,
+    "scriptKb": 493,
+    "imgKb": 140,
+    "supabaseCalls": 0,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 4,
+    "oversizedImages": 3,
+    "domNodes": 355,
+    "runs": [
+     2484,
+     2064,
+     2084
+    ]
+   }
+  },
+  {
+   "path": "/terms",
+   "mobile": {
+    "navErr": null,
+    "finalPath": "/terms",
+    "fcp": 3372,
+    "lcp": 3372,
+    "cls": 0,
+    "ttfb": 467,
+    "lcpImageTtfb": null,
+    "interactMs": null,
+    "tbt": 70,
+    "dataDone": 0,
+    "networkDone": 7543,
+    "requests": 72,
+    "kb": 614,
+    "scriptKb": 500,
+    "imgKb": 0,
+    "supabaseCalls": 0,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 0,
+    "oversizedImages": 0,
+    "domNodes": 331,
+    "runs": [
+     4520,
+     3348,
+     3372
+    ],
+    "warm": {
+     "lcp": 552,
+     "kb": 1,
+     "cached": 69,
+     "revalidated": 0
+    }
+   },
+   "desktop": {
+    "navErr": null,
+    "finalPath": "/terms",
+    "fcp": 1908,
+    "lcp": 1908,
+    "cls": 0,
+    "ttfb": 745,
+    "lcpImageTtfb": null,
+    "interactMs": null,
+    "tbt": 0,
+    "dataDone": 0,
+    "networkDone": 5835,
+    "requests": 72,
+    "kb": 624,
+    "scriptKb": 500,
+    "imgKb": 0,
+    "supabaseCalls": 0,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 0,
+    "oversizedImages": 0,
+    "domNodes": 331,
+    "runs": [
+     1908,
+     1952,
+     1712
+    ]
+   }
+  },
+  {
+   "path": "/home/new-arrivals",
+   "mobile": {
+    "navErr": null,
+    "finalPath": "/home/new-arrivals",
+    "fcp": 3672,
+    "lcp": 7252,
+    "cls": 0.008,
+    "ttfb": 671,
+    "lcpImageTtfb": 759,
+    "interactMs": 272,
+    "tbt": 984,
+    "dataDone": 5405,
+    "networkDone": 13528,
+    "requests": 111,
+    "kb": 1686,
+    "scriptKb": 493,
+    "imgKb": 973,
+    "supabaseCalls": 10,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 34,
+    "oversizedImages": 12,
+    "domNodes": 1167,
+    "runs": [
+     7252,
+     6424,
+     11132
+    ],
+    "warm": {
+     "lcp": 1124,
+     "kb": 717,
+     "cached": 97,
+     "revalidated": 0
+    }
+   },
+   "desktop": {
+    "navErr": null,
+    "finalPath": "/home/new-arrivals",
+    "fcp": 2028,
+    "lcp": 3928,
+    "cls": 0.002,
+    "ttfb": 763,
+    "lcpImageTtfb": 1685,
+    "interactMs": 48,
+    "tbt": 20,
+    "dataDone": 3539,
+    "networkDone": 10417,
+    "requests": 121,
+    "kb": 2126,
+    "scriptKb": 493,
+    "imgKb": 1385,
+    "supabaseCalls": 10,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 47,
+    "oversizedImages": 42,
+    "domNodes": 1167,
+    "runs": [
+     3820,
+     6984,
+     3928
+    ]
+   }
+  },
+  {
+   "path": "/search/results?q=shirt",
+   "mobile": {
+    "navErr": null,
+    "finalPath": "/search/results",
+    "fcp": 4116,
+    "lcp": 9112,
+    "cls": 0,
+    "ttfb": 578,
+    "lcpImageTtfb": 1605,
+    "interactMs": null,
+    "tbt": 402,
+    "dataDone": 8546,
+    "networkDone": 13798,
+    "requests": 100,
+    "kb": 1173,
+    "scriptKb": 493,
+    "imgKb": 400,
+    "supabaseCalls": 15,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 11,
+    "oversizedImages": 0,
+    "domNodes": 943,
+    "runs": [
+     11920,
+     6732,
+     9112
+    ],
+    "warm": {
+     "lcp": 1700,
+     "kb": 395,
+     "cached": 78,
+     "revalidated": 0
+    }
+   },
+   "desktop": {
+    "navErr": null,
+    "finalPath": "/search/results",
+    "fcp": 2344,
+    "lcp": 4896,
+    "cls": 0,
+    "ttfb": 736,
+    "lcpImageTtfb": 635,
+    "interactMs": null,
+    "tbt": 26,
+    "dataDone": 5335,
+    "networkDone": 8643,
+    "requests": 109,
+    "kb": 1578,
+    "scriptKb": 493,
+    "imgKb": 785,
+    "supabaseCalls": 15,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 25,
+    "oversizedImages": 20,
+    "domNodes": 943,
+    "runs": [
+     5472,
+     4896,
+     4880
+    ]
+   }
+  },
+  {
+   "path": "/product/ffe46099-5266-56b2-bf3c-3aa470c29fa7",
+   "mobile": {
+    "navErr": null,
+    "finalPath": "/product/ffe46099-5266-56b2-bf3c-3aa470c29fa7",
+    "fcp": 4896,
+    "lcp": 6224,
+    "cls": 0,
+    "ttfb": 652,
+    "lcpImageTtfb": 1425,
+    "interactMs": 224,
+    "tbt": 386,
+    "dataDone": 7092,
+    "networkDone": 10565,
+    "requests": 95,
+    "kb": 970,
+    "scriptKb": 493,
+    "imgKb": 286,
+    "supabaseCalls": 15,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 2,
+    "oversizedImages": 0,
+    "domNodes": 848,
+    "runs": [
+     5624,
+     6224,
+     6576
+    ],
+    "warm": {
+     "lcp": 1204,
+     "kb": 299,
+     "cached": 75,
+     "revalidated": 0
+    }
+   },
+   "desktop": {
+    "navErr": null,
+    "finalPath": "/product/ffe46099-5266-56b2-bf3c-3aa470c29fa7",
+    "fcp": 2176,
+    "lcp": 2548,
+    "cls": 0.001,
+    "ttfb": 572,
+    "lcpImageTtfb": 666,
+    "interactMs": 48,
+    "tbt": 3,
+    "dataDone": 4439,
+    "networkDone": 7084,
+    "requests": 102,
+    "kb": 1285,
+    "scriptKb": 493,
+    "imgKb": 581,
+    "supabaseCalls": 15,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 21,
+    "oversizedImages": 19,
+    "domNodes": 859,
+    "runs": [
+     2356,
+     2548,
+     3096
+    ]
+   }
+  },
+  {
+   "path": "/vendor/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd",
+   "mobile": {
+    "navErr": null,
+    "finalPath": "/vendor/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd",
+    "fcp": 3940,
+    "lcp": 4876,
+    "cls": 0,
+    "ttfb": 635,
+    "lcpImageTtfb": null,
+    "interactMs": 280,
+    "tbt": 771,
+    "dataDone": 4133,
+    "networkDone": 11639,
+    "requests": 93,
+    "kb": 1161,
+    "scriptKb": 494,
+    "imgKb": 493,
+    "supabaseCalls": 7,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 15,
+    "oversizedImages": 15,
+    "domNodes": 726,
+    "runs": [
+     4876,
+     5584,
+     4844
+    ],
+    "warm": {
+     "lcp": 1288,
+     "kb": 4,
+     "cached": 82,
+     "revalidated": 0
+    }
+   },
+   "desktop": {
+    "navErr": null,
+    "finalPath": "/vendor/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd",
+    "fcp": 1924,
+    "lcp": 3888,
+    "cls": 0,
+    "ttfb": 786,
+    "lcpImageTtfb": null,
+    "interactMs": 40,
+    "tbt": 92,
+    "dataDone": 3051,
+    "networkDone": 6620,
+    "requests": 97,
+    "kb": 1305,
+    "scriptKb": 494,
+    "imgKb": 617,
+    "supabaseCalls": 7,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 25,
+    "oversizedImages": 25,
+    "domNodes": 732,
+    "runs": [
+     3888,
+     3772,
+     4040
+    ]
+   }
+  },
+  {
+   "path": "/categories",
+   "mobile": {
+    "navErr": null,
+    "finalPath": "/categories",
+    "fcp": 3716,
+    "lcp": 6184,
+    "cls": 0,
+    "ttfb": 600,
+    "lcpImageTtfb": 830,
+    "interactMs": 224,
+    "tbt": 30,
+    "dataDone": 0,
+    "networkDone": 14421,
+    "requests": 87,
+    "kb": 1090,
+    "scriptKb": 499,
+    "imgKb": 423,
+    "supabaseCalls": 0,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 13,
+    "oversizedImages": 11,
+    "domNodes": 318,
+    "runs": [
+     6356,
+     6184,
+     5992
+    ],
+    "warm": {
+     "lcp": 1080,
+     "kb": 1,
+     "cached": 84,
+     "revalidated": 0
+    }
+   },
+   "desktop": {
+    "navErr": null,
+    "finalPath": "/categories",
+    "fcp": 2364,
+    "lcp": 3684,
+    "cls": 0,
+    "ttfb": 691,
+    "lcpImageTtfb": 600,
+    "interactMs": 48,
+    "tbt": 0,
+    "dataDone": 0,
+    "networkDone": 10076,
+    "requests": 87,
+    "kb": 1081,
+    "scriptKb": 499,
+    "imgKb": 423,
+    "supabaseCalls": 0,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 13,
+    "oversizedImages": 12,
+    "domNodes": 318,
+    "runs": [
+     3192,
+     3684,
+     3700
+    ]
+   }
+  },
+  {
+   "path": "/seller",
+   "mobile": {
+    "navErr": null,
+    "finalPath": "/seller",
+    "fcp": 4220,
+    "lcp": 5000,
+    "cls": 0.001,
+    "ttfb": 1099,
+    "lcpImageTtfb": 451,
+    "interactMs": 192,
+    "tbt": 248,
+    "dataDone": 4920,
+    "networkDone": 10187,
+    "requests": 82,
+    "kb": 936,
+    "scriptKb": 505,
+    "imgKb": 258,
+    "supabaseCalls": 1,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 3,
+    "oversizedImages": 0,
+    "domNodes": 352,
+    "runs": [
+     13052,
+     4708,
+     5000
+    ],
+    "warm": {
+     "lcp": 1328,
+     "kb": 2,
+     "cached": 75,
+     "revalidated": 1
+    }
+   },
+   "desktop": {
+    "navErr": null,
+    "finalPath": "/seller",
+    "fcp": 2244,
+    "lcp": 2392,
+    "cls": 0.341,
+    "ttfb": 728,
+    "lcpImageTtfb": 197,
+    "interactMs": 64,
+    "tbt": 0,
+    "dataDone": 3524,
+    "networkDone": 6088,
+    "requests": 82,
+    "kb": 956,
+    "scriptKb": 505,
+    "imgKb": 258,
+    "supabaseCalls": 1,
+    "cached": 0,
+    "revalidated": 0,
+    "images": 3,
+    "oversizedImages": 3,
+    "domNodes": 352,
+    "runs": [
+     4824,
+     1992,
+     2392
+    ]
+   }
+  }
+ ],
+ "journeys": [
+  {
+   "name": "home -> product",
+   "from": "/home/new-arrivals",
+   "readyMs": 1049,
+   "runs": [
+    1203,
+    581,
+    1049
+   ]
+  },
+  {
+   "name": "search -> product",
+   "from": "/search/results?q=shirt",
+   "readyMs": 1051,
+   "runs": [
+    1181,
+    1051,
+    720
+   ]
+  }
+ ],
+ "blockedWrites": 0
+}

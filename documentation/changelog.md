@@ -1,3 +1,21 @@
+- 2026-11-29 (branch `perf/r6-r12-r13`) **The speed script measures first bytes, taps and in-app navigation, and guards
+  against writes** (performance audit R-12). `scripts/perf/page-speed.mjs`:
+  - New fields: `ttfb` (document) and `lcpImageTtfb` (the largest image, from Chrome's network events, since Supabase
+    sends no Timing-Allow-Origin).
+  - `--interact`: taps one control that only opens something (`aria-haspopup` / `aria-expanded`) and reports the
+    slowest event (`interactMs`, an INP stand-in).
+  - `--journeys`: tap → next page's heading for home → product, search → product, and Seller Home → Products (with
+    `--auth`).
+  - `--compare <json>`: exits 1 on a page more than 20 % slower (phone LCP) or making more data calls.
+  - Every RPC named like a write (`WRITE_RPC`) is answered locally and counted (`blockedWrites`).
+  - Existing fields are unchanged.
+  - `npm run perf:key`: 8 key pages (`scripts/perf/urls-key.json`) against `scripts/perf/key-baseline.json`.
+  - Baseline recorded on production tonight (this machine's network was slower than on 2026-11-28: document TTFB
+    0.47–1.1 s):
+    - phone LCP: `/` 4.2 s, `/terms` 3.4, home 7.3, search 9.1, product 6.2, store 4.9, `/categories` 6.2, `/seller` 5.0;
+    - largest-image first byte: 0.45–1.6 s;
+    - tap → product page: 1.0 s from home, 1.1 s from search;
+    - `blockedWrites` 0.
 - 2026-11-29 (branch `perf/r6-r12-r13`) **Hindi and Gujarati first screens paint with a 30 KB core catalogue** (performance
   audit R-6; Mitra, "start working on R6, R12, R13").
   - A Hindi or Gujarati visit used to wait for the whole catalogue (940 KB, 230 KB gzip) before anything rendered (capped
