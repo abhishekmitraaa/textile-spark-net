@@ -1,3 +1,14 @@
+- 2026-11-29 (branch `perf/batch2`) **The six font families are self-hosted** (performance audit R-7; speed plan D-5).
+  - `scripts/fonts/self-host-fonts.mjs` takes the same families and weights `index.html` loaded from Google (latin +
+    latin-ext, 18 woff2 files, 556 KB in the repo) and writes `src/styles/fonts.css`, imported by `main.tsx`. Vite
+    fingerprints the files (cached a year).
+  - The Google stylesheet, its loader script and the two preconnects are gone from `index.html`; CSP hash re-synced.
+  - The theme's Google loader is unchanged for admin-picked fonts that aren't self-hosted.
+  - Checked against the live site in Chromium:
+    - `/`, `/terms`, `/seller` and `/home/new-arrivals` load exactly the same families and weights;
+    - body and h1 fonts are unchanged;
+    - every font now comes from the site's own host, with no request to Google.
+  - Page CSS 28.4 KB gzip (+~1.5 KB for the @font-face rules); first load unchanged at 266.1 KB.
 - 2026-11-29 (branch `perf/batch2`) **Performance audit R-5, R-9, R-10 and R-11** (Mitra: "after completion of those tasks do
   R-5, R-9, R-10, R-11, …").
   - **R-9, built: 12 KB gzip out of the first script** (first load 278.3 → 266.1 KB, app code 160.8 → 148.6 KB; budget

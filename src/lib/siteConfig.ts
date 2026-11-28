@@ -80,7 +80,7 @@ export const THEME_FONTS: Record<string, string> = {
   Montserrat: "wght@300;400;500;600;700",
 };
 
-/** Loaded by index.html already. */
+/** Self-hosted (src/styles/fonts.css, performance audit 2026-11-29 R-7): never fetched from Google. */
 const PRELOADED_FONTS = new Set(["Open Sans", "Roboto", "DM Sans"]);
 
 /** What the app shipped before Phase 9, and the index.css defaults. */
