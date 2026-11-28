@@ -4,6 +4,9 @@ Mitra (2026-11-29): a read-only performance audit of the whole platform, with re
 changed. No source file, migration, setting, deployment or production row was touched; the only writes are this file,
 its companion `performance-implementation-prompts-2026-11-29.md`, and a source-map build into the scratchpad.
 
+**Progress (2026-11-29):** R-2, R-4 and R-3 are live (main 8e29559, Journal e54c639, Cosora-Admin eae7a82; changelog).
+R-1 step 1 waits for the Bunny pull zone Mitra is creating.
+
 Read with: `speed-build-plan-2026-11-27.md` (the plan and its §9 progress table), `speed-retest-2026-11-29.md` (the
 re-test after the plan), `region-move-runbook-2026-11-28.md` (D-2, dropped).
 

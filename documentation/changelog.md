@@ -1,5 +1,5 @@
-- 2026-11-29 (branch `perf/p0`; migration `20261129120000_web_vitals.sql`; cosora-blogs `perf/journal-region`; Cosora-Admin
-  `perf/web-vitals`) **Performance audit P0 items** (Mitra, "start with the big gain, low risk list items";
+- 2026-11-29 (main 8e29559; migration `20261129120000_web_vitals.sql` applied with the CLI, md5 equal to the tested local
+  copy, job 61; cosora-blogs main e54c639; Cosora-Admin main eae7a82; **LIVE 2026-11-29**) **Performance audit P0 items** (Mitra, "start with the big gain, low risk list items";
   `documentation/performance-audit-2026-11-29.md`, prompts in `performance-implementation-prompts-2026-11-29.md`).
   - **R-2, the Journal runs in Mumbai.** `cosora-blogs/vercel.json` `"regions": ["bom1"]`. It ran in Vercel's default
     `iad1`, so Journal pages took 0.48–1.17 s to first byte from India even when cached. Preview checked: every function
@@ -30,7 +30,13 @@
         summary and the `admin` schema; the summary as a super admin gave the right p75; another admin role refused.
       - In Chromium against the production build, with every Supabase request blocked: one row per page load,
         `/product/<id>?x=1` recorded as `/product/:id`. That row is accepted by the local database.
-  - Left from P0: **R-1 step 1, the Bunny CDN pilot**, waits for a pull zone from Mitra (`todo.md`).
+  - Checked live:
+    - `categories` answers `s-maxage=600, stale-while-revalidate=86400`; `top_vendors` still has 60/120.
+    - `/api/web-vitals` answers 405 to a GET.
+    - The Journal is all `bom1`, 0.14–0.22 s after TLS (the app's HTML 0.12–0.14 s at the same moment).
+    - One real `/terms` visit, with the browser's Supabase requests blocked, sent its row (204), and the row is in
+      `admin.web_vitals`.
+  - Left from P0: **R-1 step 1, the Bunny CDN pilot**, waits for the pull zone Mitra will create (`todo.md`).
 - 2026-11-29 (main; migration `20261129100000_registration_uploads_sweep.sql`, applied with the CLI, not in the ledger;
   edge function `registration-uploads-sweep` v1 deployed with the CLI; **LIVE 2026-11-29**)
   **Registration uploads nothing uses are deleted after 30 days** (Mitra, "yes add a cleanup", after the speed re-test
