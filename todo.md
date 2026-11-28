@@ -58,6 +58,9 @@ short list of things someone has to *decide*.
 
 Every High, Medium and Low item of the audit is fixed and live (Low on 2026-11-18). Left: a 10,000-user load test
 (SH-112) needs Mitra's call on where to run it: production, or a paid staging copy (`documentation/leftovers-2026-11-18.md`).
+A read-only test ran on 2026-11-29 (`documentation/load-test-2026-11-29.md`): 131 req/s from one machine with the
+database almost idle. Still open: re-create the synthetic population for the signed-in test, and a load generator in a
+data centre to find the real ceiling.
 
 ## Medium priority
 

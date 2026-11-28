@@ -1,3 +1,18 @@
+- 2026-11-29 (branch `perf/r6-r12-r13`) **Read-only load test on production** (performance audit R-13;
+  `documentation/load-test-2026-11-29.md`).
+  - The synthetic population for the signed-in harness was deleted on 2026-09-23. New `scripts/load/public-read.k6.js`
+    sends signed-out visitors' reads only (feed, product, store, categories; no search, counters or events), to
+    Supabase or through `/api/public-data` (`TARGET=edge`).
+  - Results:
+    - Steps of 10–50 visitors: 0 failures, p95 0.5–0.7 s. One 10-second stall was this machine's network: Supabase's
+      edge logs show the requests didn't arrive.
+    - Flat out at 50 visitors: 131 req/s, p95 421 ms, the database almost idle (≤ 3 active queries, 23–24 of 60
+      connections, no `PGRST003`).
+    - 100 and 150 visitors: this machine, not the server, ran out of connections. The server answered everything in
+      ~245 ms.
+    - The edge cache: p50 150–180 ms.
+  - About 67 MB of egress used. Open for Mitra: a signed-in test (re-create the population), and a load generator in a
+    data centre.
 - 2026-11-29 (branch `perf/r6-r12-r13`) **The speed script measures first bytes, taps and in-app navigation, and guards
   against writes** (performance audit R-12). `scripts/perf/page-speed.mjs`:
   - New fields: `ttfb` (document) and `lcpImageTtfb` (the largest image, from Chrome's network events, since Supabase
