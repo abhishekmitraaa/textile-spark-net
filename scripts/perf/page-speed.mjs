@@ -52,16 +52,37 @@ const OBSERVERS = `(() => {
 const ANALYTICS_RPC = /\/rest\/v1\/rpc\/(log_[a-z_]*|increment_[a-z_]*|ad_impressions?|ad_click|record_[a-z_]*|track_[a-z_]*)/;
 const SUPABASE = /supabase\.co|127\.0\.0\.1:54321|localhost:54321/;
 
-async function stub(page) {
-  await page.route(/clarity\.ms|googletagmanager|google-analytics/, (r) => r.abort());
-  await page.route(/\/rest\/v1\//, (route) => {
-    const req = route.request();
-    const u = req.url();
-    if (!SUPABASE.test(u)) return route.continue();
-    if (ANALYTICS_RPC.test(u)) return route.fulfill({ status: 200, contentType: "application/json", body: "null" });
-    if (req.method() !== "GET" && req.method() !== "HEAD" && !u.includes("/rpc/"))
-      return route.fulfill({ status: 201, contentType: "application/json", body: "[]" });
-    return route.continue();
+/**
+ * Writes are answered here through CDP, not Playwright's `page.route()`: a route switches the browser's HTTP cache off
+ * for the whole page (found 2026-11-28), so every "warm" visit re-downloaded everything and hid what caching saves.
+ * CDP's Fetch interception pauses only the Supabase REST requests and leaves the cache alone.
+ */
+async function stub(cdp) {
+  await cdp.send("Network.setBlockedURLs", { urls: ["*clarity.ms*", "*googletagmanager*", "*google-analytics*"] });
+  await cdp.send("Fetch.enable", { patterns: [{ urlPattern: "*/rest/v1/*", requestStage: "Request" }] });
+  cdp.on("Fetch.requestPaused", async (e) => {
+    const u = e.request.url;
+    if (ANALYTICS_RPC.test(u) && process.env.PERF_DEBUG) console.error("stubbed", u.split("/rpc/")[1]);
+    const m = e.request.method;
+    const answer = (status, body) => {
+      const origin = e.request.headers.Origin || e.request.headers.origin || "*";
+      return cdp.send("Fetch.fulfillRequest", {
+        requestId: e.requestId, responseCode: status, body: Buffer.from(body).toString("base64"),
+        responseHeaders: [
+          { name: "Content-Type", value: "application/json" },
+          { name: "Access-Control-Allow-Origin", value: origin },
+          { name: "Access-Control-Allow-Credentials", value: "true" },
+          { name: "Access-Control-Allow-Headers", value: "*" },
+          { name: "Access-Control-Allow-Methods", value: "GET,POST,PATCH,DELETE,OPTIONS" },
+        ],
+      });
+    };
+    try {
+      if (!SUPABASE.test(u) || m === "OPTIONS") return await cdp.send("Fetch.continueRequest", { requestId: e.requestId });
+      if (ANALYTICS_RPC.test(u)) return await answer(200, "null");
+      if (m !== "GET" && m !== "HEAD" && !u.includes("/rpc/")) return await answer(201, "[]");
+      await cdp.send("Fetch.continueRequest", { requestId: e.requestId });
+    } catch { /* the page or context closed */ }
   });
 }
 
@@ -74,9 +95,9 @@ async function openContext(browser, prof) {
   await ctx.addInitScript(() => { try { localStorage.setItem("cosora_analytics_consent", "denied"); } catch {} });
   await ctx.addInitScript(OBSERVERS);
   const page = await ctx.newPage();
-  await stub(page);
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Network.enable");
+  await stub(cdp);
   if (p.net) await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: p.net.latency, downloadThroughput: p.net.down, uploadThroughput: p.net.up });
   if (p.cpu > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: p.cpu });
   const state = { reqs: new Map(), last: Date.now(), t0: null };
@@ -114,7 +135,8 @@ async function load({ page, state }, url) {
   }));
   const list = [...state.reqs.values()];
   const rel = (t) => (t === null || state.t0 === null ? 0 : Math.round((t - state.t0) * 1000));
-  const sb = list.filter((r) => SUPABASE.test(r.url) && !/\/storage\/v1\//.test(r.url) && r.method !== "OPTIONS");
+  // Signed-out reads go through the site's edge cache since speed plan 4.1: they are data calls too.
+  const sb = list.filter((r) => (SUPABASE.test(r.url) || r.url.includes("/api/public-data")) && !/\/storage\/v1\//.test(r.url) && r.method !== "OPTIONS");
   const fcp = m.perf.fcp || 0;
   return {
     navErr, finalPath: m.finalPath,
