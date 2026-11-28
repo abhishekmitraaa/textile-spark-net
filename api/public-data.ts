@@ -12,7 +12,9 @@
  * accepted or forwarded, so nothing signed-in or private can be cached here. Writes and analytics never come here.
  * Search is not listed: its calls feed the trending terms. A change in the database (a moderator's takedown too) shows
  * to signed-out visitors within ~60 s (s-maxage), at most ~3 minutes for an answer nobody asked for in between
- * (stale-while-revalidate=120). Signed-in visitors always read the database directly.
+ * (stale-while-revalidate=120). The four reference tables in REFERENCE_TABLES keep 10 minutes (an admin's edit to a
+ * category or plan may take that long, and once up to a day for the first visitor after a quiet spell): see
+ * cdnCacheControl(). Signed-in visitors always read the database directly.
  */
 
 type Req = { method?: string; url?: string };
@@ -47,6 +49,21 @@ const TABLES = new Set([
   "reviews",
   "catalogues",
 ]);
+
+// How long the edge keeps a good answer (performance audit 2026-11-29, R-4). Listings, feeds, ads, reviews and stores
+// keep a minute (stale for two more), so a moderator's takedown leaves signed-out pages within ~3 minutes. The
+// reference tables below change only when an admin edits them, so they keep 10 minutes and may be served stale for up
+// to a day while the edge refreshes them in the background. At today's traffic a one-minute life meant most first
+// reads missed, and a miss (0.7–2.3 s) is slower than asking Sydney directly. Plan prices shown from here are display
+// only: the payment functions read subscription_plans themselves.
+const LIVE_CACHE = "public, s-maxage=60, stale-while-revalidate=120";
+const REFERENCE_CACHE = "public, s-maxage=600, stale-while-revalidate=86400";
+const REFERENCE_TABLES = new Set(["categories", "attribute_definitions", "pref_category_map", "subscription_plans"]);
+
+/** The edge-cache life for a listed read. */
+export function cdnCacheControl(target: { kind: "rpc" | "table"; name: string }): string {
+  return target.kind === "table" && REFERENCE_TABLES.has(target.name) ? REFERENCE_CACHE : LIVE_CACHE;
+}
 
 const MAX_PATH = 6000;
 const MAX_BODY = 4000;
@@ -124,9 +141,9 @@ export default async function handler(req: Req, res: Res) {
     if (range) res.setHeader("Content-Range", range);
     const type = upstream.headers.get("content-type");
     if (type) res.setHeader("Content-Type", type);
-    // The browser always asks again (the edge answers fast); the edge keeps a good answer for a minute.
+    // The browser always asks again (the edge answers fast); the edge keeps a good answer per cdnCacheControl().
     res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
-    if (upstream.ok) res.setHeader("CDN-Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
+    if (upstream.ok) res.setHeader("CDN-Cache-Control", cdnCacheControl(target));
     else res.setHeader("CDN-Cache-Control", "no-store");
     res.status(upstream.status).send(text);
   } catch {

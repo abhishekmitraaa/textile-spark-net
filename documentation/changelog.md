@@ -1,3 +1,35 @@
+- 2026-11-29 (branch `perf/p0`; migration `20261129120000_web_vitals.sql`; cosora-blogs `perf/journal-region`; Cosora-Admin
+  `perf/web-vitals`) **Performance audit P0 items** (Mitra, "start with the big gain, low risk list items";
+  `documentation/performance-audit-2026-11-29.md`, prompts in `performance-implementation-prompts-2026-11-29.md`).
+  - **R-2, the Journal runs in Mumbai.** `cosora-blogs/vercel.json` `"regions": ["bom1"]`. It ran in Vercel's default
+    `iad1`, so Journal pages took 0.48–1.17 s to first byte from India even when cached. Preview checked: every function
+    is listed `[bom1]`.
+  - **R-4, reference tables stay longer in the edge cache.** `api/public-data.ts` `cdnCacheControl()`: `categories`,
+    `attribute_definitions`, `pref_category_map` and `subscription_plans` get `s-maxage=600, stale-while-revalidate=86400`.
+    Listings, feeds, ads, reviews and stores keep 60 s / 120 s, so a takedown still leaves within ~3 minutes. At today's
+    traffic a miss (0.73–2.3 s) was slower than going direct; a hit is 0.13 s. The payment functions read plan prices
+    themselves. `scripts/public-data-check.mjs` 35/35, with 15 new cache checks.
+  - **R-3, real visitors' page speed.**
+    - `src/lib/analytics/webVitals.ts` loads `webVitalsReport.ts` and `web-vitals` 6.2.3 (5.4 KB gzip, its own file)
+      after the load event, in production builds only.
+    - One row per page load goes to `/api/web-vitals` with `sendBeacon` when the tab is hidden, then to
+      `web_vitals_ingest()` with the anon key.
+    - The row holds: the route pattern (`routePattern()`, from the SPA rewrites; an id, a query or an unknown path never
+      leaves the browser), language, signed in or not, form factor, device tier, connection, navigation type, build,
+      and LCP/INP/CLS/FCP/TTFB. Nothing identifies a person.
+    - The database re-checks every field: no digits in a route, ranges, at most 20 rows a call, 2,000 a minute
+      site-wide.
+    - `admin_web_vitals_summary(days)` gives p75 per page and screen size, for super_admin and vendor_ops. It is shown
+      in Cosora-Admin › System Health, which also gains the descriptions of `registration-uploads-sweep` and the new
+      job `web-vitals-prune` (daily 03:27 UTC, 90 days).
+    - First load unchanged (278.1 KB gzip).
+    - Checked:
+      - `scripts/web-vitals-check.mjs` 20/20.
+      - On the local stack: migration self-check; PostgREST ingest 1 of 2 (the id route refused); anon refused the
+        summary and the `admin` schema; the summary as a super admin gave the right p75; another admin role refused.
+      - In Chromium against the production build, with every Supabase request blocked: one row per page load,
+        `/product/<id>?x=1` recorded as `/product/:id`. That row is accepted by the local database.
+  - Left from P0: **R-1 step 1, the Bunny CDN pilot**, waits for a pull zone from Mitra (`todo.md`).
 - 2026-11-29 (main; migration `20261129100000_registration_uploads_sweep.sql`, applied with the CLI, not in the ledger;
   edge function `registration-uploads-sweep` v1 deployed with the CLI; **LIVE 2026-11-29**)
   **Registration uploads nothing uses are deleted after 30 days** (Mitra, "yes add a cleanup", after the speed re-test

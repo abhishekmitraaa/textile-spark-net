@@ -1458,7 +1458,7 @@ undocumented. Deep technical rationale for each lives in
   client's fetch (`src/lib/publicData.ts`) sends an anon-key read of a listed function or table to
   `/api/public-data` (Vercel, `bom1`, `CDN-Cache-Control: s-maxage=60, stale-while-revalidate=120`); anything signed in,
   any write, count, search or analytics call goes to Supabase as before, and a refusal or edge error falls back to it.
-  A signed-out visitor may see a change up to ~3 minutes late (a takedown included). Add a read to the lists in BOTH
+  A signed-out visitor may see a change up to ~3 minutes late (a takedown included). The reference tables (`categories`, `attribute_definitions`, `pref_category_map`, `subscription_plans`) keep 10 minutes and may be served stale for up to a day while refreshing (performance audit 2026-11-29, R-4; `cdnCacheControl()`): an admin's edit to them reaches signed-out visitors within ~10 minutes. Never give a table that holds listings, ads or anything a takedown removes the longer life, and never price a payment from this cache (the payment functions read `subscription_plans` themselves). Add a read to the lists in BOTH
   files only if it is the same for every signed-out visitor and feeds nothing (no logging, no session argument); never
   a table with private rows. `node scripts/public-data-check.mjs` holds the rules.
 - **Public page data is kept in the browser between visits** (speed plan 4.5, 2026-11-28; `src/lib/queryPersist.ts`):
@@ -1471,6 +1471,7 @@ undocumented. Deep technical rationale for each lives in
   from "framer-motion"`. `<LazyMotion>` in `App.tsx` loads the engine (`lib/motionFeatures.ts`, `domMax`) after the first
   script; a plain `motion` import there puts all of framer-motion back into it. Pages that load on their own may use
   `motion`. `npm run perf:bundle` shows framer-motion's share of the first load (≈ 8 KB gzip now).
+- **Real visitors' page speed is measured, and nobody is identified by it** (performance audit 2026-11-29, R-3; migration `20261129120000`). `src/lib/analytics/webVitals.ts` loads the measurement after the load event (never in the first script) and sends one row per page load to `/api/web-vitals` → `web_vitals_ingest()`. A row holds the route PATTERN from `routePattern()` (never an id, query or unknown path), language, signed in or not, form factor, device tier, connection, navigation type, build and the five numbers: never an account or session id, IP, user agent or full URL. Adding a field means the client, the endpoint's `FIELDS`, the function's checks and `scripts/web-vitals-check.mjs` together. A new route needs no change: `routePattern()` reads the SPA rewrites. Read the numbers in Cosora-Admin › System Health (p75 per page; super_admin, vendor_ops).
 - **A third-party player loads on tap** (speed plan §9.1, 2026-11-28): `<YouTubeFacade>` shows the video's picture
   (shipped in `src/assets`, never hotlinked) and puts the player in its place on the first tap. The embedded YouTube
   player cost `/seller` ~2 s of main-thread work on a phone whether or not anyone pressed play (TBT 1316 → 539 ms).

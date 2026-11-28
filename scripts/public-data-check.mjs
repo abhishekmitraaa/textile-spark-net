@@ -23,7 +23,7 @@ const eq = (name, got, want) => {
 };
 try {
   const { proxiedUrl } = await load("src/lib/publicData.ts", "client.mjs");
-  const { argsOk, classify } = await load("api/public-data.ts", "server.mjs");
+  const { argsOk, classify, cdnCacheControl } = await load("api/public-data.ts", "server.mjs");
   const U = "https://x.supabase.co", K = "anonkey";
   const anon = { authorization: "Bearer anonkey", accept: "application/json" };
   const p = (url, method, headers, body) => proxiedUrl(url, method, new Headers(headers), body, U, K);
@@ -47,6 +47,15 @@ try {
   eq("server: nested args", argsOk({ p: { x: 1 } }), false);
   eq("server: huge number", argsOk({ p_limit: 1e9 }), false);
   eq("server: array body", argsOk([1]), false);
+  const life = (path) => cdnCacheControl(classify(path));
+  const LIVE = "public, s-maxage=60, stale-while-revalidate=120";
+  eq("cache: categories 10 min", life("categories?select=id"), "public, s-maxage=600, stale-while-revalidate=86400");
+  eq("cache: attribute_definitions 10 min", life("attribute_definitions?select=*"), "public, s-maxage=600, stale-while-revalidate=86400");
+  eq("cache: pref_category_map 10 min", life("pref_category_map?select=*"), "public, s-maxage=600, stale-while-revalidate=86400");
+  eq("cache: subscription_plans 10 min", life("subscription_plans?select=*"), "public, s-maxage=600, stale-while-revalidate=86400");
+  for (const path of ["products?select=id", "vendor_profiles?select=id", "reviews?select=id", "product_reviews?select=id",
+    "product_videos?select=id", "product_documents?select=id", "catalogues?select=id", "rpc/feed_products", "rpc/active_ads",
+    "rpc/related_products", "rpc/top_vendors"]) eq(`cache: ${path.split("?")[0]} stays 60 s`, life(path), LIVE);
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

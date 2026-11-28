@@ -3,6 +3,7 @@ import App from "./App.tsx";
 import "./index.css";
 import { getLang, loadCatalog } from "./lib/i18n";
 import { startClarity } from "./lib/analytics/clarity";
+import { startWebVitals } from "./lib/analytics/webVitals";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { reloadOnceForNewDeploy } from "./lib/newDeploy";
 
@@ -24,3 +25,6 @@ catalogReady.finally(() => {
 
 // Microsoft Clarity: production builds with VITE_CLARITY_PROJECT_ID only, after the load event.
 startClarity();
+
+// Real visitors' page speed (performance audit 2026-11-29, R-3): production builds only, loaded after the load event.
+startWebVitals();

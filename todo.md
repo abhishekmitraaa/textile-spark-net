@@ -61,6 +61,22 @@ Every High, Medium and Low item of the audit is fixed and live (Low on 2026-11-1
 
 ## Medium priority
 
+- **Bunny CDN for listing photos (added 2026-11-29, Mitra; speed plan D-3).** Listing thumbnails take 0.55–2.2 s
+  to first byte from Supabase Storage in Sydney, even when its CDN reports a cache HIT. They are the largest element
+  on buyer home (6.7 s phone LCP) and search results (7.6 s). Supabase's own image resizing is off on the Free plan
+  (403). Details: `documentation/performance-audit-2026-11-29.md` §1.3 item 1 and R-1.
+  - **Step 1, pilot (prompt 4 in `documentation/performance-implementation-prompts-2026-11-29.md`):** a Bunny pull
+    zone in front of public Storage. Measure 20 thumbnails and 5 photos direct vs through Bunny, cold and warm, with
+    and without Bunny Optimizer (WebP, sizes). No app change. Needs Mitra to create or authorise the pull zone.
+  - **Step 2, rollout (prompt 5), only if the pilot shows a clear gain:**
+    - Turned on and off with one env var, `VITE_IMAGE_CDN`.
+    - Rewrites URLs at render time, for an allow-list of public buckets only. Private buckets (KYC, business-docs,
+      invoices) never go through it, and stored URLs don't change.
+    - Falls back to Supabase if the CDN fails.
+    - Adds the CDN host to CSP `img-src`.
+    - Purges a photo from the CDN on every delete or takedown path.
+  - **Target:** home and search phone LCP down by at least 0.5 s.
+
 - **Retire the old buyer interest ids, on or after 2026-11-12** (Interest Preference v2). `pref_category_map` still
   holds rows for `tshirts, shirts, coords, dresses, bottomwear, activewear`, for a browser tab still running the
   pre-2026-10-11 app (it filters its own feed with them). Saved rows can't tell you when that's over: since
