@@ -165,9 +165,10 @@ function buyer(b) {
     think();
   }
 
-  if (Math.random() < 0.03) {
+  // Addressed to the buyer's test seller (b.vendor): an open request would alert real sellers (lead_alert_fanout).
+  if (b.vendor && Math.random() < 0.03) {
     post("rfq_create", "rfqs", {
-      buyer_id: b.id, title: "[LOADTEST] k6 load run", product_name: "Cotton shirts", quantity: 100,
+      buyer_id: b.id, vendor_id: b.vendor, title: "[LOADTEST] k6 load run", product_name: "Cotton shirts", quantity: 100,
       description: "[LOADTEST] k6 load run (Master Prompt 12 Part F)", status: "active",
     }, b.token);
   }
@@ -189,12 +190,13 @@ function vendor(v) {
   const mine = body(get("my_quote_ids", `quotes?select=rfq_id&vendor_id=eq.${v.id}`, v.token)) || [];
   get("vendor_plan_expiry", `vendor_profiles?select=plan_expires_at&id=eq.${v.id}`, v.token);
   if (v.paid) post("match_vendor_rfqs", "rpc/match_vendor_rfqs", { p_vendor_id: v.id, match_count: 200 }, v.token);
-  get("direct_requests", `rfqs?select=${RFQ_COLUMNS}&vendor_id=eq.${v.id}&status=eq.active&order=created_at.desc`, v.token);
+  const direct = body(get("direct_requests", `rfqs?select=${RFQ_COLUMNS}&vendor_id=eq.${v.id}&status=eq.active&order=created_at.desc`, v.token)) || [];
   think();
 
   if (Math.random() < 0.25) {
     const done = new Set(mine.map((q) => q.rfq_id));
-    const open = pool.filter((r) => typeof r.title === "string" && r.title.startsWith("[LOADTEST]") && !done.has(r.id));
+    // Since 2026-11-29 every [LOADTEST] request is addressed to a test seller, so they come from the direct inbox.
+    const open = pool.concat(direct).filter((r) => typeof r.title === "string" && r.title.startsWith("[LOADTEST]") && !done.has(r.id));
     if (open.length) {
       const res = post("quote_submit", "quotes", {
         rfq_id: pick(open).id, vendor_id: v.id, price_per_unit: 199, price_inr: 199, moq: 100,

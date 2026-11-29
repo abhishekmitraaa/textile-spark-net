@@ -1,3 +1,16 @@
+- 2026-11-29 (branch `perf/signed-in-load`) **Signed-in load test on production, with a population made and deleted the same night**
+  (Mitra: "Do all 3": release, delete the 9 lab rows, signed-in test).
+  - Released buyer `main` 375460f and Cosora-Admin `main` d613870. Checked live: no Google Fonts, the Hindi core file,
+    the country list out of the first script; admin deployment Ready.
+  - The 9 lab rows in `admin.web_vitals` were deleted (CLI; the MCP refuses deletes).
+  - New `scripts/load/loadtest-seed.sql`: 40 buyers and 20 sellers, Terms accepted, sellers through
+    `admin.registration_exempt` (never a contract), listings, and requests addressed to test sellers so
+    `lead_alert_fanout` never reaches a real seller. The password comes from a setting.
+  - `mint-tokens.mjs` records each buyer's test seller. `marketplace.k6.js` posts its requests to that seller and
+    quotes from the seller's direct requests.
+  - Results (`documentation/load-test-2026-11-29.md`): 10→50 visitors with real writes, 0 failures, p95 0.5–0.9 s;
+    0 lead alerts, notifications or outbox messages for real people.
+  - The cleanup's commit run left 0 test rows.
 - 2026-11-29 (branch `perf/batch2`; Cosora-Admin branch `perf/admin-lazy-pages`) **Admin pages load on demand; unused-index review;
   R-8 skipped; the speed script no longer reports lab loads as visitors.**
   - **Cosora-Admin** (d613870):

@@ -62,13 +62,17 @@ for (let n = 1; n <= 250 && buyers.length < nBuyers; n++) {
   if (!s) continue;
   const convs = await rest(`conversations?select=id,user_a,user_b,status&status=eq.active&or=(user_a.eq.${s.id},user_b.eq.${s.id})&limit=1`, s.token);
   if (!Array.isArray(convs) || !convs.length) continue;           // no synthetic thread: skip this buyer
-  buyers.push({ email, id: s.id, token: s.token, exp: s.exp, conv: convs[0].id });
+  // The test seller on the other end: requests the run posts are addressed to it, so they never reach the open
+  // marketplace and no real seller is alerted (lead_alert_fanout skips a request with a vendor_id; 2026-11-29).
+  const c = convs[0];
+  buyers.push({ email, id: s.id, token: s.token, exp: s.exp, conv: c.id, vendor: c.user_a === s.id ? c.user_b : c.user_a });
 }
 
 // Vendors: half on a paid plan (their lead pool also runs the vector ranking
 // RPC), half free (their quotes meet the 10-lead cap, which is a correct
 // refusal and is counted as such, not as an error).
-const vendorNums = [10, 100, 105, 110, 115, 120, 15, 20, 25, 30, 56, 57, 63, 7, 8, 9, 11, 12, 13, 14, 16, 17, 18, 19];
+// The 2026-11-29 population has sellers 1-20 (scripts/load/loadtest-seed.sql); the September one went to 120.
+const vendorNums = Array.from({ length: 120 }, (_, i) => i + 1);
 const vendors = [];
 for (const n of vendorNums) {
   if (vendors.length >= nVendors) break;

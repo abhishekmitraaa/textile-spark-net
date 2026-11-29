@@ -3173,6 +3173,9 @@ deterministic ids `cf00000*`, `chatfx-*@cosora.test`. Torn down by
 content tagged `[LOADTEST]`. Created 2026-09-16 outside both repos, and live in the
 production catalogue until **2026-09-23, when `scripts/loadtest-cleanup.sql` deleted it.** None
 of these accounts exists now. The notes below stay as the rules for any future population.
+A smaller one (40 buyers, 20 sellers) was made by `scripts/load/loadtest-seed.sql` on 2026-11-29, used for one
+signed-in run and deleted the same night with the cleanup script (`cosora.loadtest_expected_users` 60). Its requests
+are addressed to test sellers, so no lead alert reaches a real seller (all switches are on since 2026-11-17).
 
 - **A user row inserted straight into `auth.users` must carry `''`, not NULL, in
   `confirmation_token`, `recovery_token`, `email_change_token_new` and `email_change`.**
