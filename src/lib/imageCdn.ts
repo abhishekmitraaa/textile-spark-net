@@ -9,7 +9,8 @@
  * takes it (Bunny Optimizer). URLs are rewritten when a picture is SHOWN, never stored: the database keeps Supabase
  * URLs, and code that reads a Storage path back out of a URL (deleting an old photo) keeps working.
  *
- * Only an allow-list is rewritten: listing photos and thumbnails and Cosora's site pictures. Never the premises photos,
+ * Only an allow-list is rewritten: listing photos and thumbnails, Video Closeups stored in Supabase (the clip and its
+ * poster; Bunny serves byte ranges, so seeking works) and Cosora's site pictures. Never the premises photos,
  * KYC or contract folders (they don't live in these buckets' public paths the CDN may cache), never a private bucket
  * (the origin is the public path, so Bunny can't fetch one anyway), and never a URL of another project, such as the
  * local stack's. A file deleted or replaced in Storage is purged from Bunny by the trigger in migration
@@ -19,7 +20,7 @@ const ENV = String(import.meta.env.VITE_IMAGE_CDN ?? "").trim();
 const CDN = ENV === "off" ? "" : (ENV || "https://cosora-img.b-cdn.net").replace(/\/+$/, "");
 /** The pull zone's origin. A URL of any other project (the local stack) is never rewritten. */
 const ORIGIN = "https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/";
-const ALLOWED = /^(product-thumbs|product-images|site-content)\//;
+const ALLOWED = /^(product-thumbs|product-images|product-videos|site-content)\//;
 const NEVER = /^product-images\/[^/]+\/(office|kyc|contract)\//;
 
 /** The CDN address of a public Storage picture on the allow-list; any other URL is returned unchanged. */

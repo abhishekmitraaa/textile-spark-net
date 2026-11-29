@@ -28,6 +28,7 @@ import VideoCloseUpsViewer from "@/components/buyer/VideoCloseUpsViewer";
 import { useAuth } from "@/contexts/AuthContext";
 import { onThumbError, useSavedVideoCloseUps } from "@/lib/queries/videos";
 import { cdnUrl } from "@/lib/imageCdn";
+import { CdnImg } from "@/components/CdnImg";
 
 
 /**
@@ -217,7 +218,7 @@ function SavedVideos() {
             data-testid="saved-video"
             className="relative shrink-0 w-28 aspect-[9/16] rounded-2xl overflow-hidden bg-gray-100 text-left"
           >
-            <img src={v.thumbnail} alt="" loading="lazy" onError={onThumbError} className="absolute inset-0 w-full h-full object-cover" />
+            <CdnImg src={v.thumbnail} alt="" loading="lazy" onError={onThumbError} className="absolute inset-0 w-full h-full object-cover" />
             <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
             <Play className="absolute top-2 right-2 w-4 h-4 text-white fill-white" />
             <span className="absolute bottom-2 left-2 right-2">

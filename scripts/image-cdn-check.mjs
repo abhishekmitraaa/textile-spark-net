@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node scripts/image-cdn-check.mjs — which picture URLs go through Bunny's CDN (src/lib/imageCdn.ts; performance audit
-// 2026-11-29, R-1). Only this project's public listing photos, thumbnails and site pictures; never premises, KYC or
+// 2026-11-29, R-1). Only this project's public listing photos, thumbnails, Video Closeups and site pictures; never premises, KYC or
 // contract folders, private buckets, other projects or other hosts. Local only: nothing is sent anywhere.
 import { build } from "esbuild";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -20,6 +20,10 @@ try {
   eq("listing photo", cdnUrl(O + "product-images/abc/1700-x.jpg"), C + "product-images/abc/1700-x.jpg");
   eq("thumbnail", cdnUrl(O + "product-thumbs/abc/1700-x.jpg.jpg"), C + "product-thumbs/abc/1700-x.jpg.jpg");
   eq("site picture", cdnUrl(O + "site-content/categories/x.jpg"), C + "site-content/categories/x.jpg");
+  eq("video closeup clip", cdnUrl(O + "product-videos/abc/1785-x.mp4"), C + "product-videos/abc/1785-x.mp4");
+  eq("video closeup poster", cdnUrl(O + "product-videos/abc/1785-x-thumb.jpg"), C + "product-videos/abc/1785-x-thumb.jpg");
+  eq("Bunny Stream URL stays", cdnUrl("https://vz-abc.b-cdn.net/guid/play_480p.mp4"), "https://vz-abc.b-cdn.net/guid/play_480p.mp4");
+  eq("blob preview stays", cdnUrl("blob:https://www.cosora.in/1234"), "blob:https://www.cosora.in/1234");
   eq("premises photo stays", cdnUrl(O + "product-images/abc/office/p.jpg"), O + "product-images/abc/office/p.jpg");
   eq("kyc folder stays", cdnUrl(O + "product-images/abc/kyc/p.jpg"), O + "product-images/abc/kyc/p.jpg");
   eq("other bucket stays", cdnUrl(O + "catalogues/abc/c.pdf"), O + "catalogues/abc/c.pdf");

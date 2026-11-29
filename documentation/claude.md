@@ -1497,7 +1497,8 @@ undocumented. Deep technical rationale for each lives in
   - **Rewrite when shown, never when stored:** `cdnUrl()` (`src/lib/imageCdn.ts`) at render time; the database keeps
     Supabase URLs, because code reads Storage paths back out of them to delete files. A new surface that shows a
     public listing or site picture uses `cdnUrl()`, `<CdnImg>` or CardPhotos' chain.
-  - Only `product-thumbs`, `product-images` and `site-content`, never `product-images/<id>/office|kyc|contract/`, never
+  - Only `product-thumbs`, `product-images`, `product-videos` (Video Closeups kept in Supabase: the clip and its poster;
+    the viewer's `<video>` tries Supabase once if Bunny fails) and `site-content`, never `product-images/<id>/office|kyc|contract/`, never
     a private bucket, never another project's URL (the local stack): `ALLOWED` / `NEVER` there.
     The zone itself serves ANY public file to whoever types its address, so the purge covers every public bucket.
   - **Bunny failing never breaks a picture:** CardPhotos and `<CdnImg>` step down to Supabase on error, and

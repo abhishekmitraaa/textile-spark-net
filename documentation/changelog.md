@@ -1,3 +1,27 @@
+- 2026-11-29 (branch `perf/video-cdn`; not live, waits for Mitra's release) **Video Closeups through Bunny's CDN**
+  (Mitra: "check the bunny for the content delivery of the video closeups and optimise it").
+  - Found:
+    - Production has one video (a Supabase draft), nothing live, and an empty Video Closeups feed.
+    - The Bunny account in the buyer `.env` has no Stream library, and `BUNNY_API_KEY` has been rejected since
+      2026-09-23. With all three secrets set, a seller's upload most likely fails (`bunny_create_failed`) instead of
+      falling back. Raised in `documentation/todo.md`; it is Mitra's call.
+  - Bunny zone `cosora-img`: cache slicing (video), request coalescing, stale-while-updating and stale-while-offline
+    turned on; zone purged.
+  - Buyer app:
+    - `product-videos` is on the CDN allow-list.
+    - The reel plays its clip through Bunny, and if Bunny fails it tries Supabase once before showing the poster.
+    - Posters go through `<CdnImg>`. The 48 px reel card asks Optimizer for a 96 px copy (`<CdnImg cdnWidth>`):
+      1.6 KB against 9.0 KB.
+    - The saved-videos and upload lists use `<CdnImg>`.
+    - The CSP's `img-src` and `media-src` allow `cosora-img` and `*.b-cdn.net` (Bunny Stream's host).
+  - Measured on production's clip (4.3 MB):
+    - Through Bunny it answers byte ranges (`206`).
+    - A seek takes 0.24–0.30 s through Bunny against 0.54–0.78 s direct.
+    - A first viewer's whole clip arrived in 0.85 s against 2.6 s.
+  - Checks:
+    - `image-cdn-check` 16/16; tsc; build within budget.
+    - A real browser on the local stack, playing production's clip: through Bunny, and from Supabase with Bunny
+      blocked.
 - 2026-11-29 (branch `perf/image-cdn`; migration `20261129150000_image_cdn_purge.sql`; report
   `documentation/image-cdn-pilot-2026-11-29.md`; **LIVE 2026-11-29**: main 806cf86 and 447189e, migration applied with
   the CLI; the Vault secret `bunny_account_api_key` waits for Mitra, so purging doesn't run yet)

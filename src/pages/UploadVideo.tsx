@@ -22,6 +22,8 @@ import {
   Volume2, ShoppingBag,
 } from "lucide-react";
 import videoThumbPlaceholder from "@/assets/placeholders/video-thumb-placeholder.svg";
+import { CdnImg } from "@/components/CdnImg";
+import { cdnUrl } from "@/lib/imageCdn";
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const TAP = { scale: 0.97 };
@@ -105,7 +107,7 @@ function VideoCloseupPhoneMockup({
 
         {/* Video / thumbnail background */}
         <div className="absolute inset-0">
-          <img src={bgImage} alt="" className="w-full h-full object-cover" />
+          <img src={cdnUrl(bgImage)} alt="" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/10" />
         </div>
 
@@ -199,7 +201,7 @@ function VideoCloseupCard({
       <div className="flex gap-3 p-4">
         {/* Thumbnail */}
         <div className="relative w-16 h-24 rounded-xl overflow-hidden shrink-0 bg-gray-100">
-          <img src={closeup.thumbnail} alt="" onError={onThumbError} className="w-full h-full object-cover" />
+          <CdnImg src={closeup.thumbnail} alt="" onError={onThumbError} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
             <Play className="w-4 h-4 text-white fill-white" />
           </div>

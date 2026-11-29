@@ -17,6 +17,8 @@ import {
   fetchSavedVideoIds, dbSaveVideo, dbUnsaveVideo,
   isPersistableVideoId,
 } from "@/lib/queries/videoEngagement";
+import { cdnUrl } from "@/lib/imageCdn";
+import { CdnImg } from "@/components/CdnImg";
 
 // Compact engagement-count formatting, reel-style: 1600 -> "1.6K",
 // 1_250_000 -> "1.2M". Whole thousands/millions drop the ".0".
@@ -516,6 +518,11 @@ function VideoSlide({ video, distance, isActive, muted, saved, liked, likeDelta,
   const [paused, setPaused] = useState(false);
   const [videoErrored, setVideoErrored] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
+  // Through Bunny's CDN first (src/lib/imageCdn.ts); if Bunny can't play it, once more from Supabase before the
+  // slide gives up and shows its poster.
+  const cdnVideo = cdnUrl(video.videoUrl);
+  const [videoFromOrigin, setVideoFromOrigin] = useState(false);
+  const videoSrc = videoFromOrigin ? video.videoUrl : cdnVideo;
 
   // Play the active slide's video, pause every other slide's. This is the
   // actual "reels" behavior — only one video plays at a time, and it's
@@ -546,7 +553,7 @@ function VideoSlide({ video, distance, isActive, muted, saved, liked, likeDelta,
     } else {
       el.pause();
     }
-  }, [isActive, video.videoUrl, videoErrored]);
+  }, [isActive, video.videoUrl, videoErrored, videoFromOrigin]);
 
   // Count a real view. The ACTIVE slide is the only one that counts — a slide
   // at distance 1 has a <video> mounted and metadata preloading, but nobody is
@@ -628,7 +635,7 @@ function VideoSlide({ video, distance, isActive, muted, saved, liked, likeDelta,
           rectangle. The poster sits underneath and the video fades in over it
           once it has a frame. `poster` is also set on the element itself,
           which costs nothing extra since it is the same cached URL. */}
-      <img
+      <CdnImg
         src={video.thumbnail}
         alt={video.brandLine}
         decoding="async"
@@ -643,8 +650,8 @@ function VideoSlide({ video, distance, isActive, muted, saved, liked, likeDelta,
       {mountVideo && (
         <video
           ref={videoRef}
-          src={video.videoUrl}
-          poster={video.thumbnail}
+          src={videoSrc}
+          poster={cdnUrl(video.thumbnail)}
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-200 ${videoReady ? "opacity-100" : "opacity-0"}`}
           loop
           muted={muted}
@@ -671,7 +678,7 @@ function VideoSlide({ video, distance, isActive, muted, saved, liked, likeDelta,
           // without pulling a whole second video.
           preload={distance === 0 ? "auto" : "metadata"}
           onLoadedData={() => setVideoReady(true)}
-          onError={() => setVideoErrored(true)}
+          onError={() => (cdnVideo !== video.videoUrl && !videoFromOrigin ? setVideoFromOrigin(true) : setVideoErrored(true))}
           // Source of truth for `paused`: anything that stops the video — a
           // tap, the browser refusing autoplay, the OS taking focus — is
           // reflected here rather than guessed at from whichever code path
@@ -767,7 +774,7 @@ function VideoSlide({ video, distance, isActive, muted, saved, liked, likeDelta,
             className="flex flex-1 min-w-0 items-center gap-3 text-left"
           >
             {/* Same URL as the poster, so a cache hit; the size hints stop a full-size decode for 48px. */}
-            <img src={video.thumbnail} alt="" loading="lazy" decoding="async" onError={onThumbError} draggable={false} width={48} height={48} className="w-12 h-12 rounded-xl object-cover shrink-0" />
+            <CdnImg src={video.thumbnail} cdnWidth={96} alt="" loading="lazy" decoding="async" onError={onThumbError} draggable={false} width={48} height={48} className="w-12 h-12 rounded-xl object-cover shrink-0" />
             <span className="flex-1 min-w-0">
               <span className="block text-[11px] text-gray-900 font-semibold truncate">{video.brandLine}</span>
               <span className="flex items-center gap-2 mt-0.5">
