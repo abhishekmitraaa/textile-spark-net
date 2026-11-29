@@ -1,5 +1,6 @@
 -- Region move: point stored addresses and function bodies at the new project (host part only).
--- Run with psql -v old=<old ref> -v new=<new ref>. Triggers are off for the row updates, so a changed photo address
+-- Run with psql -v old=<old ref> -v new=<new ref>. Columns re-scanned on 2026-11-29 (rfqs.image/images added). The Admin
+-- Log (admin.audit_log.changes, append-only) keeps the old address in one entry: it is history and is left as written. Triggers are off for the row updates, so a changed photo address
 -- doesn't send a live listing back to review or touch any timestamp.
 begin;
 set local session_replication_role = replica;
@@ -9,6 +10,8 @@ update public.vendor_premises_photos set url = replace(url, :'old', :'new') wher
 update public.blog_posts            set body = replace(body, :'old', :'new') where body like '%' || :'old' || '%';
 update public.rfq_submissions       set image = replace(image, :'old', :'new') where image like '%' || :'old' || '%';
 update public.rfq_submissions       set images = replace(images::text, :'old', :'new')::text[] where images::text like '%' || :'old' || '%';
+update public.rfqs                  set image = replace(image, :'old', :'new') where image like '%' || :'old' || '%';
+update public.rfqs                  set images = replace(images::text, :'old', :'new')::text[] where images::text like '%' || :'old' || '%';
 update public.product_videos        set video_url = replace(video_url, :'old', :'new') where video_url like '%' || :'old' || '%';
 update public.product_videos        set thumbnail_url = replace(thumbnail_url, :'old', :'new') where thumbnail_url like '%' || :'old' || '%';
 update admin.storage_origin         set origin = replace(origin, :'old', :'new') where origin like '%' || :'old' || '%';

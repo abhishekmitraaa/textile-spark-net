@@ -154,6 +154,62 @@ is paused; delete the dumps in `.claude/tmp/region-move/`.
 Rolling back inside the window: switch the Vercel variables back and give production its writes back; nothing on
 production was changed except the revoked writes and the switched-off jobs.
 
+## 4b. Second rehearsal (2026-11-29/30, Mitra: "shift the region"; "Prepare now, freeze later")
+
+Production read only, the copy written: project `cosora-mumbai-rehearsal`, ref `gumtsgzeexlhtakeokaz`, `ap-south-1`
+(Postgres 17.12), pooler `aws-1-ap-south-1.pooler.supabase.com:5432`, user `postgres.<ref>`. The password and both
+service keys are in `.claude/tmp/region-move/` (`mumbai.env`, `keys.env`, git-ignored); the dumps in
+`.claude/tmp/region-move/dump/`.
+
+| Step | Result |
+|---|---|
+| Dumps (`supabase db dump --linked`: roles, schema, data `--use-copy`, migrations, storage/auth/realtime schemas) | 16 min. The CLI's temporary login failed once between two dumps: a 20 s pause and a retry each |
+| Filter | `roles.sql` minus the `supabase_admin` line; `data.sql` minus 7 platform storage tables (lifecycle, analytics, vectors, multipart) |
+| Restore (`restore.sql`: roles, schema, `pgmq.create('embedding_jobs')`, replica mode, data, one transaction) | 5 min, no error |
+| `post-restore.sql` (2,319 grant lines, 45 storage policies, the sign-up trigger, 1 realtime policy) and history (267) | no error |
+| `copy-storage.mjs` | 537 / 537 files, 77.4 MB, 0 failures, 1.5 min |
+| `post-storage.sql` (new): Cosora's own storage trigger `trg_image_cdn_purge`, created **after** the copy | ok |
+| `rewrite-ref.sql` (now also `rfqs.image` / `images`) | 293 + 10 + 2 + 3 + 3 + 1 + 1 + 1 + 1 + 1 rows, functions rewritten, self-check passed |
+| `cron-apply.sql` (29 jobs, `active=false`; Vault `service_role_key`, a throwaway `blog_revalidate_secret`, **no** Bunny key) | 29 jobs, 0 active |
+| `fingerprint.sql` + `compare-fingerprints.mjs` (new) | **PASS**: tables 169, function bodies 789, table rights 1,184, function rights 1,109, column rights 311, row security 160, policies 236, triggers 262, indexes 477, views 4, default privileges 6, realtime tables 6, extensions, buckets, 29 jobs, 120 accounts, 537 files, 267 migrations. Row counts 166/169 (the 3 are logs production kept writing) |
+
+New since 2026-11-28, now handled:
+- **The CDN purge trigger** on `storage.objects` isn't in the public dump: `build-post-restore.py` writes it to
+  `post-storage.sql`, run after the copy. The Bunny Vault key goes in **last** (`cron-apply.sql -v bunny=…`, after the
+  copy): with it set, every copied file would purge the live site's CDN copy.
+- **`rfqs.image` / `images`** name the project (one row each): added to `rewrite-ref.sql`. The Admin Log keeps one old
+  address in one entry: history, left as written.
+- **29 jobs** (was 27), generated from production with `--output-format json`.
+- `src/lib/imageCdn.ts` reads its origin from `VITE_SUPABASE_URL` (branch `region/mumbai-prep`), so switching the apps'
+  address switches the CDN rewrite too; Bunny's `OriginUrl` changes in the same step.
+
+### The window, in order (each step checked before the next)
+
+Before (no effect on the live site):
+1. Delete the rehearsal project; create `cosora` in `ap-south-1`; new password and keys into `mumbai.env` / `keys.env`.
+2. Mitra, in the new project's dashboard:
+   - the 4 secrets only Mitra has: `OPENAI_API_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`;
+   - the Auth settings: site URL and redirect URLs, the Google provider's client id and secret, email templates, rate
+     limits, OTP and session settings.
+   Claude sets the three `BUNNY_*` secrets (from Bunny's API) and deploys the 31 functions.
+
+Freeze (~45 min):
+3. Banner on; revoke `insert, update, delete` from `anon, authenticated` on `public` in production; production's 29
+   jobs off.
+4. Dumps → filter → `restore.sql` → `post-restore.sql` → `history.sql` → objects list → `copy-storage.mjs` →
+   `post-storage.sql` → `rewrite-ref.sql` → jobs from production → `cron-apply.sql -v active=true -v bunny=<key>`.
+5. `fingerprint.sql` on both, `compare-fingerprints.mjs --exact-rows`: must PASS.
+6. Switch: Bunny `cosora-img` `OriginUrl` → the new project's public Storage, purge the zone; `VITE_SUPABASE_URL` /
+   `VITE_SUPABASE_ANON_KEY` in the buyer, admin and blog Vercel projects and the GitHub variables; the buyer
+   `vercel.json` CSP host; `cosora-blogs/next.config.mjs` image host; a new `blog_revalidate_secret` in the Vault and
+   the blog's Vercel project; redeploy all three.
+7. Mitra: the two Razorpay webhooks → the new project's `razorpay-webhook` / `subscription-webhook`; Google sign-in's
+   redirect → the new project.
+8. Smoke test (sign in with mobile + code, browse, product, store, search, an enquiry, a chat message, a seller upload,
+   a deleted photo leaves Bunny, the admin panel, a test payment); banner off.
+
+Rollback inside the window: Vercel variables back, give production its writes and jobs back, Bunny origin back.
+
 ## 5. The rehearsal project now
 
 Deleted 2026-11-28 (`supabase projects delete muactehisspwdejvwflr`), together with `.claude/tmp/region-move/` (the

@@ -17,9 +17,15 @@
  * 20261129150000. `VITE_IMAGE_CDN=off` turns it all off; another value replaces the host.
  */
 const ENV = String(import.meta.env.VITE_IMAGE_CDN ?? "").trim();
-const CDN = ENV === "off" ? "" : (ENV || "https://cosora-img.b-cdn.net").replace(/\/+$/, "");
-/** The pull zone's origin. A URL of any other project (the local stack) is never rewritten. */
-const ORIGIN = "https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/";
+/**
+ * The pull zone's origin: this build's own Supabase project's public Storage, read from VITE_SUPABASE_URL so a region
+ * move (documentation/region-move-runbook-2026-11-28.md) switches it with the apps' address, together with the zone's
+ * OriginUrl at Bunny. Only a hosted project (https://<ref>.supabase.co) is rewritten: the local stack and any other
+ * address never are.
+ */
+const SUPABASE = String(import.meta.env.VITE_SUPABASE_URL ?? "").trim().replace(/\/+$/, "");
+const ORIGIN = /^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(SUPABASE) ? `${SUPABASE}/storage/v1/object/public/` : "";
+const CDN = ENV === "off" || !ORIGIN ? "" : (ENV || "https://cosora-img.b-cdn.net").replace(/\/+$/, "");
 const ALLOWED = /^(product-thumbs|product-images|product-videos|site-content)\//;
 const NEVER = /^product-images\/[^/]+\/(office|kyc|contract)\//;
 

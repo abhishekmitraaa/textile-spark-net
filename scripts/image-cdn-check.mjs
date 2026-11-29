@@ -14,8 +14,19 @@ const eq = (name, got, want) => { const ok = got === want; if (!ok) fail++; cons
 try {
   const outfile = path.join(dir, "cdn.mjs");
   await build({ entryPoints: ["src/lib/imageCdn.ts"], outfile, format: "esm", platform: "node", bundle: true, logLevel: "silent",
-    define: { "import.meta.env.VITE_IMAGE_CDN": "undefined" } });
+    define: { "import.meta.env.VITE_IMAGE_CDN": "undefined", "import.meta.env.VITE_SUPABASE_URL": JSON.stringify("https://vxdhhgdfubqedfpwfyrb.supabase.co") } });
   const { cdnUrl, originUrl } = await import(pathToFileURL(outfile).href);
+  // The origin follows VITE_SUPABASE_URL (region move): another hosted project is rewritten from its own address, and a
+  // local stack build rewrites nothing.
+  const other = path.join(dir, "cdn-other.mjs"), local = path.join(dir, "cdn-local.mjs");
+  await build({ entryPoints: ["src/lib/imageCdn.ts"], outfile: other, format: "esm", platform: "node", bundle: true, logLevel: "silent",
+    define: { "import.meta.env.VITE_IMAGE_CDN": "undefined", "import.meta.env.VITE_SUPABASE_URL": JSON.stringify("https://abcdefghijklmnopqrst.supabase.co/") } });
+  await build({ entryPoints: ["src/lib/imageCdn.ts"], outfile: local, format: "esm", platform: "node", bundle: true, logLevel: "silent",
+    define: { "import.meta.env.VITE_IMAGE_CDN": "undefined", "import.meta.env.VITE_SUPABASE_URL": JSON.stringify("http://127.0.0.1:54321") } });
+  const moved = await import(pathToFileURL(other).href), stack = await import(pathToFileURL(local).href);
+  eq("moved project rewritten", moved.cdnUrl("https://abcdefghijklmnopqrst.supabase.co/storage/v1/object/public/product-images/a/b.jpg"), "https://cosora-img.b-cdn.net/product-images/a/b.jpg");
+  eq("moved project: old address stays", moved.cdnUrl("https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a/b.jpg"), "https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a/b.jpg");
+  eq("local stack build rewrites nothing", stack.cdnUrl("http://127.0.0.1:54321/storage/v1/object/public/product-images/a.jpg"), "http://127.0.0.1:54321/storage/v1/object/public/product-images/a.jpg");
   const O = "https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/", C = "https://cosora-img.b-cdn.net/";
   eq("listing photo", cdnUrl(O + "product-images/abc/1700-x.jpg"), C + "product-images/abc/1700-x.jpg");
   eq("thumbnail", cdnUrl(O + "product-thumbs/abc/1700-x.jpg.jpg"), C + "product-thumbs/abc/1700-x.jpg.jpg");
