@@ -1,3 +1,18 @@
+- 2026-11-29 **Bunny set up completely** (Mitra switched to manual mode: "set it up yourself completely").
+  - Production configuration:
+    - The Vault secret `bunny_account_api_key` is stored, so the image purge runs.
+    - The three Video Closeups secrets point at the new Stream library 825163.
+    - Migration `20261129160000` makes the purge synchronous.
+  - Checks on production:
+    - `bunny-config-check` PASS; `bunny-reconcile` lists the new library (it got 401 before).
+    - `bunny-e2e-check` 17/17 PASS: slot, upload, encode, MP4 fallback, 480p, hotlink protection, playback from both
+      origins, the moderation trigger, delete, cleanup. Seller video uploads work again.
+  - The purge test (a test seller uploads, replaces and deletes a picture):
+    - With the async purge, a delete reached Bunny in 65–95 s; synchronous, in 8 s.
+    - An overwrite at the same path can stay stale at Bunny, because it re-fetches through Supabase's own CDN.
+      Nothing in either app overwrites a served path, and claude.md now says so.
+  - Todo: the finished Bunny items are removed. Left open: home and search wait for their feed data, and the
+    slow-encode proof is unblocked.
 - 2026-11-29 **A new Bunny Stream library for Video Closeups** (Mitra: "make the new video library"). Library
   `cosora-video-closeups`:
   - id 825163, storage replicated to Singapore;

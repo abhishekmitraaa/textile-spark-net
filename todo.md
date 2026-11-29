@@ -64,20 +64,10 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
 
 ## Medium priority
 
-- **Bunny CDN for listing photos (added 2026-11-29, Mitra; speed plan D-3).** Listing thumbnails take 0.55–2.2 s
-  to first byte from Supabase Storage in Sydney, even when its CDN reports a cache HIT. They are the largest element
-  on buyer home (6.7 s phone LCP) and search results (7.6 s). Supabase's own image resizing is off on the Free plan
-  (403). Details: `documentation/performance-audit-2026-11-29.md` §1.3 item 1 and R-1.
-  - Step 1, the pilot, is done (`documentation/image-cdn-pilot-2026-11-29.md`: a cached photo ~0.2 s to first byte
-    against 0.6–1.1 s). Bunny Optimizer is on.
-  - **Step 2, rollout: LIVE 2026-11-29** (main 806cf86 + 447189e; migration `20261129150000` applied). **Still open:
-    the purge has no key.** Auto mode won't write the Bunny account key into Vault, so Mitra runs
-    `bash .claude/tmp/store-bunny-key.sh` in the buyer repo (Git Bash) once; then run
-    `node .claude/tmp/cdn-purge-test.mjs` (a test seller uploads, replaces and deletes a photo; Bunny must follow).
-    Until then a deleted or replaced public file stays on Bunny until its cache expires (thumbnails: 30 days).
-  - **Target not met (2026-11-29):** home and search phone LCP moved 0.1 s; they wait for the feed data (3.9 s / 6.9 s),
-    not the pictures (Categories 5.5 → 3.4 s, image KB −5–40%). Next speed work for them is the data path. Check
-    System Health's real-visitor numbers after a week.
+- **Home and search phone LCP: speed up the feed data (added 2026-11-29, after the Bunny CDN release).** Pictures
+  now come from Bunny (`documentation/image-cdn-pilot-2026-11-29.md`), but home and search phone LCP moved only 0.1 s:
+  they wait for the feed calls, which finish at 3.9 s (New Arrivals) and 6.9 s (search). Next speed work is that data
+  path. Check System Health's real-visitor numbers after a week of traffic first.
 
 - **Retire the old buyer interest ids, on or after 2026-11-12** (Interest Preference v2). `pref_category_map` still
   holds rows for `tshirts, shirts, coords, dresses, bottomwear, activewear`, for a browser tab still running the

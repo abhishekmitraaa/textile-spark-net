@@ -1506,7 +1506,11 @@ undocumented. Deep technical rationale for each lives in
     turns it all off.
   - **A file deleted or replaced in Storage in any public bucket is purged from Bunny** by `trg_image_cdn_purge` on `storage.objects`
     (migration `20261129150000`), through pg_net with the Vault secret `bunny_account_api_key`; it purges
-    `<bucket>/<path>*`, so the WebP and resized copies go too, and it never fails the delete. A takedown that only
+    `<bucket>/<path>*` synchronously (`20261129160000`), so the WebP and resized copies go too, and it never fails
+    the delete. Measured on production: a deleted photo stops at Bunny in about 8 s. **Upload a changed picture under a
+    new name, never over the old path:** after an overwrite Bunny re-fetches through Supabase's own CDN, which can
+    still hold the old bytes, so Bunny may keep them for the file's cache life. Every upload in both apps already uses
+    a new name. A takedown that only
     changes a listing's status keeps its photo on the CDN, as it stays at Supabase's public URL.
   - The CDN host is in the CSP's `img-src` (`vercel.json`).
 - **The FAQ accordion has no Radix in it** (performance audit 2026-11-29, /seller profile): `src/components/ui/accordion.tsx` keeps Radix's API and markup (h3 > button[data-state], aria-expanded/-controls, Arrow/Home/End keys) but never measures: an answer is rendered the first time it opens and grows with a CSS grid-rows transition. Radix's collapsible measured every answer on mount, closed ones too (~700 ms on /seller at 4× CPU). Don't put the Radix accordion back for a list.
