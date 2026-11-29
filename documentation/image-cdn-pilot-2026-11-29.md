@@ -90,7 +90,7 @@ purged afterwards.
 - **The fallback:** a document-wide error listener retries any other CDN `<img>` once from Supabase.
 - **CSP:** `img-src` gained `https://cosora-img.b-cdn.net`.
 - **Purge:** migration `20261129150000` adds a trigger on `storage.objects`. On a delete, or a replacement (a new
-  `version`), of an allowed file it asks Bunny to purge `https://cosora-img.b-cdn.net/<bucket>/<path>*`, through
+  `version`), of a file in any public bucket (the zone serves any public path to whoever types it, not only what the app rewrites) it asks Bunny to purge `https://cosora-img.b-cdn.net/<bucket>/<path>*`, through
   pg_net, after commit.
   - The key is the Vault secret `bunny_account_api_key`. Without it the trigger does nothing.
   - Errors are swallowed, so a purge never fails a delete.
@@ -99,8 +99,11 @@ purged afterwards.
 - `node scripts/image-cdn-check.mjs`: 12/12.
 - Typecheck clean; the build is within the bundle budget.
 - Purge trigger, on the local stack in a rolled-back transaction:
-  - Exactly 3 purges were queued: a replaced photo, a deleted thumbnail whose name has a space, and a site picture.
-  - A metadata-only update, a KYC path, an `office/` path and a `business-docs` file queued none.
+  - First version (allow-list only): 3 purges queued, for a replaced photo, a thumbnail whose name has a space, and
+    a site picture.
+  - The security review then pointed out that the zone serves ANY public file, so the trigger now covers every public
+    bucket: 6 purges, with the `kyc/` and `office/` paths and a catalogue added. Nothing was queued for the
+    `business-docs` and `invoices` files (private) or for a metadata-only update.
   - Production has the same owner and trigger right on `storage.objects`.
 - Browser, on a local production build against production data (signed out, Clarity and web-vitals blocked):
   - New Arrivals: 43 of 43 pictures from the CDN.

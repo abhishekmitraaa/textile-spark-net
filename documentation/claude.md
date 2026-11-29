@@ -1498,12 +1498,12 @@ undocumented. Deep technical rationale for each lives in
     Supabase URLs, because code reads Storage paths back out of them to delete files. A new surface that shows a
     public listing or site picture uses `cdnUrl()`, `<CdnImg>` or CardPhotos' chain.
   - Only `product-thumbs`, `product-images` and `site-content`, never `product-images/<id>/office|kyc|contract/`, never
-    a private bucket, never another project's URL (the local stack). Widening it means `ALLOWED` / `NEVER` there AND
-    the trigger's list in `admin.image_cdn_purge()` together.
+    a private bucket, never another project's URL (the local stack): `ALLOWED` / `NEVER` there.
+    The zone itself serves ANY public file to whoever types its address, so the purge covers every public bucket.
   - **Bunny failing never breaks a picture:** CardPhotos and `<CdnImg>` step down to Supabase on error, and
     `installCdnFallback()` (in `main.tsx`) retries any other CDN `<img>` once from Supabase. `VITE_IMAGE_CDN=off`
     turns it all off.
-  - **A file deleted or replaced in Storage is purged from Bunny** by `trg_image_cdn_purge` on `storage.objects`
+  - **A file deleted or replaced in Storage in any public bucket is purged from Bunny** by `trg_image_cdn_purge` on `storage.objects`
     (migration `20261129150000`), through pg_net with the Vault secret `bunny_account_api_key`; it purges
     `<bucket>/<path>*`, so the WebP and resized copies go too, and it never fails the delete. A takedown that only
     changes a listing's status keeps its photo on the CDN, as it stays at Supabase's public URL.

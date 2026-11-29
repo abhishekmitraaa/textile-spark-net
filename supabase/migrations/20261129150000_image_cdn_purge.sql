@@ -8,7 +8,8 @@
 --
 -- One place catches every way a file goes: Storage writes storage.objects for each delete and each overwrite, from the
 -- browser, an edge function, the registration sweep or the CLI. After a delete, or an update that changes the file's
--- version, of a file the app sends through the CDN, admin.image_cdn_purge() asks Bunny to purge
+-- version, of a file in any public bucket (the zone can serve any of them, not only what the app rewrites; security
+-- review 2026-11-29), admin.image_cdn_purge() asks Bunny to purge
 -- https://cosora-img.b-cdn.net/<bucket>/<path>* (the wildcard takes the WebP and resized copies too) through pg_net:
 -- asynchronous, after the transaction commits, so the delete never waits for Bunny.
 --
@@ -45,9 +46,11 @@ begin
   if tg_op = 'UPDATE' and old.version is not distinct from new.version then
     return null;
   end if;
-  -- The allow-list of src/lib/imageCdn.ts: what the CDN can hold.
-  if old.bucket_id not in ('product-images', 'product-thumbs', 'site-content')
-     or (old.bucket_id = 'product-images' and old.name ~ '^[^/]+/(office|kyc|contract)/') then
+  -- Every PUBLIC bucket, whatever the path: the app rewrites only an allow-list (src/lib/imageCdn.ts), but the pull
+  -- zone's origin is the whole public path, so anyone can fetch any public file through it by typing the address
+  -- (a catalogue, an avatar, a premises photo). Its copy must go when the file goes. A private bucket can't be
+  -- fetched through the zone at all (Supabase answers 400), so it has nothing to purge.
+  if not exists (select 1 from storage.buckets b where b.id = old.bucket_id and b.public) then
     return null;
   end if;
   select decrypted_secret into v_key from vault.decrypted_secrets where name = 'bunny_account_api_key';
