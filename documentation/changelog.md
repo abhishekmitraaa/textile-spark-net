@@ -1,5 +1,5 @@
 - 2026-11-29 (branch `fix/low-flags-2026-11-29` in the buyer repo; migration `20261129140000_low_flags.sql`; plan
-  `documentation/low-flags-plan-2026-11-29.md`; **built and rehearsed on the local stack, not live**)
+  `documentation/low-flags-plan-2026-11-29.md`; **LIVE 2026-11-29**: migration applied with the CLI, subscription-verify-payment, image-search, embed-query deployed, main pushed)
   **securityflags.md's Low rows fixed, and Mitra's four decisions** ("fix the task with lo proirity"; Admin Log "Mask
   them", plan label "Paid plans only", Clarity "Always shown, 'may use'", staff reads "Narrow them now").
   - Database: a manager grants only team roles and never to a former super admin or manager (F10); likes can't be moved

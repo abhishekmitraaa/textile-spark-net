@@ -27,7 +27,7 @@ only with real SMS sign-in, the High and Medium rows, and decisions not asked (W
 | 14 | Local stack's snapshot triggers call production | `cosora.functions_origin` if set, else `admin.storage_origin` | two trigger functions |
 | 15 | verify-payment answers "already" to anyone | The caller must own the order | `subscription-verify-payment` |
 | 16 | Search functions return the provider's error text | Logged, not returned | `image-search`, `embed-query` |
-| 17 | embed-query's per-IP key never probed | Probe on release (temporary nonce echo, then the real version) | `embed-query` |
+| 17 | embed-query's per-IP key never probed | Probed on release: no forged value reaches the function (same as image-search) | `embed-query` |
 | 18 | Seller's plan public (F-07) | Decided public; store header shows a paid plan's name | `VendorProfile.tsx`, `vendor.ts` |
 | 19 | Clarity clause | Always in the Privacy Policy, "may use"; Microsoft in the provider list | `privacyPolicy.ts`, `PrivacyPolicy.tsx` |
 

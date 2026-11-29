@@ -104,10 +104,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!apiKey) return json({ error: "not_configured" }, 200);
 
   // Cache miss confirmed — from here on the call costs money, so meter it.
-  // x-forwarded-for is a client-supplied header and therefore spoofable; the
-  // leftmost entry is the claimed origin. It is used anyway because the GLOBAL
-  // budget, which is not spoofable, is what actually bounds spend. Per-IP is
-  // the courtesy layer that stops one honest runaway client, not the defence.
+  // Per-IP key = the LEFTMOST x-forwarded-for entry. Probed on this deployment on 2026-11-29 (a temporary
+  // nonce-gated echo, as image-search's on 2026-09-11): with no header, a forged IPv4, a forged pair, a forged
+  // token, a forged IPv6 and a forged X-Real-IP, the header that arrived was always `<real>,<real>, <proxy>`;
+  // no forged value appeared anywhere, X-Real-IP was stripped, cf-connecting-ip carried the real address.
+  // Observed platform behaviour, not a guarantee. Never switch to the LAST entry: it is a rotating proxy address,
+  // which would throttle unrelated buyers together. The GLOBAL budget is what bounds spend either way.
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
   try {
     const allowed = await rpc<boolean>("embed_query_rate_check", { p_ip: ip });
