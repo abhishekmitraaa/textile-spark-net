@@ -4,16 +4,17 @@ import { supabase } from "@/lib/supabase";
 import { trustSealFromParts } from "@/lib/plan";
 import { mapProductRow, PRODUCT_CARD_SELECT, registeredCountry, type ProductCardData, type RawProduct, type RawVendor } from "@/lib/queries/products";
 
-// Cached map plan_id → has_international, for the "International-ready" indicator.
-let planIntlCache: Map<string, boolean> | null = null;
-async function loadPlanIntl(): Promise<Map<string, boolean>> {
-  if (planIntlCache) return planIntlCache;
-  const { data } = await supabase.from("subscription_plans").select("id, limits");
-  const m = new Map<string, boolean>();
-  for (const p of (data ?? []) as { id: string; limits: { has_international?: boolean } | null }[]) {
-    m.set(p.id, Boolean(p.limits?.has_international));
+// Cached plan facts by plan_id: has_international, for the "International-ready" indicator, and the plan's name, for
+// the store page's plan label (a seller's plan is public, Mitra 2026-11-29).
+let planCache: Map<string, { intl: boolean; name: string }> | null = null;
+async function loadPlans(): Promise<Map<string, { intl: boolean; name: string }>> {
+  if (planCache) return planCache;
+  const { data } = await supabase.from("subscription_plans").select("id, name, limits");
+  const m = new Map<string, { intl: boolean; name: string }>();
+  for (const p of (data ?? []) as { id: string; name: string | null; limits: { has_international?: boolean } | null }[]) {
+    m.set(p.id, { intl: Boolean(p.limits?.has_international), name: p.name ?? p.id });
   }
-  planIntlCache = m;
+  planCache = m;
   return m;
 }
 import type { VideoCloseUp } from "@/components/buyer/VideoCloseUpsViewer";
@@ -36,6 +37,8 @@ export interface VendorProfileData {
   /** Vendor's plan includes international buyer access (Gold/VIP) and it's
    *  active. Surfaced to buyers as an "International-ready" indicator. */
   international: boolean;
+  /** The seller's paid plan in force ("Gold", "Cosora VIP"), else null. Public: the store page shows it. */
+  planName: string | null;
   followers: number;
   ratingAvg: number;
   reviewsCount: number;
@@ -127,7 +130,10 @@ async function fetchVendorProfile(id: string): Promise<VendorProfileData | null>
   const displaySeal = trustSealFromParts(v.is_verified, v.plan_expires_at, v.ad_verified_until);
   // International-ready = active plan (Gold/VIP) with has_international.
   const planActive = Boolean(v.plan_expires_at && new Date(v.plan_expires_at).getTime() > Date.now());
-  const international = planActive && Boolean(v.plan_id && (await loadPlanIntl()).get(v.plan_id));
+  const plan = planActive && v.plan_id ? (await loadPlans()).get(v.plan_id) : undefined;
+  const international = Boolean(plan?.intl);
+  // A paid plan in force, by name ("Gold", "Cosora VIP"); Free and a lapsed plan show nothing.
+  const planName = plan && v.plan_id !== "free" ? plan.name : null;
   const vendorMini: RawVendor = {
     brand_name: v.brand_name, is_verified: displaySeal, city: v.city,
     country_code: v.country_code, onboarding_complete: v.onboarding_complete,
@@ -168,6 +174,7 @@ async function fetchVendorProfile(id: string): Promise<VendorProfileData | null>
     businessType: v.business_type,
     isVerified: displaySeal,
     international,
+    planName,
     followers: v.followers_count,
     ratingAvg: Number(v.rating_avg),
     reviewsCount: v.reviews_count,

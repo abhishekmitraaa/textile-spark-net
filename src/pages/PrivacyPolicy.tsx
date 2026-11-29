@@ -2,21 +2,18 @@ import { ArrowLeft } from "lucide-react";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { LegalFooter } from "@/components/LegalFooter";
 import { PolicyBody } from "@/components/PolicyBody";
-import { CLARITY_ENABLED } from "@/lib/analytics/clarity";
 import { PRIVACY_CLARITY_SECTION, PRIVACY_INTRO, PRIVACY_LAST_UPDATED, PRIVACY_SECTIONS } from "@/data/privacyPolicy";
 import { useStepBack } from "@/hooks/useStepBack";
 import { useHomePath } from "@/hooks/useHomePath";
 
 // Cosora Privacy Policy. The text is src/data/privacyPolicy.ts (rewritten 2026-11-24 to name the company and how
-// Cosora contacts people); every statement must stay true of the code. The Clarity section shows only while Clarity
-// runs, after Analytics, as on the Terms page.
+// Cosora contacts people); every statement must stay true of the code. The Clarity section is always shown, after
+// Analytics (Mitra, 2026-11-29), worded "may use" so it is true whether or not Clarity runs.
 
 const PrivacyPolicy = () => {
   const homePath = useHomePath();
   const goBack = useStepBack(homePath);
-  const sections = CLARITY_ENABLED
-    ? PRIVACY_SECTIONS.flatMap((s) => (s.id === "analytics" ? [s, PRIVACY_CLARITY_SECTION] : [s]))
-    : PRIVACY_SECTIONS;
+  const sections = PRIVACY_SECTIONS.flatMap((s) => (s.id === "analytics" ? [s, PRIVACY_CLARITY_SECTION] : [s]));
 
   return (
     <div className="min-h-screen bg-white">

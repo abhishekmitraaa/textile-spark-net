@@ -117,6 +117,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
       "OpenAI, which turns the text of listings and requirements, and photos you search with, into data we use to match them. It doesn't receive your name or contact details.",
       "Bunny, which can host videos.",
       "BigDataCloud, which turns your location into a city and state, if you allow it.",
+      "Microsoft, if we use Microsoft Clarity to see how our pages are used (see Session replay).",
     ],
     after: ["We do not sell personal data."],
   },
@@ -220,11 +221,11 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
   },
 ];
 
-// Microsoft Clarity's paragraph, shown only while it runs (lib/analytics/clarity.ts), after Analytics.
+// Microsoft Clarity's paragraph, after Analytics. Always shown (Mitra, 2026-11-29: "add the microsoft clause to the privacy
 export const PRIVACY_CLARITY_SECTION: PolicySection = {
   id: "session-replay",
   heading: "Session replay",
   paragraphs: [
-    "We also use Microsoft Clarity to see how our pages are used. It records clicks, taps and scrolling, and replays visits so we can find and fix problems. Recordings aren't linked to your Cosora account, and sign-in, chats, profiles, requirements, quotes, billing and everything you type are hidden from them. Microsoft processes this data under its own privacy statement.",
+    "We may use Microsoft Clarity to see how our pages are used. When it is on, it records clicks, taps and scrolling, and replays visits so we can find and fix problems. Recordings aren't linked to your Cosora account, and sign-in, chats, profiles, requirements, quotes, billing and everything you type are hidden from them. Microsoft processes this data under its own privacy statement.",
   ],
 };

@@ -183,5 +183,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const expected = await hmacHex(keySecret, `${orderId}|${paymentId}`);
   if (!safeEqual(expected, signature)) return json({ ok: false, error: "bad_signature" }, 200);
 
+  // Answer only the order's own seller (securityflags 2026-10-10): a paid order's id, payment id and signature used
+  // to get back "already" with the plan and invoice id from anyone. The signature already proves the payment; this
+  // stops the answer reaching someone else. Fulfilment itself is unchanged (the webhook doesn't come through here).
+  const callerId = await verifiedUserId(req, url, serviceKey);
+  if (!callerId) return json({ ok: false, error: "unauthenticated" }, 401);
+  const ownerRes = await fetch(
+    `${url}/rest/v1/subscription_payment_orders?order_id=eq.${encodeURIComponent(orderId)}&select=vendor_id`,
+    { headers: { apikey: serviceKey, authorization: `Bearer ${serviceKey}` } },
+  );
+  const ownerRows = ownerRes.ok ? await ownerRes.json() : [];
+  if (!Array.isArray(ownerRows) || !ownerRows.length || ownerRows[0].vendor_id !== callerId) {
+    return json({ ok: false, error: "unknown_order" });
+  }
+
   return json(answer(await fulfilOrder(url, serviceKey, orderId, paymentId, "verify")));
 });

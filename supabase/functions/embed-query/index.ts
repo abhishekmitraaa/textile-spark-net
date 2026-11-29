@@ -95,7 +95,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return json({ ok: true, cached: true });
     }
   } catch (e) {
-    return json({ error: "cache_check_failed", detail: String(e) }, 200);
+    console.error("embed-query: cache check failed", String(e));
+    return json({ error: "cache_check_failed" }, 200);
   }
 
   // Same convention as bunny-upload-url / image-search: an unconfigured provider
@@ -125,7 +126,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
       body: JSON.stringify({ model: MODEL, input: query, dimensions: DIMS }),
     });
     if (!resp.ok) {
-      return json({ error: "embed_failed", status: resp.status, detail: (await resp.text()).slice(0, 300) }, 200);
+      // The provider's own text goes to the log, never to the caller (2026-11-29).
+      console.error("embed-query: embedding call failed", resp.status, (await resp.text()).slice(0, 300));
+      return json({ error: "embed_failed", status: resp.status }, 200);
     }
     const data = await resp.json();
     const vec = data?.data?.[0]?.embedding;
@@ -135,6 +138,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     await rpc<boolean>("cache_query_embedding", { p_query: query, p_embedding: JSON.stringify(vec) });
     return json({ ok: true, cached: false });
   } catch (e) {
-    return json({ error: "request_failed", detail: String(e) }, 200);
+    console.error("embed-query: request failed", String(e));
+    return json({ error: "request_failed" }, 200);
   }
 });

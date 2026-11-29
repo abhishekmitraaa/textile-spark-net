@@ -155,6 +155,7 @@ export default function VendorChatModal({ quote, onClose }: { quote: VendorQuote
                 <textarea
                   rows={2}
                   value={draft}
+                  maxLength={4000}
                   onChange={(e) => setDraft(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
                   placeholder={canChat ? "Type your message..." : "Sign in to send a message"}

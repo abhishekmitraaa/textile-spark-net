@@ -32,7 +32,7 @@ import {
   ArrowLeft, MoreVertical, MapPin, Phone, MessageCircle, X, Check,
   Bookmark, BookmarkCheck, Star, ChevronDown, Users, Globe,
   Search, ArrowUpDown, Filter, Grid2X2, Grid3X3, Play, Factory, Send,
-  FileText, Download, LogIn, Flag,
+  FileText, Download, LogIn, Flag, Crown,
 } from "lucide-react";
 import trustedSeal from "@/assets/Trustedseal.png";
 import { useCategoryPicture } from "@/hooks/useCategoryPicture";
@@ -445,7 +445,12 @@ const VendorProfile = () => {
                 {vendor.businessType && <p className="text-xs text-white/80 font-medium">{vendor.businessType}</p>}
                 <InternationalSupplierTag countryCode={vendor.countryCode} countryName={countryName(vendor.countryCode, lang)}
                   className="bg-white/20 px-2 text-[10px] font-bold text-white backdrop-blur" />
-                {vendor?.international && (
+                {/* The seller's paid plan in force (public, Mitra 2026-11-29). Free and lapsed plans show nothing. */}
+                {vendor.planName && (
+                  <span data-testid="store-plan" className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur">
+                    <Crown className="h-3 w-3" /> <span><span>Plan</span>: <span>{vendor.planName}</span></span>
+                  </span>
+                )}                {vendor?.international && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur">
                     <Globe className="h-3 w-3" /> International-ready
                   </span>

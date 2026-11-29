@@ -14,7 +14,7 @@ import { verifiedUserId } from "../_shared/auth.ts";
 //   { error: "no_match" }        the model says this is not a product photo
 //   { error: "rate_limited" }    over one of the image_search_rate_check budgets
 //   { error: "not_configured" }  OPENAI_API_KEY is not set
-//   { error: "vision_failed" | "request_failed" | "bad_model_output", detail? }
+//   { error: "vision_failed" | "request_failed" | "bad_model_output" }  (the provider's own text goes to the log only, 2026-11-29)
 //
 // "Not a product photo" is a real answer (2026-09-10). The model used to be
 // asked for a query unconditionally, so a blank square came back as "men blue
@@ -179,8 +179,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     });
 
     if (!resp.ok) {
-      const detail = (await resp.text()).slice(0, 300);
-      return json({ error: "vision_failed", detail }, 200);
+      console.error("image-search: vision call failed", resp.status, (await resp.text()).slice(0, 300));
+      return json({ error: "vision_failed" }, 200);
     }
 
     const data = await resp.json();
@@ -200,6 +200,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (result.is_apparel_or_textile !== true || !query) return json({ error: "no_match" }, 200);
     return json({ query });
   } catch (e) {
-    return json({ error: "request_failed", detail: String(e) }, 200);
+    console.error("image-search: request failed", String(e));
+    return json({ error: "request_failed" }, 200);
   }
 });

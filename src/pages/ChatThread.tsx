@@ -487,7 +487,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
               : <motion.span animate={{ rotate: attachOpen ? 45 : 0 }} transition={{ duration: 0.18 }}><Plus className="w-5 h-5 text-gray-600" /></motion.span>}
           </button>
           <div className={cn("flex-1 flex items-center gap-2 rounded-full border border-gray-200 px-3 py-2", locked ? "bg-gray-100" : "bg-gray-50")}>
-            <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void send(); }}
+            <input value={draft} maxLength={4000} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void send(); }}
               disabled={locked}
               placeholder={underReview ? "Sending is paused while this chat is reviewed" : blocked ? "Messages are blocked in this chat" : "Message"}
               // 16px on touch screens: iOS zooms the whole page when a focused

@@ -1,3 +1,23 @@
+- 2026-11-29 (branch `fix/low-flags-2026-11-29` in the buyer repo; migration `20261129140000_low_flags.sql`; plan
+  `documentation/low-flags-plan-2026-11-29.md`; **built and rehearsed on the local stack, not live**)
+  **securityflags.md's Low rows fixed, and Mitra's four decisions** ("fix the task with lo proirity"; Admin Log "Mask
+  them", plan label "Paid plans only", Clarity "Always shown, 'may use'", staff reads "Narrow them now").
+  - Database: a manager grants only team roles and never to a former super admin or manager (F10); likes can't be moved
+    between videos (F13); requirement photos are pinned once a requirement points at them (F17);
+    `ad_category_benchmarks` answers no signed-out caller; carousel picks wait for their start; requirement and review
+    photos written by a browser must be Cosora's Storage; `created_at` is the server's on messages, profiles,
+    buyer_profiles and KYC documents; a review's name is the author's profile name; the Admin Log records a seller's
+    private fields as `[hidden]`; staff read listings, videos, catalogues, ads, requirements, quotes and calls only in
+    the roles whose Cosora-Admin section shows them; chat messages are at most 4,000 characters; `business-docs` takes
+    PDFs and pictures up to 10 MB; visitors lose the grant on a buyer's PAN, GSTIN, street and pincode; the snapshot
+    triggers call their own project.
+  - Edge functions: `image-search` and `embed-query` log the provider's error text instead of returning it;
+    `subscription-verify-payment` answers a paid order only to its own seller.
+  - Buyer app: the store page shows a paid plan's name ("Plan: Gold"); the Privacy Policy always carries the Microsoft
+    Clarity section, worded "may use", and lists Microsoft among the providers; the chat boxes stop at 4,000 characters.
+  - Checks: `scripts/low-flags/harness.sql` 13 cases on the local stack (and case 1 fails without the migration); tsc,
+    `i18n:check`, `rls:check` clean; `discount-flow-check` unchanged from main (its 16 ad-checkout failures are the same
+    on main: the stand-in no longer answers the registration check).
 - 2026-11-29 (branch `perf/tbt-fix`) **Blocking time on `/` and `/seller` down about a third** (Mitra: "profile / and /seller and
   fix the blocking time").
   - Profiled with source maps, 4× CPU, signed out, against production data.

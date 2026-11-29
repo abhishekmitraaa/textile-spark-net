@@ -836,6 +836,8 @@ undocumented. Deep technical rationale for each lives in
   - Vendors see and reply to store and product reviews on `/reviews`. Buyers see the replies
     on `/profile/reviews` and on the product and vendor pages.
   - A new review table that takes replies gets the same guard and its own reply RPC.
+  - **A review's name is its author's** (2026-11-29, `admin.review_author_fill`): the buyer's display name, else the
+    account's name, else "Cosora Buyer", whatever the browser sends. A new review table gets the trigger.
   - Detail: `technicalimplementation.md` → "Reviews: who writes what".
 - **Signed-out / loading / error / empty must stay four distinct states** on any surface
   that reads from Supabase. Collapsing them is how a broken page passes for an empty one.
@@ -859,6 +861,8 @@ undocumented. Deep technical rationale for each lives in
   - **The store page has no WhatsApp button** (Mitra, 2026-11-28: "there should not be any WhatsApp button"): Follow,
     Chat and Call Now only, at least 48 px tall (`STORE_ACTION` in `VendorProfile.tsx`). Don't add a fourth button
     back: four in a row ran past their boxes on a phone.
+  - **A seller's plan is public** (Mitra, 2026-11-29): the store header shows a paid plan in force by name
+    ("Plan: Gold", `planName` in `queries/vendor.ts`); Free and a lapsed plan show nothing.
   - An empty field on the public vendor page reads "Not provided" or is left out. Never fall
     back to a demo value: the page used to invent an owner, phone, email, address, GSTIN
     and PAN for every vendor that hadn't filled them in.
@@ -886,7 +890,8 @@ undocumented. Deep technical rationale for each lives in
   - Overlays are masked in the primitives (`components/ui/dialog`, `alert-dialog`, `drawer`,
     `sheet`), because they render in a portal outside the page's mask. Keep the attribute there.
   - The Terms page's Clarity paragraphs render only while `CLARITY_ENABLED`, so the page never
-    describes recording that isn't happening. The wording awaits legal review. Set the Clarity
+    describes recording that isn't happening. The Privacy Policy always carries its Session replay section and lists
+    Microsoft, worded "may use" so it is true either way (Mitra, 2026-11-29). The wording awaits legal review. Set the Clarity
     project's masking mode to Strict.
   - Detail: `technicalimplementation.md` → "Microsoft Clarity on the buyer site".
 - **The five brand colours and the two fonts are the site theme, set in Cosora-Admin** (admin
@@ -1195,7 +1200,8 @@ undocumented. Deep technical rationale for each lives in
     manages the team: it adds, changes and removes teammates in the five **team roles**
     (`admin.is_team_role()`: product_moderator, vendor_ops, ads_moderator, finance_admin,
     support). It never grants Super admin or Manager, and never changes a super admin, another
-    manager or itself. Since 2026-10-07 (Mitra) it moderates **products** in full and edits the
+    manager or itself. It grants only to an account that was never staff or held a team role: never back to a former
+    super admin or manager (Mitra, 2026-11-29, `20261129140000`; `admin_search_candidates` hides them from a manager). Since 2026-10-07 (Mitra) it moderates **products** in full and edits the
     product moderation reasons; it sees no other moderation or commerce section. A super admin grants
     Manager on the Admins page.
     - The rule is in the database (migration `20260925210601`): `admin_set_role`,
@@ -1215,6 +1221,9 @@ undocumented. Deep technical rationale for each lives in
     (`admin.audit_row_change('<owner column>')`). A new edge function that writes with the
     service-role key for an admin calls `admin_audit_record()`. Otherwise its changes never
     reach the log.
+  - **A seller's private fields are logged as `[hidden]`** (Mitra, 2026-11-29, `20261129140000`): the eight that
+    `admin_vendor_private()` guards. The log says who changed which field and when, never the value. A new private
+    column goes on that list in `admin.audit_row_change()`.
   - Counters and derived columns are left out (views, impressions, clicks, likes, ratings,
     embeddings, search text, `updated_at`). A new counter column goes on that list in
     `admin.audit_row_change()`, or an admin browsing the site shows up as changing rows.
@@ -1298,7 +1307,9 @@ undocumented. Deep technical rationale for each lives in
   - **Admin reads name their roles too** (admin completion Phase 11, `20261002064904`, applied
     2026-10-02). The read policies on `vendor_documents`, `vendor_contracts`, `subscription_invoices`,
     `vendor_subscriptions`, `ad_orders`, `certificate_orders` and `engagement_events` admit only the roles whose
-    Cosora-Admin section reads them (`technicalimplementation.md` → "Admin write model" → Reads). A new admin page
+    Cosora-Admin section reads them (`technicalimplementation.md` → "Admin write model" → Reads). Since 2026-11-29
+    (Mitra, "Narrow them now"; `20261129140000`) so do `products`, `product_images`, `product_videos`, `catalogues`,
+    `advertisements`, `rfqs`, `quotes` and `calls` (the roles are in `documentation/low-flags-plan-2026-11-29.md`). A new admin page
     that selects one of them directly needs those roles, or a definer RPC with its own check. A trigger that a
     moderator's write fires reads what it needs through a definer helper, as the plan-cap triggers read the plan
     through `vendor_cap_plan()`.
