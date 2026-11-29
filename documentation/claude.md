@@ -1491,6 +1491,23 @@ undocumented. Deep technical rationale for each lives in
   `motion`. `npm run perf:bundle` shows framer-motion's share of the first load (≈ 8 KB gzip now).
 - **Real visitors' page speed is measured, and nobody is identified by it** (performance audit 2026-11-29, R-3; migration `20261129120000`). `src/lib/analytics/webVitals.ts` loads the measurement after the load event (never in the first script) and sends one row per page load to `/api/web-vitals` → `web_vitals_ingest()`. A row holds the route PATTERN from `routePattern()` (never an id, query or unknown path), language, signed in or not, form factor, device tier, connection, navigation type, build and the five numbers: never an account or session id, IP, user agent or full URL. Adding a field means the client, the endpoint's `FIELDS`, the function's checks and `scripts/web-vitals-check.mjs` together. A new route needs no change: `routePattern()` reads the SPA rewrites. Read the numbers in Cosora-Admin › System Health (p75 per page; super_admin, vendor_ops).
 - **The site's six font families are self-hosted** (performance audit 2026-11-29, R-7): Barlow Condensed, Dancing Script, DM Sans, Open Sans, Playfair Display, Roboto, latin + latin-ext, in `src/assets/fonts/` with `src/styles/fonts.css`, both written by `node scripts/fonts/self-host-fonts.mjs` (never edit them by hand). Nothing on the first paint comes from fonts.googleapis.com / fonts.gstatic.com. A new family or weight goes in that script's URL and is re-run; a font picked in Cosora-Admin's site theme that isn't self-hosted still loads from Google after the paint (`siteConfig.ts`, `PRELOADED_FONTS` lists the self-hosted ones), so the CSP keeps the Google hosts.
+- **Public listing photos, thumbnails and site pictures are shown through Bunny's CDN** (Mitra, 2026-11-29, "yes build
+  that also turn on the optimizer"; `documentation/image-cdn-pilot-2026-11-29.md`). Pull zone `cosora-img`
+  (`https://cosora-img.b-cdn.net`, origin = this project's public Storage path, Bunny Optimizer on: WebP and `?width=`).
+  - **Rewrite when shown, never when stored:** `cdnUrl()` (`src/lib/imageCdn.ts`) at render time; the database keeps
+    Supabase URLs, because code reads Storage paths back out of them to delete files. A new surface that shows a
+    public listing or site picture uses `cdnUrl()`, `<CdnImg>` or CardPhotos' chain.
+  - Only `product-thumbs`, `product-images` and `site-content`, never `product-images/<id>/office|kyc|contract/`, never
+    a private bucket, never another project's URL (the local stack). Widening it means `ALLOWED` / `NEVER` there AND
+    the trigger's list in `admin.image_cdn_purge()` together.
+  - **Bunny failing never breaks a picture:** CardPhotos and `<CdnImg>` step down to Supabase on error, and
+    `installCdnFallback()` (in `main.tsx`) retries any other CDN `<img>` once from Supabase. `VITE_IMAGE_CDN=off`
+    turns it all off.
+  - **A file deleted or replaced in Storage is purged from Bunny** by `trg_image_cdn_purge` on `storage.objects`
+    (migration `20261129150000`), through pg_net with the Vault secret `bunny_account_api_key`; it purges
+    `<bucket>/<path>*`, so the WebP and resized copies go too, and it never fails the delete. A takedown that only
+    changes a listing's status keeps its photo on the CDN, as it stays at Supabase's public URL.
+  - The CDN host is in the CSP's `img-src` (`vercel.json`).
 - **The FAQ accordion has no Radix in it** (performance audit 2026-11-29, /seller profile): `src/components/ui/accordion.tsx` keeps Radix's API and markup (h3 > button[data-state], aria-expanded/-controls, Arrow/Home/End keys) but never measures: an answer is rendered the first time it opens and grows with a CSS grid-rows transition. Radix's collapsible measured every answer on mount, closed ones too (~700 ms on /seller at 4× CPU). Don't put the Radix accordion back for a list.
 - **Landing and the seller page animate with CSS, and their lower sections use `content-visibility: auto`** (same profile): no framer-motion on `/` (`enter()` / `Reveal`, same timings), and the sections below the first screen carry `[content-visibility:auto] [contain-intrinsic-size:auto_…]`, so the first render lays out only what is on screen. Leave a section that tests read by text (the seller FAQ) without it: Chrome may give skipped content no `innerText`.
 - **A third-party player loads on tap** (speed plan §9.1, 2026-11-28): `<YouTubeFacade>` shows the video's picture

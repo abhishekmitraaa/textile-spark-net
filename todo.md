@@ -68,17 +68,13 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
   to first byte from Supabase Storage in Sydney, even when its CDN reports a cache HIT. They are the largest element
   on buyer home (6.7 s phone LCP) and search results (7.6 s). Supabase's own image resizing is off on the Free plan
   (403). Details: `documentation/performance-audit-2026-11-29.md` §1.3 item 1 and R-1.
-  - **Step 1, pilot (prompt 4 in `documentation/performance-implementation-prompts-2026-11-29.md`):** a Bunny pull
-    zone in front of public Storage. Measure 20 thumbnails and 5 photos direct vs through Bunny, cold and warm, with
-    and without Bunny Optimizer (WebP, sizes). No app change. Needs Mitra to create or authorise the pull zone.
-  - **Step 2, rollout (prompt 5), only if the pilot shows a clear gain:**
-    - Turned on and off with one env var, `VITE_IMAGE_CDN`.
-    - Rewrites URLs at render time, for an allow-list of public buckets only. Private buckets (KYC, business-docs,
-      invoices) never go through it, and stored URLs don't change.
-    - Falls back to Supabase if the CDN fails.
-    - Adds the CDN host to CSP `img-src`.
-    - Purges a photo from the CDN on every delete or takedown path.
-  - **Target:** home and search phone LCP down by at least 0.5 s.
+  - Step 1, the pilot, is done (`documentation/image-cdn-pilot-2026-11-29.md`: a cached photo ~0.2 s to first byte
+    against 0.6–1.1 s). Bunny Optimizer is on.
+  - **Step 2, rollout: built on branch `perf/image-cdn`, waiting for Mitra's release.** On release: store the Bunny
+    account key in Vault as `bunny_account_api_key` (from the buyer `.env`), apply migration `20261129150000` with the
+    CLI, push main, then delete a test file and check Bunny purged it.
+  - **Target:** home and search phone LCP down by at least 0.5 s. Measure it with `scripts/perf/page-speed.mjs` after
+    release, and in System Health's real-visitor numbers.
 
 - **Retire the old buyer interest ids, on or after 2026-11-12** (Interest Preference v2). `pref_category_map` still
   holds rows for `tshirts, shirts, coords, dresses, bottomwear, activewear`, for a browser tab still running the

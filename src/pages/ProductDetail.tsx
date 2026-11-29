@@ -1,4 +1,5 @@
 import { moqWithUnit } from "@/lib/moq";
+import { CdnImg } from "@/components/CdnImg";
 import { priceText } from "@/lib/currency";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { useEffect, useState } from "react";
@@ -220,7 +221,7 @@ function MediaCarousel({ media, rating, hasTrustSeal }: { media: MediaItem[]; ra
                 {showVideo ? (
                   <video src={m.videoUrl} autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-cover" />
                 ) : (
-                  <img src={m.url} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+                  <CdnImg src={m.url} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
                 )}
                 {m.type === "video" && !showVideo && (
                   <div className="absolute inset-0 flex items-center justify-center">

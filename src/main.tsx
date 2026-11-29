@@ -6,8 +6,12 @@ import { getLang, loadCatalog, loadCoreCatalog } from "./lib/i18n";
 import CORE_ROUTES from "./i18n/core-routes.json";
 import { startClarity } from "./lib/analytics/clarity";
 import { startWebVitals } from "./lib/analytics/webVitals";
+import { installCdnFallback } from "./lib/imageCdn";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { reloadOnceForNewDeploy } from "./lib/newDeploy";
+
+// A picture Bunny's CDN can't serve is retried once from Supabase (src/lib/imageCdn.ts).
+installCdnFallback();
 
 // A lazily loaded page whose file a deploy replaced while this tab was open: Vite reports it here.
 // Reload once to fetch the new files instead of failing the navigation (2026-10-18).

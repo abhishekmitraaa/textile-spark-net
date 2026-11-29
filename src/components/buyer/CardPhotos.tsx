@@ -1,6 +1,7 @@
 import { useEffect, useState, type ImgHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 import { thumbUrl } from "@/lib/thumbs";
+import { cdnUrl } from "@/lib/imageCdn";
 
 /** How many cards at the top of a grid count as the first screen (two rows of two on a phone). */
 export const PRIORITY_CARDS = 4;
@@ -8,23 +9,42 @@ export const PRIORITY_CARDS = 4;
 const PHOTO = "absolute inset-0 w-full h-full object-cover transition-opacity duration-300";
 
 /**
+ * Where a listing picture can come from, best first: the thumbnail through Bunny's CDN, the thumbnail from Supabase,
+ * the full photo through the CDN, the full photo from Supabase (src/lib/imageCdn.ts, src/lib/thumbs.ts). Each failed
+ * load moves to the next.
+ */
+function photoSources(src: string): string[] {
+  const thumb = thumbUrl(src);
+  const all = [thumb ? cdnUrl(thumb) : null, thumb, cdnUrl(src), src].filter((u): u is string => Boolean(u));
+  return all.filter((u, i) => all.indexOf(u) === i);
+}
+
+/** The current source of a picture with fallbacks, and the handler that moves to the next one. */
+function useSources(src: string) {
+  const sources = photoSources(src);
+  const [i, setI] = useState(0);
+  useEffect(() => setI(0), [src]);
+  const last = i >= sources.length - 1;
+  return { url: sources[Math.min(i, sources.length - 1)], next: last ? undefined : () => setI((n) => n + 1), last };
+}
+
+/**
  * A card photo: the 480 px thumbnail the server made from the approved photo, else the full photo — also when the
  * thumbnail can't be loaded (not made yet, or a format the server doesn't read). See src/lib/thumbs.ts.
  */
 function CardImg({ src, alt, className, priority }: { src: string; alt: string; className: string; priority?: boolean }) {
-  const thumb = thumbUrl(src);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
+  const { url, next } = useSources(src);
   return (
     <img
-      src={thumb && !failed ? thumb : src}
+      data-cdn-managed=""
+      src={url}
       alt={alt}
       loading={priority ? "eager" : "lazy"}
       decoding="async"
       // The first cards on screen are the page's main picture (LCP): fetch them first, not lazily (speed plan 2.4).
       // React 18 has no fetchPriority prop; the lowercase attribute reaches the DOM as written.
       {...(priority ? { fetchpriority: "high" } : {})}
-      onError={thumb && !failed ? () => setFailed(true) : undefined}
+      onError={next}
       className={className}
     />
   );
@@ -37,14 +57,13 @@ function CardImg({ src, alt, className, priority }: { src: string; alt: string; 
  * photos keep the original).
  */
 export function ThumbImg({ src, ...rest }: Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & { src: string }) {
-  const thumb = thumbUrl(src);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
+  const { url, next, last } = useSources(src);
   return (
     <img
       {...rest}
-      src={thumb && !failed ? thumb : src}
-      onError={thumb && !failed ? () => setFailed(true) : rest.onError}
+      data-cdn-managed=""
+      src={url}
+      onError={last ? rest.onError : next}
     />
   );
 }

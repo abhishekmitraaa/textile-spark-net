@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react";
+import { cdnUrl } from "@/lib/imageCdn";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { parseSearchTrends, type SearchTrends } from "@/lib/searchTrends";
@@ -279,7 +280,8 @@ export function isBannerLive(b: Pick<SiteBanner, "starts_at" | "ends_at">, now =
 }
 
 export function bannerImageUrl(path: string): string {
-  return supabase.storage.from("site-content").getPublicUrl(path).data.publicUrl;
+  // Through Bunny's CDN, falling back to Supabase on error (src/lib/imageCdn.ts).
+  return cdnUrl(supabase.storage.from("site-content").getPublicUrl(path).data.publicUrl);
 }
 
 // ── Category pictures (2026-10-14) ────────────────────────────────────────────
@@ -340,7 +342,7 @@ export function useHeroSlideIds(now = Date.now()): { ids: string[]; ready: boole
 /** The picture for a slot: the one set in Cosora-Admin, else the app's own. */
 export function categoryImageUrl(images: Record<string, string>, slot: string, fallback: string): string {
   const path = images[slot];
-  return path ? supabase.storage.from("site-content").getPublicUrl(path).data.publicUrl : fallback;
+  return path ? cdnUrl(supabase.storage.from("site-content").getPublicUrl(path).data.publicUrl) : fallback;
 }
 
 // ── Applying a theme ──────────────────────────────────────────────────────────

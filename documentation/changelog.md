@@ -1,3 +1,25 @@
+- 2026-11-29 (branch `perf/image-cdn`; migration `20261129150000_image_cdn_purge.sql`; report
+  `documentation/image-cdn-pilot-2026-11-29.md`; **not live: waits for Mitra's release**, with the Vault secret
+  `bunny_account_api_key` and the migration applied first)
+  **Public pictures through Bunny's CDN, with Optimizer** (Mitra: "yes build that also turn on the optimizer";
+  performance audit R-1 step 2).
+  - Bunny: Optimizer turned on for the pull zone `cosora-img` (WebP, `?width=`, width caps 1600 / 1200 px).
+  - Buyer app:
+    - `src/lib/imageCdn.ts` rewrites listing photos, thumbnails and site pictures to `https://cosora-img.b-cdn.net`
+      when shown. The allow-list keeps out premises, KYC and contract folders, private buckets and other projects.
+    - Feed cards step down CDN → Supabase.
+    - The product gallery uses `<CdnImg>`; banners and category pictures use `cdnUrl()`.
+    - A document-wide fallback retries any other CDN picture from Supabase.
+    - `VITE_IMAGE_CDN=off` turns it off.
+    - The CSP's `img-src` has the CDN host.
+  - Database: `trg_image_cdn_purge` on `storage.objects` purges `<bucket>/<path>*` from Bunny when an allowed file is
+    deleted or replaced. It goes through pg_net, uses the Vault key, and never fails the delete.
+  - Checks:
+    - `scripts/image-cdn-check.mjs` 12/12; tsc clean; build within budget.
+    - The trigger, on the local stack in a rolled-back transaction: 3 of 3 expected purges, none for KYC, `office/`,
+      metadata-only or private files.
+    - Browser, local build against production data: 43/43, 3/3 and 14/14 pictures from the CDN on New Arrivals,
+      Categories and a product page; all of them loaded from Supabase with the CDN blocked.
 - 2026-11-29 (branch `fix/low-flags-2026-11-29` in the buyer repo; migration `20261129140000_low_flags.sql`; plan
   `documentation/low-flags-plan-2026-11-29.md`; **LIVE 2026-11-29**: migration applied with the CLI, subscription-verify-payment, image-search, embed-query deployed, main pushed)
   **securityflags.md's Low rows fixed, and Mitra's four decisions** ("fix the task with lo proirity"; Admin Log "Mask
