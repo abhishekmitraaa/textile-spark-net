@@ -37,6 +37,7 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { cdnUrl } from "@/lib/imageCdn";
 
 type GenderFilter = "all" | Gender;
 type SortKey = "recent" | "price-asc" | "price-desc" | "rating";
@@ -60,7 +61,7 @@ function GridCard({ p, folderId, selected, onToggleSelect }: {
   return (
     <div className="rounded-xl border border-gray-200 overflow-hidden bg-white">
       <Link to={`/product/${p.id}`} className="relative aspect-[4/5] block bg-gray-100">
-        <img src={p.image} alt={p.name} className="absolute inset-0 w-full h-full object-cover" />
+        <img src={cdnUrl(p.image)} alt={p.name} className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute bottom-1.5 right-1.5 text-[8px] font-semibold text-white/70 bg-black/30 px-1.5 py-0.5 rounded">COSORA</div>
         <button
           onClick={(e) => { e.preventDefault(); onToggleSelect(); }}
@@ -107,7 +108,7 @@ function ListRow({ p, folderId }: { p: SavedProduct; folderId: string }) {
     <div className="rounded-xl border border-gray-200 bg-white p-3">
       <div className="flex gap-3">
         <Link to={`/product/${p.id}`} className="relative w-20 h-24 shrink-0 rounded-lg overflow-hidden bg-gray-100">
-          <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
+          <img src={cdnUrl(p.image)} alt={p.name} className="w-full h-full object-cover" />
           <span className="absolute top-1 left-1 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center">
             <Heart className="w-3.5 h-3.5 fill-brand-buyer text-brand-buyer" />
           </span>

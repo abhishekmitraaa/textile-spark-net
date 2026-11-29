@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { vendorBlogCategories, vendorBlogs } from "@/data/vendorBlogs";
 import { useVendorBlogFeed } from "@/hooks/useVendorData";
+import { cdnUrl } from "@/lib/imageCdn";
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const TAP = { scale: 0.97 };
@@ -95,7 +96,7 @@ const VendorBlogs = () => {
             >
               <Card className="group h-full overflow-hidden border-border/70 transition-shadow hover:shadow-lg">
                 <div className="aspect-[16/10] overflow-hidden bg-muted">
-                  <img src={blog.image} alt={blog.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                  <img src={cdnUrl(blog.image)} alt={blog.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
                 </div>
                 <CardContent className="space-y-3 p-4">
                   <div className="flex flex-wrap items-center gap-2">

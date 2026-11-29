@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { vendorBlogs, getVendorBlogById } from "@/data/vendorBlogs";
+import { cdnUrl } from "@/lib/imageCdn";
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 
@@ -51,7 +52,7 @@ const VendorBlogArticle = () => {
         <motion.article variants={section} className="space-y-6">
           <Card className="overflow-hidden border-border/70">
             <div className="aspect-[16/9] overflow-hidden bg-muted">
-              <img src={blog.image} alt={blog.title} className="h-full w-full object-cover" />
+              <img src={cdnUrl(blog.image)} alt={blog.title} className="h-full w-full object-cover" />
             </div>
             <CardContent className="space-y-5 p-5 lg:p-6">
               <div className="flex flex-wrap items-center gap-2">
@@ -111,7 +112,7 @@ const VendorBlogArticle = () => {
               {relatedBlogs.map((item) => (
                 <motion.div key={item.id} variants={listItem}><Card className="overflow-hidden border-border/70">
                   <div className="aspect-[16/9] overflow-hidden bg-muted">
-                    <img src={item.image} alt={item.title} className="h-full w-full object-cover" />
+                    <img src={cdnUrl(item.image)} alt={item.title} className="h-full w-full object-cover" />
                   </div>
                   <CardContent className="space-y-2 p-4">
                     <Badge variant="secondary" className="text-[10px] uppercase tracking-wide">

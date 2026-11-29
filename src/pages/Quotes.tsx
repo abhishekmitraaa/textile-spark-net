@@ -39,6 +39,7 @@ import {
   Search, Bell, ChevronDown, ChevronRight, Clock, Package,
   TrendingUp, CheckCircle2, Star, FileText, MessageSquare, Phone, X,
 } from "lucide-react";
+import { cdnUrl } from "@/lib/imageCdn";
 
 // ─────────────────────────────────────────────────────────────
 // SUBMITTED QUOTES
@@ -259,7 +260,7 @@ function SubmittedQuotesList({ quotes, onSwitchToRequests }: { quotes: MySubmitt
 
               {/* Image (only if present — screenshot 6) */}
               {q.image && (
-                <img src={q.image} alt={q.rfqTitle}
+                <img src={cdnUrl(q.image)} alt={q.rfqTitle}
                   className="w-full h-36 object-cover lg:h-auto lg:w-56 lg:shrink-0 min-[1400px]:w-64" />
               )}
 

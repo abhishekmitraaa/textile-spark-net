@@ -12,6 +12,7 @@ import { UPLOAD_IMAGE_TYPES } from "@/lib/shrinkImage";
 import { errorMessage } from "@/lib/errorMessage";
 import { useBackCloses, isOverOverlay } from "@/hooks/useBackCloses";
 import { useVisibleViewport } from "@/hooks/useVisibleViewport";
+import { cdnUrl } from "@/lib/imageCdn";
 
 interface QuickRfqModalProps {
   isOpen: boolean;
@@ -230,7 +231,7 @@ export default function QuickRfqModal({ isOpen, onClose }: QuickRfqModalProps) {
                     <div className="grid grid-cols-5 gap-2 mb-1.5">
                       {photos.map((p, i) => (
                         <div key={p.url} className="relative aspect-square rounded-lg overflow-hidden border border-gray-100">
-                          <img src={p.url} alt={p.file.name} className="w-full h-full object-cover" />
+                          <img src={cdnUrl(p.url)} alt={p.file.name} className="w-full h-full object-cover" />
                           <button
                             onClick={() => removeImage(i)}
                             aria-label={`Remove ${p.file.name}`}

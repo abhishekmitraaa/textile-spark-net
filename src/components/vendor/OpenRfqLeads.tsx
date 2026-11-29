@@ -16,6 +16,7 @@ import { trackRequirement, useTrackedRfqIds } from "@/lib/queries/crm";
 import RfqThumb from "@/components/RfqThumb";
 import { useFocusLead } from "@/lib/useFocusLead";
 import { priceText } from "@/lib/currency";
+import { cdnUrl } from "@/lib/imageCdn";
 
 // ─────────────────────────────────────────────────────────────
 // Live buyer RFQs (the real lead pool) with inline quoting, for the vendor
@@ -231,7 +232,7 @@ export default function OpenRfqLeads({ overseasOnly = false, focusRfqId = null, 
                     {r.images.map((src, i) => (
                       <a key={src} href={src} target="_blank" rel="noreferrer" className="shrink-0"
                         aria-label={`Photo ${i + 1} of ${r.images.length}, opens in a new tab`}>
-                        <img src={src} alt="" loading="lazy" className="h-14 w-14 rounded-lg bg-gray-100 object-cover" />
+                        <img src={cdnUrl(src)} alt="" loading="lazy" className="h-14 w-14 rounded-lg bg-gray-100 object-cover" />
                       </a>
                     ))}
                   </div>

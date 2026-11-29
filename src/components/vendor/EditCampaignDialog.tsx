@@ -12,6 +12,7 @@ import { adStateAllowance, type AdLocationScope } from "@/lib/plan";
 import { fetchCampaignForEdit, saveAndResubmitCampaign, useVendorCategories, type CampaignEdit } from "@/lib/queries/ads";
 import { useVendorPlan } from "@/lib/queries/subscriptions";
 import { cn } from "@/lib/utils";
+import { cdnUrl } from "@/lib/imageCdn";
 
 const TITLE_MAX = 120;
 
@@ -189,7 +190,7 @@ export function EditCampaignDialog({
                         imageUrl === url ? "border-brand-vendor" : "border-transparent hover:border-gray-300",
                       )}
                     >
-                      <img src={url} alt="" className="h-full w-full object-cover" />
+                      <img src={cdnUrl(url)} alt="" className="h-full w-full object-cover" />
                     </button>
                   ))}
                 </div>

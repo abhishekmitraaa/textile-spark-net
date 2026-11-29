@@ -12,6 +12,7 @@ import { ReviewLinkShare } from "@/components/vendor/ReviewLinkShare";
 import { ReviewPhotoStrip } from "@/components/reviews/ReviewPhotoStrip";
 import { errorMessage } from "@/lib/errorMessage";
 import { ReportReviewButton } from "@/components/reviews/ReportReviewButton";
+import { cdnUrl } from "@/lib/imageCdn";
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const TAP = { scale: 0.97 };
@@ -316,7 +317,7 @@ const Reviews = () => {
                 <ReplyableReviewCard
                   avatar={
                     review.productImage ? (
-                      <img src={review.productImage} alt="" className="w-10 h-10 rounded-lg object-cover bg-gray-100 flex-shrink-0" />
+                      <img src={cdnUrl(review.productImage)} alt="" className="w-10 h-10 rounded-lg object-cover bg-gray-100 flex-shrink-0" />
                     ) : (
                       <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
                         <Package className="h-4 w-4 text-gray-400" />

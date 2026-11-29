@@ -50,6 +50,7 @@ import { cn } from "@/lib/utils";
 import { useOverlayState } from "@/hooks/useBackCloses";
 import { useStepParam } from "@/hooks/useStepParam";
 import { toast } from "sonner";
+import { cdnUrl } from "@/lib/imageCdn";
 
 // ─────────────────────────────────────────────────────────────
 // DATA
@@ -221,7 +222,7 @@ function RecentViewsAd({ ads }: { ads: ActiveAd[] }) {
           >
             {a.imageUrl && (
               <img
-                src={a.imageUrl}
+                src={cdnUrl(a.imageUrl)}
                 alt={a.productName ?? a.title}
                 loading="lazy"
                 className="absolute inset-0 w-full h-full object-cover"

@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStepParam } from "@/hooks/useStepParam";
+import { cdnUrl } from "@/lib/imageCdn";
 
 // ─────────────────────────────────────────────────────────────
 // CATEGORY VOCABULARY
@@ -124,7 +125,7 @@ function PhotoPreview({ file, onRemove, cover }: { file: File; onRemove: () => v
   }, [file]);
   return (
     <span className="relative h-16 w-16 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
-      {url && <img src={url} alt={file.name} className="h-full w-full object-cover" />}
+      {url && <img src={cdnUrl(url)} alt={file.name} className="h-full w-full object-cover" />}
       {cover && <span className="absolute inset-x-0 bottom-0 bg-black/55 text-center text-[9px] font-semibold text-white">Cover</span>}
       <button
         type="button"

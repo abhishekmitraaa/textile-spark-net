@@ -19,6 +19,7 @@ import {
   Star, Archive,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { cdnUrl } from "@/lib/imageCdn";
 
 // Which chats the list shows (2026-10-18): archived ones only under Archived.
 type ChatView = "all" | "starred" | "archived";
@@ -353,7 +354,7 @@ function Avatar({ src, name, size = 48, online }: { src: string | null; name: st
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       {src ? (
-        <img src={src} alt={name} className="w-full h-full rounded-full object-cover" />
+        <img src={cdnUrl(src)} alt={name} className="w-full h-full rounded-full object-cover" />
       ) : (
         <div className="w-full h-full rounded-full bg-gradient-to-br from-brand-buyer/20 to-brand-buyer/40 flex items-center justify-center text-sm font-bold text-gray-700">{initials}</div>
       )}

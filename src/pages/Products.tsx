@@ -20,6 +20,7 @@ import {
   Eye, MessageSquare, Edit2, Trash2, Copy,
   ChevronDown, Camera, PackageOpen, SearchX, LogIn, PauseCircle, AlertTriangle,
 } from "lucide-react";
+import { cdnUrl } from "@/lib/imageCdn";
 
 // The status values the filter offers; a notice may open the page on one (/products?status=rejected).
 const STATUS_FILTERS = ["all", "active", "draft", "pending", "paused", "rejected"] as const;
@@ -203,7 +204,7 @@ function ProductRow({ product, onDelete, onDuplicate }: {
       {/* ── Mobile card ── */}
       <div className="relative z-10 pointer-events-none flex items-start gap-3 p-3 text-left lg:hidden">
         <div className="w-20 h-20 rounded-lg overflow-hidden bg-gray-100 shrink-0 relative">
-          <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+          <img src={cdnUrl(product.image)} alt={product.name} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-end justify-start p-1">
             <Camera className="w-3 h-3 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
@@ -259,7 +260,7 @@ function ProductRow({ product, onDelete, onDuplicate }: {
       <div className={cn("relative z-10 pointer-events-none hidden px-4 py-3 text-left", DESKTOP_GRID)}>
         {/* Thumbnail */}
         <div className="w-[72px] h-[72px] xl:w-20 xl:h-20 rounded-lg overflow-hidden bg-gray-100 relative">
-          <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+          <img src={cdnUrl(product.image)} alt={product.name} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-end p-1">
             <Camera className="w-3.5 h-3.5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>

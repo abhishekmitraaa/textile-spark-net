@@ -60,6 +60,7 @@ import { productAttributes } from "@/lib/formAttributes";
 import { createProductVideo, validateVideoFile, type VideoProbe } from "@/lib/queries/videos";
 import { checkPdf, fileSizeLabel, uploadProductDocuments, MAX_PDFS } from "@/lib/queries/productDocuments";
 import { Progress } from "@/components/ui/progress";
+import { cdnUrl } from "@/lib/imageCdn";
 
 // Shown on the Pricing step only for a garment whose Details fields have no size field of their own. Since
 // 2026-10-17 every garment sub-category has its own set (data/sizeCharts.ts), so this is a safety net; it is no
@@ -1153,7 +1154,7 @@ const Upload = () => {
                       className="group relative aspect-square overflow-hidden rounded-lg border border-border"
                     >
                       <img
-                        src={src}
+                        src={cdnUrl(src)}
                         alt={`Image ${index + 1}`}
                         className="h-full w-full object-cover"
                       />

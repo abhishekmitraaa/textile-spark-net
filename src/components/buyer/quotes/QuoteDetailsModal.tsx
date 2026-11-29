@@ -10,6 +10,7 @@ import {
 import { fmtMoney, samplingText, type QuoteStatus, type VendorQuote } from "@/lib/quotesData";
 import { cn } from "@/lib/utils";
 import { quoteRatingText } from "@/lib/quotesData";
+import { cdnUrl } from "@/lib/imageCdn";
 
 const STATUS_STYLES: Record<QuoteStatus, { label: string; cls: string }> = {
   pending: { label: "Pending", cls: "bg-blue-50 text-blue-600" },
@@ -119,7 +120,7 @@ export default function QuoteDetailsModal({ quote, forProduct, onClose, onChat, 
                 <p className="inline-flex items-center gap-1 text-[11px] text-gray-500 mb-1.5"><ImageIcon className="w-3.5 h-3.5" /> Product Images</p>
                 <div className="grid grid-cols-3 gap-2 mb-3">
                   {quote.attachments.images.map((src, i) => (
-                    <img key={i} src={src} alt={`Product ${i + 1}`} className="aspect-square w-full rounded-lg object-cover bg-gray-100" />
+                    <img key={i} src={cdnUrl(src)} alt={`Product ${i + 1}`} className="aspect-square w-full rounded-lg object-cover bg-gray-100" />
                   ))}
                 </div>
 
@@ -129,7 +130,7 @@ export default function QuoteDetailsModal({ quote, forProduct, onClose, onChat, 
                     <div className="grid grid-cols-3 gap-2 mb-3">
                       {quote.attachments.videos.map((src, i) => (
                         <div key={i} className="relative aspect-square w-full rounded-lg overflow-hidden bg-gray-100">
-                          <img src={src} alt={`Video ${i + 1}`} className="w-full h-full object-cover" />
+                          <img src={cdnUrl(src)} alt={`Video ${i + 1}`} className="w-full h-full object-cover" />
                           <span className="absolute inset-0 flex items-center justify-center">
                             <span className="w-7 h-7 rounded-full bg-black/50 flex items-center justify-center">
                               <Video className="w-3.5 h-3.5 text-white" />

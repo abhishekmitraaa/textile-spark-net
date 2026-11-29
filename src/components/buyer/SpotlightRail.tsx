@@ -5,6 +5,7 @@ import { Sparkles } from "lucide-react";
 import { fetchProductCardsByIds, type ProductCardData } from "@/lib/queries/products";
 import { logFeaturedImpressions, useFeaturedListingsOn, useSpotlight } from "@/lib/queries/visibility";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
+import { cdnUrl } from "@/lib/imageCdn";
 
 // The VIP Spotlight (subscriptions P10): products from VIP sellers, on the home page and on
 // category pages, rotating by day and browsing session (spotlight_listings decides). Shown
@@ -43,7 +44,7 @@ export default function SpotlightRail({ categoryId, className }: { categoryId?: 
           <Link key={p.id} to={`/product/${p.id}`} data-testid="spotlight-item"
             className="group w-36 shrink-0 overflow-hidden rounded-xl border border-amber-200 bg-white lg:w-44">
             <div className="relative aspect-[4/5] bg-gray-100">
-              <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-cover" />
+              <img src={cdnUrl(p.image)} alt={p.name} loading="lazy" className="h-full w-full object-cover" />
               <span className="absolute left-1.5 top-1.5 rounded-full bg-amber-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">VIP</span>
             </div>
             <div className="p-2">

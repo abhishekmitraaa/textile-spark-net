@@ -51,6 +51,7 @@ import CardLinkOverlay from "@/components/buyer/CardLinkOverlay";
 import type { Gender } from "@/lib/listingProducts";
 import { cn } from "@/lib/utils";
 import { useStepBack } from "@/hooks/useStepBack";
+import { cdnUrl } from "@/lib/imageCdn";
 
 type GenderFilter = "all" | Gender;
 type SortKey = "recent" | "price-asc" | "price-desc" | "rating";
@@ -83,7 +84,7 @@ function RecentRow({ p }: { p: RecentProduct }) {
     >
       <div className="flex gap-3">
         <Link to={`/product/${p.id}`} className="relative w-24 h-28 shrink-0 rounded-lg overflow-hidden bg-gray-100">
-          <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
+          <img src={cdnUrl(p.image)} alt={p.name} className="w-full h-full object-cover" />
           <button
             onClick={(e) => { e.preventDefault(); openSaveModal(p); }}
             aria-label={isSaved ? "Edit saved folders" : "Save product"}

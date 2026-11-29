@@ -58,6 +58,8 @@ import {
   MessageCircle, Package, Pencil, Phone, Play, Plus, Search, Star, Tag, Users,
   Mail, Globe, ArrowUpDown, Grid2X2, Grid3X3, X, Upload, ArrowLeft, Check,
 } from "lucide-react";
+import { cdnUrl } from "@/lib/imageCdn";
+import { CdnImg } from "@/components/CdnImg";
 
 // ─────────────────────────────────────────────────────────────
 // DATA
@@ -888,7 +890,7 @@ const BusinessProfile = () => {
               {officePhotos.map((photo, i) => (
                 <div key={photo.id} className="flex-shrink-0 text-center">
                   <div className="relative h-20 w-20 overflow-hidden rounded-xl border border-gray-100 bg-gray-100">
-                    <img src={photo.url} alt={`Office photo ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
+                    <img src={cdnUrl(photo.url)} alt={`Office photo ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
                     <PhotoStatusBadge status={photo.status} />
                   </div>
                 </div>
@@ -1269,7 +1271,7 @@ const BusinessProfile = () => {
             {officePhotos.map((photo, i) => (
               <motion.div variants={listItem} key={photo.id} className="relative aspect-square overflow-hidden rounded-xl"
                 data-testid="premises-photo" data-status={photo.status}>
-                <img src={photo.url} alt={`Office photo ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
+                <img src={cdnUrl(photo.url)} alt={`Office photo ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
                 <PhotoStatusBadge status={photo.status} />
                 <button
                   type="button"
@@ -1400,7 +1402,7 @@ const BusinessProfile = () => {
                         <GripVertical className="h-3 w-3 text-gray-500" />
                       </div>
                     )}
-                    <img src={product.image} alt={product.name} className="h-full w-full object-cover" loading="lazy" />
+                    <img src={cdnUrl(product.image)} alt={product.name} className="h-full w-full object-cover" loading="lazy" />
                     {product.reviewsCount > 0 && (
                       <div className="absolute bottom-1.5 left-1.5 flex items-center gap-0.5 bg-white/90 rounded-full px-1.5 py-0.5">
                         <Star className="h-2.5 w-2.5 text-yellow-400 fill-yellow-400" />
@@ -1453,7 +1455,7 @@ const BusinessProfile = () => {
                   onClick={() => setActiveVideo(video.id)}
                   className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-gray-100">
                   {video.thumbnail ? (
-                    <img src={video.thumbnail} alt={video.caption || "Product video"} onError={onThumbError}
+                    <CdnImg src={video.thumbnail} alt={video.caption || "Product video"} onError={onThumbError}
                       className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
                   ) : (
                     <div className="absolute inset-0 bg-gray-200" />
@@ -1602,7 +1604,7 @@ const BusinessProfile = () => {
                    action a vendor actually wants on their own listing. */
                 <div key={product.id} className="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white">
                   <div className="relative aspect-[3/4] shrink-0 bg-gray-100">
-                    <img src={product.image} alt={product.name} className="h-full w-full object-cover" loading="lazy" />
+                    <img src={cdnUrl(product.image)} alt={product.name} className="h-full w-full object-cover" loading="lazy" />
                     <span className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[9px] font-semibold ${
                       product.status === "active" ? "bg-green-500 text-white"
                         : product.status === "pending" ? "bg-black/60 text-white"
@@ -1753,7 +1755,7 @@ const BusinessProfile = () => {
                           picked ? "border-brand-vendor bg-brand-vendor/5" : "border-gray-200 hover:border-gray-300"
                         }`}
                       >
-                        <img src={product.image} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+                        <img src={cdnUrl(product.image)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium text-gray-900">{product.name}</p>
                           <p className="text-xs text-gray-500">{product.currency}{product.price} · MOQ {product.moq}</p>

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { createTargetedQuoteRequest, type SizeQty } from "@/lib/queries/rfqs";
+import { cdnUrl } from "@/lib/imageCdn";
 
 interface ProductQuoteRequestModalProps {
   isOpen: boolean;
@@ -325,7 +326,7 @@ export default function ProductQuoteRequestModal({
                         <div className="flex flex-wrap gap-2">
                           {previews.map((src, i) => (
                             <div key={src} className="relative h-16 w-16 overflow-hidden rounded-lg border border-gray-200">
-                              <img src={src} alt={`Reference ${i + 1}`} className="h-full w-full object-cover" />
+                              <img src={cdnUrl(src)} alt={`Reference ${i + 1}`} className="h-full w-full object-cover" />
                               <button
                                 onClick={() => removeFile(i)}
                                 aria-label={`Remove reference image ${i + 1}`}

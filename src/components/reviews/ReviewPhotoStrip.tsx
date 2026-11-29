@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { cdnUrl } from "@/lib/imageCdn";
 
 /**
  * Thumbnails for the photos attached to a product review, with a tap-to-expand
@@ -26,7 +27,7 @@ export function ReviewPhotoStrip({ photos, className = "" }: { photos: string[];
             className="h-16 w-16 overflow-hidden rounded-lg bg-gray-100 border border-gray-200"
             aria-label={`View review photo ${i + 1}`}
           >
-            <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <img src={cdnUrl(url)} alt="" loading="lazy" className="h-full w-full object-cover" />
           </button>
         ))}
       </div>
@@ -54,7 +55,7 @@ export function ReviewPhotoStrip({ photos, className = "" }: { photos: string[];
               <X className="w-5 h-5" />
             </button>
             <img
-              src={photos[open]}
+              src={cdnUrl(photos[open])}
               alt=""
               className="max-h-[85vh] max-w-full rounded-lg object-contain"
               onClick={(e) => e.stopPropagation()}

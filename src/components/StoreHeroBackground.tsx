@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { cdnUrl } from "@/lib/imageCdn";
 
 /**
  * The picture behind a store's hero (the buyer's /vendor/:id and the seller's own /business-profile): the seller's
@@ -35,7 +36,7 @@ export default function StoreHeroBackground({
     <>
       {bannerUrl ? (
         <img
-          src={bannerUrl}
+          src={cdnUrl(bannerUrl)}
           alt={`${brandName} banner`}
           decoding="async"
           draggable={false}

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { keepProducts, setLiveProducts, type VendorProductRow } from "@/lib/queries/products";
 import { errorMessage } from "@/lib/errorMessage";
+import { cdnUrl } from "@/lib/imageCdn";
 
 const STATE_LABEL: Record<VendorProductRow["status"], string> = {
   active: "Published",
@@ -119,7 +120,7 @@ export function LiveListingsDialog({
                     aria-label={p.name}
                     data-testid={`live-pick-${p.id}`}
                   />
-                  <img src={p.image} alt="" className="h-10 w-10 shrink-0 rounded-md bg-muted object-cover" loading="lazy" />
+                  <img src={cdnUrl(p.image)} alt="" className="h-10 w-10 shrink-0 rounded-md bg-muted object-cover" loading="lazy" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-foreground" data-no-translate>{p.name}</span>
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">

@@ -10,6 +10,7 @@ import { useMyAds, setCampaignRunning, type AdRow } from "@/lib/queries/ads";
 import { runStateOf } from "@/lib/campaignRunState";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, Eye, MousePointerClick, TrendingUp, Pause, Play, Megaphone } from "lucide-react";
+import { cdnUrl } from "@/lib/imageCdn";
 
 // ─────────────────────────────────────────────────────────────
 // "Old Advertisements" — the vendor's REAL campaign history (was mock data).
@@ -76,7 +77,7 @@ function CampaignCard({ ad, status, onToggle }: { ad: AdRow; status: EffStatus; 
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#fff5f5] flex items-center justify-center shrink-0 overflow-hidden">
-              {ad.imageUrl ? <img src={ad.imageUrl} alt="" className="h-full w-full object-cover" /> : <Megaphone className="w-4 h-4 text-[#f75f71]" />}
+              {ad.imageUrl ? <img src={cdnUrl(ad.imageUrl)} alt="" className="h-full w-full object-cover" /> : <Megaphone className="w-4 h-4 text-[#f75f71]" />}
             </div>
             <div className="flex flex-col gap-0.5 min-w-0">
               <StatusBadge status={status} />

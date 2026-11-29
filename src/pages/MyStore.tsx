@@ -38,6 +38,7 @@ import { chooseLang } from "@/lib/languagePreference";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyVendorProfile, saveVendorProfile, uploadVendorImage } from "@/lib/queries/vendorStore";
 import { useProfileScoreState } from "@/lib/queries/vendorDashboard";
+import { cdnUrl } from "@/lib/imageCdn";
 
 // ─────────────────────────────────────────────────────────────
 // SHARE APP MODAL
@@ -308,7 +309,7 @@ const MyStore = () => {
                     className="relative w-14 h-14 rounded-full overflow-hidden shrink-0 disabled:opacity-60"
                   >
                     {store.logoUrl ? (
-                      <img src={store.logoUrl} alt={brandName || "Store logo"} className="w-full h-full object-cover" />
+                      <img src={cdnUrl(store.logoUrl)} alt={brandName || "Store logo"} className="w-full h-full object-cover" />
                     ) : (
                       /* Initials on the vendor blue tint. Never a stock photo:
                          a picsum portrait reads as "this is your logo". */

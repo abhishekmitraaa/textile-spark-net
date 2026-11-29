@@ -17,6 +17,7 @@ import { errorMessage } from "@/lib/errorMessage";
 import { useBackCloses } from "@/hooks/useBackCloses";
 import { useStepBack } from "@/hooks/useStepBack";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { cdnUrl } from "@/lib/imageCdn";
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const TAP = { scale: 0.97 };
@@ -79,7 +80,7 @@ const FILTERS: ("All" | ReviewType)[] = ["All", "Vendor", "Product", "Service"];
 function SubjectThumb({ review, size = "w-11 h-11" }: { review: MyReview; size?: string }) {
   const Icon = TYPE_META[review.type].icon;
   if (review.image) {
-    return <img src={review.image} alt="" className={`${size} rounded-xl object-cover shrink-0 bg-gray-100`} />;
+    return <img src={cdnUrl(review.image)} alt="" className={`${size} rounded-xl object-cover shrink-0 bg-gray-100`} />;
   }
   return (
     <div className={`${size} rounded-xl shrink-0 bg-gray-100 flex items-center justify-center`}>

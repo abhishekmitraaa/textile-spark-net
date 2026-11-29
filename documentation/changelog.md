@@ -21,6 +21,13 @@
       metadata-only update.
     - Browser, local build against production data: 43/43, 3/3 and 14/14 pictures from the CDN on New Arrivals,
       Categories and a product page; all of them loaded from Supabase with the CDN blocked.
+  - After release, testing production found pictures still read straight from Supabase on 31 more surfaces:
+    - buyer: Following's new-brands strip, the spotlight rail, Recently viewed, saved folders, quotes, reviews, share
+      and ad pictures;
+    - seller: leads' requirement photos, Products, My Store, Business Profile, the store banner and logo, campaign and
+      blog pictures.
+    They now go through `cdnUrl()`. A picture with its own `onError` (`RfqThumb`, `LeadThumb`, `BrandAvatar`) uses
+    `<CdnImg>`, so Supabase is tried before its placeholder shows. Premises photos stay on Supabase.
 - 2026-11-29 (branch `fix/low-flags-2026-11-29` in the buyer repo; migration `20261129140000_low_flags.sql`; plan
   `documentation/low-flags-plan-2026-11-29.md`; **LIVE 2026-11-29**: migration applied with the CLI, subscription-verify-payment, image-search, embed-query deployed, main pushed)
   **securityflags.md's Low rows fixed, and Mitra's four decisions** ("fix the task with lo proirity"; Admin Log "Mask

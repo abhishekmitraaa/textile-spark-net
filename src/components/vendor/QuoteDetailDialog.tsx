@@ -1,6 +1,7 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { MySubmittedQuote } from "@/lib/queries/rfqs";
 import { priceText } from "@/lib/currency";
+import { cdnUrl } from "@/lib/imageCdn";
 
 const STATUS_LABEL: Record<MySubmittedQuote["status"], string> = {
   awaiting: "Waiting for the buyer",
@@ -47,7 +48,7 @@ export function QuoteDetailDialog({ quote, onClose }: { quote: MySubmittedQuote 
             )}
 
             <h3 className="pt-2 text-sm font-bold text-gray-900">The request</h3>
-            {quote.image && <img src={quote.image} alt="" className="h-36 w-full rounded-xl object-cover" />}
+            {quote.image && <img src={cdnUrl(quote.image)} alt="" className="h-36 w-full rounded-xl object-cover" />}
             <dl className="divide-y divide-gray-100">
               <Row label="Request" userText>{quote.rfqTitle}</Row>
               <Row label="Buyer" userText>{quote.buyerName}</Row>

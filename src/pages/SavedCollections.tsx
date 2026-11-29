@@ -27,6 +27,7 @@ import { useSavedVendors, useToggleSavedVendor } from "@/lib/queries/savedVendor
 import VideoCloseUpsViewer from "@/components/buyer/VideoCloseUpsViewer";
 import { useAuth } from "@/contexts/AuthContext";
 import { onThumbError, useSavedVideoCloseUps } from "@/lib/queries/videos";
+import { cdnUrl } from "@/lib/imageCdn";
 
 
 /**
@@ -123,7 +124,7 @@ function FolderCard({ folder }: { folder: Folder }) {
       <button onClick={() => navigate(`/saved/${folder.id}`)} className="block w-full text-left">
         <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-100 border border-gray-200">
           {cover ? (
-            <img src={cover} alt={folder.name} className="w-full h-full object-cover" />
+            <img src={cdnUrl(cover)} alt={folder.name} className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-gray-300">
               <Images className="w-8 h-8" />

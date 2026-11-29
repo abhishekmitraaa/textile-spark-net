@@ -56,6 +56,7 @@ import {
   Globe, Smartphone, Monitor, Facebook, BarChart3, Award, Radio,
   Search, Star, Store, Megaphone, Minus,
 } from "lucide-react";
+import { cdnUrl } from "@/lib/imageCdn";
 
 // ─────────────────────────────────────────────────────────────
 // TYPES
@@ -541,7 +542,7 @@ function AdCreationSteps({
                       on ? "border-[#FF6B6B] bg-[#fff5f5]" : "border-gray-100 bg-white hover:border-gray-200"
                     )}>
                     <div className="relative h-28 w-full overflow-hidden bg-gray-100">
-                      <img src={ad.image} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                      <img src={cdnUrl(ad.image)} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
                       <span className="absolute left-3 top-3 flex h-7 w-7 items-center justify-center rounded-lg bg-white/95 shadow-sm">
                         <ad.Icon className="h-4 w-4 text-[#f75f71]" />
                       </span>
@@ -614,7 +615,7 @@ function AdCreationSteps({
                     <div className="mx-1 overflow-hidden bg-white border border-[#FF6B6B]/20 rounded-2xl shadow-sm">
                       <div className="flex flex-col md:flex-row">
                         <div className="w-full md:w-48 h-40 md:h-auto overflow-hidden">
-                          <img src={ad.image} alt={ad.name} className="w-full h-full object-cover" />
+                          <img src={cdnUrl(ad.image)} alt={ad.name} className="w-full h-full object-cover" />
                         </div>
                         <div className="flex-1 p-5 flex flex-col justify-between bg-gradient-to-br from-white to-[#fff5f5]">
                           <div>
@@ -717,7 +718,7 @@ function AdCreationSteps({
                             on ? "border-[#FF6B6B] shadow-lg shadow-[#FF6B6B]/10" : "border-gray-200 hover:border-gray-300"
                           )}>
                           <div className="aspect-square bg-gray-100">
-                            <img src={p.image} alt={p.name} className="h-full w-full object-cover" loading="lazy" />
+                            <img src={cdnUrl(p.image)} alt={p.name} className="h-full w-full object-cover" loading="lazy" />
                           </div>
                           {on && (
                             <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#f75f71] text-white shadow">
@@ -1478,7 +1479,7 @@ function AdvertiseCards() {
             className="bg-white rounded-xl p-4 text-left flex gap-4 shadow-sm hover:shadow-2xl transition-all duration-500 group overflow-hidden border border-gray-100 xl:flex-col xl:gap-3">
             <div className="h-full w-[120px] shrink-0 flex items-center justify-center xl:h-auto xl:w-full">
               <div className="w-full h-24 rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center xl:h-36">
-                <img src={ad.image} alt={ad.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                <img src={cdnUrl(ad.image)} alt={ad.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
               </div>
             </div>
             <div className="mt-1 flex flex-col gap-2 flex-1 min-w-0 xl:mt-0">
@@ -1556,7 +1557,7 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
             <div key={a.id} className="rounded-xl border border-gray-100 p-3">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-lg bg-[#fff5f5] flex items-center justify-center shrink-0 overflow-hidden">
-                  {a.imageUrl ? <img src={a.imageUrl} alt="" className="h-full w-full object-cover" /> : <Megaphone className="w-4 h-4 text-[#f75f71]" />}
+                  {a.imageUrl ? <img src={cdnUrl(a.imageUrl)} alt="" className="h-full w-full object-cover" /> : <Megaphone className="w-4 h-4 text-[#f75f71]" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-gray-900 truncate">{a.title}</p>

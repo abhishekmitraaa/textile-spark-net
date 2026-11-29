@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Check, Link2, Mail, MoreHorizontal } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { cdnUrl } from "@/lib/imageCdn";
 
 // ─────────────────────────────────────────────────────────────
 // Share sheet (2026-10-14, Mitra: "sharing should show options like Instagram's
@@ -169,7 +170,7 @@ export default function ShareSheet({ open, onOpenChange, url, title, subtitle, i
         {/* What is being shared */}
         <div className="mx-5 mt-3 flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50 p-2.5">
           {image ? (
-            <img src={image} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+            <img src={cdnUrl(image)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
           ) : null}
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-gray-900" data-no-translate>{title}</p>

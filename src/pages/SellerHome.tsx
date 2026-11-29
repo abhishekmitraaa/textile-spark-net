@@ -19,6 +19,7 @@ import { priceText } from "@/lib/currency";
 import { SellerHomeState } from "@/components/dashboard/SellerHomeState";
 import { useProfileScoreState } from "@/lib/queries/vendorDashboard";
 import { useLeadAlerts, type LeadAlertChannel } from "@/lib/queries/leadAlerts";
+import { CdnImg } from "@/components/CdnImg";
 
 /** The alert channels by their short names, as /lead-alerts shows them (review L-79). */
 const CHANNEL_SHORT: Record<LeadAlertChannel, string> = {
@@ -468,7 +469,7 @@ function LeadThumb({ src, alt }: { src: string | null; alt: string }) {
       </div>
     );
   }
-  return <img src={src} alt={alt} onError={() => setFailed(true)} className="w-8 h-8 rounded-lg object-cover shrink-0" />;
+  return <CdnImg src={src} alt={alt} onError={() => setFailed(true)} className="w-8 h-8 rounded-lg object-cover shrink-0" />;
 }
 
 export default SellerHome;

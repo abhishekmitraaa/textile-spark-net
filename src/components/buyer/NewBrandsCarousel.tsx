@@ -9,6 +9,7 @@ import { logAdClick, adDestination, type ActiveAd } from "@/lib/queries/ads";
 import { logEngagement, markNavSource } from "@/lib/queries/engagement";
 import { AdMark } from "@/components/buyer/SponsoredNote";
 import BrandAvatar from "@/components/buyer/BrandAvatar";
+import { cdnUrl } from "@/lib/imageCdn";
 
 // ─────────────────────────────────────────────────────────────
 // "Looking for New Brands?" — swipeable brand discovery carousel.
@@ -178,7 +179,7 @@ export default function NewBrandsCarousel({
                       className={cn("relative bg-gray-100", brand.topProducts.length > 1 ? "aspect-square" : "aspect-[2/1]")}
                       data-testid="new-brand-product"
                     >
-                      <img src={p.image} alt={p.name} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+                      <img src={cdnUrl(p.image)} alt={p.name} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-2 text-left">
                         <p className="text-[10px] font-semibold text-white truncate">{p.name}</p>
                         <p className="text-[10px] font-bold text-white">{showText(p.price)}</p>
@@ -272,7 +273,7 @@ function SponsoredSlide({
           <div className={cn("grid gap-px bg-gray-100", tiles.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
             {tiles.map((t, i) => (
               <button key={i} onClick={() => onOpen(ad)} className="relative aspect-square bg-gray-100">
-                <img src={t.image} alt={t.name} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                <img src={cdnUrl(t.image)} alt={t.name} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-2 text-left">
                   <p className="truncate text-[10px] font-semibold text-white">{t.name}</p>
                   {t.price && <p className="text-[10px] font-bold text-white">{showText(t.price)}</p>}

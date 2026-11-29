@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CdnImg } from "@/components/CdnImg";
 
 /**
  * A requirement's picture, for buyers (My Quotes, a direct request) and vendors (leads, direct
@@ -18,5 +19,5 @@ export default function RfqThumb({ src, alt = "", className }: { src: string | n
       </span>
     );
   }
-  return <img src={src} alt={alt} loading="lazy" onError={() => setFailed(src)} className={cn(box, "object-cover")} />;
+  return <CdnImg src={src} alt={alt} loading="lazy" onError={() => setFailed(src)} className={cn(box, "object-cover")} />;
 }
