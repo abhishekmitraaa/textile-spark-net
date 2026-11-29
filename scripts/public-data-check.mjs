@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // node scripts/public-data-check.mjs — the rules of the signed-out edge cache (speed plan 4.1): what the app sends
 // to /api/public-data (src/lib/publicData.ts) and what the function passes (api/public-data.ts). A signed-in request,
-// a write, a count, search and analytics must never be proxied; only listed reads with plain arguments may pass.
+// a write, a count and analytics must never be proxied; only listed reads with plain arguments may pass. Signed-out
+// search (`search_products`) passes since 2026-11-29; the search ads and the trending terms' events still go direct.
 import { build } from "esbuild";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,7 +31,9 @@ try {
   eq("anon rpc listed", p(`${U}/rest/v1/rpc/feed_products`, "POST", anon, '{"p_limit":24}'), "url");
   eq("signed-in rpc", p(`${U}/rest/v1/rpc/feed_products`, "POST", { ...anon, authorization: "Bearer usertoken" }, "{}"), null);
   eq("analytics rpc", p(`${U}/rest/v1/rpc/log_engagement_event`, "POST", anon, "{}"), null);
-  eq("search rpc", p(`${U}/rest/v1/rpc/search_products`, "POST", anon, "{}"), null);
+  eq("signed-out search passes", p(`${U}/rest/v1/rpc/search_products`, "POST", anon, '{"query":"shirt","match_count":200}'), "url");
+  eq("search ads stay direct", p(`${U}/rest/v1/rpc/search_ads`, "POST", anon, '{"query":"shirt"}'), null);
+  eq("signed-in search stays direct", p(`${U}/rest/v1/rpc/search_products`, "POST", { authorization: "Bearer user-token", accept: "application/json" }, '{"query":"shirt"}'), null);
   eq("anon table listed", p(`${U}/rest/v1/products?select=id&id=eq.1`, "GET", anon), "url");
   eq("private table", p(`${U}/rest/v1/profiles?select=id`, "GET", anon), null);
   eq("write to a listed table", p(`${U}/rest/v1/products`, "POST", anon, "{}"), null);
@@ -42,7 +45,10 @@ try {
   eq("server: listed rpc", Boolean(classify("rpc/feed_products?select=id")), true);
   eq("server: traversal", classify("rpc/../profiles"), null);
   eq("server: private table", classify("profiles?select=*"), null);
-  eq("server: search", classify("rpc/search_products"), null);
+  eq("server: search", classify("rpc/search_products")?.name, "search_products");
+  eq("server: search ads", classify("rpc/search_ads"), null);
+  eq("server: search keeps a minute", cdnCacheControl({ kind: "rpc", name: "search_products" }), "public, s-maxage=60, stale-while-revalidate=120");
+  eq("server: a long query is refused", argsOk({ query: "x".repeat(201), match_count: 200 }), false);
   eq("server: plain args", argsOk({ p_limit: 24, p_category_ids: ["a", "b"] }), true);
   eq("server: nested args", argsOk({ p: { x: 1 } }), false);
   eq("server: huge number", argsOk({ p_limit: 1e9 }), false);

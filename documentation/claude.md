@@ -1472,6 +1472,13 @@ undocumented. Deep technical rationale for each lives in
   doesn't change with its content under `public/assets/`. The libraries that never import app code (React, the
   router, Supabase, React Query) are one `vendor-core` file (`manualChunks` in `vite.config.ts`), so a deploy that
   changes only app code leaves it cached; don't add a package that imports app code, or anything else, to it.
+- **Signed-out search goes through the edge cache too** (latency test 2026-11-29): `search_products` is on both lists (it
+  writes nothing and answers everyone the same; the trending terms come from the page's `search_impression` events,
+  which still go to the database). The cold-query retry after `embed-query` asks for one more row, so it isn't served
+  the keyword-only answer the edge just cached. `search_ads` stays direct.
+- **The build opens Supabase's and the picture CDN's connections early** (`supabasePreconnect()` in `vite.config.ts`,
+  from `VITE_SUPABASE_URL` and `VITE_IMAGE_CDN`). Never put a `%VITE_…%` placeholder in `index.html`: a build without
+  the variable fails ("URI malformed").
 - **Signed-out reads of public data go through the site's edge cache** (speed plan 4.1, 2026-11-27): the Supabase
   client's fetch (`src/lib/publicData.ts`) sends an anon-key read of a listed function or table to
   `/api/public-data` (Vercel, `bom1`, `CDN-Cache-Control: s-maxage=60, stale-while-revalidate=120`); anything signed in,

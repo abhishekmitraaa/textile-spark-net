@@ -257,28 +257,39 @@ export async function fetchCatalogueByIds(ids: string[]): Promise<CatalogueRow[]
   // In groups of 100: one `in(id, …)` over hundreds of ids makes a URL too long for the gateway
   // (and mapCatalogueRows' seller lookup the same). Rows come back in storage order; callers that
   // need an order reapply it.
-  const out: CatalogueRow[] = [];
-  for (let i = 0; i < ids.length; i += 100) {
-    const { data, error } = await supabase.from("products").select(CATALOGUE_SELECT).in("id", ids.slice(i, i + 100));
+  //
+  // The groups go out together, and each group's categories, plan boosts and sellers are read together
+  // (latency test 2026-11-29): one after another, 200 search results cost five round trips to Sydney in a row
+  // (products, plans, sellers, products, sellers; ~300 ms each, more on a phone). Now it is two.
+  void loadCategories();
+  void loadPlanBoosts();
+  const groups: string[][] = [];
+  for (let i = 0; i < ids.length; i += 100) groups.push(ids.slice(i, i + 100));
+  const mapped = await Promise.all(groups.map(async (group) => {
+    const { data, error } = await supabase.from("products").select(CATALOGUE_SELECT).in("id", group);
     if (error) throw error;
-    out.push(...(await mapCatalogueRows((data ?? []) as unknown as RawCatalogueRow[])));
-  }
-  return out;
+    return mapCatalogueRows((data ?? []) as unknown as RawCatalogueRow[]);
+  }));
+  return mapped.flat();
 }
 
 export async function mapCatalogueRows(rows: RawCatalogueRow[]): Promise<CatalogueRow[]> {
-  // Parent name for each product's category, so the Categories facet can group
-  // subcategories under the taxonomy root the vendor picked from.
-  const cats = await loadCategories();
+  const vendorIds = Array.from(new Set(rows.map((r) => r.vendor_id)));
+  // Parent name for each product's category, so the Categories facet can group subcategories under the taxonomy root
+  // the vendor picked from. The three reads don't depend on each other, so they go out together.
+  const [cats, boosts, vendorRes] = await Promise.all([
+    loadCategories(),
+    vendorIds.length ? loadPlanBoosts() : Promise.resolve(new Map<string, number>()),
+    vendorIds.length
+      ? supabase.from("vendor_profiles").select("id, brand_name, is_verified, city, plan_expires_at, ad_verified_until, plan_id, state_code, served_states, country_code, onboarding_complete").in("id", vendorIds)
+      : Promise.resolve({ data: [] as unknown[] }),
+  ]);
   const parentName = (parentId: string | null | undefined) =>
     (parentId ? cats.find((c) => c.id === parentId)?.name : null) ?? "";
 
-  const vendorIds = Array.from(new Set(rows.map((r) => r.vendor_id)));
   const vendorMap = new Map<string, RawVendor>();
   if (vendorIds.length) {
-    const boosts = await loadPlanBoosts();
-    const { data: vendors } = await supabase
-      .from("vendor_profiles").select("id, brand_name, is_verified, city, plan_expires_at, ad_verified_until, plan_id, state_code, served_states, country_code, onboarding_complete").in("id", vendorIds);
+    const vendors = (vendorRes as { data: unknown[] | null }).data;
     for (const v of vendors ?? []) {
       const rv = v as RawVendor;
       rv.searchBoost = vendorBoost(boosts, rv.plan_id, rv.plan_expires_at);
@@ -864,11 +875,16 @@ const CATEGORY_KEYWORDS: [RegExp, string][] = [
 ];
 
 interface CategoryRow { id: string; name: string; parent_id: string | null }
-let categoryCache: CategoryRow[] | null = null;
-async function loadCategories(): Promise<CategoryRow[]> {
+// The promise is kept, not only the answer, so callers that start together share one read (2026-11-29). A failed
+// read isn't kept: the next caller asks again.
+let categoryCache: Promise<CategoryRow[]> | null = null;
+function loadCategories(): Promise<CategoryRow[]> {
   if (categoryCache) return categoryCache;
-  const { data } = await supabase.from("categories").select("id, name, parent_id");
-  categoryCache = (data ?? []) as CategoryRow[];
+  categoryCache = (async () => {
+    const { data, error } = await supabase.from("categories").select("id, name, parent_id");
+    if (error) { categoryCache = null; return []; }
+    return (data ?? []) as CategoryRow[];
+  })();
   return categoryCache;
 }
 

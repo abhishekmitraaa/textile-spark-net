@@ -10,16 +10,27 @@ const VENDOR_CORE =
 // Start the Supabase connection while the first script downloads (speed plan 1.3). Added by the build, and only when
 // VITE_SUPABASE_URL is set: a `%VITE_SUPABASE_URL%` placeholder in index.html stays literal without it and fails the
 // build ("URI malformed"), which is what CI's e2e build hit on 2026-11-27.
-function supabasePreconnect(url: string | undefined): Plugin {
+// Bunny's picture CDN too (latency test 2026-11-29): every page's pictures come from it (src/lib/imageCdn.ts), and its
+// DNS, TCP and TLS cost about three round trips (~0.45 s on a phone) before the first picture could start. Plain
+// <img> requests carry no CORS, so this hint has no crossorigin. VITE_IMAGE_CDN=off drops it; another value is used.
+function supabasePreconnect(url: string | undefined, imageCdn: string | undefined): Plugin {
+  const cdn = (imageCdn ?? "").trim();
+  const cdnHref = cdn === "off" ? "" : (cdn || "https://cosora-img.b-cdn.net").replace(/\/+$/, "");
   return {
     name: "cosora-supabase-preconnect",
     transformIndexHtml() {
-      if (!url || !/^https?:\/\/[^\s"'<>]+$/.test(url)) return [];
-      const href = url.replace(/\/+$/, "");
-      return [
-        { tag: "link", attrs: { rel: "preconnect", href, crossorigin: true }, injectTo: "head-prepend" },
-        { tag: "link", attrs: { rel: "dns-prefetch", href }, injectTo: "head-prepend" },
-      ];
+      const tags: { tag: string; attrs: Record<string, string | boolean>; injectTo: "head-prepend" }[] = [];
+      if (url && /^https?:\/\/[^\s"'<>]+$/.test(url)) {
+        const href = url.replace(/\/+$/, "");
+        tags.push(
+          { tag: "link", attrs: { rel: "preconnect", href, crossorigin: true }, injectTo: "head-prepend" },
+          { tag: "link", attrs: { rel: "dns-prefetch", href }, injectTo: "head-prepend" },
+        );
+      }
+      if (/^https:\/\/[^\s"'<>/]+$/.test(cdnHref)) {
+        tags.push({ tag: "link", attrs: { rel: "preconnect", href: cdnHref }, injectTo: "head-prepend" });
+      }
+      return tags;
     },
   };
 }
@@ -45,7 +56,7 @@ export default defineConfig(({ command, mode }) => {
     define: {
       __DEMO_PASSWORDS__: JSON.stringify(demoPasswords),
     },
-    plugins: [react(), supabasePreconnect(loadEnv(mode, process.cwd(), "VITE_").VITE_SUPABASE_URL)],
+    plugins: [react(), supabasePreconnect(loadEnv(mode, process.cwd(), "VITE_").VITE_SUPABASE_URL, loadEnv(mode, process.cwd(), "VITE_").VITE_IMAGE_CDN)],
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),

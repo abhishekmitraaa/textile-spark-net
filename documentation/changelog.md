@@ -1,3 +1,17 @@
+- 2026-11-29 (branch `perf/fewer-calls`; not live, waits for Mitra's release) **Fewer round trips to Sydney** (Mitra,
+  from the latency test: "Fewer database calls on search, product and New Arrivals … Open the connections early").
+  - Measured first, signed out on production:
+    - New Arrivals already loads all its data in one parallel round.
+    - A product page loads in two rounds.
+    - Search loaded in six: `search_products`, then `fetchCatalogueByIds()` hydrating 200 results in groups of 100,
+      one after another (products → plans → sellers → products → sellers), 4.8 s after the search itself.
+  - `fetchCatalogueByIds()` sends its groups together, and `mapCatalogueRows()` reads categories, plan boosts and
+    sellers together; `loadCategories()` keeps its promise, so parallel callers share one read. Two rounds now (1.1 s
+    on a local preview against production data).
+  - Signed-out `search_products` goes through `/api/public-data` (both lists; `public-data-check` covers it). The
+    cold-query retry asks for one more row so it reaches the database.
+  - `vite.config.ts` also preconnects to `cosora-img.b-cdn.net`; Supabase's preconnect was already there.
+  - The region-move runbook now lists the new Vault key and the image CDN's origin.
 - 2026-11-29 **Bunny set up completely** (Mitra switched to manual mode: "set it up yourself completely").
   - Production configuration:
     - The Vault secret `bunny_account_api_key` is stored, so the image purge runs.
@@ -23,7 +37,7 @@
     site as referrer and 403 without, a seek took 73 ms, and the test video was deleted.
   - **The three edge-function secrets wait for Mitra** (`.claude/tmp/set-bunny-video-secrets.sh`): auto mode refuses
     to set production secrets.
-- 2026-11-29 (branch `perf/video-cdn`; not live, waits for Mitra's release) **Video Closeups through Bunny's CDN**
+- 2026-11-29 (branch `perf/video-cdn`; **LIVE 2026-11-29**, main cfb9e80) **Video Closeups through Bunny's CDN**
   (Mitra: "check the bunny for the content delivery of the video closeups and optimise it").
   - Found:
     - Production has one video (a Supabase draft), nothing live, and an empty Video Closeups feed.

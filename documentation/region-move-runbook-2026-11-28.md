@@ -36,7 +36,9 @@ the move.
   billing-reconcile, embedding-worker, faq-snapshots-refresh, fx-rates-refresh, notification-dispatch (and the
   function bodies above).
 - **Vault:** `service_role_key` (becomes the new project's key) and `blog_revalidate_secret` (shared with the blog's
-  Vercel project: set a new value in both).
+  Vercel project: set a new value in both). Since 2026-11-29 also `bunny_account_api_key` (the CDN purge trigger,
+  migrations 20261129150000/160000): the same value as `BUNNY_ACCOUNT_API_KEY` in the buyer `.env`
+  (`.claude/tmp/store-bunny-key.sh` against the new project).
 - **Edge functions:** 29. Secrets Mitra sets (values can't be read back, so they are entered again in the new
   project): `BUNNY_API_KEY`, `BUNNY_CDN_HOSTNAME`, `BUNNY_LIBRARY_ID`, `OPENAI_API_KEY`, `RAZORPAY_KEY_ID`,
   `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`. The `SUPABASE_*` ones are the platform's own.
@@ -44,6 +46,12 @@ the move.
   blogs) and the repos' GitHub variables (CI); `vercel.json` CSP (`img-src`, `media-src`, `connect-src`) in the buyer
   app and the admin app; the Razorpay webhook URLs (`razorpay-webhook`, `subscription-webhook`); Google sign-in's
   redirect URL; Bunny's settings if they name the project.
+- **The image CDN (since 2026-11-29) is tied to this project's Storage address.** The Bunny pull zone `cosora-img`
+  (id 7102892) has `https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public` as its origin, and
+  `ORIGIN` in `src/lib/imageCdn.ts` is the same address. Change both in the same release (Bunny's API: the zone's
+  `OriginUrl`), then purge the zone. Until then the app sends Mumbai's pictures to Supabase directly (the rewrite only
+  matches the old address), so nothing breaks, it is only slower. The Stream library (825163) and its secrets don't
+  name the project and stay as they are.
 - **Code that names the project:** the buyer app's `vercel.json` CSP (one host; the admin app's CSP uses
   `*.supabase.co`), `cosora-blogs/next.config.mjs` (`images.remotePatterns` hostname), and maintenance scripts under
   `scripts/` (not on any page). Everything else reads `VITE_SUPABASE_URL`.

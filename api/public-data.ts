@@ -10,7 +10,8 @@
  *
  * Only the reads listed below pass, with bounded arguments, and only with the public anon key: no visitor token is
  * accepted or forwarded, so nothing signed-in or private can be cached here. Writes and analytics never come here.
- * Search is not listed: its calls feed the trending terms. A change in the database (a moderator's takedown too) shows
+ * Signed-out search (`search_products`) is listed since 2026-11-29; the trending terms are counted from the results
+ * page's own search_impression events, which still go to the database. A change in the database (a moderator's takedown too) shows
  * to signed-out visitors within ~60 s (s-maxage), at most ~3 minutes for an answer nobody asked for in between
  * (stale-while-revalidate=120). The four reference tables in REFERENCE_TABLES keep 10 minutes (an admin's edit to a
  * category or plan may take that long, and once up to a day for the first visitor after a quiet spell): see
@@ -35,6 +36,9 @@ const RPCS = new Set([
   "related_products",
   "product_review_summary",
   "vendor_review_stats",
+  // Signed-out search (latency test 2026-11-29): the same answer for everyone and it writes nothing. The trending
+  // terms come from the results page's own search_impression events, not from this call.
+  "search_products",
 ]);
 const TABLES = new Set([
   "pref_category_map",

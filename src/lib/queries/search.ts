@@ -117,7 +117,10 @@ async function fetchSearch(query: string, matchCount: number): Promise<SearchRes
     try {
       const { data: warm } = await supabase.functions.invoke("embed-query", { body: { query } });
       if (warm?.ok) {
-        ranked = await runSearch(query, matchCount);
+        // One more row than the first call: signed out, search goes through the site's edge cache
+        // (src/lib/publicData.ts), which would hand back the keyword-only answer it just cached for the same
+        // request. A different match_count is a different request, so this one reaches the database.
+        ranked = (await runSearch(query, matchCount + 1)).slice(0, matchCount);
         embeddingUsed = ranked[0]?.embedding_used ?? false;
       }
     } catch {
