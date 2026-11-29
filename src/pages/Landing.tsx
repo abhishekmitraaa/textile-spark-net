@@ -1,5 +1,6 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import { Link } from "react-router-dom";
-import { m as motion, useReducedMotion, type Variants } from "framer-motion";
 import {
   ArrowRight,
   ShoppingBag,
@@ -31,42 +32,58 @@ import studioHero from "@/assets/cosora-studio-hero.jpg";
 
 const RED = "#C8102E";
 
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  show: (i: number = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] },
-  }),
-};
+// Sections below the first screen carry content-visibility: auto, so the browser lays them out and paints them only as
+// they near the screen (the first render laid out the whole page on a slow phone).
+// The page's entrances are CSS, not framer-motion (performance audit 2026-11-29, Landing profile): 18 motion elements
+// ran framer-motion's layout tracking on a slow phone while the page first rendered. Same distances, durations,
+// easing and delays as before; nothing moves under reduced motion (motion-safe / motion-reduce).
+const EASE = "[animation-timing-function:cubic-bezier(0.16,1,0.3,1)]";
+const enter = (extra: string) => cn("motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-both", extra);
 
-/** Scroll-reveal wrapper. Collapses to static under reduced motion. */
+/** Scroll-reveal wrapper: fades up 24 px once 30 % of it is in view. Static under reduced motion. */
 const Reveal = ({
   children,
   className,
   delay = 0,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
   delay?: number;
 }) => {
-  const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(true);
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        setShown(true);
+        io.disconnect();
+      }
+    }, { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
-    <motion.div
-      className={className}
-      variants={fadeUp}
-      custom={delay}
-      initial={reduce ? false : "hidden"}
-      whileInView="show"
-      viewport={{ once: true, amount: 0.3 }}
+    <div
+      ref={ref}
+      className={cn(
+        className,
+        "transition-[opacity,transform] duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+        !shown && "motion-safe:translate-y-6 motion-safe:opacity-0",
+      )}
+      style={shown && delay ? { transitionDelay: `${delay * 80}ms` } : undefined}
     >
       {children}
-    </motion.div>
+    </div>
   );
 };
 
 const Landing = () => {
-  const reduce = useReducedMotion();
   // Signed in, "Sign in" and "Get started" open the person's side of Cosora instead (review L-34).
   const { user } = useAuth();
   const home = useHomePath();
@@ -118,42 +135,30 @@ const Landing = () => {
         <section className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 pb-16 pt-12 lg:grid-cols-12 lg:gap-12 lg:px-10 lg:pb-24 lg:pt-20">
           {/* Copy */}
           <div className="lg:col-span-6">
-            <motion.span
-              initial={reduce ? false : { opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-600 shadow-sm"
+            <span
+              className={enter("motion-safe:slide-in-from-top-2 motion-safe:[animation-duration:500ms]") + " inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-600 shadow-sm"}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#C8102E]" />
               India&apos;s B2B fashion sourcing platform
-            </motion.span>
+            </span>
 
-            <motion.h1
-              initial={reduce ? false : { opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-6 font-['Barlow_Condensed'] text-[3.25rem] font-extrabold uppercase italic leading-[0.92] tracking-[-0.01em] text-zinc-900 sm:text-7xl lg:text-[5.5rem]"
+            <h1
+              className={enter(`motion-safe:slide-in-from-bottom-[22px] motion-safe:[animation-duration:600ms] motion-safe:[animation-delay:80ms] motion-safe:${EASE}`) + " mt-6 font-['Barlow_Condensed'] text-[3.25rem] font-extrabold uppercase italic leading-[0.92] tracking-[-0.01em] text-zinc-900 sm:text-7xl lg:text-[5.5rem]"}
             >
               Where fashion
               <br />
               meets <span className="text-[#C8102E]">scale</span>
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial={reduce ? false : { opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-6 max-w-[48ch] text-base leading-relaxed text-zinc-600 lg:text-lg"
+            <p
+              className={enter(`motion-safe:slide-in-from-bottom-[22px] motion-safe:[animation-duration:600ms] motion-safe:[animation-delay:160ms] motion-safe:${EASE}`) + " mt-6 max-w-[48ch] text-base leading-relaxed text-zinc-600 lg:text-lg"}
             >
               Source fabrics, post requirements, and get quotes from verified
               manufacturers across India. One platform for the whole supply chain.
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-8 flex flex-col gap-3 sm:flex-row"
+            <div
+              className={enter(`motion-safe:slide-in-from-bottom-[22px] motion-safe:[animation-duration:600ms] motion-safe:[animation-delay:240ms] motion-safe:${EASE}`) + " mt-8 flex flex-col gap-3 sm:flex-row"}
             >
               <Link to={startTo} className="sm:w-auto">
                 <Button
@@ -172,15 +177,12 @@ const Landing = () => {
                   Browse products
                 </Button>
               </Link>
-            </motion.div>
+            </div>
           </div>
 
           {/* Visual */}
-          <motion.div
-            initial={reduce ? false : { opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative lg:col-span-6"
+          <div
+            className={enter(`motion-safe:zoom-in-[0.96] motion-safe:[animation-duration:800ms] motion-safe:[animation-delay:200ms] motion-safe:${EASE}`) + " relative lg:col-span-6"}
           >
             <div className="overflow-hidden rounded-2xl border border-zinc-200 shadow-[0_24px_60px_-24px_rgba(200,16,46,0.28)]">
               <img
@@ -199,7 +201,7 @@ const Landing = () => {
               </p>
               <p className="mt-1 text-xs font-medium text-zinc-500">sourced through Cosora</p>
             </div>
-          </motion.div>
+          </div>
         </section>
 
         {/* ------------------------------------------------------- Stats band */}
@@ -222,7 +224,7 @@ const Landing = () => {
         </section>
 
         {/* ----------------------------------------------------- Two-path / trade */}
-        <section id="trade" className="mx-auto max-w-[1400px] px-5 py-20 lg:px-10 lg:py-28">
+        <section id="trade" className="mx-auto max-w-[1400px] px-5 py-20 lg:px-10 lg:py-28 [content-visibility:auto] [contain-intrinsic-size:auto_800px]">
           <Reveal className="max-w-2xl">
             <h2 className="font-['Barlow_Condensed'] text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.01em] text-zinc-900 lg:text-6xl">
               Built for both sides<br className="hidden sm:block" /> of the trade
@@ -301,7 +303,7 @@ const Landing = () => {
         </section>
 
         {/* -------------------------------------------------------- How it works */}
-        <section id="how" className="border-y border-zinc-200 bg-white">
+        <section id="how" className="border-y border-zinc-200 bg-white [content-visibility:auto] [contain-intrinsic-size:auto_800px]">
           <div className="mx-auto grid max-w-[1400px] gap-12 px-5 py-20 lg:grid-cols-12 lg:gap-16 lg:px-10 lg:py-28">
             <div className="lg:col-span-4">
               <Reveal>
@@ -359,7 +361,7 @@ const Landing = () => {
         </section>
 
         {/* --------------------------------------------------------- Why Cosora */}
-        <section id="why" className="mx-auto max-w-[1400px] px-5 py-20 lg:px-10 lg:py-28">
+        <section id="why" className="mx-auto max-w-[1400px] px-5 py-20 lg:px-10 lg:py-28 [content-visibility:auto] [contain-intrinsic-size:auto_800px]">
           <Reveal className="max-w-2xl">
             <h2 className="font-['Barlow_Condensed'] text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.01em] text-zinc-900 lg:text-6xl">
               Why teams choose Cosora
@@ -461,7 +463,7 @@ const Landing = () => {
             back only with a real, consenting customer's words. */}
 
         {/* ----------------------------------------------------------- Final CTA */}
-        <section className="mx-auto max-w-[1400px] px-5 py-20 lg:px-10 lg:py-24">
+        <section className="mx-auto max-w-[1400px] px-5 py-20 lg:px-10 lg:py-24 [content-visibility:auto] [contain-intrinsic-size:auto_800px]">
           <Reveal>
             <div className="relative overflow-hidden rounded-2xl bg-[#C8102E] px-8 py-16 text-center lg:px-16 lg:py-20">
               <h2 className="mx-auto max-w-3xl font-['Barlow_Condensed'] text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.01em] text-white sm:text-6xl lg:text-7xl">
@@ -496,7 +498,7 @@ const Landing = () => {
       </main>
 
       {/* -------------------------------------------------------------- Footer */}
-      <footer className="border-t border-zinc-200 bg-[#FAFAF8]">
+      <footer className="border-t border-zinc-200 bg-[#FAFAF8] [content-visibility:auto] [contain-intrinsic-size:auto_800px]">
         <div className="mx-auto max-w-[1400px] px-5 py-14 lg:px-10">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div>

@@ -1,3 +1,25 @@
+- 2026-11-29 (branch `perf/tbt-fix`) **Blocking time on `/` and `/seller` down about a third** (Mitra: "profile / and /seller and
+  fix the blocking time").
+  - Profiled with source maps, 4× CPU, signed out, against production data.
+  - **`/seller`:** `@radix-ui/react-collapsible` alone took 670–770 ms. The FAQ accordion measured every answer when it
+    mounted, closed ones too, forcing a page layout for each of the 10.
+    - `components/ui/accordion.tsx` is now our own: same API, markup, classes and keys, with no measuring. An answer
+      is rendered the first time it opens and grows with a CSS grid-rows transition.
+    - The 10 questions are still in the page at once, as the FAQ specs expect.
+  - **`/`:** the same blocking as the build from before tonight's release, and the web-vitals script wasn't the cause
+    (no change with it off). The work was the page's own first render.
+    - Changed: Landing's 18 framer-motion elements are CSS (`enter()`, an IntersectionObserver `Reveal`, same
+      distances, durations, easing and delays, static with reduced motion).
+    - Landing's four lower sections and footer, and the seller page's last two sections and footer, have
+      `content-visibility: auto` (not the seller FAQ, which tests read by text).
+  - Medians of 5 alternating pairs (live code vs fixed, local builds, same moment):
+    - `/`: TBT 903 → 597 ms, longest task 513 → 309 ms, JS 862 → 567 ms, layout/style 1,229 → 818 ms.
+    - `/seller`: TBT 1,003 → 638 ms, longest 480 → 364 ms, layout 1,155 → 916 ms.
+  - Checked:
+    - Page and section heights identical on desktop and phone.
+    - `#trade`, `#how` and `#why` land exactly.
+    - The FAQ: 10 questions present before scrolling; open, switch, collapse; Arrow/Home/Enter.
+    - First load 266.5 KB.
 - 2026-11-29 (branch `perf/signed-in-load`) **Signed-in load test on production, with a population made and deleted the same night**
   (Mitra: "Do all 3": release, delete the 9 lab rows, signed-in test).
   - Released buyer `main` 375460f and Cosora-Admin `main` d613870. Checked live: no Google Fonts, the Hindi core file,

@@ -425,7 +425,7 @@ const VendorLanding = () => {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="rounded-2xl border border-brand-border bg-[#ffffff] p-4 text-center shadow-sm"
+          className="rounded-2xl border border-brand-border bg-[#ffffff] p-4 text-center shadow-sm [content-visibility:auto] [contain-intrinsic-size:auto_600px]"
         >
           <h2 className="text-2xl font-bold">Expand your reach</h2>
           <p className="mt-2 text-4xl font-bold text-brand-vendor">150+ countries</p>
@@ -444,7 +444,7 @@ const VendorLanding = () => {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]"
+          className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr] [content-visibility:auto] [contain-intrinsic-size:auto_600px]"
         >
           <div className="rounded-2xl border border-brand-border bg-[#ffffff] p-4 shadow-sm">
             <h3 className="text-base font-semibold">Who sells on Cosora</h3>
@@ -487,7 +487,7 @@ const VendorLanding = () => {
         </motion.section>
       </main>
 
-      <footer className="border-t border-brand-border bg-[#f5f5f5] px-4 py-6">
+      <footer className="border-t border-brand-border bg-[#f5f5f5] px-4 py-6 [content-visibility:auto] [contain-intrinsic-size:auto_600px]">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-sm text-brand-ink/70 sm:flex-row">
           <div className="flex items-center gap-4">
             <a
