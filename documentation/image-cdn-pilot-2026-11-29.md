@@ -58,8 +58,10 @@ fetched direct from Supabase twice and through Bunny three times.
 
 ## 4. One-hour re-check
 
-(filled in below when it has run. It was started before Optimizer was turned on and the zone purged, so it may
-report misses: those say nothing about how long Bunny keeps a file.)
+10:13 UTC: 2 of 25 were still cached (median 0.66 s, p90 3.64 s). This says nothing about how long Bunny
+keeps a file: Optimizer was turned on and the zone purged about 15 minutes after the first run, so the cache was
+emptied on purpose. Measure retention again after a day of real traffic (the `CDN-Cache` header, or Bunny's
+cache hit rate on its dashboard).
 
 ## 5. Optimizer and the rollout (Mitra, 2026-11-29: "yes build that also turn on the optimizer")
 
@@ -113,3 +115,61 @@ purged afterwards.
 
 Sources: [bunny.net CDN pricing](https://bunny.net/docs/cdn/pricing), [Bunny Optimizer pricing](https://bunny.net/docs/optimizer/pricing),
 [bunny.net pricing](https://bunny.net/pricing/).
+
+## 6. Released and tested on production (2026-11-29, Mitra: "realase and then check/test all the real world usecase and do a complete test")
+
+**Released:**
+- Migration `20261129150000` was applied with the CLI.
+- Main 806cf86 was pushed. It also fixes the security review's finding: the trigger now purges every PUBLIC bucket,
+  because the zone serves any public path to whoever types it.
+- Main 447189e was pushed after testing found 31 more surfaces reading pictures straight from Supabase (below).
+- **Not done: the Vault secret.** Auto mode refused to write the account key into production. Until Mitra runs
+  `bash .claude/tmp/store-bunny-key.sh`, nothing is purged: a deleted or replaced public file stays on Bunny until its
+  cache expires, which is 30 days for thumbnails. `node .claude/tmp/cdn-purge-test.mjs` is the test to run after.
+
+**Real-world test on www.cosora.in** (`.claude/tmp/cdn-prod-test.mjs`):
+- Setup:
+  - Production data.
+  - Every write, view counter and ad impression was answered locally.
+  - Clarity and web-vitals were blocked.
+- Run 1, on 806cf86. 38 page visits:
+  - signed out, on desktop and phone: home, New Arrivals, Categories, Trends, Sale, search, Video Closeups, two
+    product pages, a store;
+  - the same with Bunny blocked;
+  - the demo buyer: New Arrivals, For You, Following, Saved, Profile, My Quotes, Chat;
+  - the demo seller: Seller Home, Products, My Store, Business Profile, Leads, KYC.
+  - Result: 0 broken pictures, and with Bunny blocked every picture loaded from Supabase.
+  - But Following's new-brands strip and the requirement photo on Seller Home and Leads still came straight from
+    Supabase.
+  - A sweep found 31 surfaces like that (spotlight rail, recently viewed, saved folders, quotes, reviews, share
+    sheet, ads, seller Products, Business Profile, store banner and logo, blogs). All were fixed in 447189e.
+- Run 2, on 447189e, 48 page visits:
+  - Every public picture came from Bunny, mostly as WebP, at a median of 55–270 ms each.
+  - 0 broken.
+  - All loaded from Supabase with Bunny blocked, a seller with listings (`zz-mp4-vendor`) included.
+  - The only pictures still on Supabase are premises photos, by design.
+- Bunny itself:
+  - WebP for browsers that take it: 26.8 KB against 35.4 KB of JPEG for a browser that only accepts JPEG.
+  - `?width=240` gives 9.7 KB.
+  - A KYC file, an invoice, a missing file and a `../` path all answer 400.
+  - Hits come from Mumbai (MU1) with Supabase's 30-day `Cache-Control`.
+- CSP: the only violation on any page is Clarity's script (`www.clarity.ms/tag`). It has nothing to do with the CDN,
+  and the policy is report-only.
+
+**Speed** (`perf-key-cdn.json` against `perf-key-rerun.json`, earlier the same day, phone profile, medians of 3):
+
+| Page | Phone LCP | Image KB | LCP picture's first byte |
+|---|---:|---:|---:|
+| `/categories` | 5.5 → **3.4 s** | 422 → 363 | 293 → 370 ms |
+| `/home/new-arrivals` | 6.2 → 6.1 s | 788 → 749 | 458 → **228 ms** |
+| `/search/results` | 7.4 → 7.3 s | 400 → **239** | 233 → 403 ms |
+| a product page | 4.6 → 5.0 s | 286 → **174** | 213 → 597 ms |
+| a store page | 4.4 → 4.3 s | 493 → **385** | – |
+
+- **The target (phone LCP 0.5 s faster on home and search) is not met.** Those pages' LCP waits for their data: the
+  feed calls finish at 3.9 s (New Arrivals) and 6.9 s (search), so a faster picture can't move it much. The next speed
+  work for them is the data path, not pictures.
+- Blocking time rose on several pages in this run, `/terms` included, which shows no pictures at all. The machine was
+  busier; it isn't the CDN.
+- Each picture is fetched from Supabase once per Bunny location instead of once per visitor, which eases the Free
+  plan's 5 GB egress.

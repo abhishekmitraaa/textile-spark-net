@@ -1,6 +1,6 @@
 - 2026-11-29 (branch `perf/image-cdn`; migration `20261129150000_image_cdn_purge.sql`; report
-  `documentation/image-cdn-pilot-2026-11-29.md`; **not live: waits for Mitra's release**, with the Vault secret
-  `bunny_account_api_key` and the migration applied first)
+  `documentation/image-cdn-pilot-2026-11-29.md`; **LIVE 2026-11-29**: main 806cf86 and 447189e, migration applied with
+  the CLI; the Vault secret `bunny_account_api_key` waits for Mitra, so purging doesn't run yet)
   **Public pictures through Bunny's CDN, with Optimizer** (Mitra: "yes build that also turn on the optimizer";
   performance audit R-1 step 2).
   - Bunny: Optimizer turned on for the pull zone `cosora-img` (WebP, `?width=`, width caps 1600 / 1200 px).
