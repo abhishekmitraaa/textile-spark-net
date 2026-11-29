@@ -2468,6 +2468,21 @@ Free plan" above. Raising the cap raises what a single view costs.
 
 ## Bunny Stream — the deploy checklist (order matters, twice)
 
+**The library since 2026-11-29 (Mitra: "make the new video library"):**
+- Library `cosora-video-closeups`, id 825163, on the Bunny account whose key is `BUNNY_ACCOUNT_API_KEY` (buyer `.env`).
+  The old library (2026-09) was on another account, and its key had been rejected since 2026-09-23.
+- Storage replicated to Singapore (SG).
+- Pull zone `vz-0977f502-156.b-cdn.net` (id 7103284): Volume network, Asia on, cache slicing and request coalescing on.
+- Renditions 240p–720p, MP4 fallback on, originals kept, no content tagging or transcription.
+- Hotlink protection allows `cosora.in`, `www.cosora.in`, `textile-spark-net.vercel.app`, `cosora-admin.vercel.app`
+  and `localhost:8080`. Both sites send `strict-origin-when-cross-origin`, so the origin reaches Bunny.
+- Tested against Bunny directly with production's 478×850 clip:
+  - encoded in 17 s to 240/360/480p (480p MP4 3.5 MB);
+  - with the site as referrer, the clip, poster and playlist answer 200, and 720p 404s;
+  - with no referrer or another site, all answer 403;
+  - a seek answered in 73 ms from SG1;
+  - the test video was deleted.
+
 Two settings here are **not retroactive**, which is the same shape of trap as the
 storage-limit ordering above: doing them late looks like it worked and is not.
 

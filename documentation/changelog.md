@@ -1,3 +1,13 @@
+- 2026-11-29 **A new Bunny Stream library for Video Closeups** (Mitra: "make the new video library"). Library
+  `cosora-video-closeups`:
+  - id 825163, storage replicated to Singapore;
+  - pull zone `vz-0977f502-156.b-cdn.net`: Volume network, Asia on, cache slicing and request coalescing on;
+  - 240p–720p, MP4 fallback on, originals kept;
+  - hotlink protection allowing the buyer site, the admin panel and `localhost:8080`.
+  - Tested against Bunny directly: production's clip encoded in 17 s, playback and the poster answer 200 with the
+    site as referrer and 403 without, a seek took 73 ms, and the test video was deleted.
+  - **The three edge-function secrets wait for Mitra** (`.claude/tmp/set-bunny-video-secrets.sh`): auto mode refuses
+    to set production secrets.
 - 2026-11-29 (branch `perf/video-cdn`; not live, waits for Mitra's release) **Video Closeups through Bunny's CDN**
   (Mitra: "check the bunny for the content delivery of the video closeups and optimise it").
   - Found:
