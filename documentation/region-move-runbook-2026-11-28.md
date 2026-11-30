@@ -215,3 +215,18 @@ Rollback inside the window: Vercel variables back, give production its writes an
 Deleted 2026-11-28 (`supabase projects delete muactehisspwdejvwflr`), together with `.claude/tmp/region-move/` (the
 dumps, `mumbai.env`, `keys.env`, the CLI workdir). The org has Cosora and the paused "hybrid-flow" again. A future
 rehearsal is a new project with a new ref: every `muactehisspwdejvwflr` above is the old one.
+
+## 6. Done: 2026-11-30
+
+Production is `fjvwzcvaycjbzazcfpkj` (pooler `aws-0-ap-south-1`). What differed from §4b, for another move:
+- **Freeze with `scripts/region-move/freeze.sql` BEFORE the dump.** Step 3's revoke doesn't stop definer functions, and
+  this time the dump came first, so three tables drifted and had to be synced.
+- **Compare contents as well as counts** (`content-fingerprint.sql`, `compare-content.mjs`): counts can't see edits.
+  Switch the new project's jobs on only after that comparison passes.
+- **Vercel:** `vercel env update NAME production --value …` (a target is required; a shared entry updates everywhere).
+  Build from a `git archive` export, never from the working folder (it holds the dumps):
+  `vercel deploy --prod --skip-domain`, then `vercel promote`. Then push main.
+- **Bunny:** after changing `OriginUrl`, re-read every setting and restore what changed.
+- **Straight after the switch:** Razorpay webhooks; relink the CLI in both repos; the local `.env` files; `.mcp.json` and
+  `supabase/config.toml`.
+- **Rollback is now a data decision.** New data is in Mumbai only, so going back to Sydney would lose it.

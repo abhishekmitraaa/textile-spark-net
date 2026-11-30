@@ -1,3 +1,16 @@
+- 2026-11-30 **Production moved from Sydney to Mumbai** (Mitra: "shift the region", "start"). The buyer site went live on
+  `fjvwzcvaycjbzazcfpkj` at 07:27 UTC (main c1c1562); then the admin panel and the blog (58bbd68).
+  - Schema fingerprints all equal. Row contents hashed: 172/172 identical after syncing three small drifts (anonymous
+    `web_vitals` and `csp_violations` rows, one account's `updated_at`), which row counts alone had missed. Sydney was
+    still 172/172 identical after the switch, so nothing saved there after the freeze was lost. 537/537 files, 29 jobs,
+    31 functions; the 33 public Auth settings equal.
+  - The first freeze didn't work (role settings, the pre-request hook and the storage revoke). The real one, statement
+    triggers, held from 07:18 UTC. Security review: it made the AI rate limiter fail open (its counter table was taken
+    out of the freeze) and can lose refund and dispute webhooks until Razorpay points at Mumbai (no events so far).
+  - After the switch: 48 live page visits, 0 broken pictures, 0 console errors; CI and E2E passed; database → function
+    calls 200; a small read 306 → 100 ms.
+  - **Found, not fixed: single-file CDN purges are slow or unreliable** (the 2026-11-29 "8 s" was wrong to rely on).
+    Bunny's copies are capped at 1 hour; todo.md.
 - 2026-11-29 (branch `perf/fewer-calls`; not live, waits for Mitra's release) **Fewer round trips to Sydney** (Mitra,
   from the latency test: "Fewer database calls on search, product and New Arrivals … Open the connections early").
   - Measured first, signed out on production:

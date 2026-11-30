@@ -1514,10 +1514,12 @@ undocumented. Deep technical rationale for each lives in
   - **A file deleted or replaced in Storage in any public bucket is purged from Bunny** by `trg_image_cdn_purge` on `storage.objects`
     (migration `20261129150000`), through pg_net with the Vault secret `bunny_account_api_key`; it purges
     `<bucket>/<path>*` synchronously (`20261129160000`), so the WebP and resized copies go too, and it never fails
-    the delete. Measured on production: a deleted photo stops at Bunny in about 8 s. **Upload a changed picture under a
-    new name, never over the old path:** after an overwrite Bunny re-fetches through Supabase's own CDN, which can
-    still hold the old bytes, so Bunny may keep them for the file's cache life. Every upload in both apps already uses
-    a new name. A takedown that only
+    the delete. **Don't rely on it for speed** (2026-11-30, correcting "about 8 s"): Bunny answers 200, but a deleted
+    photo was still served for at least 48 s, and one for minutes, in every variant; the cause isn't known (todo.md).
+    So the zone keeps any copy for at most 1 hour (`CacheControlMaxAgeOverride` 3600, set but not watched expiring) and
+    the two serve-stale options are off: don't raise the first or turn those on until purging is proven. **Upload a
+    changed picture under a new name, never over the old path.** Every upload in both apps already does. After any
+    change to the zone through the API, re-read every setting: cache slicing was off after the origin change. A takedown that only
     changes a listing's status keeps its photo on the CDN, as it stays at Supabase's public URL.
   - The CDN host is in the CSP's `img-src` (`vercel.json`).
 - **The FAQ accordion has no Radix in it** (performance audit 2026-11-29, /seller profile): `src/components/ui/accordion.tsx` keeps Radix's API and markup (h3 > button[data-state], aria-expanded/-controls, Arrow/Home/End keys) but never measures: an answer is rendered the first time it opens and grows with a CSS grid-rows transition. Radix's collapsible measured every answer on mount, closed ones too (~700 ms on /seller at 4× CPU). Don't put the Radix accordion back for a list.
@@ -2476,6 +2478,13 @@ through a long resumable upload on a phone connection, and gets rejected at the 
 
 Egress, not just size, is the real constraint — see "Media is rationed by the Supabase
 Free plan" above. Raising the cap raises what a single view costs.
+
+## Where the database is (since 2026-11-30)
+
+Production is `cosora-mumbai`, ref `fjvwzcvaycjbzazcfpkj`, `ap-south-1` (pooler `aws-0-ap-south-1`). The old Sydney
+project `vxdhhgdfubqedfpwfyrb` is frozen (170 `aa_region_move_freeze` triggers, jobs off) as the fallback: never apply a
+migration to it, and never run `scripts/region-move/unfreeze.sql` on it while the apps use Mumbai. Before any
+`db query --linked`, check `supabase/.temp/project-ref` says `fjvwz…`. An older note naming `vxdh…` means Mumbai now.
 
 ## Bunny Stream — the deploy checklist (order matters, twice)
 

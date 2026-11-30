@@ -3,6 +3,12 @@
 -- refuses writes from every role, SECURITY DEFINER functions and the service key included. What does NOT work (tried on
 -- 2026-11-30): default_transaction_read_only on authenticator (PostgREST opens its write transactions READ WRITE),
 -- pgrst.db_pre_request (not picked up), and revoking rights on storage.objects (not ours to revoke; no error is raised).
+-- Two things a freeze changes beyond saving (security review, 2026-11-30):
+--   * embed-query and image-search FAIL OPEN when their rate limiter can't write, so with it frozen anyone holding the
+--     old public key could spend the OpenAI budget. public.embed_query_rate_limit (temporary counters) is not frozen.
+--   * subscription-webhook answers 200 to a refund or dispute it couldn't save, so Razorpay never resends it. Repoint
+--     both Razorpay webhooks straight after the switch, then compare refunds and disputes from the freeze until then
+--     with Razorpay's dashboard.
 begin;
 set local lock_timeout = '5s';
 create or replace function admin.region_move_freeze() returns trigger language plpgsql set search_path to '' as $f$
@@ -16,6 +22,7 @@ declare r record;
 begin
   for r in select n.nspname, c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
             where n.nspname in ('public', 'admin') and c.relkind in ('r', 'p')
+              and not (n.nspname = 'public' and c.relname = 'embed_query_rate_limit')
               and not exists (select 1 from pg_depend d where d.classid = 'pg_class'::regclass and d.objid = c.oid and d.deptype = 'e') loop
     execute format('create trigger aa_region_move_freeze before insert or update or delete on %I.%I for each statement execute function admin.region_move_freeze()', r.nspname, r.relname);
   end loop;
