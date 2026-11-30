@@ -244,10 +244,11 @@ Production is `fjvwzcvaycjbzazcfpkj` (pooler `aws-0-ap-south-1`). What differed 
 | **Files' cache setting** | **Wrong on 532, repaired**: 537/537 equal |
 | Schedules | All 29 identical (schedule, command, user), plus `image-cdn-purge`. 0 failed runs; 16 of the 30 had run by then |
 | Functions | 31/31, the same sign-in checks. Of 102 files in the functions' own copies, 92 were identical; the other 10 are older committed versions on Sydney. Sydney ran nothing git has never held |
-| Secrets | 6 of 7 fingerprints equal; `OPENAI_API_KEY` differs (it works). Vault: the same three names |
+| Secrets | 6 of 7 fingerprints equal; `OPENAI_API_KEY` differs on purpose (Mitra hadn't kept the old one; the new one works). Vault: the same three names |
 | Auth | 33/33 public settings, and the Google client id. Redirects tested by cancelling a sign-in: the addresses in use are allowed and an unknown one is refused. The Site URL is now `www.cosora.in` (Sydney: `textile-spark-net.vercel.app`, which answers 404, so its missing callback does nothing) |
 | API schemas, Realtime channel access, buckets, queues, publications, network rules, SSL, Postgres config | Equal |
 | Role settings, extensions, sequences | Explained: the freeze's read-only setting on Sydney, Supabase's own roles and `supabase_vault` 0.3.1 → 0.3.2, and sequences live Mumbai has moved on |
+| Payment messages during the switch | None lost: from 06:30 UTC on 2026-11-30 until about 09:30, when the logs were read, both projects' function logs show only our own three unsigned test calls to the webhooks, and neither database has ever had an order, a paid invoice or a payment event. Mitra repointed both webhooks; no delivery from Razorpay has been seen yet |
 | Not compared | Email templates, rate limits, OTP and session settings (only the dashboard shows them; Mitra says they weren't set up on the old project). Payments, chat, enquiries and video uploads weren't exercised |
 
 **Next time**, also run `system-fingerprint.sql` (event triggers, unfilled views, jobs, bucket limits, role settings)
