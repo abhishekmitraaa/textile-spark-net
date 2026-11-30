@@ -1,3 +1,14 @@
+- 2026-11-30 **Complete speed test after the move to Mumbai** (Mitra: "run a complete speed test and compare";
+  `documentation/speed-test-mumbai-2026-11-30.md`). No site changes.
+  - Live key pages: desktop LCP is lower than in the last Sydney run on 8 of 8 pages in both runs. Phones show no clear
+    change (median 4.63 s, then 4.75 and 4.62 s).
+  - Side-by-side builds: search's phone gain (about 1.6-1.8 s, 12 of 12 rounds) comes from the code. On desktop, the
+    move helped search and store LCP in both tests; New Arrivals and product gave mixed results.
+  - The other 25 public pages: phone and desktop LCP are lower than on 27 November on all 25. Phone TBT is higher on 16
+    of the 17 app pages, and the cause isn't known (todo.md).
+  - `scripts/perf/page-speed.mjs` now also reports `pageData`. `dataDone` could be too high because it counted the
+    activity log; the 29 November report has a correction note.
+  - Results affected by sleep, battery power or a Vercel block were thrown out.
 - 2026-11-30 **The move's problems fixed, and everything compared again** (Mitra: "fix the problems … then check again if
   any data or setting or schedule … was lost").
   - **Deleted pictures leave Bunny 2-3 minutes later** (migrations `20261130100000`, `20261130110000`;

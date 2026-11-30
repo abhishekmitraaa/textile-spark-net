@@ -64,10 +64,32 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
 
 ## Medium priority
 
+- **Speed: follow up the 30 November test (added 2026-11-30; `documentation/speed-test-mumbai-2026-11-30.md` §6 and §9).**
+  Always test on mains power.
+  - Phone blocking time is higher than on 27 November on 16 of the 17 app pages outside the key set (median 47 → 255
+    ms). The cause isn't known. Profile New Arrivals, `/home/trends`, product pages and search first, comparing old
+    and new code.
+  - Time Vercel's HTML and JavaScript again on another day. On an open connection they took 94 and 91 ms, against 32
+    and 31 ms on 29 November. Space the requests out, and stop at the first 403.
+  - Not measured yet: server timings for `/api/public-data` and `/blogs`, and signed-in pages before and after the
+    move. After a week, check real visitors' web vitals in System Health.
+- **Razorpay: prove it works on Mumbai, then go live (added 2026-11-30, Mitra: "keep the razorpay work in todo.md").**
+  Mitra changed both webhook addresses on 2026-11-30. No message from Razorpay had reached either project by about 09:30
+  UTC that day, so delivery isn't proven. Nothing was lost in the move (region-move runbook §7).
+  1. Mitra: in Razorpay's **Test Mode** (it keeps its own webhooks, apart from Live Mode), open Account & Settings →
+     Webhooks and check both addresses, with the same secret as before (`RAZORPAY_WEBHOOK_SECRET`):
+     - `https://fjvwzcvaycjbzazcfpkj.supabase.co/functions/v1/razorpay-webhook` (ads)
+     - `https://fjvwzcvaycjbzazcfpkj.supabase.co/functions/v1/subscription-webhook` (plans, refunds, disputes, autopay;
+       its events are listed at the top of `supabase/functions/subscription-webhook/index.ts`)
+  2. Mitra: buy a plan on www.cosora.in as a test seller with a Razorpay test card. Then check for a 200 from
+     `subscription-webhook` in Mumbai's function logs, a finished row in `admin.payment_events`, the plan and its
+     invoice. Do the same with a test ad payment (`razorpay-webhook`) and a test refund.
+  3. Mitra: confirm which Razorpay account Cosora uses. The Razorpay connector shows **live** data, and its only refunds
+     are a Shopify store's (November 2024); Cosora uses **test** keys. If it is the same account, the store's payments
+     can reach Cosora's live webhooks. They should be recorded as "not ours": check that before going live.
+  4. Going live: set the live `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` on Mumbai, create both webhooks again in
+     **Live Mode** with the same secret, and make one small real payment and refund. Billing details and GST come first.
 - **After the Mumbai move (2026-11-30).**
-  - Prove the Razorpay webhooks deliver to Mumbai: Mitra changed both addresses on 2026-11-30, but nothing has come
-    from Razorpay yet. Make one test-mode plan payment, then look for a 200 in Mumbai's function logs and a row in
-    `admin.payment_events`. Test and Live mode keep separate webhooks, so check the Test ones were changed.
   - Ask Bunny why a purge of one address answers 200 and does nothing on zone 7102892 (the fix doesn't need it).
   - `scripts/gst-check.mjs` #31 fails on main too: the webhook no longer works out GST itself, so update the check.
   - Around 2026-12-14, with Mitra's yes: pause Sydney, and remove its host from the CSP and the blog's image config.

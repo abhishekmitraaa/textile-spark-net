@@ -189,6 +189,9 @@ async function load({ page, state }, url) {
     fcp: Math.round(m.perf.fcp || 0), lcp: Math.round(m.perf.lcp || m.perf.fcp || 0), cls: +m.perf.cls.toFixed(3),
     ttfb: m.ttfb, lcpImageTtfb: lcpImageTtfb(list, m), interactMs,
     tbt: Math.round(m.perf.longTasks.filter(([s]) => s >= fcp).reduce((a, [, d]) => a + Math.max(0, d - 50), 0)),
+    // dataDone also counts the analytics batch, sent about 2 s after the page and answered here, so it can be far later
+    // than what the visitor waits for (found 2026-11-30). It stays for comparing with older runs; read pageData.
+    pageData: sb.filter((r) => !ANALYTICS_RPC.test(r.url) && !WRITE_RPC.test(r.url)).reduce((a, r) => Math.max(a, rel(r.end)), 0),
     dataDone: sb.reduce((a, r) => Math.max(a, rel(r.end)), 0), networkDone: list.reduce((a, r) => Math.max(a, rel(r.end)), 0),
     requests: list.length, kb: Math.round(list.reduce((a, r) => a + r.bytes, 0) / 1024),
     scriptKb: Math.round(list.filter((r) => r.type === "Script").reduce((a, r) => a + r.bytes, 0) / 1024),

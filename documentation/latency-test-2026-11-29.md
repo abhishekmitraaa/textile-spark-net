@@ -4,6 +4,11 @@ Mitra (2026-11-29): "now run a complete latency test and give me the final repor
 cfb9e80), measured from this machine in India on the wired connection used for every run today. Read-only: the speed
 script answers every write locally, and the network probe only makes signed-out reads.
 
+> **Corrected on 2026-11-30** (`speed-test-mumbai-2026-11-30.md` §7). The "data ready" times below can be too high,
+> because the tool also counted an activity-log request sent about 2 s after the page opened. Product is clearly
+> affected and search can be slightly affected, but the earlier figures can't be corrected exactly. LCP, first paint
+> and TBT aren't affected. Production moved to Mumbai on 2026-11-30, so the Sydney timings below are historical.
+
 ## 1. Results in brief
 
 - **The median phone page now becomes usable (LCP) in 4.6–4.7 s.** That's against about 6.2 s on 28 Nov night and 7–14 s on
