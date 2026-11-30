@@ -1511,16 +1511,16 @@ undocumented. Deep technical rationale for each lives in
   - **Bunny failing never breaks a picture:** CardPhotos and `<CdnImg>` step down to Supabase on error, and
     `installCdnFallback()` (in `main.tsx`) retries any other CDN `<img>` once from Supabase. `VITE_IMAGE_CDN=off`
     turns it all off.
-  - **A file deleted or replaced in Storage in any public bucket is purged from Bunny** by `trg_image_cdn_purge` on `storage.objects`
-    (migration `20261129150000`), through pg_net with the Vault secret `bunny_account_api_key`; it purges
-    `<bucket>/<path>*` synchronously (`20261129160000`), so the WebP and resized copies go too, and it never fails
-    the delete. **Don't rely on it for speed** (2026-11-30, correcting "about 8 s"): Bunny answers 200, but a deleted
-    photo was still served for at least 48 s, and one for minutes, in every variant; the cause isn't known (todo.md).
-    So the zone keeps any copy for at most 1 hour (`CacheControlMaxAgeOverride` 3600, set but not watched expiring) and
-    the two serve-stale options are off: don't raise the first or turn those on until purging is proven. **Upload a
-    changed picture under a new name, never over the old path.** Every upload in both apps already does. After any
-    change to the zone through the API, re-read every setting: cache slicing was off after the origin change. A takedown that only
-    changes a listing's status keeps its photo on the CDN, as it stays at Supabase's public URL.
+  - **A file deleted or replaced in a public bucket leaves Bunny 2-3 minutes later** (2026-11-30; why, and the
+    measurements: `documentation/image-cdn-purge-fix-2026-11-30.md`). `trg_image_cdn_purge` only queues; the job
+    `image-cdn-purge` sends ONE whole-zone purge a minute at most, and a queue row goes only on Bunny's 204.
+    **Never go back to purging single addresses** (Bunny answers 200 and does nothing), and **never shorten the
+    2-minute wait** (Supabase's own cache serves the old file for about a minute, and Bunny would fetch it back). Keep
+    Bunny's one-hour limit as the backstop, and its two serve-stale options off. A purge change is proven only by
+    isolated live rounds that compare the answer in every variant (PNG, WebP, `?width=`), not by Bunny's status code.
+    A takedown that only changes a listing's status keeps its photo, as it stays at Supabase's public URL. **Upload a
+    changed picture under a new name, never over the old path.** After any change to the zone through the API, re-read
+    every setting: cache slicing was off after the origin change.
   - The CDN host is in the CSP's `img-src` (`vercel.json`).
 - **The FAQ accordion has no Radix in it** (performance audit 2026-11-29, /seller profile): `src/components/ui/accordion.tsx` keeps Radix's API and markup (h3 > button[data-state], aria-expanded/-controls, Arrow/Home/End keys) but never measures: an answer is rendered the first time it opens and grows with a CSS grid-rows transition. Radix's collapsible measured every answer on mount, closed ones too (~700 ms on /seller at 4× CPU). Don't put the Radix accordion back for a list.
 - **Landing and the seller page animate with CSS, and their lower sections use `content-visibility: auto`** (same profile): no framer-motion on `/` (`enter()` / `Reveal`, same timings), and the sections below the first screen carry `[content-visibility:auto] [contain-intrinsic-size:auto_…]`, so the first render lays out only what is on screen. Leave a section that tests read by text (the seller FAQ) without it: Chrome may give skipped content no `innerText`.
@@ -2485,6 +2485,13 @@ Production is `cosora-mumbai`, ref `fjvwzcvaycjbzazcfpkj`, `ap-south-1` (pooler 
 project `vxdhhgdfubqedfpwfyrb` is frozen (170 `aa_region_move_freeze` triggers, jobs off) as the fallback: never apply a
 migration to it, and never run `scripts/region-move/unfreeze.sql` on it while the apps use Mumbai. Before any
 `db query --linked`, check `supabase/.temp/project-ref` says `fjvwz…`. An older note naming `vxdh…` means Mumbai now.
+
+**A payment event the database couldn't save is answered 500 and left unfinished** (2026-11-30), so Razorpay sends it
+again: check `ok`, never only the data. Refunds and disputes used to answer 200 and were lost.
+`node scripts/webhook-retry-check.mjs` runs the real webhook; a new event type adds its refused case there.
+
+**A job that "succeeded" may still have failed.** `customer_summary_rebuild()` keeps its error in
+`admin.customer_summary_meta.last_error`. Check what a job was meant to change, not only its status.
 
 ## Bunny Stream — the deploy checklist (order matters, twice)
 

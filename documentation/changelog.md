@@ -1,3 +1,15 @@
+- 2026-11-30 **The move's problems fixed, and everything compared again** (Mitra: "fix the problems … then check again if
+  any data or setting or schedule … was lost").
+  - **Deleted pictures leave Bunny 2-3 minutes later** (migrations `20261130100000`, `20261130110000`;
+    `documentation/image-cdn-purge-fix-2026-11-30.md`): single-address purges do nothing, and Supabase's own cache keeps
+    the old file for about a minute. Harness 17/17, 3 of 3 strict live rounds.
+  - **Refund and dispute webhooks** the database can't save answer 500, so Razorpay resends them
+    (`scripts/webhook-retry-check.mjs`: 6 of 13 failed before, 13/13 now). Deployed to Mumbai and to frozen Sydney.
+  - **Three losses found by the recheck, all repaired:** the `ensure_rls` event trigger (a new public table would have had
+    no row level security; nothing was exposed) and the unfilled `admin.customer_summary`, whose job hid its error
+    (117 customers again), both in `20261130120000`; and the cache setting of 532 files, saved without `max-age=`
+    (re-copied with their contents unchanged). The move scripts no longer cause any of the three.
+  - Otherwise nothing lost in what was compared: runbook §7, which also lists what can't be compared.
 - 2026-11-30 **Production moved from Sydney to Mumbai** (Mitra: "shift the region", "start"). The buyer site went live on
   `fjvwzcvaycjbzazcfpkj` at 07:27 UTC (main c1c1562); then the admin panel and the blog (58bbd68).
   - Schema fingerprints all equal. Row contents hashed: 172/172 identical after syncing three small drifts (anonymous

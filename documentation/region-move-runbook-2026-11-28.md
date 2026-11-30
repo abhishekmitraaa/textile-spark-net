@@ -230,3 +230,26 @@ Production is `fjvwzcvaycjbzazcfpkj` (pooler `aws-0-ap-south-1`). What differed 
 - **Straight after the switch:** Razorpay webhooks; relink the CLI in both repos; the local `.env` files; `.mcp.json` and
   `supabase/config.toml`.
 - **Rollback is now a data decision.** New data is in Mumbai only, so going back to Sydney would lose it.
+
+## 7. Compared again (2026-11-30, after the switch)
+
+| What | Result |
+|---|---|
+| Sydney since the freeze | 172/172 checks unchanged: nothing was saved there |
+| Sydney's records on Mumbai | 162/172 checks identical. In the 9 changed tables, compared by primary key, 0 of Sydney's records are missing; the 10th is the file list (below). 5 accounts differ, only in `last_sign_in_at`, `updated_at` and `recovery_sent_at` |
+| Structure, every statement | `public` / `admin`: only today's purge objects differ, plus 2 checks Postgres prints differently. Storage and auth: 0 differences. Roles and Realtime: only Supabase's own settings, daily partitions and bookkeeping |
+| **Event triggers** | **`ensure_rls` lost, restored** (`20261130120000`) |
+| **Materialized views** | **`customer_summary` unfilled, repaired**: 117 = 117 |
+| Files (checksum, size, type, owner) | 537/537 there. 531 checksums equal; the multi-part video's bytes are identical (SHA-256); the 5 snapshots Mumbai rewrites have the same content apart from their generated time |
+| **Files' cache setting** | **Wrong on 532, repaired**: 537/537 equal |
+| Schedules | All 29 identical (schedule, command, user), plus `image-cdn-purge`. 0 failed runs; 16 of the 30 had run by then |
+| Functions | 31/31, the same sign-in checks. Of 102 files in the functions' own copies, 92 were identical; the other 10 are older committed versions on Sydney. Sydney ran nothing git has never held |
+| Secrets | 6 of 7 fingerprints equal; `OPENAI_API_KEY` differs (it works). Vault: the same three names |
+| Auth | 33/33 public settings, and the Google client id. Redirects tested by cancelling a sign-in: the addresses in use are allowed and an unknown one is refused. The Site URL is now `www.cosora.in` (Sydney: `textile-spark-net.vercel.app`, which answers 404, so its missing callback does nothing) |
+| API schemas, Realtime channel access, buckets, queues, publications, network rules, SSL, Postgres config | Equal |
+| Role settings, extensions, sequences | Explained: the freeze's read-only setting on Sydney, Supabase's own roles and `supabase_vault` 0.3.1 → 0.3.2, and sequences live Mumbai has moved on |
+| Not compared | Email templates, rate limits, OTP and session settings (only the dashboard shows them; Mitra says they weren't set up on the old project). Payments, chat, enquiries and video uploads weren't exercised |
+
+**Next time**, also run `system-fingerprint.sql` (event triggers, unfilled views, jobs, bucket limits, role settings)
+and `file-fingerprint.sql` (checksum, cache setting, owner), and compare secrets' fingerprints, the functions'
+deployed source against git, and the allowed redirects. The earlier checks couldn't see any of the three losses.

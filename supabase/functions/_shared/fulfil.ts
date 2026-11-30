@@ -74,16 +74,19 @@ export async function finishPaymentEvent(url: string, key: string, eventId: stri
   await rpc(url, key, "payment_event_finish", { p_event_id: eventId, p_outcome: outcome, p_detail: detail ?? null });
 }
 
-export async function refundEvent(url: string, key: string, paymentRef: string, refundRef: string, status: "processed" | "failed", amountPaise: number | null) {
+/** Null when the database refused the call or couldn't be reached: nothing was saved, so Razorpay must send it again. */
+export async function refundEvent(url: string, key: string, paymentRef: string, refundRef: string, status: "processed" | "failed",
+  amountPaise: number | null): Promise<{ matched: boolean; invoice_id?: string } | null> {
   const r = await rpc<{ matched: boolean; invoice_id?: string }>(url, key, "subscription_refund_event", {
     p_payment_ref: paymentRef, p_refund_ref: refundRef, p_status: status, p_amount_paise: amountPaise,
   });
-  return r.data ?? { matched: false };
+  return r.ok ? r.data : null;
 }
 
-export async function disputeEvent(url: string, key: string, paymentRef: string, event: string, detail: unknown) {
+/** The incident's id, or null when the database refused the call or couldn't be reached (see refundEvent). */
+export async function disputeEvent(url: string, key: string, paymentRef: string, event: string, detail: unknown): Promise<string | null> {
   const r = await rpc<string>(url, key, "billing_dispute_event", { p_payment_ref: paymentRef, p_event: event, p_detail: detail ?? {} });
-  return r.data;
+  return r.ok ? r.data : null;
 }
 
 export async function sha256Hex(text: string): Promise<string> {

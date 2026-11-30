@@ -19,6 +19,8 @@
 //     subscription.charged renews the plan (or completes the first order, if the browser
 //     never did); authenticated or activated completes a first order the browser left; a
 //     new mandate's predecessors are cancelled; pending and halted tell the vendor.
+//   * An event the database couldn't save is answered 500 and left unfinished, so Razorpay
+//     sends it again (scripts/webhook-retry-check.mjs).
 //   * payment.failed and anything else: recorded only.
 // A payment that isn't a plan payment (an ad, say) is recorded as not ours.
 //
@@ -182,12 +184,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
   } else if ((event === "refund.processed" || event === "refund.failed") && paymentRef && refundRef) {
     const r = await refundEvent(url, serviceKey, paymentRef, refundRef, event === "refund.processed" ? "processed" : "failed",
       typeof refund?.amount === "number" ? (refund.amount as number) : null);
+    // Not saved: leave the event unfinished so Razorpay's retry runs it (it was answered 200 and lost until 2026-11-30).
+    if (!r) return reply({ ok: false, retry: true }, 500);
     outcome = r.matched ? event : "not_ours";
     detail = r;
   } else if (event.startsWith("payment.dispute.") && paymentRef) {
     const incident = await disputeEvent(url, serviceKey, paymentRef, event, {
       amount: dispute?.amount ?? null, reason_code: dispute?.reason_code ?? null, status: dispute?.status ?? null,
     });
+    if (!incident) return reply({ ok: false, retry: true }, 500); // as for a refund
     outcome = "incident_opened";
     detail = { incident_id: incident };
   } else if (event !== "payment.failed") {

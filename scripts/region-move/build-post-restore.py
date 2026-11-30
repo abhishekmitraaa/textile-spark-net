@@ -60,6 +60,21 @@ grant execute on function public.match_products(text, extensions.halfvec, intege
 {chr(10).join(trigger)}
 
 {chr(10).join(realtime)}
+
+-- Event triggers belong to the database, so no dump has them: new public tables get row level security from this one
+-- (lost in the 2026-11-30 move until 20261130120000). Compare pg_event_trigger on both projects for others.
+do $do$ begin
+  if not exists (select 1 from pg_event_trigger where evtname = 'ensure_rls') then
+    create event trigger ensure_rls on ddl_command_end when tag in ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO')
+      execute function public.rls_auto_enable();
+  end if;
+end $do$;
+-- A restored materialized view is empty, and its job's REFRESH ... CONCURRENTLY can't fill an empty one.
+do $do$ declare r record; begin
+  for r in select schemaname, matviewname from pg_matviews where schemaname in ('public', 'admin') and not ispopulated loop
+    execute format('refresh materialized view %I.%I', r.schemaname, r.matviewname);
+  end loop;
+end $do$;
 commit;
 """
 (d / "post-restore.sql").write_text(sql, encoding="utf-8", newline="\n")

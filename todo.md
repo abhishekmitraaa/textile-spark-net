@@ -64,15 +64,12 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
 
 ## Medium priority
 
-- **Deleted photos can stay on Bunny for a while (added 2026-11-30, privacy).** The purge trigger fires and Bunny answers
-  200, but deleted test photos were still served (plain, WebP and `?width=96`) after 60 s, whatever the purge form, with
-  cache slicing and the serve-stale options on or off; one was gone minutes later. The zone is capped at 1 hour
-  meanwhile. Find out from Bunny support, or purge the whole zone at most once a minute after a delete; then prove it
-  several times with every variant (`.claude/tmp/purge-lab.mjs`) before raising the cap.
 - **After the Mumbai move (2026-11-30).**
   - Mitra: point both Razorpay webhooks at Mumbai, then compare refunds and disputes since 2026-11-30 07:18 UTC with
     Razorpay's dashboard.
-  - `subscription-webhook` should answer 5xx when a refund or dispute can't be saved, so Razorpay resends it.
+  - Mitra: confirm the OpenAI key on Mumbai is meant to differ from Sydney's (it works).
+  - Ask Bunny why a purge of one address answers 200 and does nothing on zone 7102892 (the fix doesn't need it).
+  - `scripts/gst-check.mjs` #31 fails on main too: the webhook no longer works out GST itself, so update the check.
   - Around 2026-12-14, with Mitra's yes: pause Sydney, and remove its host from the CSP and the blog's image config.
   - Maintenance scripts and tests that still name `vxdhhgdfubqedfpwfyrb` need the new ref.
 

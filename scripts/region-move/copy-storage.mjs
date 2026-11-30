@@ -2,7 +2,9 @@
 //   node scripts/region-move/copy-storage.mjs <objects.csv> <keys.env> <old ref> <new ref>
 // Copies every object listed in objects.csv (bucket,name,mimetype,cacheControl,size; exported from the new project's
 // storage.objects after the data restore) from the old project's Storage to the new one, same bucket and path,
-// upserting. keys.env holds PROD_SERVICE_KEY and MUMBAI_SERVICE_KEY and lives in .claude/tmp/region-move/ (git-ignored),
+// upserting. The cache setting is sent whole ("max-age=3600"): without "max-age=" Storage keeps "3600" and serves
+// "Cache-Control: public, 3600", which browsers ignore (532 files on 2026-11-30). Check with file-fingerprint.sql.
+// keys.env holds PROD_SERVICE_KEY and MUMBAI_SERVICE_KEY and lives in .claude/tmp/region-move/ (git-ignored),
 // never in the repo. Failures go to copy-storage.log next to the CSV.
 import { readFileSync, appendFileSync } from "node:fs";
 import path from "node:path";
@@ -23,7 +25,7 @@ async function one([bucket, name, mime, cache]) {
       if (!g.ok) throw new Error(`get ${g.status}`);
       const body = Buffer.from(await g.arrayBuffer());
       const p = await fetch(`${TO}/storage/v1/object/${bucket}/${enc(name)}`, { method: "POST", body,
-        headers: { Authorization: `Bearer ${env.MUMBAI_SERVICE_KEY}`, apikey: env.MUMBAI_SERVICE_KEY, "Content-Type": mime, "x-upsert": "true", "cache-control": cache.replace(/^max-age=/, "") } });
+        headers: { Authorization: `Bearer ${env.MUMBAI_SERVICE_KEY}`, apikey: env.MUMBAI_SERVICE_KEY, "Content-Type": mime, "x-upsert": "true", "cache-control": cache } });
       if (!p.ok) throw new Error(`put ${p.status} ${(await p.text()).slice(0, 120)}`);
       ok++; bytes += body.length; return;
     } catch (e) { if (attempt === 3) { fail++; appendFileSync(log, `${bucket}/${name}\t${e.message}\n`); } }
