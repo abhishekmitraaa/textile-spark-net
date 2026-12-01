@@ -13,7 +13,7 @@ import { useCallBuyer } from "@/lib/queries/calls";
 import {
   useVendorOrderValue, useVendorResponsiveness, formatInrCompact, formatDelay,
 } from "@/lib/queries/vendorAnalytics";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const TAP = { scale: 0.97 };

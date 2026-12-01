@@ -9,7 +9,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyCatalogues, createCatalogue, deleteCatalogue } from "@/lib/queries/catalogues";
 import { useVendorPlan } from "@/lib/queries/subscriptions";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
   ChevronLeft, FileText, Upload, X, CheckCircle2,

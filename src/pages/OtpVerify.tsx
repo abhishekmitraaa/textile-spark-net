@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation, Navigate } from "react-router-dom";
 import { m as motion } from "framer-motion";
 import { AlertCircle, Loader2, MessageSquareOff } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useUserRole } from "@/contexts/UserRoleContext";
 import { cn } from "@/lib/utils";
 import CosoraLogo from "@/components/CosoraLogo";

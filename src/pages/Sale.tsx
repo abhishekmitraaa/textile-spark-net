@@ -4,11 +4,11 @@ import { CardSpecs } from "@/components/buyer/CardSpecs";
 import { RatingChip } from "@/components/buyer/RatingChip";
 import { Link, useNavigate } from "react-router-dom";
 import { HomeTabs } from "@/components/buyer/HomeTabs";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { entrance } from "@/lib/entrance";
 import { useT } from "@/lib/i18n";
 import BuyerShell from "@/components/buyer/BuyerShell";
-import QuickRfqModal from "@/components/buyer/QuickRfqModal";
+import { QuickRfqModal } from "@/components/buyer/LazyModals";
 import SubmitRequirementCard from "@/components/buyer/SubmitRequirementCard";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,

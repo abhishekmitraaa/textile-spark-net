@@ -6,7 +6,7 @@ import { ShoppingCart, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 import SignupHeader from "@/components/auth/SignupHeader";
 import { useAuth } from "@/contexts/AuthContext";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 // Gradients and proportions follow the Canva reference: the coloured panel is
 // the dominant element of each card (a near-square block filling the card's

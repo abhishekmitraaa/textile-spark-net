@@ -2,7 +2,7 @@ import { errorMessage } from "@/lib/errorMessage";
 import { useEffect, useState } from "react";
 import { normaliseSocialLink } from "@/lib/socialLinks";
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   ArrowLeft, Facebook, Twitter, Linkedin, Youtube, Instagram, Link2,
   Check, ExternalLink, Share2,

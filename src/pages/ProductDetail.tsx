@@ -4,8 +4,9 @@ import { priceText } from "@/lib/currency";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { entrance } from "@/lib/entrance";
+import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { entrance, entrancesOn } from "@/lib/entrance";
+import { useAfterFirstPaint } from "@/hooks/useAfterFirstPaint";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import ListingProductCard from "@/components/buyer/ListingProductCard";
 import SponsoredRail from "@/components/buyer/SponsoredRail";
@@ -17,19 +18,17 @@ import {
   type ProductDetail as ProductRow,
 } from "@/lib/queries/products";
 import { useProductReviews, useVendorReviewStats, useReviewMutations } from "@/lib/queries/reviews";
-import { WriteReviewModal } from "@/components/reviews/WriteReviewModal";
 import { ReviewPhotoStrip } from "@/components/reviews/ReviewPhotoStrip";
 import { useAuth } from "@/contexts/AuthContext";
 import { rememberPendingEnquiry } from "@/hooks/usePendingEnquiry";
 import { useCallVendor } from "@/lib/queries/calls";
 import { useFollowing } from "@/lib/queries/follows";
 import { recordView } from "@/lib/recentlyViewedStore";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { logEngagement, consumeNavSource } from "@/lib/queries/engagement";
-import ProductChatOptionsSheet from "@/components/buyer/ProductChatOptionsSheet";
-import ProductQuoteRequestModal from "@/components/buyer/ProductQuoteRequestModal";
-import ShareSheet from "@/components/buyer/ShareSheet";
-import SizeChartSheet from "@/components/buyer/SizeChartSheet";
+import {
+  ProductChatOptionsSheet, ProductQuoteRequestModal, ShareSheet, SizeChartSheet, WriteReviewModal,
+} from "@/components/buyer/LazyModals";
 import { useListingVideos } from "@/lib/queries/videos";
 import { useProductDocuments, fileSizeLabel } from "@/lib/queries/productDocuments";
 import { sizeChartFor, type SizeChart } from "@/data/sizeCharts";
@@ -41,7 +40,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { attributeSpecs } from "@/lib/attributeSpecs";
-import { useCategoryVocabulary } from "@/lib/queries/attributeDefinitions";
+import { useCategoryVocabulary } from "@/lib/queries/categoryVocabulary";
 import type { Vocabulary } from "@/data/sellerCategories";
 import trustedSeal from "@/assets/Trustedseal.png";
 import { ReportReviewButton } from "@/components/reviews/ReportReviewButton";
@@ -116,7 +115,7 @@ interface ProductData {
 // link would render "couldn't load" instead of "not found".
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function toViewModel(row: ProductRow, vocab: Vocabulary): ProductData {
+function toViewModel(row: ProductRow, vocab: Vocabulary | null): ProductData {
   const brand = row.vendor?.brandName?.trim() || null;
   const moq = row.moq?.trim() || null;
   // Multi-value attributes are stored as text[]; join for display and skip
@@ -160,7 +159,7 @@ function toViewModel(row: ProductRow, vocab: Vocabulary): ProductData {
       list(row.waistSizes) && { label: "Waist Sizes", value: list(row.waistSizes) },
       list(row.lengths) && { label: "Length Options", value: list(row.lengths) },
       // The rest of the form's answers, with the form's own labels (2026-11-24).
-      ...attributeSpecs(row.attributes, row.categoryName, vocab),
+      ...(vocab ? attributeSpecs(row.attributes, row.categoryName, vocab) : []),
     ].filter(Boolean).filter((s, i, all) =>
       // A form answer that repeats a column's row ("Gender: Men" twice) shows once.
       all.findIndex((o) => o && s && o.label.toLowerCase() === s.label.toLowerCase() && o.value === s.value) === i) as Spec[],
@@ -215,6 +214,7 @@ function MediaCarousel({ media, rating, hasTrustSeal }: { media: MediaItem[]; ra
             <motion.div
               key={i}
               className="absolute top-1/2 left-1/2 h-full aspect-[3/4]"
+              initial={false}
               animate={{ x: `${-50 + off * 72}%`, y: "-50%", scale: isActive ? 1 : 0.82, opacity: visible ? (isActive ? 1 : 0.45) : 0, zIndex: isActive ? 20 : 10 - Math.abs(off) }}
               transition={reduced ? { duration: 0 } : { duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
             >
@@ -378,6 +378,8 @@ const ProductDetail = () => {
   const { data: row, isPending: rowPending, isError, refetch } = useProductById(validId);
   // A disabled query (invalid id) reports "pending" forever; that is not loading.
   const isPending = Boolean(validId) && rowPending;
+  // The details, reviews and recommendations are below the first screen: drawn right after it (2026-12-01).
+  const below = useAfterFirstPaint(Boolean(row));
   const vocabulary = useCategoryVocabulary(row?.categoryName);
   const baseProduct = row ? toViewModel(row, vocabulary) : null;
   // The listing's own approved videos (Video Closeups tagged to it, e.g. added in the product form) play in its
@@ -683,8 +685,8 @@ const ProductDetail = () => {
         </motion.div>
 
         {/* ── DETAILS ── */}
-        {tab === "details" && (
-          <motion.div initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
+        {below && tab === "details" && (
+          <motion.div initial={reduced || !entrancesOn() ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
             {/* Colors */}
             <div className={card}>
               <h3 className="mb-3 text-sm font-bold text-gray-900">Available Colors</h3>
@@ -829,8 +831,8 @@ const ProductDetail = () => {
         )}
 
         {/* ── REVIEWS ── */}
-        {tab === "reviews" && (
-          <motion.div initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
+        {below && tab === "reviews" && (
+          <motion.div initial={reduced || !entrancesOn() ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
             <div className={card}>
               {reviewsPending ? (
                 <div className="h-20 animate-pulse rounded-xl bg-gray-100" />
@@ -893,7 +895,7 @@ const ProductDetail = () => {
         </motion.div>{/* end two-column top */}
 
         {/* Recommendations — full width below the two-column top */}
-        <motion.div className="mt-3 space-y-3 lg:mt-8" variants={reduced ? {} : page} initial={entrance()} animate="show">
+        {below && <motion.div className="mt-3 space-y-3 lg:mt-8" variants={reduced ? {} : page} initial={entrance()} animate="show">
 
         {/* Brand Picks — the current vendor's other live products (real; excludes
             this product). Hidden entirely when the vendor has no others. */}
@@ -933,7 +935,7 @@ const ProductDetail = () => {
             </div>
           </motion.div>
         )}
-        </motion.div>{/* end recommendations */}
+        </motion.div>}{/* end recommendations */}
       </motion.div>
 
       <WriteReviewModal

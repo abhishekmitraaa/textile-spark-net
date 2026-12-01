@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useLang, type Lang } from "@/lib/i18n";
 import { codeVocabulary, type FieldType, type FormField, type SellerCategory, type Vocabulary } from "@/data/sellerCategories";
@@ -133,11 +133,12 @@ export interface VocabularyState {
 }
 
 /** Both forms' questions, from the database when it answers, else from the code. */
-export function useVocabulary(): VocabularyState {
+export function useVocabulary({ enabled = true }: { enabled?: boolean } = {}): VocabularyState {
   const lang = useLang();
   const { data } = useQuery({
     queryKey: ["attribute_definitions"],
     queryFn: fetchAttributeDefinitions,
+    enabled,
     staleTime: 10 * 60 * 1000,
     retry: 1,
   });
@@ -178,19 +179,14 @@ async function fetchProductAttributesFor(categoryIds: string[]): Promise<Attribu
  * left empty, which attributeSpecs() never reads for this listing. A failed or empty read falls back to the code lists,
  * as useVocabulary() does; when the full set is already cached (a form or search results was open) it is used as is.
  */
-export function useCategoryVocabulary(categoryName: string | null | undefined): Vocabulary {
-  const lang = useLang();
-  const ids = useMemo(() => categoryIdsForName(categoryName), [categoryName]);
-  const full = useQuery<AttributeDefinition[]>({ queryKey: ["attribute_definitions"], enabled: false });
-  const { data } = useQuery({
-    queryKey: ["attribute_definitions", "product", ...ids],
-    queryFn: () => fetchProductAttributesFor(ids),
-    enabled: Boolean(categoryName) && !full.data,
-    staleTime: 10 * 60 * 1000,
-    retry: 1,
-  });
-  return useMemo(() => {
-    const rows = full.data ?? data;
-    return rows?.some((r) => r.form === "product") ? buildVocabulary(rows, lang) : codeVocabulary;
-  }, [full.data, data, lang]);
+export async function loadCategoryVocabulary(qc: QueryClient, categoryName: string, lang: Lang): Promise<Vocabulary> {
+  const ids = categoryIdsForName(categoryName);
+  const rows = qc.getQueryData<AttributeDefinition[]>(["attribute_definitions"])
+    ?? await qc.fetchQuery({
+      queryKey: ["attribute_definitions", "product", ...ids],
+      queryFn: () => fetchProductAttributesFor(ids),
+      staleTime: 10 * 60 * 1000,
+      retry: 1,
+    }).catch(() => [] as AttributeDefinition[]);
+  return rows.some((r) => r.form === "product") ? buildVocabulary(rows, lang) : codeVocabulary;
 }

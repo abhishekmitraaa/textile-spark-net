@@ -10,6 +10,13 @@ const SaveToFolderModalImpl = lazy(() => import("./SaveToFolderModal"));
 const CallNumberModalImpl = lazy(() => import("./CallNumberModal"));
 const QuickRfqModalImpl = lazy(() => import("./QuickRfqModal"));
 const VideoCloseUpsViewerImpl = lazy(() => import("./VideoCloseUpsViewer"));
+const BuyerMenuDrawerImpl = lazy(() => import("./BuyerMenuDrawer"));
+// The product and store pages' dialogs (phone speed, 2026-12-01).
+const ProductChatOptionsSheetImpl = lazy(() => import("./ProductChatOptionsSheet"));
+const ProductQuoteRequestModalImpl = lazy(() => import("./ProductQuoteRequestModal"));
+const ShareSheetImpl = lazy(() => import("./ShareSheet"));
+const SizeChartSheetImpl = lazy(() => import("./SizeChartSheet"));
+const WriteReviewModalImpl = lazy(() => import("@/components/reviews/WriteReviewModal").then((m) => ({ default: m.WriteReviewModal })));
 
 /** True from the first time `open` is true. */
 function useOpenedOnce(open: boolean): boolean {
@@ -38,4 +45,29 @@ export function QuickRfqModal(props: ComponentProps<typeof QuickRfqModalImpl>) {
 
 export function VideoCloseUpsViewer(props: ComponentProps<typeof VideoCloseUpsViewerImpl>) {
   return useOpenedOnce(Boolean(props.isOpen)) ? <Suspense fallback={null}><VideoCloseUpsViewerImpl {...props} /></Suspense> : null;
+}
+
+export function ProductChatOptionsSheet(props: ComponentProps<typeof ProductChatOptionsSheetImpl>) {
+  return useOpenedOnce(props.isOpen) ? <Suspense fallback={null}><ProductChatOptionsSheetImpl {...props} /></Suspense> : null;
+}
+
+export function ProductQuoteRequestModal(props: ComponentProps<typeof ProductQuoteRequestModalImpl>) {
+  return useOpenedOnce(props.isOpen) ? <Suspense fallback={null}><ProductQuoteRequestModalImpl {...props} /></Suspense> : null;
+}
+
+export function ShareSheet(props: ComponentProps<typeof ShareSheetImpl>) {
+  return useOpenedOnce(props.open) ? <Suspense fallback={null}><ShareSheetImpl {...props} /></Suspense> : null;
+}
+
+export function SizeChartSheet(props: ComponentProps<typeof SizeChartSheetImpl>) {
+  return useOpenedOnce(props.open) ? <Suspense fallback={null}><SizeChartSheetImpl {...props} /></Suspense> : null;
+}
+
+export function WriteReviewModal(props: ComponentProps<typeof WriteReviewModalImpl>) {
+  return useOpenedOnce(props.open) ? <Suspense fallback={null}><WriteReviewModalImpl {...props} /></Suspense> : null;
+}
+
+/** The buyer top bar's menu. */
+export function BuyerMenuDrawer(props: ComponentProps<typeof BuyerMenuDrawerImpl>) {
+  return useOpenedOnce(props.isOpen) ? <Suspense fallback={null}><BuyerMenuDrawerImpl {...props} /></Suspense> : null;
 }

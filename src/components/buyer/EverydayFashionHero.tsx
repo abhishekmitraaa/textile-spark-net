@@ -90,6 +90,8 @@ function Slide({ slide, offset, saved, reducedMotion, wasDragged }: SlideProps) 
     <motion.div
       className="absolute top-1/2 left-1/2 h-full aspect-[3/4]"
       style={{ transformOrigin: "center center" }}
+      // In place from the first render, not once the animation engine has loaded (phone speed, 2026-12-01).
+      initial={false}
       animate={{
         x: `${-50 + offset * SIDE_OFFSET_PCT}%`,
         y: "-50%",

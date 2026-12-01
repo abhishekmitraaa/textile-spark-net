@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { toast } from "sonner";
+import { m as motion, AnimatePresence } from "framer-motion";
+import { toast } from "@/lib/toast";
 import { errorMessage } from "@/lib/errorMessage";
 import { X } from "lucide-react";
 import { StarPicker } from "./StarRating";

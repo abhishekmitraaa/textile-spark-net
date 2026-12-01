@@ -48,7 +48,7 @@ import { adStateAllowance, canRunAds, AD_SCOPE_LABEL, type AdLocationScope } fro
 import { computeOrderRupees, priceLines, VERIFICATION_DAYS, BROADCAST_MESSAGES, clampMessages, PER_MESSAGE_TYPES } from "@/lib/adPricing";
 import { sellableAdTypes, MANUAL_AD_TYPES, hasManualAdType } from "@/lib/adSlots";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   Phone, Eye, Users, TrendingUp, TrendingDown, PhoneMissed,
   MousePointerClick, ChevronLeft, ChevronRight, X, Plus, Check,

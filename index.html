@@ -42,6 +42,84 @@
       })();
     </script>
 
+    <!--cosora-route-->
+    <style>
+      /* The drawn first screen (scripts/route-pages.mjs, src/lib/firstScreen.tsx): the app renders unseen beside it. Its
+         links work; its fields and buttons wait for the app, so nothing typed there can be lost. */
+      .no-first-screen #first-screen { display: none; }
+      html:not(.no-first-screen) #first-screen + #root { position: absolute; top: 0; left: 0; right: 0; height: 0; overflow: hidden; visibility: hidden; }
+      #first-screen button, #first-screen input, #first-screen textarea, #first-screen select { pointer-events: none; }
+    </style>
+    <script>
+      // Phone speed (2026-12-01). The build writes this route's pattern and its first public reads into the two meta
+      // tags above (scripts/route-pages.mjs). Two things happen here, before the app's script arrives:
+      //   1. the drawn first screen shows only to the visitor it was drawn for: signed out, in English, on its route;
+      //   2. the route's first reads start (src/lib/earlyReads.ts): the public site settings for everyone, public
+      //      data only for signed-out visitors, and only where /api/public-data exists.
+      // This text never changes with a build, so its hash in the CSP (vercel.json) doesn't either.
+      (function () {
+        var early = (window.__cosoraEarly = {}), root = document.documentElement;
+        function meta(name) { var m = document.querySelector('meta[name="' + name + '"]'); return (m && m.content) || ""; }
+        try {
+          var out = true, english = true, i;
+          try {
+            for (i = 0; i < localStorage.length; i++) if (/^sb-.+-auth-token/.test(localStorage.key(i) || "")) out = false;
+            var lang = localStorage.getItem("cosora.lang");
+            english = !lang || lang === "en";
+          } catch (e) {}
+          var route = meta("cosora-route"), want = route.split("/"), id = "", here = route !== "";
+          var have = (location.pathname.replace(/\/+$/, "") || "/").split("/");
+          if (want.length !== have.length) here = false;
+          for (i = 0; here && i < want.length; i++) {
+            if (want[i].charAt(0) === ":") id = have[i];
+            else if (want[i] !== have[i]) here = false;
+          }
+          if (!here || !out || !english) root.className += " no-first-screen";
+          if (!here) return;
+          var edge = meta("cosora-early-host") === "any" || /^(www\.)?cosora\.in$|\.vercel\.app$/.test(location.hostname);
+          var q = (new URLSearchParams(location.search).get("q") || "").trim();
+          // A read whose address is made from another's answer (search's listings, then their sellers): `field` is the
+          // id to take from each row, and the address is asked for once per `group` of ids. Skipped when the app has
+          // already taken that answer (it asks for the rest itself), or when the first row's `when` isn't true (a new
+          // search term, which the app searches again).
+          function chain(step, from, answer) {
+            answer.then(function (res) { return res.ok ? res.clone().json() : []; }).then(function (rows) {
+              var ids = [], i;
+              if (early[from] !== answer || !rows.length || (step.when && rows[0][step.when] !== true)) return;
+              for (i = 0; i < rows.length; i++) {
+                var v = rows[i][step.field];
+                if (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) && ids.indexOf(v) < 0) ids.push(v);
+              }
+              for (i = 0; i < ids.length; i += step.group) start(step.url.split("{ids}").join(ids.slice(i, i + step.group).join(step.join)), step.then);
+            }).catch(function () {});
+          }
+          function start(url, then) {
+            var own = url.charAt(0) === "/";
+            if (own && (!out || !edge)) return;
+            if (url.indexOf("00000000-0000-4000-8000-000000000000") >= 0) {
+              if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return;
+              url = url.split("00000000-0000-4000-8000-000000000000").join(id);
+            }
+            if (url.indexOf("cosoraearlyquery") >= 0) {
+              if (!q) return;
+              url = url.split("cosoraearlyquery").join(new URLSearchParams({ q: JSON.stringify(q).slice(1, -1) }).toString().slice(2));
+            }
+            if (url.length > 7000) return;
+            var answer = fetch(url, own ? { credentials: "same-origin" } : { cache: "no-cache" });
+            answer.catch(function () {});
+            early[url] = answer;
+            if (then) chain(then, url, answer);
+          }
+          JSON.parse(meta("cosora-early") || "[]").forEach(function (read) {
+            if (typeof read === "string") start(read);
+            else start(read.url, read.then);
+          });
+        } catch (e) {
+          root.className += " no-first-screen";
+        }
+      })();
+    </script>
+
     <meta property="og:title" content="Cosora | B2B Fashion Marketplace" />
     <meta property="og:description" content="Connect with global fashion buyers. Upload products, create advertisements, and generate quality leads." />
     <meta property="og:type" content="website" />

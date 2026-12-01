@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import StateSelect from "@/components/StateSelect";
 import { EditSheet, editFieldClass as fieldClass } from "@/components/vendor/EditSheet";
 import { aboutCounts, aboutLength, ABOUT_MIN_CHARS } from "@/lib/queries/vendorDashboard";

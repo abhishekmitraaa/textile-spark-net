@@ -4,7 +4,7 @@ import { quotePrice, quoteMoq } from "@/lib/quotePrice";
 import { errorMessage } from "@/lib/errorMessage";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Check, Loader2, Send, UserRound } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useDirectQuoteRequests, submitQuote, echoQuoteReplyToChat } from "@/lib/queries/rfqs";

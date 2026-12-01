@@ -99,7 +99,9 @@ async function fetchVendorProfile(id: string): Promise<VendorProfileData | null>
   const listingsAndVideos = Promise.all([
     supabase
       .from("products")
-      .select(PRODUCT_CARD_SELECT, { count: "exact" })
+      // Without the count: a read that asks for one can't go through the edge cache or start with the page's HTML
+      // (phone speed, 2026-12-01). It is asked for below, only when there may be more than one page of listings.
+      .select(PRODUCT_CARD_SELECT)
       .eq("vendor_id", id)
       .eq("status", "live")
       .order("created_at", { ascending: false })
@@ -145,7 +147,13 @@ async function fetchVendorProfile(id: string): Promise<VendorProfileData | null>
   if (vidRes.error) throw vidRes.error;
   const prodRows = (prodRes.data ?? []) as unknown as RawProduct[];
   const products = prodRows.map((p) => mapProductRow(p, vendorMini));
-  const liveCount = Math.max(prodRes.count ?? 0, prodRows.length);
+  let liveCount = prodRows.length;
+  if (prodRows.length >= STORE_LISTING_LIMIT) {
+    const all = await supabase.from("products").select("id", { count: "exact", head: true })
+      .eq("vendor_id", id).eq("status", "live");
+    if (all.error) throw all.error;
+    liveCount = Math.max(all.count ?? 0, prodRows.length);
+  }
   const videos: VideoCloseUp[] = ((vidRes.data ?? []) as unknown as RawVid[]).map((r) => ({
     id: r.id,
     vendorId: r.vendor_id,
@@ -276,10 +284,10 @@ async function fetchTopVendors(max: number): Promise<TopVendor[]> {
   }));
 }
 
+export function topVendorsQuery(max: number) {
+  return { queryKey: ["vendor_profiles", "top", max] as const, queryFn: () => fetchTopVendors(max), staleTime: 5 * 60 * 1000 };
+}
+
 export function useTopVendors(max = 4) {
-  return useQuery({
-    queryKey: ["vendor_profiles", "top", max],
-    queryFn: () => fetchTopVendors(max),
-    staleTime: 5 * 60 * 1000,
-  });
+  return useQuery(topVendorsQuery(max));
 }

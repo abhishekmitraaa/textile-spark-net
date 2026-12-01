@@ -6,6 +6,8 @@
 // search) goes to Supabase exactly as before. If the edge answers with a server error or can't be reached, the same
 // request goes to Supabase directly, so a broken cache costs a round trip, never a page.
 
+import { takeEarly } from "@/lib/earlyReads";
+
 const RPCS = new Set([
   "active_ads", "featured_listings_on", "sample_vendor_ids", "top_vendors", "video_closeups_feed", "feed_products",
   "related_products", "product_review_summary", "vendor_review_stats",
@@ -64,6 +66,9 @@ export function publicDataFetch(supabaseUrl: string, anonKey: string): typeof fe
         const target = proxiedUrl(input, (init?.method ?? "GET").toUpperCase(), headers, init?.body, supabaseUrl, anonKey);
         if (target) {
           try {
+            // Started by the page's HTML before this script arrived (src/lib/earlyReads.ts).
+            const early = await takeEarly(target, init?.signal);
+            if (early) return early;
             const res = await fetch(target, { method: "GET", signal: init?.signal, credentials: "same-origin" });
             // The function refused it (not listed, too long, arguments it won't pass) or the edge failed: go direct.
             if (res.status < 500 && !res.headers.get("x-public-data")) return res;

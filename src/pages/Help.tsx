@@ -3,7 +3,7 @@ import { useHomePath } from "@/hooks/useHomePath";
 import { useState, useMemo } from "react";
 import { faqText, useFaqs, groupFaqs } from "@/lib/queries/faqs";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import { entrance } from "@/lib/entrance";
 import {
   Search, Phone, Mail, Flag,

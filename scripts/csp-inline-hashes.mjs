@@ -16,7 +16,7 @@
  * what is actually served (and what dist/404.html is copied from).
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -31,10 +31,21 @@ if (!existsSync(HTML)) {
 }
 
 const html = readFileSync(HTML, "utf8");
-const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
+const inlineHashes = (page) => [...page.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
   .map((m) => m[1])
   .filter((body) => body.trim())
   .map((body) => `'sha256-${createHash("sha256").update(body, "utf8").digest("base64")}'`);
+const hashes = inlineHashes(html);
+
+// Every route's own page (scripts/route-pages.mjs) must carry the same inline scripts and no others.
+const PAGES = path.join(root, "dist", "app-pages");
+for (const f of existsSync(PAGES) ? readdirSync(PAGES) : []) {
+  const extra = inlineHashes(readFileSync(path.join(PAGES, f), "utf8")).filter((h) => !hashes.includes(h));
+  if (extra.length) {
+    console.error(`csp-inline-hashes: app-pages/${f} has an inline <script> index.html doesn't: ${extra.join(" ")}`);
+    process.exit(1);
+  }
+}
 
 const config = JSON.parse(readFileSync(VERCEL, "utf8"));
 const entries = (config.headers ?? []).flatMap((h) => h.headers ?? []).filter((h) => HEADERS.includes(h.key));

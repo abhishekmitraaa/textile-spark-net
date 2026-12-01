@@ -31,7 +31,7 @@ import { useCallVendor } from "@/lib/queries/calls";
 import CardLinkOverlay, { ABOVE_CARD_LINK } from "@/components/buyer/CardLinkOverlay";
 import InternationalSupplierTag from "@/components/buyer/InternationalSupplierTag";
 import { useDragScroll } from "@/hooks/useDragScroll";
-import QuickRfqModal from "@/components/buyer/QuickRfqModal";
+import { QuickRfqModal } from "@/components/buyer/LazyModals";
 import SubmitRequirementCard from "@/components/buyer/SubmitRequirementCard";
 import { CardPhotos } from "@/components/buyer/CardPhotos";
 

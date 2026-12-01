@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Camera, Loader2, Upload } from "lucide-react";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import {

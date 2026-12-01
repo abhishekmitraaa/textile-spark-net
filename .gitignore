@@ -45,6 +45,9 @@ playwright-report-local/
 # Python bytecode (scripts/samples, 2026-11-24)
 __pycache__/
 
+# The app built for Node to draw first screens (scripts/route-pages.mjs)
+.prerender/
+
 # speed plan: source-map build and sweep output (scripts/perf)
 .perf-dist/
 perf-*.json

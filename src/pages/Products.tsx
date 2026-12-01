@@ -10,7 +10,7 @@ import { useMyProducts, useProductCap, deleteProduct, duplicateProduct, type Ven
 import { priceText } from "@/lib/currency";
 import { LiveListingsDialog } from "@/components/vendor/LiveListingsDialog";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,

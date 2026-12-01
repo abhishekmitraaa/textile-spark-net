@@ -1,7 +1,8 @@
-import { Suspense } from "react";
+import { Suspense, type ComponentType, type ReactNode } from "react";
 import { LazyMotion } from "framer-motion";
 import { lazyPage, scheduleWarmPages } from "./lib/lazyPage";
 import { prefetchRouteData } from "./lib/routeData";
+import { whenIdleOrTouched } from "./lib/whenReady";
 const BusinessProfileScorePage = lazyPage(() => import("./pages/BusinessProfileScorePage"));
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -18,8 +19,8 @@ import { BuyerFrame } from "./components/buyer/BuyerShell";
 import { ScrollToTopOnNavigate } from "./components/ScrollToTopOnNavigate";
 import { ReturnToTracker } from "./components/ReturnToTracker";
 import { RouteErrorBoundary } from "./components/AppErrorBoundary";
+import { FirstScreenGone } from "./lib/firstScreen";
 import AuthCallback from "./pages/AuthCallback";
-import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import RoleHomeRedirect from "./components/RoleHomeRedirect";
 const SellerHome = lazyPage(() => import("./pages/SellerHome"), { warm: "seller" });
@@ -75,7 +76,11 @@ const VendorLanding = lazyPage(() => import("./pages/VendorLanding"));
 const Onboarding = lazyPage(() => import("./pages/Onboarding"));
 import SignupStep from "./components/auth/SignupStep";
 import RegisteredVendorGate from "./components/auth/RegisteredVendorGate";
-import NewArrivals from "./pages/NewArrivals";
+// Landing and New Arrivals load as their own files too (phone speed, 2026-12-01): each route's HTML names its page's
+// files (scripts/route-pages.mjs), so they download beside the first script instead of after it, and no other page
+// carries them. `core`: their text is in the core Hindi and Gujarati catalogues (scripts/i18n-coverage-check.mjs).
+const Landing = lazyPage(() => import("./pages/Landing"), { core: true });
+const NewArrivals = lazyPage(() => import("./pages/NewArrivals"), { warm: "buyer", core: true });
 // Lazily loaded. These two are the video routes, and neither is on the path a
 // buyer lands on — but their dependencies (the reel viewer, the upload page's
 // probe/preview machinery) were being shipped inside the single main chunk that
@@ -151,12 +156,18 @@ const queryClient = new QueryClient({
     },
   },
 });
-prefetchRouteData(queryClient, window.location.pathname, window.location.search);
-// Public page data kept between visits (speed plan 4.5): loaded beside the app, so it adds nothing to the first script.
-void import("./lib/queryPersist").then((m) => m.persistPublicQueries(queryClient)).catch(() => undefined);
+// Only in a browser: the build also draws the first screens of public pages from this file (src/entry-prerender.tsx).
+/** Resolves when the reads this route's HTML started have arrived (src/main.tsx). */
+export const firstReads: Promise<unknown> = import.meta.env.SSR
+  ? Promise.resolve()
+  : prefetchRouteData(queryClient, window.location.pathname, window.location.search);
+if (!import.meta.env.SSR) {
+  // Public page data kept between visits (speed plan 4.5): loaded beside the app, so it adds nothing to the first script.
+  void import("./lib/queryPersist").then((m) => m.persistPublicQueries(queryClient)).catch(() => undefined);
 
-// The pages people open next are fetched in the background after the first one (review M-34).
-scheduleWarmPages();
+  // The pages people open next are fetched in the background after the first one (review M-34).
+  scheduleWarmPages();
+}
 
 /** An old address that now lives elsewhere, query and hash kept (review L-101; vercel.json redirects a direct load). */
 function AliasRedirect({ to }: { to: string }) {
@@ -164,12 +175,16 @@ function AliasRedirect({ to }: { to: string }) {
   return <Navigate to={`${to}${search}${hash}`} replace />;
 }
 
-// framer-motion's engine loads after the first script (speed plan 3.3): the request starts now, while the app renders.
+// framer-motion's engine (~30 KB) loads once the page is idle or touched (phone speed, 2026-12-01; until then it
+// competed with the page's own files). The first page doesn't need it to show itself (src/lib/entrance.ts).
 // A failed load is a replaced deploy's file, which main.tsx's vite:preloadError handler reloads once.
-const motionFeatures = import("./lib/motionFeatures").then((mod) => mod.default);
-const loadMotionFeatures = () => motionFeatures;
+const loadMotionFeatures = () =>
+  new Promise<typeof import("./lib/motionFeatures").default>((resolve, reject) => {
+    whenIdleOrTouched(() => { import("./lib/motionFeatures").then((mod) => resolve(mod.default), reject); });
+  });
 
-const App = () => (
+/** `router` is replaced only when the build draws a page (src/entry-prerender.tsx). */
+const App = ({ router: Router = BrowserRouter }: { router?: ComponentType<{ children: ReactNode }> }) => (
   <LazyMotion features={loadMotionFeatures}>
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -178,7 +193,7 @@ const App = () => (
       <>
         <Sonner />
         <RealtimeHubProvider>
-        <BrowserRouter>
+        <Router>
           <AutoTranslate />
           <LanguageSync />
           {/* The site theme saved in Cosora-Admin (admin completion Phase 9). */}
@@ -190,6 +205,7 @@ const App = () => (
           {/* A page that throws shows a message instead of a white screen; the next route starts clean. */}
           <RouteErrorBoundary>
           <Suspense fallback={<div className="min-h-screen bg-white" />}>
+          <FirstScreenGone />
           <Routes>
             {/* <ClarityMask> hides a page from Microsoft Clarity's recordings (lib/analytics/clarity.ts):
                 sign-in, chats, onboarding, KYC, profile, requirements, quotes, leads and billing. */}
@@ -344,7 +360,7 @@ const App = () => (
           <ReturnToTracker />
           {/* Dev-only: sign in as a seeded buyer/vendor/admin (no-op in prod) */}
           <DevAccountSwitcher />
-        </BrowserRouter>
+        </Router>
         </RealtimeHubProvider>
       </>
     </DisplayCurrencyProvider>

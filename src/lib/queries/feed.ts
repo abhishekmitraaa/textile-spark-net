@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { infiniteQueryOptions, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { fetchCatalogueByIds, mapProductRow, type CatalogueRow, type ProductCardData, type RawProduct, type RawVendor } from "@/lib/queries/products";
 
@@ -106,14 +106,9 @@ function feedKey(f: FeedFilters) {
     f.query?.trim() || null, f.excludeIds ?? null, f.discountAbove ?? null, f.discountUpto ?? null, f.ids ?? null, f.supplier ?? null] as const;
 }
 
-/**
- * One feed, a page at a time. `items` is every page so far, without a listing twice (a listing
- * that moves between two page requests could otherwise repeat). Call `fetchNextPage()` when
- * the buyer nears the end; `hasNextPage` is false once a page comes back short.
- * `enabled: false` waits (Following before it knows who the buyer follows).
- */
-export function useFeed(filters: FeedFilters, { enabled = true }: { enabled?: boolean } = {}) {
-  const q = useInfiniteQuery({
+/** The feed's query, so a page's first read can start before the page renders (lib/reads/home.ts). */
+export function feedQuery(filters: FeedFilters) {
+  return infiniteQueryOptions({
     queryKey: feedKey(filters),
     queryFn: ({ pageParam }) => {
       const at = pageParam as number;
@@ -127,12 +122,21 @@ export function useFeed(filters: FeedFilters, { enabled = true }: { enabled?: bo
       const asked = pages.length === 1 ? FEED_PAGE_SIZE : FEED_PAGE_SIZE + PAGE_OVERLAP;
       return last.length < asked || pages.length >= MAX_PAGES ? undefined : pages.length * FEED_PAGE_SIZE;
     },
-    enabled,
     // A revisit within 5 minutes shows the pages already read; it used to refetch every loaded page one after another
     // once they were a minute old (2026-11-19, review M-30). Leaving and coming back later starts fresh (gcTime).
     staleTime: 5 * 60_000,
     refetchOnWindowFocus: false,
   });
+}
+
+/**
+ * One feed, a page at a time. `items` is every page so far, without a listing twice (a listing
+ * that moves between two page requests could otherwise repeat). Call `fetchNextPage()` when
+ * the buyer nears the end; `hasNextPage` is false once a page comes back short.
+ * `enabled: false` waits (Following before it knows who the buyer follows).
+ */
+export function useFeed(filters: FeedFilters, { enabled = true }: { enabled?: boolean } = {}) {
+  const q = useInfiniteQuery({ ...feedQuery(filters), enabled });
   const seen = new Set<string>();
   const items: ProductCardData[] = [];
   for (const page of q.data?.pages ?? []) {
@@ -166,12 +170,15 @@ export const HOME_TRENDING_COUNT = 8;
 
 /** A fixed-size slice of a feed (a rail, "Top performing", "Recommended"): one request, no paging. */
 export function useFeedSlice(filters: FeedFilters, limit: number, { enabled = true }: { enabled?: boolean } = {}) {
-  return useQuery({
-    queryKey: [...feedKey(filters), "slice", limit],
+  return useQuery({ ...feedSliceQuery(filters, limit), enabled });
+}
+
+export function feedSliceQuery(filters: FeedFilters, limit: number) {
+  return {
+    queryKey: [...feedKey(filters), "slice", limit] as const,
     queryFn: () => fetchFeedPage(filters, 0, limit),
-    enabled,
     staleTime: 60_000,
-  });
+  };
 }
 
 /**

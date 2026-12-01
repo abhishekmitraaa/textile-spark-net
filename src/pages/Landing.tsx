@@ -21,6 +21,7 @@ import { COMPANY_COPYRIGHT, COMPANY_REGISTRATION_LINE } from "@/lib/company";
 import { LEGAL_LINKS } from "@/lib/legalLinks";
 import { useAuth } from "@/contexts/AuthContext";
 import { useHomePath } from "@/hooks/useHomePath";
+import { entrancesPlayed } from "@/lib/firstScreen";
 import studioHero from "@/assets/cosora-studio-hero.webp";
 import studioHeroPhone from "@/assets/cosora-studio-hero-phone.webp";
 
@@ -39,7 +40,9 @@ const RED = "#C8102E";
 // ran framer-motion's layout tracking on a slow phone while the page first rendered. Same distances, durations,
 // easing and delays as before; nothing moves under reduced motion (motion-safe / motion-reduce).
 const EASE = "[animation-timing-function:cubic-bezier(0.16,1,0.3,1)]";
-const enter = (extra: string) => cn("motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-both", extra);
+// They play once: not again when the app takes the place of the drawn first screen (phone speed, 2026-12-01).
+const enter = (extra: string) =>
+  entrancesPlayed() ? "" : cn("motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-both", extra);
 
 /** Scroll-reveal wrapper: fades up 24 px once 30 % of it is in view. Static under reduced motion. */
 const Reveal = ({
@@ -146,7 +149,7 @@ const Landing = () => {
             <h1
               // Slides without the fade: a heading that starts see-through is blank until its entrance runs, so the page's
               // main text appeared ~0.7 s late on a phone (phone speed, 2026-12-01).
-              className={cn(`motion-safe:animate-in motion-safe:fill-mode-both motion-safe:slide-in-from-bottom-[22px] motion-safe:[animation-duration:600ms] motion-safe:${EASE}`) + " mt-6 font-['Barlow_Condensed'] text-[3.25rem] font-extrabold uppercase italic leading-[0.92] tracking-[-0.01em] text-zinc-900 sm:text-7xl lg:text-[5.5rem]"}
+              className={cn(!entrancesPlayed() && `motion-safe:animate-in motion-safe:fill-mode-both motion-safe:slide-in-from-bottom-[22px] motion-safe:[animation-duration:600ms] motion-safe:${EASE}`) + " mt-6 font-['Barlow_Condensed','Barlow_Condensed_Fallback',sans-serif] text-[3.25rem] font-extrabold uppercase italic leading-[0.92] tracking-[-0.01em] text-zinc-900 sm:text-7xl lg:text-[5.5rem]"}
             >
               Where fashion
               <br />
@@ -184,9 +187,8 @@ const Landing = () => {
           </div>
 
           {/* Visual */}
-          <div
-            className={enter(`motion-safe:zoom-in-[0.96] motion-safe:[animation-duration:800ms] motion-safe:[animation-delay:200ms] motion-safe:${EASE}`) + " relative lg:col-span-6"}
-          >
+          {/* No entrance: the page's main picture shows at its full size at once (phone speed, 2026-12-01). */}
+          <div className="relative lg:col-span-6">
             <div className="overflow-hidden rounded-2xl border border-zinc-200 shadow-[0_24px_60px_-24px_rgba(200,16,46,0.28)]">
               <picture>
                 {/* The phone's 4:3 crop, already cut: 14 KB instead of 75 KB (phone speed, 2026-12-01). */}

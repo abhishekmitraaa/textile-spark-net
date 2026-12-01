@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import { entrance } from "@/lib/entrance";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Camera, Mail } from "lucide-react";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { errorMessage } from "@/lib/errorMessage";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";

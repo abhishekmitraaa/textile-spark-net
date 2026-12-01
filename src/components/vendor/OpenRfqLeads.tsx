@@ -3,7 +3,7 @@ import { quotePrice, quoteMoq } from "@/lib/quotePrice";
 import { errorMessage } from "@/lib/errorMessage";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Link } from "react-router-dom";
 import { Send, Check, Loader2, Sparkles, Globe2, Clock, KanbanSquare, MapPin } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";

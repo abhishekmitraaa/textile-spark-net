@@ -4,7 +4,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Star, Share2, X, ChevronDown, AlertCircle, Package } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { REVIEW_PAGE, useVendorReviews, useVendorProductReviews, useReviewMutations } from "@/lib/queries/reviews";

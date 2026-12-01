@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Download, Loader2, Printer } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { supabase } from "@/lib/supabase";
 import { fetchInvoiceById, invoicePdfLink, type SubscriptionInvoice } from "@/lib/queries/subscriptions";
 import { fetchBillTo, type BillTo } from "@/lib/queries/vendorStore";

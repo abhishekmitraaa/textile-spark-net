@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useUserRole, UserRole } from "@/contexts/UserRoleContext";
 
 // Central Buyer/Seller switch used by every in-app role toggle.

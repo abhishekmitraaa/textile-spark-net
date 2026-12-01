@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import ShareSheet from "@/components/buyer/ShareSheet";
 import QRCode from "qrcode";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Star, Link2, Share2, Download } from "lucide-react";
 import { useVendorReviews } from "@/lib/queries/reviews";
 import { useMyVendorProfile } from "@/lib/queries/vendorStore";

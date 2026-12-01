@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/spa-routes.mjs && node scripts/i18n-coverage-check.mjs --write-core && vite build && node scripts/emit-404.mjs && node scripts/csp-inline-hashes.mjs && node scripts/perf/bundle-budget.mjs",
+    "build": "node scripts/spa-routes.mjs && node scripts/i18n-coverage-check.mjs --write-core && vite build && node scripts/route-pages.mjs && node scripts/emit-404.mjs && node scripts/csp-inline-hashes.mjs && node scripts/perf/bundle-budget.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",

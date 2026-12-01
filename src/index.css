@@ -1,3 +1,11 @@
+/* Landing's headline until Barlow Condensed arrives: the device's own font, narrowed. At its full width the headline
+   took three lines instead of two, and the page jumped when the real font came (phone speed, 2026-12-01). */
+@font-face {
+  font-family: "Barlow Condensed Fallback";
+  src: local("Roboto"), local("Helvetica Neue"), local("Arial");
+  size-adjust: 66%;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

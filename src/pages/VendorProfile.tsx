@@ -5,17 +5,17 @@ import { useEffect, useMemo, useState } from "react";
 import { CardSpecs } from "@/components/buyer/CardSpecs";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { supportChatHref } from "@/lib/supportContact";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { StoreMoreButton } from "@/components/vendor/storeMoreButton";
+import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { entrance } from "@/lib/entrance";
-import { toast } from "sonner";
+import { useAfterFirstPaint } from "@/hooks/useAfterFirstPaint";
+import { toast } from "@/lib/toast";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
-import VideoCloseUpsViewer from "@/components/buyer/VideoCloseUpsViewer";
+import { VideoCloseUpsViewer, WriteReviewModal } from "@/components/buyer/LazyModals";
 import { openSaveModal, useSaved } from "@/lib/savedStore";
 import { useVendorProfile } from "@/lib/queries/vendor";
 import { useVendorCatalogues, catalogueDownload } from "@/lib/queries/catalogues";
 import { useVendorReviews, useReviewMutations } from "@/lib/queries/reviews";
-import { WriteReviewModal } from "@/components/reviews/WriteReviewModal";
 import { useFollowing } from "@/lib/queries/follows";
 import {
   useCallVendor, useContactGate, useVendorContact, useRevealVendorContact,
@@ -30,17 +30,17 @@ import { useDragScroll } from "@/hooks/useDragScroll";
 import { cn } from "@/lib/utils";
 import type { Gender as SavedGender } from "@/lib/listingProducts";
 import {
-  ArrowLeft, MoreVertical, MapPin, Phone, MessageCircle, X, Check,
+  ArrowLeft, MapPin, Phone, MessageCircle, X, Check,
   Bookmark, BookmarkCheck, Star, ChevronDown, Users, Globe,
   Search, ArrowUpDown, Filter, Grid2X2, Grid3X3, Play, Factory, Send,
-  FileText, Download, LogIn, Flag, Crown,
+  FileText, Download, LogIn, Crown,
 } from "lucide-react";
 import trustedSeal from "@/assets/Trustedseal.png";
 import { useCategoryPicture } from "@/hooks/useCategoryPicture";
 import { tileForSellerSub } from "@/lib/categoryPicture";
 import { categoryTileSlot } from "@/lib/categoryImageSlots";
 import InternationalSupplierTag from "@/components/buyer/InternationalSupplierTag";
-import { countryName } from "@/data/countries";
+import { useCountryName } from "@/hooks/useCountryName";
 import { useLang } from "@/lib/i18n";
 import { ReportReviewButton } from "@/components/reviews/ReportReviewButton";
 import CardLinkOverlay, { ABOVE_CARD_LINK } from "@/components/buyer/CardLinkOverlay";
@@ -121,6 +121,8 @@ const VendorProfile = () => {
 
   // Real vendor identity + catalogue + reels.
   const { data: vendor, isPending: vendorPending, isError: vendorFailed, refetch: refetchVendor } = useVendorProfile(id);
+  const below = useAfterFirstPaint(Boolean(vendor));
+  const storeCountry = useCountryName(vendor?.countryCode, lang);
   // The resolved vendor_profiles id, never the route param: a slug would only
   // fail on the uuid cast (the same rule as the submit below; review L-35: a bad
   // address sent the catalogue read twice, 400 both times).
@@ -403,21 +405,7 @@ const VendorProfile = () => {
             )}
             {/* 3-dot menu: report this seller (2026-10-02; the button had no action before).
                 The report names this account, so a confirmed finding can say whose it was. */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button aria-label="More" data-testid="vendor-more-menu" className="flex h-8 w-8 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur hover:bg-black/45 transition-colors">
-                  <MoreVertical className="h-4 w-4" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onSelect={() => navigate(/^[0-9a-f-]{36}$/i.test(vendorId) ? `/report-fraud?entity_type=vendor&entity_id=${vendorId}` : "/report-fraud")}
-                  className="text-destructive focus:text-destructive"
-                >
-                  <Flag className="mr-2 h-4 w-4" /> Report this seller
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <StoreMoreButton vendorId={vendorId} />
             </div>
 
             {/* Info — bottom left */}
@@ -444,7 +432,7 @@ const VendorProfile = () => {
               {/* Wraps on a phone: the International label would otherwise squeeze the business type onto two lines. */}
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {vendor.businessType && <p className="text-xs text-white/80 font-medium">{vendor.businessType}</p>}
-                <InternationalSupplierTag countryCode={vendor.countryCode} countryName={countryName(vendor.countryCode, lang)}
+                <InternationalSupplierTag countryCode={vendor.countryCode} countryName={storeCountry}
                   className="bg-white/20 px-2 text-[10px] font-bold text-white backdrop-blur" />
                 {/* The seller's paid plan in force (public, Mitra 2026-11-29). Free and lapsed plans show nothing. */}
                 {vendor.planName && (
@@ -587,6 +575,8 @@ const VendorProfile = () => {
           )}
         </motion.section>
 
+        {/* Below the first screen: drawn right after it (phone speed, 2026-12-01). */}
+        {below && <>
         {/* ══ REVIEWS & RATINGS ══ */}
         <motion.section variants={section} className="rounded-2xl border border-gray-200 bg-white p-4">
           <div className="flex items-center justify-between mb-4">
@@ -1092,6 +1082,7 @@ const VendorProfile = () => {
             </div>
           )}
         </motion.section>
+        </>}
       </motion.div>
 
       {/* Full-screen reel viewer for the vendor's product videos */}

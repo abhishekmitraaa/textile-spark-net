@@ -30,6 +30,7 @@ import { NEW_ARRIVALS_TILES, categoryTileSlot } from "@/lib/categoryImageSlots";
 import { useCategoryPicture } from "@/hooks/useCategoryPicture";
 import { useAuth } from "@/contexts/AuthContext";
 import { useDragScroll } from "@/hooks/useDragScroll";
+import { useAfterFirstPaint } from "@/hooks/useAfterFirstPaint";
 import trustedSeal from "@/assets/Trustedseal.png";
 
 // ─────────────────────────────────────────────────────────────
@@ -400,6 +401,8 @@ const NewArrivals = () => {
   // prefix slice.
   const railVideoCloseUps = useMemo(() => rankedVideoCloseUps.slice(0, VIDEO_RAIL_MAX), [rankedVideoCloseUps]);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
+  // The carousel and the category tiles are the first screen; they don't wait for anything.
+  const below = useAfterFirstPaint(true);
 
   // "Today's New In": live listings a page at a time from feed_products (2026-10-14), paid
   // tiers first, then newest, as before. It used to download the whole catalogue and show it
@@ -425,7 +428,7 @@ const NewArrivals = () => {
     }, { rootMargin: "400px" });
     observer.observe(target);
     return () => observer.disconnect();
-  }, [fetchNextPage, products.length]);
+  }, [fetchNextPage, products.length, below]);
 
   // Grid columns per breakpoint, derived from the active toggle. Desktop shows
   // twice the mobile column count (see the grid className below).
@@ -567,6 +570,8 @@ const NewArrivals = () => {
           </div>
         </div>
 
+        {/* Below the first screen: drawn right after it (phone speed, 2026-12-01). */}
+        {below && <>
         {/* ── Sponsored (vendor ad campaigns) ──
             Explicit max so Brand Picks below knows exactly how many rows to
             skip; the component itself is unchanged. */}
@@ -769,6 +774,7 @@ const NewArrivals = () => {
           </div>
         </div>
         )}
+        </>}
 
       </div>
 

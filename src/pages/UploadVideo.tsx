@@ -12,7 +12,7 @@ import {
   useMyVideos, createProductVideo, deleteProductVideo, probeVideoFile, sniffVideoContainer, onThumbError,
   MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS, ACCEPTED_VIDEO_MIME, type VideoProbe,
 } from "@/lib/queries/videos";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
   ChevronLeft, Video, Upload, X, CheckCircle2, Clock,

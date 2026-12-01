@@ -49,7 +49,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useOverlayState } from "@/hooks/useBackCloses";
 import { useStepParam } from "@/hooks/useStepParam";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { cdnUrl } from "@/lib/imageCdn";
 
 // ─────────────────────────────────────────────────────────────

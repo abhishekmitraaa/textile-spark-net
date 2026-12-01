@@ -1,27 +1,18 @@
-import { useTheme } from "next-themes";
-import { Toaster as Sonner, toast } from "sonner";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { onToastWaiting } from "@/lib/toast";
+import { whenIdleOrTouched } from "@/lib/whenReady";
 
-type ToasterProps = React.ComponentProps<typeof Sonner>;
+const SonnerToaster = lazy(() => import("./sonner-toaster"));
 
-const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme();
-
-  return (
-    <Sonner
-      theme={theme as ToasterProps["theme"]}
-      className="toaster group"
-      toastOptions={{
-        classNames: {
-          toast:
-            "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
-          description: "group-[.toast]:text-muted-foreground",
-          actionButton: "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
-          cancelButton: "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
-        },
-      }}
-      {...props}
-    />
-  );
-};
-
-export { Toaster, toast };
+/**
+ * Where toasts appear. The toaster loads once the page is idle or touched, so a message about a lost connection can
+ * still be shown without one, or at once when a message is waiting (src/lib/toast.ts; phone speed, 2026-12-01).
+ */
+export function Toaster() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    whenIdleOrTouched(() => setOn(true));
+    return onToastWaiting(() => setOn(true));
+  }, []);
+  return on ? <Suspense fallback={null}><SonnerToaster /></Suspense> : null;
+}

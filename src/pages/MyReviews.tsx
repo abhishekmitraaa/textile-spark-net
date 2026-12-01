@@ -2,7 +2,7 @@ import { brand } from "@/lib/brand";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   ArrowLeft, MoreVertical, Pencil, Trash2, Store, Package,
   Sparkles, X, MessageSquarePlus, ChevronRight, AlertCircle, LogIn,

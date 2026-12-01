@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
+import { removeFirstScreen } from "@/lib/firstScreen";
 import { isChunkLoadError, reloadOnceForNewDeploy } from "@/lib/newDeploy";
 
 // ─────────────────────────────────────────────────────────────
@@ -37,6 +38,7 @@ export class AppErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: unknown, info: ErrorInfo) {
+    removeFirstScreen(); // the message below would stay hidden behind the drawn first screen
     if (isChunkLoadError(error) && reloadOnceForNewDeploy()) return;
     console.error("Page crashed:", error, info.componentStack);
   }

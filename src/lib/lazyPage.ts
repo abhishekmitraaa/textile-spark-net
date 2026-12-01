@@ -12,10 +12,14 @@ let warmScheduled = false;
  * `React.lazy` for a route. `warm: "buyer"` / `"seller"` fetches the file in the background once the first page's own
  * files and data have arrived and the browser is idle, so the page most people on that side open next shows at once.
  * Keep it to about three pages per side (speed plan 1.4): every warmed file is downloaded on every first visit, and on
- * a phone it competed with the page being opened (16 pages, ~100 files, before 2026-11-27).
+ * a phone it competed with the page being opened (16 pages, ~100 files, before 2026-11-27). New Arrivals is a fourth
+ * on the buyer side since 2026-12-01: until then every visit downloaded it in the first script.
+ *
+ * `core: true` marks a page a Hindi or Gujarati visit paints with the core catalogue (scripts/i18n-coverage-check.mjs
+ * reads it; nothing here does).
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function lazyPage<T extends ComponentType<any>>(load: () => Promise<{ default: T }>, opts?: { warm?: WarmSide }) {
+export function lazyPage<T extends ComponentType<any>>(load: () => Promise<{ default: T }>, opts?: { warm?: WarmSide; core?: boolean }) {
   if (opts?.warm) warmLoaders[opts.warm].push(load);
   return lazy(load);
 }

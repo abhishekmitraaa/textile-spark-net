@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import StateSelect from "@/components/StateSelect";
 import CountrySelect from "@/components/CountrySelect";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";

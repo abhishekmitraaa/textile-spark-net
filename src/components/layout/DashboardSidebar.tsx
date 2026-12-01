@@ -40,7 +40,7 @@ import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useUserRole } from "@/contexts/UserRoleContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useVendorPlan } from "@/lib/queries/vendorPlan";
 import { useVendorEntitlements } from "@/lib/queries/entitlements";
 import { tierStyle, isUnlimited } from "@/lib/plan";

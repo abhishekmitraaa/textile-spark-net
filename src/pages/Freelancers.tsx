@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { entrance } from "@/lib/entrance";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import { SampleProfilesNotice, SampleTag } from "@/components/buyer/SampleProfile";

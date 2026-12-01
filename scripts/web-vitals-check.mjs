@@ -35,7 +35,7 @@ try {
   eq("unknown path", routePattern("/someone@example.com/x"), "(other)");
   eq("too deep", routePattern("/product/x/y"), "(other)");
   const { rewrites } = (await import(pathToFileURL(path.resolve("vercel.json")).href, { with: { type: "json" } })).default;
-  const bad = rewrites.filter((r) => r.destination === "/index.html").map((r) => routePattern(r.source)).filter((p) => !DB_ROUTE.test(p));
+  const bad = rewrites.filter((r) => r.destination.startsWith("/app-pages/")).map((r) => routePattern(r.source)).filter((p) => !DB_ROUTE.test(p));
   eq("every app route passes the database's rule", bad, []);
   eq("api: own page", fromOwnPage({ origin: "https://www.cosora.in" }), true);
   eq("api: referer", fromOwnPage({ referer: "https://cosora.in/terms" }), true);

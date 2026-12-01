@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import SignupHeader from "@/components/auth/SignupHeader";
 import { cn } from "@/lib/utils";
 import CategoryPickerGrid from "@/components/buyer/CategoryPickerGrid";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { usePreferences, usePreferencesSync, retryPreferences, setCategories } from "@/lib/preferencesStore";
 import { useAuth } from "@/contexts/AuthContext";
 import { errorMessage } from "@/lib/errorMessage";

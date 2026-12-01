@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, FileText, MessageCircle, X } from "lucide-react";
 
 interface ProductChatOptionsSheetProps {

@@ -191,9 +191,8 @@ export function useSavedVideoCloseUps(buyerId: string | null | undefined) {
   });
 }
 
-export function useVideoCloseUps() {
-  return useQuery({
-    queryKey: ["product_videos", "live"],
+export const videoCloseUpsQuery = {
+    queryKey: ["product_videos", "live"] as const,
     queryFn: fetchVideoCloseUps,
     // A reel only becomes visible after an admin approves it, and the stated
     // moderation window is 24-48h — so 5 minutes is already far fresher than
@@ -202,7 +201,10 @@ export function useVideoCloseUps() {
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,
     refetchOnWindowFocus: false,
-  });
+};
+
+export function useVideoCloseUps() {
+  return useQuery(videoCloseUpsQuery);
 }
 
 // ─────────────────────────────────────────────────────────────

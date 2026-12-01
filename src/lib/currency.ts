@@ -53,10 +53,17 @@ export function priceText(currency: string, value: number): string {
  * converted unit price is often a few dollars.
  */
 export function formatCurrency(amount: number, currency: CurrencyCode): string {
-  return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
-    style: "currency", currency, maximumFractionDigits: currency === "INR" ? 0 : 2,
-  }).format(amount);
+  // Kept: building one is slow, and a page of cards asks for the same one many times (phone speed, 2026-12-01).
+  let format = formatters.get(currency);
+  if (!format) {
+    format = new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
+      style: "currency", currency, maximumFractionDigits: currency === "INR" ? 0 : 2,
+    });
+    formatters.set(currency, format);
+  }
+  return format.format(amount);
 }
+const formatters = new Map<CurrencyCode, Intl.NumberFormat>();
 
 /**
  * `amountInInr` shown in `currency`, or null when there is no rate for it.

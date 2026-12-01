@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import LoadFailed from "@/components/LoadFailed";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Loader2, MessageCircle, ShieldCheck, ChevronRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { CHAT_MONITORING_NOTICE } from "@/lib/chatData";

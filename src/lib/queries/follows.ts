@@ -1,7 +1,7 @@
 import { priceText } from "@/lib/currency";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { trustSealFromParts } from "@/lib/plan";

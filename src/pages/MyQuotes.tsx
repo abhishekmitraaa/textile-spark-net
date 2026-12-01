@@ -12,7 +12,7 @@ import {
   Plus, FileText, MessageCircle, TrendingUp, ArrowLeft, ChevronRight, Send,
   Clock, CheckCircle2, XCircle, Search, ChevronDown, Award, Star, Scale, Check, X, Loader2,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { quotesForRfq, rfqStats, bestPrice, topRated } from "@/lib/quotesStore";
 import { fmtMoney, type QuoteStatus, type VendorQuote } from "@/lib/quotesData";

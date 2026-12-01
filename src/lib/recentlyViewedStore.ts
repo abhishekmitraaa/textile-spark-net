@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { type Gender, type ListingProduct } from "@/lib/listingProducts";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { supabase } from "@/lib/supabase";
 import { fetchProductCardsByIds } from "@/lib/queries/products";
 

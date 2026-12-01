@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import type { Gender, ListingProduct } from "@/lib/listingProducts";
 import { supabase } from "@/lib/supabase";
 import { chunks } from "@/lib/chunks";

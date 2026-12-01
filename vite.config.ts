@@ -36,7 +36,7 @@ function supabasePreconnect(url: string | undefined, imageCdn: string | undefine
 }
 
 // https://vitejs.dev/config/
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ command, mode, isSsrBuild }) => {
   // Passwords for the dev account switcher (AuthContext's DEMO_ACCOUNTS). They
   // are read from the gitignored .env without the VITE_ prefix, so Vite never
   // exposes them by itself, and defined only for the dev server: every build,
@@ -64,6 +64,8 @@ export default defineConfig(({ command, mode }) => {
     },
     // keep default build options for now; manual chunking caused runtime issues
     build: {
+      // Which files each page needs, for scripts/route-pages.mjs, which deletes it (phone speed, 2026-12-01).
+      manifest: "route-manifest.json",
       // The interest picker's photos are served as files: the app is one main
       // bundle, so Vite's default (inline anything under 4 KB) put eight of
       // them into every page as base64 (Interest Preference v2, 2026-10-11).
@@ -78,7 +80,8 @@ export default defineConfig(({ command, mode }) => {
           // so the visitor's cached copy, unchanged. Everything else stays where Rollup puts it: the 2026-05 attempt
           // at manual chunks split more than this and broke at runtime. Only add a package here if it, and all it
           // imports, is in this list.
-          manualChunks(id: string) {
+          // Not in the Node build that draws the first screens (src/entry-prerender.tsx): it bundles no libraries.
+          manualChunks: isSsrBuild ? undefined : function manualChunks(id: string) {
             const p = id.replace(/\\/g, "/");
             if (VENDOR_CORE.test(p)) return "vendor-core";
             return undefined;

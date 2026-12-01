@@ -377,17 +377,28 @@ export function useActiveAds(
   categoryIds?: readonly string[] | null,
   searchQuery?: string | null,
 ) {
+  return useQuery(activeAdsQuery(max, categoryId, placements, categoryIds, searchQuery));
+}
+
+/** The same read as useActiveAds(), for starting it before the page renders (lib/reads/home.ts). */
+export function activeAdsQuery(
+  max: number,
+  categoryId?: string | null,
+  placements?: readonly string[] | null,
+  categoryIds?: readonly string[] | null,
+  searchQuery?: string | null,
+) {
   const search = searchQuery?.trim() || null;
-  return useQuery({
+  return {
     queryKey: [
       "advertisements", "active", max, categoryId ?? null,
       placements ? [...placements].sort().join(",") : null,
       categoryIds ? [...categoryIds].sort().join(",") : null,
       search,
-    ],
+    ] as const,
     queryFn: () => fetchActiveAds(max, categoryId, placements, categoryIds, search),
     staleTime: 60_000,
-  });
+  };
 }
 
 /**

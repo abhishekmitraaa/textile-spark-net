@@ -1,7 +1,7 @@
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import { SavedSyncGate } from "@/pages/SavedCollections";
 import {

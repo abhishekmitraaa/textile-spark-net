@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import LoadFailed from "@/components/LoadFailed";
 import { Link } from "react-router-dom";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";

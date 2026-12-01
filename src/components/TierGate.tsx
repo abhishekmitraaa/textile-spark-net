@@ -1,11 +1,14 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { lazy, useEffect, useRef, type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
-import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { toast } from "@/lib/toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useVendorEntitlements, type EntitlementFeature } from "@/lib/queries/entitlements";
+
+// The seller frame, for the loading and error states: it was in every visit's first script (phone speed, 2026-12-01).
+// The pages this gate guards load it anyway.
+const DashboardLayout = lazy(() => import("@/components/layout/DashboardLayout").then((m) => ({ default: m.DashboardLayout })));
 
 // What a vendor reads when a page isn't part of their plan (or isn't open to them yet).
 const NOT_YOURS: Record<EntitlementFeature, { title: string; description: string }> = {

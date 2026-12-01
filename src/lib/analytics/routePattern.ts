@@ -1,9 +1,9 @@
 // The route pattern a page view is recorded under (performance audit 2026-11-29, R-3; webVitalsReport.ts).
 import { rewrites } from "../../../vercel.json";
 
-/** The app's routes, from the SPA rewrites `npm run routes:sync` keeps equal to App.tsx. */
+/** The app's routes, from the rewrites `npm run routes:sync` keeps equal to App.tsx (each route has its own page file). */
 const ROUTES: string[][] = rewrites
-  .filter((r) => r.destination === "/index.html")
+  .filter((r) => /^\/app-pages\/[a-z0-9-]+\.html$/.test(r.destination))
   .map((r) => r.source.split("/").filter(Boolean));
 
 /**

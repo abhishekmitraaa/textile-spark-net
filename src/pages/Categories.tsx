@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { entrance } from "@/lib/entrance";
+import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { entrance, entrancesOn } from "@/lib/entrance";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import {
   CATEGORY_TAXONOMY, subCategoryHref, flatSubcategories,
@@ -138,13 +138,15 @@ const Categories = () => {
           <div className="flex-1 min-w-0">
             <AnimatePresence mode="wait">
               <motion.div key={active.id}
-                initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                initial={reduced || !entrancesOn() ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.25, ease: E }}>
                 {/* Banner */}
                 <div className="relative rounded-2xl overflow-hidden aspect-[16/7] lg:aspect-[16/5] bg-gray-100 mb-4">
                   {pictures.ready && (
                     <img src={categoryImageUrl(pictures.images, categoryBannerSlot(active.id), active.image)} alt={active.label}
-                      data-slot={categoryBannerSlot(active.id)} className="absolute inset-0 w-full h-full object-cover" />
+                      data-slot={categoryBannerSlot(active.id)} className="absolute inset-0 w-full h-full object-cover"
+                      // The page's largest picture, before its tiles (phone speed, 2026-12-01).
+                      {...{ fetchpriority: "high" }} />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                   <div className="absolute bottom-3 left-4 right-4">

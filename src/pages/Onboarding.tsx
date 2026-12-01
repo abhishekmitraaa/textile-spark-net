@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { CategorySelector } from "@/components/upload/CategorySelector";
 import { AddBusinessCategoriesModal } from "@/components/vendor/AddBusinessCategoriesModal";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserRole } from "@/contexts/UserRoleContext";
 import { useProfileFull } from "@/lib/queries/profile";

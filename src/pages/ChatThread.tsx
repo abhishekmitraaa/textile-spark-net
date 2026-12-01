@@ -3,7 +3,7 @@ import { BuyerCard } from "@/components/chat/BuyerCard";
 import { useNavigate, useParams } from "react-router-dom";
 import { supportChatHref } from "@/lib/supportContact";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { getOrCreateConversation, CHAT_MONITORING_NOTICE } from "@/lib/chatData";
 import {

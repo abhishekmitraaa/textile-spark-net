@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { SampleProfilesNotice, SampleTag } from "@/components/buyer/SampleProfile";
 import { getServiceVendor } from "@/lib/serviceVendorsData";

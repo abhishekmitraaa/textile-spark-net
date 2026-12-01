@@ -17,7 +17,7 @@ import {
   type VendorCertificate, type VendorPayment,
 } from "@/lib/queries/vendorPayments";
 import { creditNotePdfLink, useInvoiceCreditNotes } from "@/lib/queries/subscriptions";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { errorMessage } from "@/lib/errorMessage";
 
 // ─────────────────────────────────────────────────────────────

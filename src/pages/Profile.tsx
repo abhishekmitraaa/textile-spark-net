@@ -1,7 +1,7 @@
 import { errorMessage } from "@/lib/errorMessage";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import type { ProfileData } from "@/lib/profileStore";
 import { usePreferences } from "@/lib/preferencesStore";

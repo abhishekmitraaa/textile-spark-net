@@ -1,4 +1,4 @@
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Phone, Copy } from "lucide-react";
 import { useCallNumber, closeCallNumber } from "@/lib/callStore";

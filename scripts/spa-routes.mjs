@@ -22,11 +22,13 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { isAppPage, routePage } from "./lib/route-table.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const APP = path.join(root, "src", "App.tsx");
 const VERCEL = path.join(root, "vercel.json");
-const SPA_DEST = "/index.html";
+// Each route is served its own HTML file (scripts/route-pages.mjs, phone speed 2026-12-01): the same app, with that
+// route's own files and first reads named in it. routePage() says which file.
 
 /**
  * Every route path literal in App.tsx: `path="/x"` in JSX, and `path: "/x"` should a
@@ -56,11 +58,12 @@ const write = process.argv.includes("--write");
 const routes = appRoutes();
 const config = readVercel();
 const rewrites = config.rewrites ?? [];
-const fixed = rewrites.filter((r) => r.destination !== SPA_DEST);
-const current = rewrites.filter((r) => r.destination === SPA_DEST).map((r) => r.source);
+const fixed = rewrites.filter((r) => !isAppPage(r.destination));
+const app = rewrites.filter((r) => isAppPage(r.destination));
+const current = app.map((r) => r.source);
 
 if (write) {
-  config.rewrites = [...fixed, ...routes.map((source) => ({ source, destination: SPA_DEST }))];
+  config.rewrites = [...fixed, ...routes.map((source) => ({ source, destination: routePage(source) }))];
   writeFileSync(VERCEL, `${JSON.stringify(config, null, 2)}\n`);
   console.log(`spa-routes: wrote ${routes.length} SPA rewrites to vercel.json`);
   process.exit(0);
@@ -69,12 +72,14 @@ if (write) {
 const catchAll = current.filter((s) => s === "/(.*)" || s === "/:path*" || s === "/(.*)?");
 const missing = routes.filter((r) => !current.includes(r));
 const stale = current.filter((s) => !routes.includes(s));
+const wrong = app.filter((r) => r.destination !== routePage(r.source));
 
-if (catchAll.length || missing.length || stale.length) {
+if (catchAll.length || missing.length || stale.length || wrong.length) {
   console.error("spa-routes: vercel.json is out of step with src/App.tsx.");
   if (catchAll.length) console.error(`  catch-all rewrite present (reintroduces the soft 404): ${catchAll.join(", ")}`);
   if (missing.length) console.error(`  routes with no rewrite (would serve 404 status): ${missing.join(", ")}`);
   if (stale.length) console.error(`  rewrites for routes that no longer exist: ${stale.join(", ")}`);
+  if (wrong.length) console.error(`  rewrites to the wrong page file: ${wrong.map((r) => `${r.source} -> ${r.destination}`).join(", ")}`);
   console.error("Run: npm run routes:sync");
   process.exit(1);
 }

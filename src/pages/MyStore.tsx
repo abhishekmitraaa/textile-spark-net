@@ -25,7 +25,7 @@ const listItem = {
   show: { opacity: 1, y: 0, transition: { ease: E, duration: 0.26 } },
 };
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   ChevronRight, Star, Building2, List,
   HelpCircle, MessageSquare, FileText, Bell, Share2, LogOut,

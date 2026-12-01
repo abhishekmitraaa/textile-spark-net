@@ -15,6 +15,15 @@
       ]
     },
     {
+      "source": "/app-pages/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/((?!blogs(?:/|$)).*)",
       "headers": [
         {
@@ -35,7 +44,7 @@
         },
         {
           "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self'; script-src 'self' https://checkout.razorpay.com 'sha256-vAwrGKk0oqqTe+dTbvte+sn2QO+4yTPc+faYbP2v0KQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://fjvwzcvaycjbzazcfpkj.supabase.co https://vxdhhgdfubqedfpwfyrb.supabase.co https://cosora-img.b-cdn.net https://*.b-cdn.net https://images.unsplash.com https://picsum.photos https://fastly.picsum.photos https://*.googleusercontent.com https://cdn.razorpay.com; media-src 'self' blob: https://fjvwzcvaycjbzazcfpkj.supabase.co https://vxdhhgdfubqedfpwfyrb.supabase.co https://cosora-img.b-cdn.net https://*.b-cdn.net https://test-videos.co.uk; connect-src 'self' https://fjvwzcvaycjbzazcfpkj.supabase.co https://vxdhhgdfubqedfpwfyrb.supabase.co wss://fjvwzcvaycjbzazcfpkj.supabase.co wss://vxdhhgdfubqedfpwfyrb.supabase.co https://api.bigdatacloud.net https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://www.youtube.com https://maps.google.com https://www.google.com https://api.razorpay.com https://checkout.razorpay.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp"
+          "value": "default-src 'self'; script-src 'self' https://checkout.razorpay.com 'sha256-vAwrGKk0oqqTe+dTbvte+sn2QO+4yTPc+faYbP2v0KQ=' 'sha256-qD2zWZ5H4DpD/s9rEMle6absAS1xbruLyHeeeyallSs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://fjvwzcvaycjbzazcfpkj.supabase.co https://vxdhhgdfubqedfpwfyrb.supabase.co https://cosora-img.b-cdn.net https://*.b-cdn.net https://images.unsplash.com https://picsum.photos https://fastly.picsum.photos https://*.googleusercontent.com https://cdn.razorpay.com; media-src 'self' blob: https://fjvwzcvaycjbzazcfpkj.supabase.co https://vxdhhgdfubqedfpwfyrb.supabase.co https://cosora-img.b-cdn.net https://*.b-cdn.net https://test-videos.co.uk; connect-src 'self' https://fjvwzcvaycjbzazcfpkj.supabase.co https://vxdhhgdfubqedfpwfyrb.supabase.co wss://fjvwzcvaycjbzazcfpkj.supabase.co wss://vxdhhgdfubqedfpwfyrb.supabase.co https://api.bigdatacloud.net https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://www.youtube.com https://maps.google.com https://www.google.com https://api.razorpay.com https://checkout.razorpay.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp"
         },
         {
           "key": "Reporting-Endpoints",
@@ -86,455 +95,455 @@
     },
     {
       "source": "/account-manager",
-      "destination": "/index.html"
+      "destination": "/app-pages/account-manager.html"
     },
     {
       "source": "/add-social-links",
-      "destination": "/index.html"
+      "destination": "/app-pages/add-social-links.html"
     },
     {
       "source": "/advertisement-slideshow",
-      "destination": "/index.html"
+      "destination": "/app-pages/advertisement-slideshow.html"
     },
     {
       "source": "/advertisements",
-      "destination": "/index.html"
+      "destination": "/app-pages/advertisements.html"
     },
     {
       "source": "/analytics",
-      "destination": "/index.html"
+      "destination": "/app-pages/analytics.html"
     },
     {
       "source": "/auth/account-info",
-      "destination": "/index.html"
+      "destination": "/app-pages/auth-account-info.html"
     },
     {
       "source": "/auth/callback",
-      "destination": "/index.html"
+      "destination": "/app-pages/auth-callback.html"
     },
     {
       "source": "/auth/interest-preference",
-      "destination": "/index.html"
+      "destination": "/app-pages/auth-interest-preference.html"
     },
     {
       "source": "/auth/login",
-      "destination": "/index.html"
+      "destination": "/app-pages/auth-login.html"
     },
     {
       "source": "/auth/otp-verify",
-      "destination": "/index.html"
+      "destination": "/app-pages/auth-otp-verify.html"
     },
     {
       "source": "/auth/role-selection",
-      "destination": "/index.html"
+      "destination": "/app-pages/auth-role-selection.html"
     },
     {
       "source": "/auth/sub-role",
-      "destination": "/index.html"
+      "destination": "/app-pages/auth-sub-role.html"
     },
     {
       "source": "/auth/terms",
-      "destination": "/index.html"
+      "destination": "/app-pages/auth-terms.html"
     },
     {
       "source": "/auth/welcome",
-      "destination": "/index.html"
+      "destination": "/app-pages/auth-welcome.html"
     },
     {
       "source": "/browse",
-      "destination": "/index.html"
+      "destination": "/app-pages/browse.html"
     },
     {
       "source": "/business-profile",
-      "destination": "/index.html"
+      "destination": "/app-pages/business-profile.html"
     },
     {
       "source": "/business-profile-score",
-      "destination": "/index.html"
+      "destination": "/app-pages/business-profile-score.html"
     },
     {
       "source": "/careers",
-      "destination": "/index.html"
+      "destination": "/app-pages/careers.html"
     },
     {
       "source": "/catalogue/bulk-import",
-      "destination": "/index.html"
+      "destination": "/app-pages/catalogue-bulk-import.html"
     },
     {
       "source": "/categories",
-      "destination": "/index.html"
+      "destination": "/app-pages/categories.html"
     },
     {
       "source": "/chat",
-      "destination": "/index.html"
+      "destination": "/app-pages/chat.html"
     },
     {
       "source": "/chats",
-      "destination": "/index.html"
+      "destination": "/app-pages/chats.html"
     },
     {
       "source": "/chats/:vendorId",
-      "destination": "/index.html"
+      "destination": "/app-pages/chats-vendorid.html"
     },
     {
       "source": "/competitor-ads",
-      "destination": "/index.html"
+      "destination": "/app-pages/competitor-ads.html"
     },
     {
       "source": "/contact",
-      "destination": "/index.html"
+      "destination": "/app-pages/contact.html"
     },
     {
       "source": "/cosora-studio",
-      "destination": "/index.html"
+      "destination": "/app-pages/cosora-studio.html"
     },
     {
       "source": "/cosora-studio/:id",
-      "destination": "/index.html"
+      "destination": "/app-pages/cosora-studio-id.html"
     },
     {
       "source": "/crm",
-      "destination": "/index.html"
+      "destination": "/app-pages/crm.html"
     },
     {
       "source": "/crm/analytics",
-      "destination": "/index.html"
+      "destination": "/app-pages/crm-analytics.html"
     },
     {
       "source": "/crm/follow-ups",
-      "destination": "/index.html"
+      "destination": "/app-pages/crm-follow-ups.html"
     },
     {
       "source": "/dashboard",
-      "destination": "/index.html"
+      "destination": "/app-pages/dashboard.html"
     },
     {
       "source": "/feedback",
-      "destination": "/index.html"
+      "destination": "/app-pages/feedback.html"
     },
     {
       "source": "/for-you",
-      "destination": "/index.html"
+      "destination": "/app-pages/for-you.html"
     },
     {
       "source": "/freelancers",
-      "destination": "/index.html"
+      "destination": "/app-pages/freelancers.html"
     },
     {
       "source": "/freelancers/:id",
-      "destination": "/index.html"
+      "destination": "/app-pages/freelancers-id.html"
     },
     {
       "source": "/go/post-rfq",
-      "destination": "/index.html"
+      "destination": "/app-pages/go-post-rfq.html"
     },
     {
       "source": "/grievance",
-      "destination": "/index.html"
+      "destination": "/app-pages/grievance.html"
     },
     {
       "source": "/help",
-      "destination": "/index.html"
+      "destination": "/app-pages/help.html"
     },
     {
       "source": "/help/callback",
-      "destination": "/index.html"
+      "destination": "/app-pages/help-callback.html"
     },
     {
       "source": "/help/chat",
-      "destination": "/index.html"
+      "destination": "/app-pages/help-chat.html"
     },
     {
       "source": "/help/guides/:slug",
-      "destination": "/index.html"
+      "destination": "/app-pages/help-guides-slug.html"
     },
     {
       "source": "/help/requests",
-      "destination": "/index.html"
+      "destination": "/app-pages/help-requests.html"
     },
     {
       "source": "/help/requests/:ticketNo",
-      "destination": "/index.html"
+      "destination": "/app-pages/help-requests-ticketno.html"
     },
     {
       "source": "/home/followings",
-      "destination": "/index.html"
+      "destination": "/app-pages/home-followings.html"
     },
     {
       "source": "/home/followings/view-all",
-      "destination": "/index.html"
+      "destination": "/app-pages/home-followings-view-all.html"
     },
     {
       "source": "/home/for-you",
-      "destination": "/index.html"
+      "destination": "/app-pages/home-for-you.html"
     },
     {
       "source": "/home/for-you/onboarding",
-      "destination": "/index.html"
+      "destination": "/app-pages/home-for-you-onboarding.html"
     },
     {
       "source": "/home/new-arrivals",
-      "destination": "/index.html"
+      "destination": "/app-pages/home-new-arrivals.html"
     },
     {
       "source": "/home/sale",
-      "destination": "/index.html"
+      "destination": "/app-pages/home-sale.html"
     },
     {
       "source": "/home/trends",
-      "destination": "/index.html"
+      "destination": "/app-pages/home-trends.html"
     },
     {
       "source": "/kyc",
-      "destination": "/index.html"
+      "destination": "/app-pages/kyc.html"
     },
     {
       "source": "/lead-alerts",
-      "destination": "/index.html"
+      "destination": "/app-pages/lead-alerts.html"
     },
     {
       "source": "/leads",
-      "destination": "/index.html"
+      "destination": "/app-pages/leads.html"
     },
     {
       "source": "/login",
-      "destination": "/index.html"
+      "destination": "/app-pages/login.html"
     },
     {
       "source": "/my-payments",
-      "destination": "/index.html"
+      "destination": "/app-pages/my-payments.html"
     },
     {
       "source": "/my-payments/receipt/:orderId",
-      "destination": "/index.html"
+      "destination": "/app-pages/my-payments-receipt-orderid.html"
     },
     {
       "source": "/my-store",
-      "destination": "/index.html"
+      "destination": "/app-pages/my-store.html"
     },
     {
       "source": "/my-store/business",
-      "destination": "/index.html"
+      "destination": "/app-pages/my-store-business.html"
     },
     {
       "source": "/my-store/business/tools",
-      "destination": "/index.html"
+      "destination": "/app-pages/my-store-business-tools.html"
     },
     {
       "source": "/notifications",
-      "destination": "/index.html"
+      "destination": "/app-pages/notifications.html"
     },
     {
       "source": "/old-advertisements",
-      "destination": "/index.html"
+      "destination": "/app-pages/old-advertisements.html"
     },
     {
       "source": "/onboarding",
-      "destination": "/index.html"
+      "destination": "/app-pages/onboarding.html"
     },
     {
       "source": "/overseas-leads",
-      "destination": "/index.html"
+      "destination": "/app-pages/overseas-leads.html"
     },
     {
       "source": "/post-requirement",
-      "destination": "/index.html"
+      "destination": "/app-pages/post-requirement.html"
     },
     {
       "source": "/privacy",
-      "destination": "/index.html"
+      "destination": "/app-pages/privacy.html"
     },
     {
       "source": "/product/:id",
-      "destination": "/index.html"
+      "destination": "/app-pages/product-id.html"
     },
     {
       "source": "/products",
-      "destination": "/index.html"
+      "destination": "/app-pages/products.html"
     },
     {
       "source": "/profile",
-      "destination": "/index.html"
+      "destination": "/app-pages/profile.html"
     },
     {
       "source": "/profile/business-details",
-      "destination": "/index.html"
+      "destination": "/app-pages/profile-business-details.html"
     },
     {
       "source": "/profile/data-export",
-      "destination": "/index.html"
+      "destination": "/app-pages/profile-data-export.html"
     },
     {
       "source": "/profile/edit",
-      "destination": "/index.html"
+      "destination": "/app-pages/profile-edit.html"
     },
     {
       "source": "/profile/help",
-      "destination": "/index.html"
+      "destination": "/app-pages/profile-help.html"
     },
     {
       "source": "/profile/help/chat",
-      "destination": "/index.html"
+      "destination": "/app-pages/profile-help-chat.html"
     },
     {
       "source": "/profile/interest-preference",
-      "destination": "/index.html"
+      "destination": "/app-pages/profile-interest-preference.html"
     },
     {
       "source": "/profile/notifications",
-      "destination": "/index.html"
+      "destination": "/app-pages/profile-notifications.html"
     },
     {
       "source": "/profile/regional-settings",
-      "destination": "/index.html"
+      "destination": "/app-pages/profile-regional-settings.html"
     },
     {
       "source": "/profile/reviews",
-      "destination": "/index.html"
+      "destination": "/app-pages/profile-reviews.html"
     },
     {
       "source": "/profile/settings",
-      "destination": "/index.html"
+      "destination": "/app-pages/profile-settings.html"
     },
     {
       "source": "/profile/social-links",
-      "destination": "/index.html"
+      "destination": "/app-pages/profile-social-links.html"
     },
     {
       "source": "/profile/terms",
-      "destination": "/index.html"
+      "destination": "/app-pages/profile-terms.html"
     },
     {
       "source": "/quotes",
-      "destination": "/index.html"
+      "destination": "/app-pages/quotes.html"
     },
     {
       "source": "/recently-viewed",
-      "destination": "/index.html"
+      "destination": "/app-pages/recently-viewed.html"
     },
     {
       "source": "/refund-policy",
-      "destination": "/index.html"
+      "destination": "/app-pages/refund-policy.html"
     },
     {
       "source": "/register",
-      "destination": "/index.html"
+      "destination": "/app-pages/register.html"
     },
     {
       "source": "/report-fraud",
-      "destination": "/index.html"
+      "destination": "/app-pages/report-fraud.html"
     },
     {
       "source": "/requirement",
-      "destination": "/index.html"
+      "destination": "/app-pages/requirement.html"
     },
     {
       "source": "/requirement/my-quotes",
-      "destination": "/index.html"
+      "destination": "/app-pages/requirement-my-quotes.html"
     },
     {
       "source": "/requirement/post-requirement",
-      "destination": "/index.html"
+      "destination": "/app-pages/requirement-post-requirement.html"
     },
     {
       "source": "/requirement/post-requirement/form",
-      "destination": "/index.html"
+      "destination": "/app-pages/requirement-post-requirement-form.html"
     },
     {
       "source": "/requirement/post-requirement/success",
-      "destination": "/index.html"
+      "destination": "/app-pages/requirement-post-requirement-success.html"
     },
     {
       "source": "/requirement/quick-rfq",
-      "destination": "/index.html"
+      "destination": "/app-pages/requirement-quick-rfq.html"
     },
     {
       "source": "/reviews",
-      "destination": "/index.html"
+      "destination": "/app-pages/reviews.html"
     },
     {
       "source": "/saved",
-      "destination": "/index.html"
+      "destination": "/app-pages/saved.html"
     },
     {
       "source": "/saved/:collectionId",
-      "destination": "/index.html"
+      "destination": "/app-pages/saved-collectionid.html"
     },
     {
       "source": "/search",
-      "destination": "/index.html"
+      "destination": "/app-pages/search.html"
     },
     {
       "source": "/search/results",
-      "destination": "/index.html"
+      "destination": "/app-pages/search-results.html"
     },
     {
       "source": "/seller",
-      "destination": "/index.html"
+      "destination": "/app-pages/seller.html"
     },
     {
       "source": "/seller-home",
-      "destination": "/index.html"
+      "destination": "/app-pages/seller-home.html"
     },
     {
       "source": "/seller/blogs",
-      "destination": "/index.html"
+      "destination": "/app-pages/seller-blogs.html"
     },
     {
       "source": "/seller/blogs/:blogId",
-      "destination": "/index.html"
+      "destination": "/app-pages/seller-blogs-blogid.html"
     },
     {
       "source": "/service-vendors",
-      "destination": "/index.html"
+      "destination": "/app-pages/service-vendors.html"
     },
     {
       "source": "/services",
-      "destination": "/index.html"
+      "destination": "/app-pages/services.html"
     },
     {
       "source": "/services/:vendorId",
-      "destination": "/index.html"
+      "destination": "/app-pages/services-vendorid.html"
     },
     {
       "source": "/settings",
-      "destination": "/index.html"
+      "destination": "/app-pages/settings.html"
     },
     {
       "source": "/subscription",
-      "destination": "/index.html"
+      "destination": "/app-pages/subscription.html"
     },
     {
       "source": "/subscription/invoice/:id",
-      "destination": "/index.html"
+      "destination": "/app-pages/subscription-invoice-id.html"
     },
     {
       "source": "/terms",
-      "destination": "/index.html"
+      "destination": "/app-pages/terms.html"
     },
     {
       "source": "/upload",
-      "destination": "/index.html"
+      "destination": "/app-pages/upload.html"
     },
     {
       "source": "/upload-catalogue",
-      "destination": "/index.html"
+      "destination": "/app-pages/upload-catalogue.html"
     },
     {
       "source": "/upload-video",
-      "destination": "/index.html"
+      "destination": "/app-pages/upload-video.html"
     },
     {
       "source": "/vendor/:id",
-      "destination": "/index.html"
+      "destination": "/app-pages/vendor-id.html"
     },
     {
       "source": "/video-closeups",
-      "destination": "/index.html"
+      "destination": "/app-pages/video-closeups.html"
     },
     {
       "source": "/visibility",
-      "destination": "/index.html"
+      "destination": "/app-pages/visibility.html"
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import App from "./App.tsx";
+import App, { firstReads } from "./App.tsx";
 import "./styles/fonts.css";
 import "./index.css";
 import { getLang, loadCatalog, loadCoreCatalog } from "./lib/i18n";
@@ -34,7 +34,24 @@ const catalogReady = Promise.race([
 ]);
 if (coreOnly) void catalogReady.then(() => loadCatalog(lang));
 
-catalogReady.finally(() => {
+// A drawn page (scripts/route-pages.mjs) shows itself with only the rules it needs and preloads the whole stylesheet
+// (phone speed, 2026-12-01). Apply it before the app renders, so the app never appears unstyled. Any other page has
+// the ordinary stylesheet link, and this is ready at once.
+const appCss = document.querySelector<HTMLLinkElement>("link[data-app-css]");
+const cssReady = new Promise<void>((resolve) => {
+  if (!appCss) return resolve();
+  appCss.onload = appCss.onerror = () => resolve();
+  appCss.rel = "stylesheet";
+  setTimeout(resolve, 10_000); // never hold the app back for good
+});
+
+// While the drawn first screen is showing, wait briefly for the reads its HTML started: they have usually arrived, and
+// the page is then drawn once, with its data, instead of empty and again (phone speed, 2026-12-01). Any other visit
+// renders at once, as before.
+const drawn = document.getElementById("first-screen") !== null && !document.documentElement.classList.contains("no-first-screen");
+const readsReady = drawn ? Promise.race([firstReads, new Promise((r) => setTimeout(r, 400))]) : Promise.resolve();
+
+void Promise.all([catalogReady, cssReady, readsReady]).finally(() => {
   // The outer boundary catches what the in-app one can't (the providers around the router).
   createRoot(document.getElementById("root")!).render(<AppErrorBoundary><App /></AppErrorBoundary>);
 });

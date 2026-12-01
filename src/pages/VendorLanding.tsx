@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useUserRole } from "@/contexts/UserRoleContext";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
+import { entrance } from "@/lib/entrance";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -29,7 +30,7 @@ import {
 } from "lucide-react";
 import { faqText, useFaqs } from "@/lib/queries/faqs";
 import { useLang } from "@/lib/i18n";
-import { PRIMARY_TYPES } from "@/data/vendorTypes";
+import { PRIMARY_TYPES } from "@/data/vendorTypeLists";
 import { SUPPORT_EMAIL, SUPPORT_INSTAGRAM } from "@/lib/supportContact";
 import { COMPANY_COPYRIGHT, COMPANY_REGISTRATION_LINE } from "@/lib/company";
 import { LEGAL_LINKS } from "@/lib/legalLinks";
@@ -207,7 +208,7 @@ const VendorLanding = () => {
 
         <motion.section
           variants={fadeIn}
-          initial="hidden"
+          initial={entrance()}
           animate="visible"
           className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]"
         >

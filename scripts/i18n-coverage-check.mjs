@@ -141,6 +141,10 @@ const reachable = new Set();
 // main.tsx), plus what it loads on its own without opening another page (tap-to-open dialogs, rails below the fold:
 // an import() of anything outside src/pages/). A page loaded by the router is not followed.
 const PAGES_DIR = path.join(SRC, "pages") + path.sep;
+// Pages marked `core: true` in App.tsx load as their own files but are still covered (phone speed, 2026-12-01).
+const CORE_PAGE_RE = /const (\w+) = lazyPage\(\(\) => import\("(\.\/pages\/\w+)"\), \{[^}]*\bcore: true\b[^}]*\}\);/g;
+const corePageDefs = [...readFileSync(path.join(SRC, "App.tsx"), "utf8").matchAll(CORE_PAGE_RE)];
+const CORE_PAGES = new Set(corePageDefs.map((m) => m[2]));
 // The seller forms' category questions and size charts: loaded on demand by lib/queries/products.ts for product pages
 // and seller forms, never shown on a first screen, and 2,500 strings (~35 KB gzip) of the core if followed.
 const NOT_FIRST_SCREEN = [/data[\\/]sellerCategories\.ts$/, /data[\\/]sizeCharts\.ts$/];
@@ -157,7 +161,7 @@ const eager = new Set();
   })(parse(p));
   for (const [s, dynamic] of specs) {
     const r = resolveImport(p, s);
-    if (r && !(dynamic && r.startsWith(PAGES_DIR))) reachFirst(r);
+    if (r && !(dynamic && r.startsWith(PAGES_DIR) && !CORE_PAGES.has(s))) reachFirst(r);
   }
 })(path.join(SRC, "main.tsx"));
 
@@ -280,6 +284,7 @@ const coreKeys = [...found.entries()]
 // Routes whose element is a page imported statically by App.tsx.
 const appSrc = readFileSync(path.join(SRC, "App.tsx"), "utf8");
 const eagerPages = new Set([...appSrc.matchAll(/^import (\w+) from "\.\/pages\/[\w/]+";/gm)].map((m) => m[1]));
+for (const m of corePageDefs) eagerPages.add(m[1]);
 const coreRoutes = [...appSrc.matchAll(/<Route path="([^"]+)" element=\{(.*?)\} \/>/g)]
   .filter(([, route, el]) => route !== "*" && [...el.matchAll(/<(\w+)/g)].some((m) => eagerPages.has(m[1])))
   .map(([, route]) => route)

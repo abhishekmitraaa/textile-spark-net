@@ -252,6 +252,12 @@ type RawCatalogueRow = RawProduct & {
 
 /** Hydrate a specific set of product ids into catalogue rows: the search path, where ranking is
  *  decided server-side and only the matched ids come back, and the browse candidates. */
+/** The categories and plan boosts every catalogue read needs: the same for everyone, so they can start at once. */
+export function startCatalogueReads(): void {
+  void loadCategories().catch(() => undefined);
+  void loadPlanBoosts().catch(() => undefined);
+}
+
 export async function fetchCatalogueByIds(ids: string[]): Promise<CatalogueRow[]> {
   if (!ids.length) return [];
   // In groups of 100: one `in(id, …)` over hundreds of ids makes a URL too long for the gateway

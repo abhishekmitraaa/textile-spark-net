@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useStepBack } from "@/hooks/useStepBack";
 import { motion, useReducedMotion } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   ArrowLeft, Camera, FileText, Image as ImageIcon, Loader2, Mic, Music, Paperclip, Send, ShieldCheck, X, Download, Lock, Square,
 } from "lucide-react";

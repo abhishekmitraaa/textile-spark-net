@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { cdnUrl } from "@/lib/imageCdn";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { takeEarly } from "@/lib/earlyReads";
 import { parseSearchTrends, type SearchTrends } from "@/lib/searchTrends";
 
 // ─────────────────────────────────────────────────────────────
@@ -216,7 +217,8 @@ async function fromSnapshot(): Promise<SiteConfig | null> {
   try {
     const url = supabase.storage.from(SITE_CONFIG_BUCKET).getPublicUrl("site.json").data.publicUrl;
     // "no-cache" revalidates with the CDN, never the database (see faqs.ts).
-    const res = await fetch(url, { cache: "no-cache", signal: ctrl.signal });
+    // The page's HTML may have asked for it already (src/lib/earlyReads.ts).
+    const res = (await takeEarly(url, ctrl.signal)) ?? (await fetch(url, { cache: "no-cache", signal: ctrl.signal }));
     if (!res.ok) return null;
     return parseSiteConfig(await res.json());
   } catch {
@@ -264,14 +266,16 @@ async function fromTables(): Promise<SiteConfig> {
   };
 }
 
+export const SITE_CONFIG_QUERY = {
+  queryKey: ["site-config"] as const,
+  queryFn: loadSiteConfig,
+  staleTime: SITE_CONFIG_STALE_TIME_MS,
+  gcTime: 3 * SITE_CONFIG_STALE_TIME_MS,
+  retry: 1,
+};
+
 export function useSiteConfig() {
-  return useQuery({
-    queryKey: ["site-config"],
-    queryFn: loadSiteConfig,
-    staleTime: SITE_CONFIG_STALE_TIME_MS,
-    gcTime: 3 * SITE_CONFIG_STALE_TIME_MS,
-    retry: 1,
-  });
+  return useQuery(SITE_CONFIG_QUERY);
 }
 
 /** Shown now: inside its schedule. (Inactive and ended banners never reach the client.) */

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecentSearches } from "@/lib/recentSearches";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { entrance } from "@/lib/entrance";
+import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { entrance, entrancesOn } from "@/lib/entrance";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import ListingProductCard from "@/components/buyer/ListingProductCard";
 import SponsoredRail from "@/components/buyer/SponsoredRail";
@@ -17,7 +17,7 @@ import {
   ArrowLeft, Search as SearchIcon, Mic, Camera, ImagePlus, X, BadgeCheck,
   Gift, Truck, Shirt, Briefcase, Flame, LayoutGrid, Loader2, Store, TrendingUp,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import CosoraLogo from "@/components/CosoraLogo";
 import { useSpeechSearch } from "@/hooks/useSpeechSearch";
@@ -492,7 +492,7 @@ const Search = () => {
                   {recentKeywords.map((k) => (
                     <motion.span
                       key={k} layout
-                      initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.85 }}
+                      initial={entrancesOn() ? { opacity: 0, scale: 0.9 } : false} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.85 }}
                       transition={{ duration: 0.18 }}
                       className="inline-flex items-center gap-1.5 bg-gray-100 rounded-full pl-3 pr-2 py-1.5"
                     >

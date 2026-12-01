@@ -105,7 +105,7 @@ async function fetchPrefCategoryRows(): Promise<PrefCategoryRow[]> {
   return (data ?? []) as unknown as PrefCategoryRow[];
 }
 
-const PREF_MAP_QUERY = {
+export const PREF_MAP_QUERY = {
   queryKey: ["pref_category_map"],
   queryFn: fetchPrefCategoryRows,
   // Reference data: changes only when a migration changes it.

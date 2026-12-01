@@ -5,7 +5,7 @@ import { categoriesForBrowse } from "@/lib/categoryImageSlots";
 import { CardSpecs } from "@/components/buyer/CardSpecs";
 import { RatingChip } from "@/components/buyer/RatingChip";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { entrance, entrancesOn } from "@/lib/entrance";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
@@ -24,8 +24,8 @@ import SpotlightRail from "@/components/buyer/SpotlightRail";
 import { logFeaturedImpressions, useFeaturedListings, useFeaturedListingsOn, useMyStateCode } from "@/lib/queries/visibility";
 import { SEAL_TIER_LABEL, type SealTier } from "@/lib/plan";
 import { AD_SLOTS } from "@/lib/adSlots";
-import QuickRfqModal from "@/components/buyer/QuickRfqModal";
-import VideoCloseUpsViewer, { type VideoCloseUp } from "@/components/buyer/VideoCloseUpsViewer";
+import { QuickRfqModal, VideoCloseUpsViewer } from "@/components/buyer/LazyModals";
+import type { VideoCloseUp } from "@/components/buyer/VideoCloseUpsViewer";
 import { devOnlyVideoCloseUps } from "@/data/videoCloseUps";
 import { useVideoCloseUps } from "@/lib/queries/videos";
 import { useDragScroll } from "@/hooks/useDragScroll";
@@ -42,6 +42,8 @@ import {
 } from "@/lib/searchFilters";
 import InternationalSupplierTag from "@/components/buyer/InternationalSupplierTag";
 import { useVocabulary } from "@/lib/queries/attributeDefinitions";
+import { whenIdleOrTouched } from "@/lib/whenReady";
+import { useAfterFirstPaint } from "@/hooks/useAfterFirstPaint";
 import { useCallVendor } from "@/lib/queries/calls";
 import CardLinkOverlay, { ABOVE_CARD_LINK } from "@/components/buyer/CardLinkOverlay";
 import { useT } from "@/lib/i18n";
@@ -136,6 +138,8 @@ interface RProduct {
 const VIDEO_RAIL_MAX = 12;
 // Results rendered per step (speed plan 3.5): a multiple of every column count (2, 3, 4, 6) and of both ad intervals.
 const RENDER_STEP = 24;
+/** Drawn first on the page Cosora was opened on: what a phone or a laptop shows before scrolling. */
+const FIRST_SCREEN_CARDS = 8;
 
 // Price-slider bounds are ALWAYS derived from the rows actually on screen (see
 // priceBounds below). This is only the degenerate fallback for when there are
@@ -167,6 +171,10 @@ interface BrandResult {
   verified: boolean; products: BrandProduct[];
 }
 
+// One formatter for every row: toLocaleString() builds a new one each call, ~200 ms for 200 results on a phone
+// (phone speed, 2026-12-01).
+const INR_NUMBER = new Intl.NumberFormat("en-IN");
+
 /** Group the ranked product results by their owning vendor. Vendors appear in
  *  the order their best-ranked product did, so the tab inherits the server's
  *  relevance ordering rather than inventing one. */
@@ -181,7 +189,7 @@ function brandsFromProducts(rows: RProduct[]): BrandResult[] {
     brand.products.push({
       id: p.id,
       name: p.name,
-      price: p.priceValue > 0 ? `₹${p.priceValue.toLocaleString("en-IN")}` : "—",
+      price: p.priceValue > 0 ? `₹${INR_NUMBER.format(p.priceValue)}` : "—",
       image: p.image,
     });
   }
@@ -719,7 +727,10 @@ const SearchResults = () => {
   // bounds are overridden with the catalogue's actual min/max so the slider
   // always fits the real data instead of the schema's static fallback.
   // Facet options from the questions super admins edit (Ranking F3), or the code list until they load.
-  const { vocabulary } = useVocabulary();
+  // They are 58 KB, and competed with the first photos: asked for once the page is idle or touched (2026-12-01).
+  const [vocabularyOn, setVocabularyOn] = useState(false);
+  useEffect(() => whenIdleOrTouched(() => setVocabularyOn(true)), []);
+  const { vocabulary } = useVocabulary({ enabled: vocabularyOn });
   const baseSchema = useMemo(() => {
     const s = resolveFilterSchema(query, vocabulary);
     return {
@@ -755,7 +766,7 @@ const SearchResults = () => {
         if (n) counts[n] = (counts[n] ?? 0) + 1;
       }
     }
-    const names = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b)).slice(0, 12);
+    const names = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || (a < b ? -1 : a > b ? 1 : 0)).slice(0, 12);
     return { names, counts };
   }, [catalogue, baseSchema, selections]);
 
@@ -980,7 +991,8 @@ const SearchResults = () => {
   const resetKey = `${query}|${sort}|${JSON.stringify(selections)}`;
   const [shownState, setShownState] = useState({ key: resetKey, n: RENDER_STEP });
   const shown = shownState.key === resetKey ? shownState.n : RENDER_STEP;
-  const shownProducts = products.slice(0, shown);
+  const below = useAfterFirstPaint(products.length > 0);
+  const shownProducts = products.slice(0, below ? shown : Math.min(shown, FIRST_SCREEN_CARDS));
   const renderMoreRef = useRef<HTMLDivElement | null>(null);
   const moreToRender = shown < products.length;
   useEffect(() => {
