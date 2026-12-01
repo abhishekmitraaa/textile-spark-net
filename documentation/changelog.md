@@ -1,3 +1,16 @@
+- 2026-12-02 **Phone speed** (Mitra, 2026-12-01: "start optomising the phone speed now to the max";
+  `documentation/phone-speed-plan-2026-12-01.md`). Local branch `perf/phone-speed`, **not released**. No database change.
+  - In the lab, the typical key page appears on a phone at about 1.1 s instead of 3.7 s, and its main content at 3.5 s
+    instead of 4.9 s. Pages appear sooner on all 21 phone pages and all 9 desktop pages. Content matches the live code.
+  - Each route has its own HTML file naming its own scripts and first public reads. 18 public pages also carry their
+    first screen, drawn at build time from the app's own components (never sign-in pages).
+  - Smaller logo (65 → 5 KB), separate `₹` fonts (63 → 1 KB), and smaller landing and seller pictures. Messages,
+    dialogs, menus, the drawn pages' animation engine and product pages' category questions load when needed. Search
+    formats prices with one number formatter.
+  - Found and fixed before release: sign-in forms hidden for longer, 48 search results on desktop instead of 24, and
+    Landing's entrances playing twice.
+  - Checks: 129 of 129 browser checks. In the local tests, every failure also happens on the live code, or came from the
+    spec or the test setup.
 - 2026-11-30 **Complete speed test after the move to Mumbai** (Mitra: "run a complete speed test and compare";
   `documentation/speed-test-mumbai-2026-11-30.md`). No site changes.
   - Live key pages: desktop LCP is lower than in the last Sydney run on 8 of 8 pages in both runs. Phones show no clear

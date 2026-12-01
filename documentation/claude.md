@@ -429,7 +429,9 @@ undocumented. Deep technical rationale for each lives in
 - **A new page needs its rewrite in `vercel.json`** (found in the subscriptions P13 truth pass, 2026-10-09). After
   adding a route to `src/App.tsx`, run `npm run routes:sync`; `npm run build` refuses to run while they differ, and
   without the rewrite a direct load or refresh of the page 404s on Vercel. Run the full build, not only the
-  typecheck, before calling a phase done.
+  typecheck, before calling a phase done. The build reads each route from `App.tsx` as
+  `<Route path="…" element={…} />` on one line, and each page as `const X = lazyPage(() => import("./pages/X")…`
+  (`scripts/lib/route-table.mjs`, 2026-12-01): keep that shape, or its HTML won't name its files.
 - **The plans page says what the limits give** (subscriptions P13, 2026-10-09). `subscription_plans.display` is the
   copy; `subscription_plans.limits` (through `vendor_entitlements()`) is what a seller gets.
   `scripts/subscriptions/p13_truth_pass.sql` checks every row of every plan against the limits and fails on words
@@ -1464,9 +1466,49 @@ undocumented. Deep technical rationale for each lives in
 - **Pages load as their own files** (2026-11-20, review M-34): a route in `App.tsx` is `lazyPage(() => import(…))`;
   `{ warm: "buyer" }` / `{ warm: "seller" }` fetches a common page of that side once the first page's files and data
   have arrived and the browser is idle, never on data saver, a slower-than-4G link or a low-memory phone. At most three
-  pages per side (buyer: ProductDetail, SearchResults, VendorProfile; seller: SellerHome, Products, Leads; speed plan
-  1.4, 2026-11-27): every warmed file costs every first visit. Sign-in pages, Landing, New Arrivals and Not Found
-  stay in the first script.
+  pages per side, plus New Arrivals for buyers (buyer: ProductDetail, SearchResults, VendorProfile; seller: SellerHome,
+  Products, Leads; speed plan 1.4, 2026-11-27): every warmed file costs every first visit. Sign-in pages and Not Found
+  stay in the first script (D-7). Landing and New Arrivals are their own files since 2026-12-01: each route's HTML names
+  its page's files (next rule). They carry `core: true`, so the core Hindi and Gujarati catalogues still cover them.
+- **Each route has its own HTML file, written by the build** (phone speed, 2026-12-01; `scripts/route-pages.mjs`,
+  `documentation/phone-speed-plan-2026-12-01.md`). It names the page's own files (`modulepreload`) and its first public
+  reads. 18 public pages (`FIRST_SCREENS`) also carry their first screen, drawn from the app's own components.
+  - `vercel.json` sends each route to `/app-pages/<route>.html` (`npm run routes:sync`). `dist/index.html` is Landing;
+    `404.html` is the plain page. The build fails if a page can't be drawn, or a file or page is missing.
+  - **The drawn first screen is for signed-out visitors in English, on the route it was drawn for.** The inline script
+    in `index.html` hides it from everyone else. Its links work, but its fields and buttons can't be used or focused,
+    because anything typed there would be lost. `<FirstScreenGone>` removes it in the same frame as the page appears,
+    and an error message removes it too.
+  - **Never draw a sign-in, sign-up or account page**, or anything from the database: a page that reads data shows its
+    usual loading state. A page in `FIRST_SCREENS` must render in Node, so check `typeof window` before using the
+    browser while a module loads or a page renders. `renderRoute()` and `startRouteReads()` in
+    `src/entry-prerender.tsx` are for the build only.
+  - The drawn page's own styles are inline (`scripts/lib/critical-css.mjs`). `main.tsx` applies the full stylesheet
+    before the app renders.
+  - The inline script's hash is in the CSP. After changing that script, build, run `npm run csp:sync`, and build again.
+- **A route's first reads start in `prefetchRouteData()`, and the build copies them into its HTML** (phone speed,
+  2026-12-01; `src/lib/routeData.ts`, `src/lib/earlyReads.ts`). Never write their addresses by hand. Each read must be
+  the page's own query under its own key, so nothing is asked for twice. Except for the site settings, only reads on
+  both edge-cache lists start from the HTML, and only for signed-out visitors. Search's follow-up reads are recorded
+  through `CHAINS` in `route-pages.mjs`: if their order, group size or the field they use changes, change `CHAINS` too.
+- **On the page Cosora was opened on, content doesn't start hidden** (phone speed, 2026-12-01). Give a page's entrance
+  `initial={entrance()}`, or use `entrancesOn()` (`src/lib/entrance.ts`). An `initial` of `opacity: 0` on page content
+  stays blank until the animation engine loads. Dialogs and menus opened by a tap may keep theirs. A CSS entrance on a
+  drawn page also checks `entrancesPlayed()`, so it doesn't play twice.
+- **What's below the first screen of a long page waits for `useAfterFirstPaint(contentShown)`** (phone speed,
+  2026-12-01; New Arrivals, search results, product and store pages). An effect that watches an element in that part
+  needs its value as a dependency. **A "load more" marker waits for it too:** with only the first cards drawn, the
+  marker is on screen, so desktop search showed 48 products instead of 24 and read a second page. Check exact counts,
+  not "at least". It isn't a React transition on purpose: Chrome then downloads `loading="lazy"` images
+  that aren't on the page yet (a product page's photos went from 167 to 290 KB). Splitting the first render with
+  `startTransition` made New Arrivals paint later.
+- **Code a tap opens loads on that tap** (phone speed, 2026-12-01). Dialogs and drawers on buyer pages come from
+  `components/buyer/LazyModals.tsx`. Import `toast` from `@/lib/toast`, never from `sonner`: the toaster loads on the
+  first message, tap or key press, or when the page is idle, and messages wait for it. On product pages, use
+  `useCategoryVocabulary()` from `queries/categoryVocabulary.ts`; importing `attributeDefinitions` or `sellerCategories`
+  directly adds 27 KB or more.
+- **Use one number formatter for a list** (phone speed, 2026-12-01). `toLocaleString("en-IN")` can build a new one on
+  every call: about 200 ms for 200 search results on a phone. Keep an `Intl.NumberFormat` outside the component.
 - **Built files are cached for a year; the HTML never is** (speed plan 1.1, 2026-11-27). `vercel.json` gives
   `/assets/*` `max-age=31536000, immutable`: Vite names every file there by its content. Never put a file whose name
   doesn't change with its content under `public/assets/`. The libraries that never import app code (React, the
@@ -1493,11 +1535,18 @@ undocumented. Deep technical rationale for each lives in
   same for every visitor: never ads or paid placements, never For You or anything of an account's own. A listing
   taken down can show from the saved copy until the refresh lands (about a second).
 - **A file in the first script animates with `m`, never `motion`** (speed plan 3.3, 2026-11-27): `import { m as motion }
-  from "framer-motion"`. `<LazyMotion>` in `App.tsx` loads the engine (`lib/motionFeatures.ts`, `domMax`) after the first
-  script; a plain `motion` import there puts all of framer-motion back into it. Pages that load on their own may use
-  `motion`. `npm run perf:bundle` shows framer-motion's share of the first load (≈ 8 KB gzip now).
+  from "framer-motion"`. `<LazyMotion>` in `App.tsx` loads the engine (`lib/motionFeatures.ts`, `domMax`, ~30 KB). On
+  pages in `FIRST_SCREENS`, it loads when the page is idle or first touched (`whenIdleOrTouched`, 2026-12-01). **Every
+  other page loads it at once, and must:** the sign-in forms start see-through and appear only when it has loaded, so a
+  later load hides them for longer. Playwright's "visible" doesn't check opacity, so check it directly. When testing
+  against a dev server, save Playwright's `--output` outside the project: Vite reloads the page when files appear in
+  the folder it watches. **The public buyer and seller landing pages
+  changed that day, and the components they load, use `m` too** (Product, Search, Search Results, Store, Categories,
+  Sale, Services, Freelancers, Studio, Help, `/seller`): one `motion` import there downloads the engine with the page.
+  Other pages that load on their own may use `motion`. Set `initial={false}` on an element placed by `animate`, such as
+  a carousel slide, so it's in the right place before the engine loads.
 - **Real visitors' page speed is measured, and nobody is identified by it** (performance audit 2026-11-29, R-3; migration `20261129120000`). `src/lib/analytics/webVitals.ts` loads the measurement after the load event (never in the first script) and sends one row per page load to `/api/web-vitals` → `web_vitals_ingest()`. A row holds the route PATTERN from `routePattern()` (never an id, query or unknown path), language, signed in or not, form factor, device tier, connection, navigation type, build and the five numbers: never an account or session id, IP, user agent or full URL. Adding a field means the client, the endpoint's `FIELDS`, the function's checks and `scripts/web-vitals-check.mjs` together. A new route needs no change: `routePattern()` reads the SPA rewrites. Read the numbers in Cosora-Admin › System Health (p75 per page; super_admin, vendor_ops).
-- **The site's six font families are self-hosted** (performance audit 2026-11-29, R-7): Barlow Condensed, Dancing Script, DM Sans, Open Sans, Playfair Display, Roboto, latin + latin-ext, in `src/assets/fonts/` with `src/styles/fonts.css`, both written by `node scripts/fonts/self-host-fonts.mjs` (never edit them by hand). Nothing on the first paint comes from fonts.googleapis.com / fonts.gstatic.com. A new family or weight goes in that script's URL and is re-run; a font picked in Cosora-Admin's site theme that isn't self-hosted still loads from Google after the paint (`siteConfig.ts`, `PRELOADED_FONTS` lists the self-hosted ones), so the CSP keeps the Google hosts.
+- **The site's six font families are self-hosted** (performance audit 2026-11-29, R-7): Barlow Condensed, Dancing Script, DM Sans, Open Sans, Playfair Display, Roboto, latin + latin-ext, in `src/assets/fonts/` with `src/styles/fonts.css`, both written by `node scripts/fonts/self-host-fonts.mjs` (never edit them by hand; it needs Python with `fonttools` and `brotli`). `₹` has its own ~1 KB file in the fonts that contain it, and isn't in any latin-ext range: every price used to download 63 KB for that one character (2026-12-01). Nothing on the first paint comes from fonts.googleapis.com / fonts.gstatic.com. A new family or weight goes in that script's URL and is re-run; a font picked in Cosora-Admin's site theme that isn't self-hosted still loads from Google after the paint (`siteConfig.ts`, `PRELOADED_FONTS` lists the self-hosted ones), so the CSP keeps the Google hosts.
 - **Public listing photos, thumbnails and site pictures are shown through Bunny's CDN** (Mitra, 2026-11-29, "yes build
   that also turn on the optimizer"; `documentation/image-cdn-pilot-2026-11-29.md`). Pull zone `cosora-img`
   (`https://cosora-img.b-cdn.net`, origin = this project's public Storage path, Bunny Optimizer on: WebP and `?width=`).

@@ -64,11 +64,21 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
 
 ## Medium priority
 
+- **Release the phone speed work, then measure it live (added 2026-12-02;
+  `documentation/phone-speed-plan-2026-12-01.md` §5.8).** Everything is on the local branch `perf/phone-speed`. Mitra
+  says when. Go through the checks in §5.8 straight after the release, then measure the live site. Blocking time (TBT)
+  isn't a fair comparison with older runs, because pages now appear 2–3 s sooner (§5.3).
+  That's also the likely cause of the rise since 27 November, but it isn't proven.
+- **A seller's typed social link can be lost (found 2026-12-02; on the live code too).** On `/add-social-links`, text
+  typed before the saved links load can disappear. Nothing is saved, and no message appears. The "social links" spec in
+  `seller-home-medium.spec.ts` hits this in 3 of 20 runs on the live code. Likely cause, not proven: the saved links
+  load after typing starts and replace the text, and Save does nothing until then.
+- **92 local tests fail on the live code (found 2026-12-02; list in `.claude/tmp/lab/suite-compare.json`, only on this
+  computer).** Start with the 20 that can't find seller registration's "Edit details" button: nobody has checked
+  whether the test is old or registration has a bug. Some of the rest need the service on port 8099
+  (`f3_edge_runtime`), and some are out of date, such as tests that expect one checkbox on the Terms step.
 - **Speed: follow up the 30 November test (added 2026-11-30; `documentation/speed-test-mumbai-2026-11-30.md` §6 and §9).**
   Always test on mains power.
-  - Phone blocking time is higher than on 27 November on 16 of the 17 app pages outside the key set (median 47 → 255
-    ms). The cause isn't known. Profile New Arrivals, `/home/trends`, product pages and search first, comparing old
-    and new code.
   - Time Vercel's HTML and JavaScript again on another day. On an open connection they took 94 and 91 ms, against 32
     and 31 ms on 29 November. Space the requests out, and stop at the first 403.
   - Not measured yet: server timings for `/api/public-data` and `/blogs`, and signed-in pages before and after the
