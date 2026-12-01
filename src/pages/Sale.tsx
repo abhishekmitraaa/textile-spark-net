@@ -5,6 +5,7 @@ import { RatingChip } from "@/components/buyer/RatingChip";
 import { Link, useNavigate } from "react-router-dom";
 import { HomeTabs } from "@/components/buyer/HomeTabs";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { entrance } from "@/lib/entrance";
 import { useT } from "@/lib/i18n";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import QuickRfqModal from "@/components/buyer/QuickRfqModal";
@@ -285,7 +286,7 @@ const Sale = () => {
 
       <motion.div
         className="max-w-2xl lg:max-w-6xl mx-auto px-4 lg:px-6 space-y-6 lg:space-y-9 pb-4"
-        variants={reduced ? {} : page} initial="hidden" animate="show"
+        variants={reduced ? {} : page} initial={entrance()} animate="show"
       >
         {/* ── HERO ── */}
         <motion.section variants={section} className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-buyer via-[#f0576b] to-[#ff8093] p-5 lg:p-8 text-white">
@@ -415,7 +416,7 @@ const Sale = () => {
             <motion.div
               key={`${tier}-${sort}`}
               variants={reduced ? {} : listContainer}
-              initial="hidden"
+              initial={entrance()}
               animate="show"
               className={cn("grid gap-3 lg:gap-5", viewMode === "2-col" ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-3 lg:grid-cols-6")}
             >

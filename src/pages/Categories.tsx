@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { entrance } from "@/lib/entrance";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import {
   CATEGORY_TAXONOMY, subCategoryHref, flatSubcategories,
@@ -89,7 +90,7 @@ const Categories = () => {
               <p className="text-sm text-gray-500">No categories match “{query}”.</p>
             </div>
           ) : (
-            <motion.div variants={grid} initial="hidden" animate="show" className="divide-y divide-gray-100">
+            <motion.div variants={grid} initial={entrance()} animate="show" className="divide-y divide-gray-100">
               {searchResults.map(({ category, sub }) => (
                 <motion.button
                   key={category.id + sub.label} variants={tile}
@@ -156,7 +157,7 @@ const Categories = () => {
                 {grouped.map(([group, subs]) => (
                   <div key={group || "all"} className="mb-5">
                     {group && <p className="px-1 mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-400">{group}</p>}
-                    <motion.div variants={grid} initial="hidden" animate="show"
+                    <motion.div variants={grid} initial={entrance()} animate="show"
                       className="grid grid-cols-3 lg:grid-cols-5 gap-2.5">
                       {subs.map((s) => (
                         <motion.button key={s.label} variants={tile} whileTap={reduced ? undefined : { scale: 0.96 }}

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { entrance } from "@/lib/entrance";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import { SampleProfilesNotice, SampleTag } from "@/components/buyer/SampleProfile";
 import {
@@ -141,7 +142,7 @@ const Freelancers = () => {
             <button onClick={() => { setCategory("all"); setLocation("all"); setMinExp(0); setQuery(""); }} className="mt-3 text-sm font-semibold text-brand-buyer">Clear filters</button>
           </div>
         ) : (
-          <motion.div variants={listContainer} initial="hidden" animate="show" className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+          <motion.div variants={listContainer} initial={entrance()} animate="show" className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             {results.map((f) => (
               <motion.div key={f.id} variants={listItem}>
                 <Link to={`/freelancers/${f.id}`} className="block rounded-2xl border border-gray-200 bg-white p-3 hover:shadow-md hover:border-gray-300 transition-all">

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecentSearches } from "@/lib/recentSearches";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { entrance } from "@/lib/entrance";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import ListingProductCard from "@/components/buyer/ListingProductCard";
 import SponsoredRail from "@/components/buyer/SponsoredRail";
@@ -389,7 +390,7 @@ const Search = () => {
       <div className="relative">
         <motion.div
           className="max-w-2xl lg:max-w-6xl mx-auto px-4 lg:px-6 pb-24"
-          variants={reduced ? {} : page} initial="hidden" animate="show"
+          variants={reduced ? {} : page} initial={entrance()} animate="show"
         >
           {/* Photo search */}
           <motion.div variants={section} className="pt-4">
@@ -558,7 +559,7 @@ const Search = () => {
                 </span>
               </p>
             )}
-            <motion.div key={selectedCat ?? "all"} variants={reduced ? {} : listContainer} initial="hidden" animate="show" className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
+            <motion.div key={selectedCat ?? "all"} variants={reduced ? {} : listContainer} initial={entrance()} animate="show" className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
               {feedNodes}
             </motion.div>
             <div ref={loadMoreRef} className="py-6 text-center text-xs text-gray-400">

@@ -1,11 +1,12 @@
 import { ConvertedPriceNote } from "@/components/buyer/ConvertedPriceNote";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { categoriesForBrowse } from "@/lib/categoryImageSlots";
 import { CardSpecs } from "@/components/buyer/CardSpecs";
 import { RatingChip } from "@/components/buyer/RatingChip";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { entrance, entrancesOn } from "@/lib/entrance";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import ToTopButton from "@/components/buyer/ToTopButton";
@@ -190,7 +191,8 @@ function brandsFromProducts(rows: RProduct[]): BrandResult[] {
 // ─────────────────────────────────────────────────────────────
 // Product card
 // ─────────────────────────────────────────────────────────────
-function ProductCard({ p, compact, query, featured, tiers, priority }: { p: RProduct; compact: boolean; query?: string; featured?: boolean; tiers?: boolean; priority?: boolean }) {
+// Unchanged cards aren't drawn again when the page is (phone speed, 2026-12-01).
+const ProductCard = memo(function ProductCard({ p, compact, query, featured, tiers, priority }: { p: RProduct; compact: boolean; query?: string; featured?: boolean; tiers?: boolean; priority?: boolean }) {
   const { show } = useDisplayCurrency();
   const callVendor = useCallVendor();
   const t = useT();
@@ -262,7 +264,7 @@ function ProductCard({ p, compact, query, featured, tiers, priority }: { p: RPro
       </div>
     </div>
   );
-}
+});
 
 // ─────────────────────────────────────────────────────────────
 // Brand card (Brand tab) — a supplier that deals in the searched item,
@@ -994,10 +996,10 @@ const SearchResults = () => {
   const feedNodes: JSX.Element[] = [];
   shownProducts.forEach((p, i) => {
     feedNodes.push(
-      <motion.div variants={reduced ? {} : listItem} key={p.id}>
+      <div key={p.id}>
         <ProductCard p={p} compact={cols === 3} query={query} tiers={tiersOn} priority={i < PRIORITY_CARDS}
           featured={categoryBrowse && sort === "new" && featuredSlot.has(p.id)} />
-      </motion.div>
+      </div>
     );
     const n = i + 1;
     if (n >= shownProducts.length) return; // never trail the last product shown
@@ -1158,7 +1160,7 @@ const SearchResults = () => {
               </p>
               <motion.div
                 key={query}
-                variants={reduced ? {} : listContainer} initial="hidden" animate="show"
+                variants={reduced ? {} : listContainer} initial={entrance()} animate="show"
                 className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5 items-start"
               >
                 {brandResults.map((brand) => (
@@ -1267,10 +1269,13 @@ const SearchResults = () => {
                   <ConvertedPriceNote className="mb-3" />
                   {categoryBrowse && <SpotlightRail categoryId={browseCategoryId} className="mb-4" />}
                   {/* Product grid (Submit Requirement card interleaved every 5 rows) */}
-                  <motion.div key={`${JSON.stringify(selections)}-${sort}`} variants={reduced ? {} : listContainer} initial="hidden" animate="show"
-                    className={cn("grid gap-3 lg:gap-4", cols === 2 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-3 lg:grid-cols-6")}>
+                  {/* The grid fades in as one when a filter or the sort changes, not on a first visit. Each card used to
+                      carry its own fade from see-through, which held the first photos back (phone speed, 2026-12-01). */}
+                  <div key={`${JSON.stringify(selections)}-${sort}`}
+                    className={cn("grid gap-3 lg:gap-4", cols === 2 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-3 lg:grid-cols-6",
+                      entrancesOn() && "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300")}>
                     {feedNodes}
-                  </motion.div>
+                  </div>
                   {moreToRender && <div ref={renderMoreRef} aria-hidden="true" className="h-px" />}
                   <div ref={browseMoreRef} className="py-6 text-center text-xs text-gray-400" aria-live="polite">
                     {products.length}{!hasQuery && browse.hasNextPage ? "+" : ""} {products.length === 1 ? "result" : "results"}

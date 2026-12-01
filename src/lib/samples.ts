@@ -8,16 +8,18 @@ import { supabase } from "@/lib/supabase";
  * per visit (`sample_vendor_ids()`), labels their cards and pages, and never dials or opens a chat with one.
  * An unknown answer (loading, or before the migration) is "not a sample": nothing real is hidden.
  */
+export const SAMPLE_IDS_QUERY = {
+  queryKey: ["sample_vendor_ids"] as const,
+  staleTime: 60 * 60 * 1000,
+  queryFn: async (): Promise<string[]> => {
+    const { data, error } = await supabase.rpc("sample_vendor_ids" as never);
+    if (error) return [];
+    return Array.isArray(data) ? (data as string[]) : [];
+  },
+};
+
 export function useSampleVendorIds(): ReadonlySet<string> {
-  const { data } = useQuery({
-    queryKey: ["sample_vendor_ids"],
-    staleTime: 60 * 60 * 1000,
-    queryFn: async (): Promise<string[]> => {
-      const { data, error } = await supabase.rpc("sample_vendor_ids" as never);
-      if (error) return [];
-      return Array.isArray(data) ? (data as string[]) : [];
-    },
-  });
+  const { data } = useQuery(SAMPLE_IDS_QUERY);
   return useMemo(() => new Set(data ?? []), [data]);
 }
 
@@ -47,5 +49,9 @@ export const SAMPLE_CONTACT_COPY = SAMPLES_LABELLED
 
 /** A sample seller's card shows the sample tag in place of Call Now only while samples are labelled. */
 export function useShowsSampleTag(vendorId: string | null | undefined): boolean {
-  return useIsSampleVendor(vendorId) && SAMPLES_LABELLED;
+  // A constant, so the hook below always runs or never does. Off, a card doesn't subscribe to the list at all: every
+  // card on a page did, and all were drawn again when it arrived (phone speed, 2026-12-01).
+  if (!SAMPLES_LABELLED) return false;
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  return useIsSampleVendor(vendorId);
 }

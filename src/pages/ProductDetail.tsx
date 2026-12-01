@@ -5,6 +5,7 @@ import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { entrance } from "@/lib/entrance";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import ListingProductCard from "@/components/buyer/ListingProductCard";
 import SponsoredRail from "@/components/buyer/SponsoredRail";
@@ -565,10 +566,10 @@ const ProductDetail = () => {
 
   return (
     <BuyerShell>
-      <motion.div className="mx-auto max-w-2xl lg:max-w-6xl px-4 pt-3 pb-6" variants={reduced ? {} : page} initial="hidden" animate="show">
+      <motion.div className="mx-auto max-w-2xl lg:max-w-6xl px-4 pt-3 pb-6" variants={reduced ? {} : page} initial={entrance()} animate="show">
 
         {/* Top: media on the left, product info on the right — two columns on desktop */}
-        <motion.div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start" variants={reduced ? {} : page} initial="hidden" animate="show">
+        <motion.div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start" variants={reduced ? {} : page} initial={entrance()} animate="show">
 
         {/* Media — sticks alongside the info column on desktop */}
         <motion.div variants={sect} className="lg:sticky lg:top-20">
@@ -580,7 +581,7 @@ const ProductDetail = () => {
         </motion.div>
 
         {/* Product info column */}
-        <motion.div className="mt-3 space-y-3 lg:mt-0" variants={reduced ? {} : page} initial="hidden" animate="show">
+        <motion.div className="mt-3 space-y-3 lg:mt-0" variants={reduced ? {} : page} initial={entrance()} animate="show">
 
         {/* A sample listing says so before anything else (2026-11-24). */}
         <SampleListingNotice vendorId={row?.vendorId} kind="listing" />
@@ -892,7 +893,7 @@ const ProductDetail = () => {
         </motion.div>{/* end two-column top */}
 
         {/* Recommendations — full width below the two-column top */}
-        <motion.div className="mt-3 space-y-3 lg:mt-8" variants={reduced ? {} : page} initial="hidden" animate="show">
+        <motion.div className="mt-3 space-y-3 lg:mt-8" variants={reduced ? {} : page} initial={entrance()} animate="show">
 
         {/* Brand Picks — the current vendor's other live products (real; excludes
             this product). Hidden entirely when the vendor has no others. */}

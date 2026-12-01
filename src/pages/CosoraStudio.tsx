@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { entrance } from "@/lib/entrance";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Camera, Mail } from "lucide-react";
 import heroImage from "@/assets/cosora-studio-hero.webp";
@@ -51,7 +52,7 @@ const CosoraStudio = () => {
     <Layout>
       <motion.div
         variants={reduced ? {} : page}
-        initial="hidden"
+        initial={entrance()}
         animate="show"
         className="mx-auto max-w-6xl space-y-8 pb-6"
       >

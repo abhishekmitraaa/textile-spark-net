@@ -1,5 +1,5 @@
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { CardSpecs } from "@/components/buyer/CardSpecs";
 import { RatingChip } from "@/components/buyer/RatingChip";
 import { useAdImpressions } from "@/hooks/useAdImpressions";
@@ -107,7 +107,8 @@ const VIDEO_RAIL_MAX = 12;
 // PRODUCT CARD — standard card format used across all listing pages
 // ─────────────────────────────────────────────────────────────
 
-function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
+// Unchanged cards aren't drawn again when one of the page's reads arrives (phone speed, 2026-12-01).
+const ProductCard = memo(function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
   const { showText } = useDisplayCurrency();
   const callVendor = useCallVendor();
   // A sample listing (2026-11-24) carries a tag where Call Now would be.
@@ -180,13 +181,13 @@ function ProductCard({ product, priority }: { product: Product; priority?: boole
       </div>
     </div>
   );
-}
+});
 
 // ─────────────────────────────────────────────────────────────
 // LOOKING FOR THESE? — a compact card for a real live listing (2026-10-18)
 // ─────────────────────────────────────────────────────────────
 
-function LookingForCard({ product, className }: { product: Product; className?: string }) {
+const LookingForCard = memo(function LookingForCard({ product, className }: { product: Product; className?: string }) {
   const { showText } = useDisplayCurrency();
   const callVendor = useCallVendor();
   const isSample = useShowsSampleTag(product.vendorId);
@@ -220,7 +221,7 @@ function LookingForCard({ product, className }: { product: Product; className?: 
       </div>
     </div>
   );
-}
+});
 
 // ─────────────────────────────────────────────────────────────
 // BRAND PICKS RAIL — one block of the newArrivalsBrandPicks slot

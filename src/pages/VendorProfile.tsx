@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { supportChatHref } from "@/lib/supportContact";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { entrance } from "@/lib/entrance";
 import { toast } from "sonner";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import VideoCloseUpsViewer from "@/components/buyer/VideoCloseUpsViewer";
@@ -378,7 +379,7 @@ const VendorProfile = () => {
 
       <motion.div
         className="max-w-2xl lg:max-w-5xl mx-auto px-3 lg:px-4 pt-3 pb-24 space-y-3"
-        variants={reduced ? {} : page} initial="hidden" animate="show"
+        variants={reduced ? {} : page} initial={entrance()} animate="show"
       >
         {/* ══ HERO ══ */}
         <motion.section variants={section} className="rounded-2xl overflow-hidden relative">

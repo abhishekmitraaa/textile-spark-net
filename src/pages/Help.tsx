@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { faqText, useFaqs, groupFaqs } from "@/lib/queries/faqs";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
+import { entrance } from "@/lib/entrance";
 import {
   Search, Phone, Mail, Flag,
   ShoppingBag, CreditCard, User, HelpCircle, ChevronRight,
@@ -151,7 +152,7 @@ const Help = () => {
   const accentBg = isSeller ? "bg-brand-vendor" : "bg-brand-buyer";
 
   return frame(
-      <motion.div variants={reduced ? {} : page} initial="hidden" animate="show" className={`${isSeller ? "max-w-6xl" : "max-w-2xl lg:max-w-6xl px-4 py-6 pb-28"} mx-auto space-y-6`}>
+      <motion.div variants={reduced ? {} : page} initial={entrance()} animate="show" className={`${isSeller ? "max-w-6xl" : "max-w-2xl lg:max-w-6xl px-4 py-6 pb-28"} mx-auto space-y-6`}>
 
           {/* ── Welcome ── */}
           <motion.div variants={section}>

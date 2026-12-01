@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { entrance } from "@/lib/entrance";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import { SampleProfilesNotice, SampleTag } from "@/components/buyer/SampleProfile";
 import {
@@ -131,7 +132,7 @@ const ServiceVendors = () => {
             <button onClick={() => { setCategory("all"); setLocation("all"); setQuery(""); }} className="mt-3 text-sm font-semibold text-brand-buyer">Clear filters</button>
           </div>
         ) : view === "grid" ? (
-          <motion.div variants={listContainer} initial="hidden" animate="show" className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+          <motion.div variants={listContainer} initial={entrance()} animate="show" className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             {results.map((v) => (
               <motion.div key={v.id} variants={listItem}>
                 <GridCard v={v} />
@@ -139,7 +140,7 @@ const ServiceVendors = () => {
             ))}
           </motion.div>
         ) : (
-          <motion.div variants={listContainer} initial="hidden" animate="show" className="space-y-3">
+          <motion.div variants={listContainer} initial={entrance()} animate="show" className="space-y-3">
             {results.map((v) => (
               <motion.div key={v.id} variants={listItem}>
                 <ListCard v={v} />

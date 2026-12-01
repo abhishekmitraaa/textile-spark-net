@@ -1,6 +1,6 @@
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { useCategoryPicture } from "@/hooks/useCategoryPicture";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { CardSpecs } from "@/components/buyer/CardSpecs";
 import { RatingChip } from "@/components/buyer/RatingChip";
 import { Link, useNavigate } from "react-router-dom";
@@ -216,7 +216,7 @@ const HOT_KEYWORDS: Record<string, HotKeyword[]> = {
 // COMPACT PRODUCT CARD — matches the listing card used across buyer pages
 // ─────────────────────────────────────────────────────────────
 
-function ProductCard({ product }: { product: CompactProduct }) {
+const ProductCard = memo(function ProductCard({ product }: { product: CompactProduct }) {
   const { showText } = useDisplayCurrency();
   const callVendor = useCallVendor();
   const savedState = useSaved();
@@ -272,7 +272,7 @@ function ProductCard({ product }: { product: CompactProduct }) {
       </div>
     </div>
   );
-}
+});
 
 // ─────────────────────────────────────────────────────────────
 // MAIN PAGE
