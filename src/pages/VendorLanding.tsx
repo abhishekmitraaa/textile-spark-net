@@ -38,7 +38,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useHomePath } from "@/hooks/useHomePath";
 import { useCareersPageOn } from "@/lib/queries/careers";
 import { YouTubeFacade } from "@/components/YouTubeFacade";
-import sellerVideoPoster from "@/assets/seller-video-poster.jpg";
+import sellerVideoPoster from "@/assets/seller-video-poster.webp";
 
 const fadeIn = {
   hidden: { opacity: 0, y: 24 },

@@ -1,11 +1,9 @@
-import logo from "@/assets/Buyer/logos/Cosoralogo.png";
+import logo from "@/assets/Buyer/logos/cosora-wordmark.webp";
 import { cn } from "@/lib/utils";
 
-// The source PNG (src/assets/Buyer/logos/Cosoralogo.png) is a 500×500 canvas
-// with the wordmark centred inside a lot of transparent padding. Rendering it
-// raw at a small height would shrink the wordmark to nothing, so we CSS-crop to
-// the wordmark's exact pixel bounds (measured by decoding the PNG once).
-const BB = { x: 37, y: 199, w: 420, h: 86, full: 500 } as const;
+// The wordmark alone, cropped from the 500×500 source PNG (src/assets/Buyer/logos/Cosoralogo.png) in one flat red with
+// the source's own edges: 5 KB instead of 65 KB on nearly every page (phone speed, 2026-12-01).
+const W = 420, H = 86;
 
 interface CosoraLogoProps {
   /** Rendered wordmark height in px (the crop box height). */
@@ -22,14 +20,14 @@ interface CosoraLogoProps {
  * backgrounds (it inverts the red source to white via a CSS filter).
  */
 export default function CosoraLogo({ height = 24, variant = "brand", className, onClick }: CosoraLogoProps) {
-  const s = height / BB.h; // source-pixel → screen-pixel scale
+  const width = (W * height) / H;
   return (
     <span
       onClick={onClick}
       role="img"
       aria-label="Cosora"
       className={cn("inline-block overflow-hidden align-middle leading-none", onClick && "cursor-pointer", className)}
-      style={{ width: BB.w * s, height: BB.h * s }}
+      style={{ width, height }}
     >
       <img
         src={logo}
@@ -38,10 +36,8 @@ export default function CosoraLogo({ height = 24, variant = "brand", className, 
         draggable={false}
         className="block max-w-none select-none"
         style={{
-          width: BB.full * s,
-          height: BB.full * s,
-          marginLeft: -BB.x * s,
-          marginTop: -BB.y * s,
+          width,
+          height,
           filter: variant === "white" ? "brightness(0) invert(1)" : undefined,
         }}
       />

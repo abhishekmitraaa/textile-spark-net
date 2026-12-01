@@ -21,7 +21,8 @@ import { COMPANY_COPYRIGHT, COMPANY_REGISTRATION_LINE } from "@/lib/company";
 import { LEGAL_LINKS } from "@/lib/legalLinks";
 import { useAuth } from "@/contexts/AuthContext";
 import { useHomePath } from "@/hooks/useHomePath";
-import studioHero from "@/assets/cosora-studio-hero.jpg";
+import studioHero from "@/assets/cosora-studio-hero.webp";
+import studioHeroPhone from "@/assets/cosora-studio-hero-phone.webp";
 
 /**
  * Cosora landing page.
@@ -143,7 +144,9 @@ const Landing = () => {
             </span>
 
             <h1
-              className={enter(`motion-safe:slide-in-from-bottom-[22px] motion-safe:[animation-duration:600ms] motion-safe:[animation-delay:80ms] motion-safe:${EASE}`) + " mt-6 font-['Barlow_Condensed'] text-[3.25rem] font-extrabold uppercase italic leading-[0.92] tracking-[-0.01em] text-zinc-900 sm:text-7xl lg:text-[5.5rem]"}
+              // Slides without the fade: a heading that starts see-through is blank until its entrance runs, so the page's
+              // main text appeared ~0.7 s late on a phone (phone speed, 2026-12-01).
+              className={cn(`motion-safe:animate-in motion-safe:fill-mode-both motion-safe:slide-in-from-bottom-[22px] motion-safe:[animation-duration:600ms] motion-safe:${EASE}`) + " mt-6 font-['Barlow_Condensed'] text-[3.25rem] font-extrabold uppercase italic leading-[0.92] tracking-[-0.01em] text-zinc-900 sm:text-7xl lg:text-[5.5rem]"}
             >
               Where fashion
               <br />
@@ -185,14 +188,18 @@ const Landing = () => {
             className={enter(`motion-safe:zoom-in-[0.96] motion-safe:[animation-duration:800ms] motion-safe:[animation-delay:200ms] motion-safe:${EASE}`) + " relative lg:col-span-6"}
           >
             <div className="overflow-hidden rounded-2xl border border-zinc-200 shadow-[0_24px_60px_-24px_rgba(200,16,46,0.28)]">
-              <img
-                src={studioHero}
-                alt="Fashion studio shoot for a Cosora brand"
-                className="aspect-[4/3] w-full object-cover lg:aspect-[5/4]"
-                loading="eager"
-                // The page's main picture (LCP on /): fetched before the rest (speed plan 2.7).
-                {...{ fetchpriority: "high" }}
-              />
+              <picture>
+                {/* The phone's 4:3 crop, already cut: 14 KB instead of 75 KB (phone speed, 2026-12-01). */}
+                <source media="(max-width: 1023px)" srcSet={studioHeroPhone} />
+                <img
+                  src={studioHero}
+                  alt="Fashion studio shoot for a Cosora brand"
+                  className="aspect-[4/3] w-full object-cover lg:aspect-[5/4]"
+                  loading="eager"
+                  // The page's main picture (LCP on /): fetched before the rest (speed plan 2.7).
+                  {...{ fetchpriority: "high" }}
+                />
+              </picture>
             </div>
             {/* single real stat, not a decorative caption */}
             <div className="absolute -bottom-5 left-5 rounded-2xl border border-zinc-200 bg-white px-5 py-4 shadow-lg">

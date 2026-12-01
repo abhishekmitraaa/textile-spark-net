@@ -68,8 +68,9 @@ export default defineConfig(({ command, mode }) => {
       // bundle, so Vite's default (inline anything under 4 KB) put eight of
       // them into every page as base64 (Interest Preference v2, 2026-10-11).
       // Everything else keeps the default.
+      // Fonts too (phone speed, 2026-12-01): the 1 KB rupee fonts would be copied into the CSS once per weight.
       assetsInlineLimit: (filePath: string) =>
-        filePath.replace(/\\/g, "/").includes("/src/assets/interests/") ? false : undefined,
+        /\/src\/assets\/(interests|fonts)\//.test(filePath.replace(/\\/g, "/")) ? false : undefined,
       rollupOptions: {
         output: {
           // One stable file for the libraries that never import app code (speed plan 1.7, 2026-11-27): React, the

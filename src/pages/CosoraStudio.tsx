@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Camera, Mail } from "lucide-react";
-import heroImage from "@/assets/cosora-studio-hero.jpg";
+import heroImage from "@/assets/cosora-studio-hero.webp";
 import { useUserRole } from "@/contexts/UserRoleContext";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import { SUPPORT_EMAIL } from "@/lib/supportContact";
