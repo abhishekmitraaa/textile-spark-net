@@ -695,13 +695,6 @@ const SearchResults = () => {
   const browseLoading = browse.isLoading;
   const browseMoreRef = useRef<HTMLDivElement | null>(null);
   const { fetchNextPage: nextBrowse } = browse;
-  useEffect(() => {
-    const target = browseMoreRef.current;
-    if (!target || hasQuery) return;
-    const observer = new IntersectionObserver((entries) => { if (entries[0].isIntersecting) nextBrowse(); }, { rootMargin: "600px" });
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [hasQuery, nextBrowse, browse.rows.length]);
 
   const catalogue = hasQuery ? searchData?.rows : browseData;
 
@@ -994,7 +987,9 @@ const SearchResults = () => {
   const below = useAfterFirstPaint(products.length > 0);
   const shownProducts = products.slice(0, below ? shown : Math.min(shown, FIRST_SCREEN_CARDS));
   const renderMoreRef = useRef<HTMLDivElement | null>(null);
-  const moreToRender = shown < products.length;
+  // Neither "more" marker counts until the first 24 are drawn. With only the first screen's cards the page is so short
+  // that they are already in reach: a laptop drew 48 results at once, not 24 (found 2026-12-02).
+  const moreToRender = below && shown < products.length;
   useEffect(() => {
     const target = renderMoreRef.current;
     if (!target || !moreToRender) return;
@@ -1004,6 +999,13 @@ const SearchResults = () => {
     observer.observe(target);
     return () => observer.disconnect();
   }, [moreToRender, resetKey, shown]);
+  useEffect(() => {
+    const target = browseMoreRef.current;
+    if (!target || hasQuery || !below) return;
+    const observer = new IntersectionObserver((entries) => { if (entries[0].isIntersecting) nextBrowse(); }, { rootMargin: "600px" });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [below, hasQuery, nextBrowse, browse.rows.length]);
 
   const feedNodes: JSX.Element[] = [];
   shownProducts.forEach((p, i) => {

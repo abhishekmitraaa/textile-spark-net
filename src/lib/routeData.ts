@@ -31,10 +31,13 @@ export function prefetchRouteData(qc: QueryClient, pathname: string, search = ""
     const product = route.match(/^\/product\/([^/]+)$/);
     const store = route.match(/^\/vendor\/([^/]+)$/);
 
-    if (route === "/home/new-arrivals" || route === "/home/trends" || route === "/search") {
+    // Sale with a tier or sort in its address reads something else.
+    const sale = route === "/home/sale" && !search;
+    if (route === "/home/new-arrivals" || route === "/home/trends" || route === "/search" || sale) {
       reads.push(import("@/lib/reads/home").then((m) =>
         route === "/home/new-arrivals" ? m.startNewArrivalsReads(qc)
           : route === "/home/trends" ? m.startTrendsReads(qc)
+          : sale ? m.startSaleReads(qc)
           : m.startSearchReads(qc)));
     } else if (route === "/categories") {
       reads.push(Promise.all([import("@/lib/reads/categories"), config]).then(([m]) => m.preloadFirstBanner(qc)));

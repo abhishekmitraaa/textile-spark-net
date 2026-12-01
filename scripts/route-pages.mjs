@@ -46,7 +46,7 @@ const FIRST_SCREENS = new Set([
 ]);
 
 /** Files a route's first reads load besides its page (src/lib/routeData.ts). */
-const READS = { "/home/new-arrivals": "src/lib/reads/home.ts", "/home/trends": "src/lib/reads/home.ts", "/search": "src/lib/reads/home.ts", "/categories": "src/lib/reads/categories.ts" };
+const READS = { "/home/new-arrivals": "src/lib/reads/home.ts", "/home/trends": "src/lib/reads/home.ts", "/home/sale": "src/lib/reads/home.ts", "/search": "src/lib/reads/home.ts", "/categories": "src/lib/reads/categories.ts" };
 
 /**
  * A font a first screen can't wait for (src/assets/fonts). Landing's condensed headline is much wider in a phone's own

@@ -36,6 +36,14 @@ export function startTrendsReads(qc: QueryClient): Promise<unknown> {
   return qc.prefetchInfiniteQuery(feedQuery({ sort: "trending" }));
 }
 
+/** Sale as it opens: every tier, the biggest discount first. */
+export function startSaleReads(qc: QueryClient): Promise<unknown> {
+  return Promise.all([
+    qc.prefetchInfiniteQuery(feedQuery({ sort: "discount", onSale: true, discountAbove: null, discountUpto: null })),
+    qc.prefetchQuery(feedSliceQuery({ sort: "discount", onSale: true }, 6)),
+  ]);
+}
+
 /** Search before anything is typed. */
 export function startSearchReads(qc: QueryClient): Promise<unknown> {
   return qc.prefetchInfiniteQuery(feedQuery({ sort: "newest", categoryIds: null }));

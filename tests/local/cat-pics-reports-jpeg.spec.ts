@@ -75,6 +75,8 @@ test("1b. New Arrivals' category tiles show their category's JPEG tile", async (
   const page = await ctx.newPage();
   await page.goto(`${BUYER_URL}/home/new-arrivals`);
   // Since 2026-10-17 each shows a /categories tile (one picture per category), not a slot of its own.
+  // The page is its own file since 2026-12-01, so its tiles can come after the browser's "load".
+  await page.locator('img[data-slot^="categories/"]').first().waitFor({ state: "attached", timeout: 20_000 });
   const shown = await allLoaded(page, 'img[data-slot^="categories/"]');
   expect(shown.length).toBeGreaterThanOrEqual(12);
   for (const s of shown) {
