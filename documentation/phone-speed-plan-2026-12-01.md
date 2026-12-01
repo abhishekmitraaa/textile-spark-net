@@ -60,7 +60,8 @@ release.
 
 ## 5. Results (2026-12-02)
 
-**Status:** built, tested and committed on the local branch `perf/phone-speed` (code at `a4f5938`). **Not released.**
+**Status:** released 2026-12-02 at 05:22 IST (Mitra: "Release"; `main` 1276fcc → 5b5a0ee, code at `a4f5938`). Live
+checks and the first live speed test are in 5.10.
 
 ### 5.1 In brief
 
@@ -222,6 +223,54 @@ these straight after the release:
 
 To undo it, revert `52ed5fa` to `a4f5938` together and deploy. No database changes are involved. Don't put back only the
 old `vercel.json`: `/index.html` is now Landing's page.
+
+### 5.10 Released: the live checks (2026-12-02)
+
+`main` 1276fcc → 5b5a0ee at 05:22 IST. The previous production deployment, `textile-spark-3cddgv5q4`, can be put back.
+Vercel built it in about 90 seconds, and CI's checks and its live browser tests passed (12 passed, 100 skipped).
+
+**Checked on www.cosora.in**, one request at a time, with nothing written (writes answered on this computer; Clarity,
+analytics and web vitals blocked):
+
+- All 113 rewritten addresses and `/` return 200, except `/for-you` and `/service-vendors`, which still redirect (308)
+  before the rewrite. Each page names its own files, and all 339 of those files are there.
+- An unknown address gives 404. `/app-pages/…` files are `noindex`. `/home`, `/blogs`, the sitemap and robots.txt behave
+  as before.
+- Both inline scripts' hashes are in the report-only CSP. In Chrome, the only CSP report was Clarity's (already the case).
+- In a phone-sized Chrome, the 18 drawn pages each showed their first screen, then the app took over: no errors,
+  failed files, repeated reads or horizontal scrolling.
+- A signed-in visitor (a stand-in token), Hindi on `/terms` and Gujarati on New Arrivals got no drawn page.
+- Search, with and without a term, on phone and desktop: 24 products and one product request at first, then more on
+  scrolling (185 and 216).
+- `/login` and both steps of `/register` show their fields fully. Nothing was sent.
+- A card opens its product; the product page survives a refresh; Back returns to New Arrivals.
+- **Not done on the live site:** a real sign-in or sign-up (it would create a real account). Mitra to try on a phone.
+
+**First live speed test**, `npm run perf:key`'s pages and settings (Lighthouse's phone limits, 3 cold runs per page), on
+mains power with no power, sleep or session events. It was run once, 25 minutes after the release. It is compared with
+the two live runs of 30 November, on another day, so it isn't a matched comparison:
+
+| Page | Phone first paint, s | Phone LCP, s | Phone data ready, s | Data calls | Phone KB | Desktop LCP, s |
+|---|---:|---:|---:|---:|---:|---:|
+| `/` | 3.1 / 2.6 → 0.8 | 4.2 / 3.9 → 1.1 | – | 0 | 811 → 491 | 0.7 / 0.7 → 0.5 |
+| `/terms` | 3.4 / 3.1 → 0.7 | 3.4 / 3.1 → 0.7 | – | 0 | 454 / 623 → 427 | 0.7 / 0.5 → 0.4 |
+| New Arrivals | 3.1 / 2.8 → 0.6 | 6.3 / 4.9 → 3.3 | 3.5 → 4.8 | 10 → 9 | 1,380 / 1,409 → 1,163 | 1.2 / 1.3 → 1.5 |
+| Search "shirt" | 4.3 / 3.6 → 0.6 | 7.0 / 5.5 → 4.5 | 4.9 → 5.7 | 15 → 13 | 969 / 983 → 812 | 1.1 / 1.1 → 1.3 |
+| Product | 5.0 / 4.2 → 0.4 | 6.3 / 5.0 → 3.6 | 4.6 → 4.7 | 15 | 877 / 879 → 792 | 1.0 / 0.9 → 0.9 |
+| Store | 4.9 / 4.0 → 0.5 | 5.2 / 4.3 → 3.2 | 4.0 → 3.3 | 7 | 1,072 → 998 | 1.0 / 1.0 → 0.9 |
+| Categories | 3.3 / 3.1 → 0.7 | 3.6 / 3.7 → 3.5 | – | 0 | 1,004 / 1,001 → 879 | 1.3 / 1.0 → 0.8 |
+| `/seller` | 3.9 / 3.7 → 0.7 | 4.3 / 4.9 → 2.0 | 3.3 → 4.1 | 1 | 954 → 849 | 0.6 / 0.7 → 0.7 |
+
+30 November's two runs are before the arrow. Data ready (`pageData`) exists only for the second.
+
+- **Phone, median page:** first paint 3.6 / 3.4 → 0.6 s, LCP 4.8 / 4.6 → 3.3 s, 962 / 969 → 831 KB. First paint is
+  sooner on all 8 pages and LCP on all 8; Categories only just (3.7 → 3.5 s).
+- **Desktop:** the median page's LCP is 1.0 / 0.9 → 0.8 s. New Arrivals (1.3 → 1.5 s) and search (1.1 → 1.3 s) are
+  slower than on 30 November.
+- **Phone data finished later** on New Arrivals (3.5 → 4.8 s), search (4.9 → 5.7 s) and `/seller` (3.3 → 4.1 s),
+  although the main content appeared sooner. The edge cache had been emptied by the release 25 minutes earlier, and the
+  page's own work now runs earlier and may compete with the data. Not yet explained: run it again on another day.
+- Phone TBT (median page 936 / 399 → 642 ms) isn't comparable: it counts only blocking after first paint (5.3).
 
 ### 5.9 Files
 

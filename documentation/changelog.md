@@ -1,5 +1,8 @@
 - 2026-12-02 **Phone speed** (Mitra, 2026-12-01: "start optomising the phone speed now to the max";
-  `documentation/phone-speed-plan-2026-12-01.md`). Local branch `perf/phone-speed`, **not released**. No database change.
+  `documentation/phone-speed-plan-2026-12-01.md`). **Released 2026-12-02** (Mitra: "Release"; main 5b5a0ee, 05:22 IST).
+  No database change.
+  - Live, the same 8 key pages as in 30 November's second run: median phone first paint 3.4 → 0.6 s, LCP 4.6 → 3.3 s (3 runs). Every
+    address, file, drawn page and search count checked on the live site (report §5.10).
   - In the lab, the typical key page appears on a phone at about 1.1 s instead of 3.7 s, and its main content at 3.5 s
     instead of 4.9 s. Pages appear sooner on all 21 phone pages and all 9 desktop pages. Content matches the live code.
   - Each route has its own HTML file naming its own scripts and first public reads. 18 public pages also carry their

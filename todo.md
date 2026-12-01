@@ -64,11 +64,15 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
 
 ## Medium priority
 
-- **Release the phone speed work, then measure it live (added 2026-12-02;
-  `documentation/phone-speed-plan-2026-12-01.md` §5.8).** Everything is on the local branch `perf/phone-speed`. Mitra
-  says when. Go through the checks in §5.8 straight after the release, then measure the live site. Blocking time (TBT)
-  isn't a fair comparison with older runs, because pages now appear 2–3 s sooner (§5.3).
-  That's also the likely cause of the rise since 27 November, but it isn't proven.
+- **Phone speed, after the release on 2026-12-02 (`documentation/phone-speed-plan-2026-12-01.md` §5.10).** The live
+  checks passed. Still to do:
+  - Mitra: one full sign-in and one sign-up on a real phone (not done on the live site, so no real account is made).
+  - From about 2026-12-09: real visitors' first paint, LCP and INP in System Health, against the week before. TBT alone
+    isn't a fair comparison: pages now appear 2–3 s sooner (§5.3). That is also the likely, unproven cause of the rise
+    since 27 November.
+  - Run the live key-page test again on another day: it was run once, 25 minutes after the release. Data finished later
+    than on 30 November on New Arrivals, search and `/seller` (§5.10), and desktop New Arrivals and search were
+    0.2 s slower. Find out whether that repeats.
 - **A seller's typed social link can be lost (found 2026-12-02; on the live code too).** On `/add-social-links`, text
   typed before the saved links load can disappear. Nothing is saved, and no message appears. The "social links" spec in
   `seller-home-medium.spec.ts` hits this in 3 of 20 runs on the live code. Likely cause, not proven: the saved links
