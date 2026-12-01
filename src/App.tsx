@@ -175,12 +175,17 @@ function AliasRedirect({ to }: { to: string }) {
   return <Navigate to={`${to}${search}${hash}`} replace />;
 }
 
-// framer-motion's engine (~30 KB) loads once the page is idle or touched (phone speed, 2026-12-01; until then it
-// competed with the page's own files). The first page doesn't need it to show itself (src/lib/entrance.ts).
+// framer-motion's engine (~30 KB). On a page the build draws ahead (scripts/route-pages.mjs) it loads once the page is
+// idle or touched, so it doesn't compete with the page's own files: those pages don't need it to show themselves
+// (src/lib/entrance.ts; phone speed, 2026-12-01). EVERY OTHER PAGE NEEDS IT AT ONCE: the sign-in forms and others start
+// see-through and appear only when it has loaded. There it starts now, as before; the sign-in pages' HTML names its files.
 // A failed load is a replaced deploy's file, which main.tsx's vite:preloadError handler reloads once.
+const importMotionFeatures = () => import("./lib/motionFeatures").then((mod) => mod.default);
+const drawnAhead = typeof document !== "undefined" && document.getElementById("first-screen") !== null;
+const motionFeatures = import.meta.env.SSR || drawnAhead ? null : importMotionFeatures();
 const loadMotionFeatures = () =>
-  new Promise<typeof import("./lib/motionFeatures").default>((resolve, reject) => {
-    whenIdleOrTouched(() => { import("./lib/motionFeatures").then((mod) => resolve(mod.default), reject); });
+  motionFeatures ?? new Promise<Awaited<ReturnType<typeof importMotionFeatures>>>((resolve, reject) => {
+    whenIdleOrTouched(() => { importMotionFeatures().then(resolve, reject); });
   });
 
 /** `router` is replaced only when the build draws a page (src/entry-prerender.tsx). */

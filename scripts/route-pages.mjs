@@ -55,6 +55,13 @@ const READS = { "/home/new-arrivals": "src/lib/reads/home.ts", "/home/trends": "
  */
 const FIRST_FONTS = { "/": ["barlow-condensed-italic-800-latin"] };
 
+/**
+ * The sign-in forms start see-through and appear only once the animation engine has loaded (src/App.tsx), so their HTML
+ * names it too. Elsewhere it would only compete with the page's own files.
+ */
+const ENGINE = "src/lib/motionFeatures.ts";
+const NEEDS_ENGINE = new Set(["/login", "/auth/login", "/register", "/auth/otp-verify"]);
+
 const fail = (message) => {
   console.error(`route-pages: ${message}`);
   process.exit(1);
@@ -214,9 +221,9 @@ writeFileSync(path.join(out, "app.html"), html.replace(ROUTE_MARK, ""));
 let drawnCount = 0, readCount = 0, landing = "";
 const written = new Set(["/app-pages/app.html"]);
 const routes = routeTable();
-for (const known of FIRST_SCREENS) if (!routes.some((r) => r.path === known)) fail(`${known} in FIRST_SCREENS isn't a route`);
+for (const known of [...FIRST_SCREENS, ...NEEDS_ENGINE]) if (!routes.some((r) => r.path === known)) fail(`${known} in FIRST_SCREENS or NEEDS_ENGINE isn't a route`);
 for (const { path: route, pages } of routes) {
-  const { js, css } = pageFiles([...pages, ...(READS[route] ? [READS[route]] : [])]);
+  const { js, css } = pageFiles([...pages, ...(READS[route] ? [READS[route]] : []), ...(NEEDS_ENGINE.has(route) ? [ENGINE] : [])]);
   for (const f of [...js, ...css]) if (!existsSync(path.join(dist, f))) fail(`${route} names /${f}, which isn't in the build`);
   const reads = proxyOff ? [siteConfig] : await earlyReads(route);
   readCount += reads.length - 1;
