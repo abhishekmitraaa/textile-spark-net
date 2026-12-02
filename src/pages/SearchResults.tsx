@@ -5,13 +5,13 @@ import { categoriesForBrowse } from "@/lib/categoryImageSlots";
 import { CardSpecs } from "@/components/buyer/CardSpecs";
 import { RatingChip } from "@/components/buyer/RatingChip";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { entrance, entrancesOn } from "@/lib/entrance";
+import { m as motion, AnimatePresence } from "framer-motion";
+import { entrancesOn } from "@/lib/entrance";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import ToTopButton from "@/components/buyer/ToTopButton";
 import { openSaveModal, useSaved } from "@/lib/savedStore";
-import { useFollowing } from "@/lib/queries/follows";
+import BrandResults, { BrandResultsSkeleton, type BrandResult } from "@/components/buyer/search/BrandResultCard";
 import { fetchCatalogueByIds, isInternationalSupplier } from "@/lib/queries/products";
 import { useBrowseCatalogue, useCategoryIdsByName, type FeedSort } from "@/lib/queries/feed";
 import { useQuery } from "@tanstack/react-query";
@@ -33,7 +33,7 @@ import CosoraLogo from "@/components/CosoraLogo";
 import { cn } from "@/lib/utils";
 import {
   ArrowLeft, Search as SearchIcon, X, Bookmark, BookmarkCheck, ChevronDown, Check,
-  Filter, ArrowUpDown, Grid2X2, Grid3X3, Star, MapPin, Phone, ChevronRight, Play, Users, Heart, BadgeCheck,
+  Filter, ArrowUpDown, Grid2X2, Grid3X3, Star, MapPin, Phone, ChevronRight, Play, Users,
 } from "lucide-react";
 import trustedSeal from "@/assets/Trustedseal.png";
 import {
@@ -74,8 +74,6 @@ function countActive(selections: Record<string, string[]>, facets: Facet[]): num
 
 // ── Animation constants ──
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
-const listContainer = { show: { transition: { staggerChildren: 0.04 } } };
-const listItem = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { ease: E, duration: 0.26 } } };
 
 // ── Filters / sort options (per reference) ──
 const GENDERS = ["Men", "Boys", "Girls", "Women"] as const;
@@ -150,8 +148,7 @@ const PRICE_BOUNDS = { min: 0, max: 2000 };
 // ── Brand tab ───────────────────────────────────────────────
 // Derived from the ranked product results, not from a fixture. Grouping the
 // matched listings by vendor answers exactly the question the tab asks — which
-// suppliers make what I searched for — using rows that are already on screen,
-// with no extra request.
+// suppliers make what I searched for — using rows that are already on screen.
 //
 // What used to be here: BRAND_RESULTS, six invented manufacturers (Everest
 // Outerwear Co., Denim Republic Mills, …) with invented ratings, review counts
@@ -161,19 +158,8 @@ const PRICE_BOUNDS = { min: 0, max: 2000 };
 // six more fake listings priced in USD ("$27.53") on an INR marketplace, with
 // no ad system behind it. Both are gone.
 //
-// Rating / reviews / followers are deliberately NOT shown here. They exist in
-// the schema but not on the rows this tab already has, and inventing them is
-// what got the previous version into trouble. Fewer real fields beats more
-// fabricated ones.
-interface BrandProduct { id: string; name: string; price: string; image: string; }
-interface BrandResult {
-  id: string; name: string; location: string;
-  verified: boolean; products: BrandProduct[];
-}
-
-// One formatter for every row: toLocaleString() builds a new one each call, ~200 ms for 200 results on a phone
-// (phone speed, 2026-12-01).
-const INR_NUMBER = new Intl.NumberFormat("en-IN");
+// A card's rating, followers, listing count and logo are counted from real rows
+// by search_brand_cards() (2026-12-02, <BrandResults>), and shown only when there.
 
 /** Group the ranked product results by their owning vendor. Vendors appear in
  *  the order their best-ranked product did, so the tab inherits the server's
@@ -183,15 +169,13 @@ function brandsFromProducts(rows: RProduct[]): BrandResult[] {
   for (const p of rows) {
     let brand = byVendor.get(p.vendorId);
     if (!brand) {
-      brand = { id: p.vendorId, name: p.manufacturer, location: p.location, verified: p.verified, products: [] };
+      brand = {
+        id: p.vendorId, name: p.manufacturer, location: p.location, verified: p.verified,
+        sealTier: p.sealTier ?? null, countryCode: p.vendorCountryCode ?? null, products: [],
+      };
       byVendor.set(p.vendorId, brand);
     }
-    brand.products.push({
-      id: p.id,
-      name: p.name,
-      price: p.priceValue > 0 ? `₹${INR_NUMBER.format(p.priceValue)}` : "—",
-      image: p.image,
-    });
+    brand.products.push({ id: p.id, name: p.name, priceValue: p.priceValue, image: p.image });
   }
   return [...byVendor.values()];
 }
@@ -273,83 +257,6 @@ const ProductCard = memo(function ProductCard({ p, compact, query, featured, tie
     </div>
   );
 });
-
-// ─────────────────────────────────────────────────────────────
-// Brand card (Brand tab) — a supplier that deals in the searched item,
-// with its related product line, follow, and call/chat actions.
-// ─────────────────────────────────────────────────────────────
-function BrandCard({ brand, products }: { brand: BrandResult; products: BrandProduct[] }) {
-  const { showText } = useDisplayCurrency();
-  const navigate = useNavigate();
-  const t = useT();
-  const rail = useDragScroll<HTMLDivElement>();
-  // The account's real follows (2026-10-19: this heart saved to the browser only, so it never reached Following or
-  // the seller's follower count). Signed out, follow() asks the visitor to sign in.
-  const { allBrands: followed, follow, unfollow } = useFollowing();
-  const following = followed.some((b) => b.id === brand.id);
-  const [busy, setBusy] = useState(false);
-  const toggleFollow = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await (following ? unfollow(brand.id) : follow(brand.id));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  // SINSANG-style store card: an image-forward, minimal surface. Just the store
-  // header (logo · name · location/followers · heart-follow) and a row of product
-  // thumbnails with price. No ratings / MOQ / product names / per-card call+chat —
-  // tapping the store or a product goes to the profile / detail where you act.
-  return (
-    <div className="rounded-2xl border border-gray-100 p-4 lg:p-5 transition-colors hover:border-gray-200">
-      {/* Store header */}
-      <div className="flex items-center gap-3">
-        <button onClick={() => navigate(`/vendor/${brand.id}`)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
-          {/* No logo column: vendor_profiles carries no logo on the rows this
-              tab already has, and the previous version filled the gap with
-              stock photography. An initial is honest and costs no request. */}
-          <span className="w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-gray-100 shrink-0 flex items-center justify-center text-sm font-bold text-gray-500">
-            {brand.name.trim().charAt(0).toUpperCase() || "?"}
-          </span>
-          <span className="min-w-0">
-            <span className="flex items-center gap-1">
-              <span className="text-sm lg:text-[15px] font-semibold text-gray-900 truncate">{brand.name}</span>
-              {brand.verified && <BadgeCheck className="w-3.5 h-3.5 text-brand-buyer shrink-0" />}
-            </span>
-            <span className="block text-xs text-gray-400 truncate mt-0.5">
-              {brand.location} · {brand.products.length} {brand.products.length === 1 ? t("matching listing") : t("matching listings")}
-            </span>
-          </span>
-        </button>
-        <button onClick={toggleFollow} disabled={busy} aria-pressed={following} aria-label={following ? "Unfollow" : "Follow"} className="shrink-0 -mr-1 p-1.5 disabled:opacity-60">
-          <Heart className={cn("w-[22px] h-[22px] transition-colors", following ? "text-brand-buyer fill-brand-buyer" : "text-gray-300 hover:text-gray-400")} />
-        </button>
-      </div>
-
-      {/* Product thumbnails — image-forward, price only */}
-      <div
-        ref={rail.ref}
-        className={cn("flex gap-2 lg:gap-2.5 mt-3.5 overflow-x-auto scrollbar-hide -mx-1 px-1", rail.className)}
-        onMouseDown={rail.onMouseDown}
-        onMouseMove={rail.onMouseMove}
-        onMouseUp={rail.onMouseUp}
-        onMouseLeave={rail.onMouseLeave}
-        onClickCapture={rail.onClickCapture}
-      >
-        {products.map((p) => (
-          <Link key={p.id} to={`/product/${p.id}`} className="group shrink-0 w-[4.75rem] lg:w-24">
-            <div className="aspect-[3/4] rounded-lg overflow-hidden bg-gray-100">
-              <img src={p.image} alt={p.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" draggable={false} />
-            </div>
-            <p className="mt-1.5 text-[11px] lg:text-xs font-semibold text-gray-700">{showText(p.price)}</p>
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 // ─────────────────────────────────────────────────────────────
 // Dropdown panel (GENDER / SORT / FILTER) — slides below the bar
@@ -602,7 +509,6 @@ const SearchResults = () => {
   const { showText } = useDisplayCurrency();
   const navigate = useNavigate();
   const goBack = useStepBack("/search");
-  const reduced = useReducedMotion();
   const t = useT();
   const [params, setParams] = useSearchParams();
   // A New Arrivals tile (?category=<tile>) opens a browse of its categories, not a text search for its label (review
@@ -1074,7 +980,7 @@ const SearchResults = () => {
             {/* Both counts are real. "Product" was a hardcoded `9,999+` sitting
                 next to a genuine brand count — it now reports the filtered
                 result set, so it moves as the buyer narrows the facets. */}
-            {([["product", `Product ${products.length}`], ["brand", `Brand ${brandResults.length}`]] as const).map(([key, label]) => (
+            {([["product", `Product ${products.length}`], ["brand", `Brands ${brandResults.length}`]] as const).map(([key, label]) => (
               <button key={key} onClick={() => { setTab(key); setMenu(null); }} className="relative pb-2.5">
                 <span className={cn("text-sm font-bold", tab === key ? "text-gray-900" : "text-gray-400")}>{label}</span>
                 {tab === key && <motion.span layoutId="sr-tab" className="absolute inset-x-0 -bottom-px h-0.5 bg-gray-900 rounded-full" />}
@@ -1158,7 +1064,9 @@ const SearchResults = () => {
       {/* ── Content ── */}
       <div className="max-w-2xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 lg:px-6 pb-24 lg:pb-12 pt-4">
         {tab === "brand" ? (
-          brandResults.length === 0 ? (
+          brandResults.length === 0 && (isLoading || browseFilling) ? (
+            <BrandResultsSkeleton />
+          ) : brandResults.length === 0 ? (
             <div className="space-y-5">
               <div className="text-center py-2">
                 <p className="text-sm text-gray-500">{t("No brands match")} {query && <span className="font-semibold text-gray-800">"{query}"</span>} {t("yet")}.</p>
@@ -1168,21 +1076,7 @@ const SearchResults = () => {
             </div>
           ) : (
             <>
-              <p className="text-sm text-gray-500 mb-3 lg:mb-4">
-                <span className="font-bold text-gray-900">{brandResults.length}</span> {brandResults.length === 1 ? t("brand deals in") : t("brands deal in")}
-                {query ? <> "<span className="text-gray-700 font-semibold">{query}</span>"</> : <> {t("apparel")}</>}
-              </p>
-              <motion.div
-                key={query}
-                variants={reduced ? {} : listContainer} initial={entrance()} animate="show"
-                className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5 items-start"
-              >
-                {brandResults.map((brand) => (
-                  <motion.div variants={reduced ? {} : listItem} key={brand.id}>
-                    <BrandCard brand={brand} products={brand.products} />
-                  </motion.div>
-                ))}
-              </motion.div>
+              <BrandResults brands={brandResults} query={query} tiers={tiersOn} />
 
               {/* Post-requirement CTA under the brand results */}
               <div className="mt-5 lg:mt-6 lg:max-w-3xl lg:mx-auto">

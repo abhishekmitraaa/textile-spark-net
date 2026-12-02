@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { m as motion, AnimatePresence } from "framer-motion";
 import { toast } from "@/lib/toast";
 import { errorMessage } from "@/lib/errorMessage";
-import { X } from "lucide-react";
+import { PhoneSheet, PhoneSheetBody, PhoneSheetFooter, PhoneSheetHeader } from "@/components/buyer/PhoneSheet";
 import { StarPicker } from "./StarRating";
 import { ReviewPhotoPicker, type ReviewPhoto } from "./ReviewPhotoPicker";
 
@@ -73,59 +72,49 @@ export function WriteReviewModal({
   };
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
+    // Above full-screen layers, as it always sat (z-[90]).
+    <PhoneSheet
+      open={open}
+      onOpenChange={(o) => { if (!o) onClose(); }}
+      dismissible={!saving}
+      aboveFullscreen
+      noDescription={!subjectName}
+      dialogClassName="sm:rounded-2xl"
+    >
+      <PhoneSheetHeader
+        close
+        title={isEdit ? "Edit your review" : "Write a Review"}
+        description={subjectName ? <>Rate your experience with {subjectName}</> : undefined}
+      />
+
+      <PhoneSheetBody>
+        <StarPicker value={rating} onChange={setRating} size="xl" className="mb-4" />
+
+        <textarea
+          rows={4}
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder={placeholder}
+          className="w-full resize-none rounded-xl border border-gray-200 px-3 py-2.5 text-sm placeholder:text-gray-400 focus:outline-none focus:border-brand-buyer"
+        />
+
+        {allowPhotos && (
+          <div className="mt-3">
+            <p className="text-xs font-semibold text-gray-500 mb-1.5">Add photos (optional)</p>
+            <ReviewPhotoPicker photos={photos} onChange={setPhotos} disabled={saving} />
+          </div>
+        )}
+      </PhoneSheetBody>
+
+      <PhoneSheetFooter>
+        <button
+          onClick={submit}
+          disabled={saving}
+          className="w-full rounded-xl bg-brand-buyer hover:bg-brand-buyer/90 disabled:opacity-60 text-white py-3 text-sm font-bold transition-colors"
         >
-          <motion.div
-            className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl p-5 max-h-[90vh] overflow-y-auto"
-            initial={{ y: 40, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 40, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 300, damping: 28 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-bold text-gray-900">{isEdit ? "Edit your review" : "Write a Review"}</h3>
-              <button onClick={onClose} aria-label="Close">
-                <X className="w-5 h-5 text-gray-400" />
-              </button>
-            </div>
-
-            {subjectName && <p className="text-xs text-gray-500 mb-2">Rate your experience with {subjectName}</p>}
-
-            <StarPicker value={rating} onChange={setRating} size="xl" className="mb-4" />
-
-            <textarea
-              rows={4}
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder={placeholder}
-              className="w-full resize-none rounded-xl border border-gray-200 px-3 py-2.5 text-sm placeholder:text-gray-400 focus:outline-none focus:border-brand-buyer"
-            />
-
-            {allowPhotos && (
-              <div className="mt-3">
-                <p className="text-xs font-semibold text-gray-500 mb-1.5">Add photos (optional)</p>
-                <ReviewPhotoPicker photos={photos} onChange={setPhotos} disabled={saving} />
-              </div>
-            )}
-
-            <button
-              onClick={submit}
-              disabled={saving}
-              className="mt-4 w-full rounded-xl bg-brand-buyer hover:bg-brand-buyer/90 disabled:opacity-60 text-white py-3 text-sm font-bold transition-colors"
-            >
-              {saving ? "Submitting…" : isEdit ? "Update Review" : "Submit Review"}
-            </button>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          {saving ? "Submitting…" : isEdit ? "Update Review" : "Submit Review"}
+        </button>
+      </PhoneSheetFooter>
+    </PhoneSheet>
   );
 }

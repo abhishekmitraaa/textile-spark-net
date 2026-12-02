@@ -74,7 +74,7 @@ export default function BuyerTopBar() {
 
 /** The bell with the unread count; its own component so the notifications query runs only when signed in. */
 function BuyerBell({ onOpen }: { onOpen: () => void }) {
-  const unread = useUnreadCount();
+  const unread = useUnreadCount("buyer");
   return (
     <button onClick={onOpen} aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} data-testid="buyer-bell" className="relative p-1.5 shrink-0">
       <Bell className="w-5 h-5 text-gray-700" />

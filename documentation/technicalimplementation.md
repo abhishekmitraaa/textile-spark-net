@@ -5255,3 +5255,26 @@ Plan, results and release checks: `documentation/phone-speed-plan-2026-12-01.md`
   outside the folder Vite watches; TBT counts only blocking after first paint, so an earlier first paint can raise it.
 - `scripts/web-vitals-check.mjs`, `scripts/public-data-check.mjs` and `scripts/image-cdn-check.mjs` check their parts
   without a browser. Lab tools for comparing builds live only on the computer that made them (`.claude/tmp/lab/`).
+
+## Five buyer-side fixes (2026-12-02; built, not live)
+
+Plan and evidence: `documentation/buyer-five-fixes-plan-2026-12-02.md`.
+
+- **Notification audiences** (`20261202120000`): columns `audience`, `link`, `actor_id`, `dedupe_key`;
+  `admin.notification_audience(kind)` with the before-insert trigger `trg_notifications_audience`; a unique open-notice
+  index on `(profile_id, dedupe_key)`; `admin.notify_activity()` (switch, block and self checks, a lock per sender and
+  recipient, 20 new rows a day, an open notice bumped at most every 30 s); `admin.notify_failures`. The app reads by
+  side in `queries/notifications.ts`; views in `components/notifications/`.
+- **Buyer activity notices** (`20261202120100`): triggers on `quotes`, `messages`, `conversation_reads`, `reviews` and
+  `product_reviews`; hourly `admin.rfq_closing_reminders()`; daily `admin.followed_listings_digest()` (18:00 IST) over
+  `admin.product_first_live`. Checks: `scripts/buyer-five/notifications_harness.sql`.
+- **Sample sellers** (`20261202130000`): drops `trg_conversations_no_sample` and `trg_rfqs_no_sample`. The review
+  triggers stay.
+- **Brand cards** (`20261202140000`): `search_brand_cards(uuid[])`, at most 48 sellers.
+- **Zoom and overflow**: `index.html` viewport, `index.css` (word wrapping, `touch-action: manipulation`,
+  `overflow-x: clip` unless `html[data-noclip]`, 16 px touch fields), `PhotoViewer` through `LazyModals`.
+  `tests/local/overflow-sweep.spec.ts`; `scripts/viewport-meta-check.mjs` after a build.
+- **Phone sheets**: `hooks/usePhoneSheet.ts`, `components/buyer/PhoneSheet.tsx` (vaul with `repositionInputs={false}`
+  and `noBodyStyles`).
+- **Release order**: the four migrations first (the new app selects `audience`), then push `main`, then turn on
+  `buyer_activity_notices`.

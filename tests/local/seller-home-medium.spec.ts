@@ -35,21 +35,15 @@ async function open(browser: Browser, session: Parameters<typeof contextWithSess
 }
 
 // ── SH-034, SH-035: notices go somewhere, tabs that can't fill are hidden ──
-test("a listing notice opens the listing's status; an admin-only notice has no action", async ({ browser }) => {
+test("a listing notice opens the listing's status; a staff alert isn't in the seller's bell", async ({ browser }) => {
   const who = await seller("md-notice");
   sql(`select public.notify('${who.id}', 'product_rejected', 'Your listing wasn''t approved', 'Blurry photos');
        select public.notify('${who.id}', 'billing_incident', 'A payment needs attention', 'Open Subscriptions in Cosora-Admin to see it.');`);
+  // A billing incident is for staff (2026-12-02, "Each side reads its own notices"): saved, and read in Cosora-Admin.
+  expect(sql(`select audience from public.notifications where profile_id = '${who.id}' and kind = 'billing_incident'`)).toBe("staff");
   const page = await open(browser, who.session, "/notifications");
   await expect(page.getByText("Your listing wasn't approved")).toBeVisible();
-  // (A dev build adds sample notices of every kind, so "a tab with nothing in it is hidden" can't be seen here; the
-  // production build has none.) The incident is filed under Payments.
-  await page.getByRole("button", { name: /^Payments/ }).click();
-  await expect(page.getByText("A payment needs attention")).toBeVisible();
-  await expect(page.getByText("Your listing wasn't approved")).toHaveCount(0);
-  await page.getByRole("button", { name: /^All/ }).click();
-  // The admin-only notice has no action button.
-  const incident = page.locator("div.group", { hasText: "A payment needs attention" });
-  await expect(incident.getByRole("button", { name: /See|Open|View/ })).toHaveCount(0);
+  await expect(page.getByText("A payment needs attention")).toHaveCount(0);
   await page.getByRole("button", { name: /See what to change/ }).click();
   await expect(page).toHaveURL(/\/products\?status=rejected$/);
   await expect(page.getByLabel("Filter by status")).toHaveValue("rejected");

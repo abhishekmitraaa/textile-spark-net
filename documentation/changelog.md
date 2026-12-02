@@ -1,3 +1,18 @@
+- 2026-12-02 (migrations `20261202120000`, `20261202120100`, `20261202130000`, `20261202140000`; **built on
+  `fix/buyer-five-2026-12-02`, NOT live**) **Five buyer-side fixes** (`documentation/buyer-five-fixes-plan-2026-12-02.md`).
+  - Notifications: the buyer page is redrawn in the buyer design and reads buyer and account notices only. Embedding
+    and billing alerts get audience `staff` and no marketplace bell shows them. New buyer notices (quotes, seller
+    messages and review replies, closing requirements, followed sellers' new listings) behind
+    `buyer_activity_notices`, off.
+  - Zoom and sideways sliding: pinch and double-tap zoom off, the product gallery and home carousel no longer drag, a
+    long web address in a description no longer widens the product page (670 px on a 390 px phone), and a photo viewer
+    zooms product photos. The sweep of every route as visitor, buyer and seller passes at 360, 390, 768 and 1440.
+  - Save, Share and the other buyer dialogs are bottom sheets on phones and touch tablets.
+  - Sample sellers take chats, calls (which open the chat) and requests; the "Not taking enquiries yet" popup is gone.
+    Reviews of them stay refused; the removal script deletes what testers sent them.
+  - Search's Brands tab is redrawn, with real facts from `search_brand_cards()`.
+  - Also: Back closes Write a Review on a store page; the signed-out quote request offers Sign in instead of naming
+    the developer account switcher.
 - 2026-12-02 (migration `20261202100000_thumbs_call_own_project.sql`; **LIVE 2026-12-02**, applied with the CLI)
   **The thumbnail queue calls its own project** (Mitra: "fix these now", re-checking the 2026-11-29 Low fixes after the
   move to Mumbai). All the 2026-11-29 fixes were checked on Mumbai and are in place (database, the three edge

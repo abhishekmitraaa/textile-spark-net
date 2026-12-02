@@ -29,7 +29,7 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
   const isMobile = useIsMobile();
   const location = useLocation();
   const navigate = useNavigate();
-  const unread = useUnreadCount();
+  const unread = useUnreadCount("seller");
   // A seller searches their own products (Products reads ?q= and focuses its box); the buyer side keeps /search.
   const openSearch = () => navigate(role === "buyer" ? "/search" : "/products?q=");
   const { user } = useAuth();

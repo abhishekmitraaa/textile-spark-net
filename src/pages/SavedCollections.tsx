@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "@/lib/toast";
 import BuyerShell from "@/components/buyer/BuyerShell";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PhoneSheet, PhoneSheetBody, PhoneSheetFooter, PhoneSheetHeader } from "@/components/buyer/PhoneSheet";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -168,9 +168,9 @@ function FolderCard({ folder }: { folder: Folder }) {
       )}
 
       {/* Rename dialog */}
-      <Dialog open={renaming} onOpenChange={setRenaming}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader><DialogTitle>Rename Folder</DialogTitle></DialogHeader>
+      <PhoneSheet open={renaming} onOpenChange={setRenaming} backCloses noDescription dialogClassName="max-w-sm">
+        <PhoneSheetHeader title="Rename Folder" />
+        <PhoneSheetBody>
           <input
             autoFocus
             value={name}
@@ -179,12 +179,12 @@ function FolderCard({ folder }: { folder: Folder }) {
             className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-buyer"
             placeholder="Folder name"
           />
-          <div className="flex justify-end gap-2">
-            <button onClick={() => setRenaming(false)} className="px-4 py-2 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700">Cancel</button>
-            <button onClick={() => { void renameFolder(folder.id, name).then((ok) => { if (ok) toast.success("Folder renamed"); }); setRenaming(false); }} className="px-5 py-2 rounded-xl bg-brand-buyer text-white text-sm font-bold">Save</button>
-          </div>
-        </DialogContent>
-      </Dialog>
+        </PhoneSheetBody>
+        <PhoneSheetFooter>
+          <button onClick={() => setRenaming(false)} className="px-4 py-2 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700">Cancel</button>
+          <button onClick={() => { void renameFolder(folder.id, name).then((ok) => { if (ok) toast.success("Folder renamed"); }); setRenaming(false); }} className="px-5 py-2 rounded-xl bg-brand-buyer text-white text-sm font-bold">Save</button>
+        </PhoneSheetFooter>
+      </PhoneSheet>
     </div>
   );
 }
@@ -285,9 +285,9 @@ const SavedCollections = () => {
       </div>
 
       {/* Create New Folder */}
-      <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader><DialogTitle>Create New Folder</DialogTitle></DialogHeader>
+      <PhoneSheet open={creating} onOpenChange={setCreating} backCloses noDescription dialogClassName="max-w-sm">
+        <PhoneSheetHeader title="Create New Folder" />
+        <PhoneSheetBody>
           <input
             autoFocus
             value={name}
@@ -296,12 +296,12 @@ const SavedCollections = () => {
             placeholder="Folder name"
             className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-buyer"
           />
-          <div className="flex justify-end gap-2">
-            <button onClick={() => { setCreating(false); setName(""); }} className="px-4 py-2 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700">Cancel</button>
-            <button onClick={submitCreate} className="px-5 py-2 rounded-xl bg-brand-buyer text-white text-sm font-bold">Create</button>
-          </div>
-        </DialogContent>
-      </Dialog>
+        </PhoneSheetBody>
+        <PhoneSheetFooter>
+          <button onClick={() => { setCreating(false); setName(""); }} className="px-4 py-2 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700">Cancel</button>
+          <button onClick={submitCreate} className="px-5 py-2 rounded-xl bg-brand-buyer text-white text-sm font-bold">Create</button>
+        </PhoneSheetFooter>
+      </PhoneSheet>
     </BuyerShell>
   );
 };

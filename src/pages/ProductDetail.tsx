@@ -2,7 +2,7 @@ import { moqWithUnit } from "@/lib/moq";
 import { CdnImg } from "@/components/CdnImg";
 import { priceText } from "@/lib/currency";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { entrance, entrancesOn } from "@/lib/entrance";
@@ -24,10 +24,9 @@ import { rememberPendingEnquiry } from "@/hooks/usePendingEnquiry";
 import { useCallVendor } from "@/lib/queries/calls";
 import { useFollowing } from "@/lib/queries/follows";
 import { recordView } from "@/lib/recentlyViewedStore";
-import { toast } from "@/lib/toast";
 import { logEngagement, consumeNavSource } from "@/lib/queries/engagement";
 import {
-  ProductChatOptionsSheet, ProductQuoteRequestModal, ShareSheet, SizeChartSheet, WriteReviewModal,
+  ProductChatOptionsSheet, ProductQuoteRequestModal, ShareSheet, SizeChartSheet, WriteReviewModal, PhotoViewer,
 } from "@/components/buyer/LazyModals";
 import { useListingVideos } from "@/lib/queries/videos";
 import { useProductDocuments, fileSizeLabel } from "@/lib/queries/productDocuments";
@@ -46,7 +45,7 @@ import trustedSeal from "@/assets/Trustedseal.png";
 import { ReportReviewButton } from "@/components/reviews/ReportReviewButton";
 import { useOverlayState } from "@/hooks/useBackCloses";
 import { SampleListingNotice } from "@/components/buyer/SampleProfile";
-import { SAMPLES_LABELLED, SAMPLE_CONTACT_COPY, useIsSampleVendor } from "@/lib/samples";
+import { useIsSampleVendor } from "@/lib/samples";
 
 // === Animation constants ===
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
@@ -194,15 +193,24 @@ function MediaCarousel({ media, rating, hasTrustSeal }: { media: MediaItem[]; ra
   const goNext = () => setActive((i) => (i + 1) % total);
   const goPrev = () => setActive((i) => (i - 1 + total) % total);
   const offsetFor = (i: number) => { let r = i - active; if (r > total / 2) r -= total; if (r < -total / 2) r += total; return r; };
+  // The photos open full screen with zoom (pages themselves don't zoom, 2026-12-02); videos play where they are.
+  const photos = media.filter((m) => m.type === "image").map((m) => m.url);
+  const [viewerAt, setViewerAt] = useState<number | null>(null);
+  // A pan that just ended swallows the click it ends in, so a swipe never opens the viewer.
+  const panned = useRef(false);
 
   return (
     <div className="rounded-2xl bg-gray-100 overflow-hidden">
+      {/* A swipe changes the photo; the stage itself never moves (it used to be dragged sideways, showing the dark
+          photos beside it and a gap at the edge: "I could slide left towards a black side", 2026-12-02). */}
       <motion.div
         className="relative h-[380px] sm:h-[460px] lg:h-[520px] overflow-hidden touch-pan-y select-none"
-        drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.15} dragMomentum={false}
-        onDragEnd={(_, info) => {
+        data-gallery-stage=""
+        onPan={(_, info) => { if (Math.abs(info.offset.x) > 6) panned.current = true; }}
+        onPanEnd={(_, info) => {
           if (info.offset.x < -60 || info.velocity.x < -500) goNext();
           else if (info.offset.x > 60 || info.velocity.x > 500) goPrev();
+          window.setTimeout(() => { panned.current = false; }, 0);
         }}
       >
         {media.map((m, i) => {
@@ -210,13 +218,25 @@ function MediaCarousel({ media, rating, hasTrustSeal }: { media: MediaItem[]; ra
           const isActive = off === 0;
           const visible = Math.abs(off) <= 1;
           const showVideo = isActive && m.type === "video" && m.videoUrl;
+          const photoAt = m.type === "image" ? photos.indexOf(m.url) : -1;
           return (
             <motion.div
               key={i}
-              className="absolute top-1/2 left-1/2 h-full aspect-[3/4]"
+              className={cn("absolute top-1/2 left-1/2 h-full aspect-[3/4]", visible && (isActive ? photoAt >= 0 && "cursor-zoom-in" : "cursor-pointer"))}
               initial={false}
               animate={{ x: `${-50 + off * 72}%`, y: "-50%", scale: isActive ? 1 : 0.82, opacity: visible ? (isActive ? 1 : 0.45) : 0, zIndex: isActive ? 20 : 10 - Math.abs(off) }}
               transition={reduced ? { duration: 0 } : { duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
+              onClick={() => {
+                if (panned.current || !visible) return;
+                if (!isActive) setActive(i);
+                else if (photoAt >= 0) setViewerAt(photoAt);
+              }}
+              role={isActive && photoAt >= 0 ? "button" : undefined}
+              tabIndex={isActive && photoAt >= 0 ? 0 : undefined}
+              aria-label={isActive && photoAt >= 0 ? "View photo full screen" : undefined}
+              onKeyDown={(e) => {
+                if (isActive && photoAt >= 0 && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setViewerAt(photoAt); }
+              }}
             >
               <div className="relative w-full h-full rounded-2xl overflow-hidden bg-gray-200 shadow-lg">
                 {showVideo ? (
@@ -253,6 +273,9 @@ function MediaCarousel({ media, rating, hasTrustSeal }: { media: MediaItem[]; ra
             className={cn("h-1.5 rounded-full transition-all", i === active ? "w-5 bg-brand-buyer" : "w-1.5 bg-gray-300 hover:bg-gray-400")} />
         ))}
       </div>
+
+      <PhotoViewer open={viewerAt !== null} onClose={() => setViewerAt(null)} photos={photos} index={viewerAt ?? 0}
+        overlay={<Watermark />} />
     </div>
   );
 }
@@ -441,11 +464,9 @@ const ProductDetail = () => {
   // reviewed — which, after the guards below, is the only kind rendered.
   // Nor by the seller who listed it: guard_review_write refuses that, so the
   // CTA is hidden rather than offered and refused.
-  // A sample listing (2026-11-24) takes no chats, calls or reviews: the database refuses them, so the buttons go too.
+  // A sample listing takes chats and calls like any other (2026-12-02); only reviews of it are refused.
   const isSample = useIsSampleVendor(row?.vendorId);
   const canReview = Boolean(row?.id) && row?.vendorId !== user?.id && !isSample;
-  // Unlabelled samples (pre-launch testing, 2026-11-24) show Chat and Call; a tap says the seller isn't taking enquiries.
-  const hideContact = isSample && SAMPLES_LABELLED;
   const myReview = (productReviews?.reviews ?? []).find((r) => r.buyerId && r.buyerId === user?.id);
   const breakdownPct = (star: number) => productReviews?.breakdown.find((b) => b.stars === star)?.percent ?? 0;
   const reviewCards: Review[] = (productReviews?.reviews ?? []).map((r, i) => ({
@@ -731,17 +752,15 @@ const ProductDetail = () => {
               <SizeChartSheet chart={product.sizeChart} offered={product.chartOffered} open={sizeChartOpen} onOpenChange={setSizeChartOpen} />
             )}
 
-            {/* Chat + Call Now (inline, per reference); none on a sample listing. */}
-            {!hideContact && <div className="flex items-center gap-2">
-              <button onClick={() => (isSample
-                ? toast.info(SAMPLE_CONTACT_COPY.title, { description: SAMPLE_CONTACT_COPY.description })
-                : setChatOptionsOpen(true))} className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-brand-buyer hover:bg-brand-buyer/90 text-white py-3 text-sm font-bold transition-colors active:scale-[0.98]">
+            {/* Chat + Call Now (inline, per reference). */}
+            <div className="flex items-center gap-2">
+              <button onClick={() => setChatOptionsOpen(true)} className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-brand-buyer hover:bg-brand-buyer/90 text-white py-3 text-sm font-bold transition-colors active:scale-[0.98]">
                 <MessageCircle className="h-4 w-4" /> Chat
               </button>
               <button onClick={() => callVendor(product.vendor.id, product.name)} className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-brand-buyer text-brand-buyer py-3 text-sm font-bold hover:bg-brand-buyer/5 transition-colors active:scale-[0.98]">
                 <Phone className="h-4 w-4" /> Call Now
               </button>
-            </div>}
+            </div>
 
             {/* Specifications (collapsible) */}
             <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden">

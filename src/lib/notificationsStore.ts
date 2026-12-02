@@ -4,32 +4,34 @@
 //
 // WHAT IS REAL AND WHAT IS NOT:
 //
-//   Real, from the `notifications` table (migration 20260802130000), read by
-//   `useNotifications()` in src/lib/queries/notifications.ts:
-//     account_suspended · account_reinstated · chat_locked · chat_resumed
-//   Those are written server-side by SECURITY DEFINER functions and are the
-//   only notifications that exist in production today.
+//   Real, from the `notifications` table, read by `useNotifications({ side })` in src/lib/queries/notifications.ts.
+//   Every kind below is written by a SECURITY DEFINER function in the database: moderation and account events,
+//   KYC and registration, listings, plans and payments, ads and certificates, lead alerts, the CRM and the account
+//   manager, Help & Support, and (since 2026-12-02, switch `buyer_activity_notices`) a buyer's activity notices: quotes
+//   on their requirements, sellers' messages and review replies, a requirement closing, and new listings from sellers
+//   they follow (migration 20261202120100).
 //
-//   NOT real: requirement / quote / lead / message / ad / review / payment.
-//   Nothing writes them. The `SEED` below is a design fixture so the page can
-//   be worked on with a populated feed, and it is `[]` in a production build —
-//   the same rule `devOnlyVideoCloseUps()` follows, and for the same reason
-//   CLAUDE.md gives: an empty feed must render as genuinely empty rather than
-//   quietly showing fabricated business events. A vendor being told "New
-//   requirement in Cotton Fabrics — quote now" about an RFQ that does not
-//   exist is worse than an empty page.
+//   Each row carries an audience (`buyer`, `seller`, `account` or `staff`) set by the database from its kind
+//   (`admin.notification_audience`, migration 20261202120000). `KIND_META[kind].audience` must say the same:
+//   `node scripts/notification-kinds-check.mjs` compares them.
 //
-//   Extending the table to cover those kinds is a real piece of work (triggers
-//   on rfqs / quotes / ad_orders / reviews), not a schema tweak, and it is not
-//   part of the moderation work this file was changed for.
+//   NOT real: the `SEED` below. It is a design fixture for the seller page in development, and it is `[]` in a
+//   production build: an empty feed must render as genuinely empty rather than quietly showing fabricated business
+//   events.
 //
 // This module keeps the VIEW MODEL (`VendorNotification`, tone/group/icon
 // mapping) and the dev seed. It no longer owns state: read/dismiss now go to
 // the database, so localStorage would only be a second, disagreeing copy.
 // ─────────────────────────────────────────────────────────────
 
-/** Which filter tab a notification belongs to. */
-export type NotifGroup = "requirements" | "quotes" | "payments" | "updates";
+/**
+ * Which filter tab a notification belongs to. The seller page's tabs are requirements, quotes, payments and updates;
+ * the buyer page's chips are quotes, messages, requirements, following and updates ("Account").
+ */
+export type NotifGroup = "requirements" | "quotes" | "messages" | "following" | "payments" | "updates";
+
+/** Who a notice is for: the same four values as `notifications.audience` in the database. */
+export type NotifAudience = "buyer" | "seller" | "account" | "staff";
 
 export type NotifType =
   | "requirement" // new buyer RFQ in the vendor's domain
@@ -73,6 +75,8 @@ export interface VendorNotification {
   href: string | null;
   actionLabel: string;
   requirement?: RequirementMeta;
+  /** The body holds a user's words (a seller's brand name, the buyer's requirement title): never translated. */
+  bodyIsUserText?: boolean;
 }
 
 // minutes-ago → ISO, evaluated once at module init so the seeded feed reads
@@ -275,74 +279,91 @@ type KindMeta = {
   actionLabel: string;
   /** Where this kind sends the vendor, when it is not a chat notification. null: nowhere in this app. */
   href?: string | null;
+  /** Which bell shows it; must equal admin.notification_audience(kind) in the database. */
+  audience: NotifAudience;
+  /** The body is a user's words (a seller's brand name, the buyer's own requirement title). */
+  bodyIsUserText?: boolean;
 };
 
-// Tabs (SH-035): "requirements" = buyer requirements (a seller's lead alerts, a buyer's own requirement reviewed);
-// "payments" = plans, refunds, autopay and payment incidents; "updates" = everything else. Nothing writes quote notices
-// yet, so "quotes" holds no kind and the page hides a tab with nothing in it.
+// Tabs (SH-035): "requirements" = buyer requirements (a seller's lead alerts, a buyer's own requirement reviewed or
+// closing); "quotes" = quotes on a buyer's requirement; "messages" = sellers writing to a buyer (messages, review
+// replies); "following" = new listings from sellers a buyer follows; "payments" = plans, refunds, autopay and payment
+// incidents; "updates" = everything else (the buyer page calls it "Account"). A page hides a tab with nothing in it.
 const KIND_META: Record<string, KindMeta> = {
-  account_suspended:   { type: "system",  tone: "warning",  group: "updates", actionLabel: "Contact support", href: "/help/chat?category=account" },
+  account_suspended:   { type: "system",  tone: "warning",  group: "updates", actionLabel: "Contact support", href: "/help/chat?category=account", audience: "account" },
   // Help & Support (plan P3e): what Cosora Support's functions send through support_notify().
-  support_reply:       { type: "message", tone: "neutral",  group: "updates", actionLabel: "See the reply",   href: "/help/requests" },
-  support_status:      { type: "system",  tone: "neutral",  group: "updates", actionLabel: "See the request", href: "/help/requests" },
-  support_callback:    { type: "system",  tone: "neutral",  group: "updates", actionLabel: "See the request", href: "/help/requests" },
-  support_receipt:     { type: "system",  tone: "positive", group: "updates", actionLabel: "See the request", href: "/help/requests" },
-  account_reinstated:  { type: "system",  tone: "positive", group: "updates", actionLabel: "Go to dashboard" },
-  chat_locked:         { type: "message", tone: "warning",  group: "updates", actionLabel: "Open chat" },
-  chat_resumed:        { type: "message", tone: "positive", group: "updates", actionLabel: "Open chat" },
+  support_reply:       { type: "message", tone: "neutral",  group: "updates", actionLabel: "See the reply",   href: "/help/requests", audience: "account" },
+  support_status:      { type: "system",  tone: "neutral",  group: "updates", actionLabel: "See the request", href: "/help/requests", audience: "account" },
+  support_callback:    { type: "system",  tone: "neutral",  group: "updates", actionLabel: "See the request", href: "/help/requests", audience: "account" },
+  support_receipt:     { type: "system",  tone: "positive", group: "updates", actionLabel: "See the request", href: "/help/requests", audience: "account" },
+  account_reinstated:  { type: "system",  tone: "positive", group: "updates", actionLabel: "Go to dashboard", audience: "account" },
+  chat_locked:         { type: "message", tone: "warning",  group: "updates", actionLabel: "Open chat", audience: "account" },
+  chat_resumed:        { type: "message", tone: "positive", group: "updates", actionLabel: "Open chat", audience: "account" },
   // KYC verdicts, written by set_vendor_document_verified(). `system` is the
   // documented type for "profile score, verification, subscription, policy".
   // A rejection carries the reviewer's reason in `body` and is the one the
   // vendor has to act on, so it is a warning that links to the document list;
   // an approval is positive and goes to the same place to show the new status.
-  kyc_approved:        { type: "system",  tone: "positive", group: "updates", actionLabel: "View KYC",   href: "/kyc" },
+  kyc_approved:        { type: "system",  tone: "positive", group: "updates", actionLabel: "View KYC",   href: "/kyc", audience: "seller" },
   // Written when a registration is submitted (admin.registration_received_notice, 2026-11-16).
-  registration_received: { type: "system", tone: "neutral", group: "updates", actionLabel: "View KYC", href: "/kyc" },
-  kyc_rejected:        { type: "system",  tone: "warning",  group: "updates", actionLabel: "Re-check KYC", href: "/kyc" },
+  registration_received: { type: "system", tone: "neutral", group: "updates", actionLabel: "View KYC", href: "/kyc", audience: "seller" },
+  kyc_rejected:        { type: "system",  tone: "warning",  group: "updates", actionLabel: "Re-check KYC", href: "/kyc", audience: "seller" },
   // A review of the reader's that Cosora removed (admin_review_report_decide, 2026-10-13).
-  review_removed:      { type: "system",  tone: "warning",  group: "updates", actionLabel: "My reviews", href: "/profile/reviews" },
+  review_removed:      { type: "system",  tone: "warning",  group: "updates", actionLabel: "My reviews", href: "/profile/reviews", audience: "buyer" },
   // Plans (2026-10-02): a paid downgrade starting, and the 7-day money-back guarantee.
-  subscription_changed:  { type: "payment", tone: "neutral",  group: "payments", actionLabel: "See your plan", href: "/subscription" },
-  subscription_canceled: { type: "payment", tone: "warning",  group: "payments", actionLabel: "See your plan", href: "/subscription" },
-  refund_requested:      { type: "payment", tone: "neutral",  group: "payments", actionLabel: "See your payments", href: "/my-payments" },
-  refund_processed:      { type: "payment", tone: "positive", group: "payments", actionLabel: "See your payments", href: "/my-payments" },
+  subscription_changed:  { type: "payment", tone: "neutral",  group: "payments", actionLabel: "See your plan", href: "/subscription", audience: "seller" },
+  subscription_canceled: { type: "payment", tone: "warning",  group: "payments", actionLabel: "See your plan", href: "/subscription", audience: "seller" },
+  refund_requested:      { type: "payment", tone: "neutral",  group: "payments", actionLabel: "See your payments", href: "/my-payments", audience: "seller" },
+  refund_processed:      { type: "payment", tone: "positive", group: "payments", actionLabel: "See your payments", href: "/my-payments", audience: "seller" },
   // Autopay trouble and its two-days-before notice (subscriptions P3 and P4).
-  autopay:               { type: "payment", tone: "neutral",  group: "payments", actionLabel: "See your plan", href: "/subscription" },
+  autopay:               { type: "payment", tone: "neutral",  group: "payments", actionLabel: "See your plan", href: "/subscription", audience: "seller" },
   // The plan's last days (subscriptions P4): reminders before the end and the grace
   // notice, the lapse to Free, and listings paused or brought back by the plan's limit.
-  plan_expiring:         { type: "payment", tone: "warning",  group: "payments", actionLabel: "Renew your plan", href: "/subscription" },
-  plan_lapsed:           { type: "payment", tone: "warning",  group: "payments", actionLabel: "Choose a plan", href: "/subscription" },
+  plan_expiring:         { type: "payment", tone: "warning",  group: "payments", actionLabel: "Renew your plan", href: "/subscription", audience: "seller" },
+  plan_lapsed:           { type: "payment", tone: "warning",  group: "payments", actionLabel: "Choose a plan", href: "/subscription", audience: "seller" },
   // A payment that needs Cosora's attention. Only super and finance admins get it, and it lives in Cosora-Admin
   // (its body says so), so there is nothing to open here.
-  billing_incident:      { type: "payment", tone: "warning",  group: "payments", actionLabel: "", href: null },
-  listings_paused:       { type: "system", tone: "warning",  group: "updates", actionLabel: "Choose listings", href: "/products?status=paused" },
-  listings_resumed:      { type: "system", tone: "positive", group: "updates", actionLabel: "See your products", href: "/products" },
+  billing_incident:      { type: "payment", tone: "warning",  group: "payments", actionLabel: "", href: null, audience: "staff" },
+  // The embedding pipeline's health alert to Cosora admins (record_embedding_pipeline_health). Staff only: System
+  // Health in Cosora-Admin is where it is read.
+  system:                { type: "system", tone: "warning",  group: "updates", actionLabel: "", href: null, audience: "staff" },
+  listings_paused:       { type: "system", tone: "warning",  group: "updates", actionLabel: "Choose listings", href: "/products?status=paused", audience: "seller" },
+  listings_resumed:      { type: "system", tone: "positive", group: "updates", actionLabel: "See your products", href: "/products", audience: "seller" },
   // Cosora's review of a seller's content (admin.content_decision_notice, 2026-10-21; product moderation).
-  product_approved:      { type: "system", tone: "positive", group: "updates", actionLabel: "See your products", href: "/products?status=active" },
-  product_rejected:      { type: "system", tone: "warning",  group: "updates", actionLabel: "See what to change", href: "/products?status=rejected" },
-  product_removed:       { type: "system", tone: "warning",  group: "updates", actionLabel: "See your products", href: "/products" },
-  product_flagged:       { type: "system", tone: "warning",  group: "updates", actionLabel: "See your products", href: "/products" },
-  product_reinstated:    { type: "system", tone: "positive", group: "updates", actionLabel: "See your products", href: "/products" },
-  video_approved:        { type: "system", tone: "positive", group: "updates", actionLabel: "See your videos", href: "/upload-video" },
-  video_rejected:        { type: "system", tone: "warning",  group: "updates", actionLabel: "See your videos", href: "/upload-video" },
-  catalogue_approved:    { type: "system", tone: "positive", group: "updates", actionLabel: "See your catalogues", href: "/upload-catalogue" },
-  catalogue_rejected:    { type: "system", tone: "warning",  group: "updates", actionLabel: "See your catalogues", href: "/upload-catalogue" },
+  product_approved:      { type: "system", tone: "positive", group: "updates", actionLabel: "See your products", href: "/products?status=active", audience: "seller" },
+  product_rejected:      { type: "system", tone: "warning",  group: "updates", actionLabel: "See what to change", href: "/products?status=rejected", audience: "seller" },
+  product_removed:       { type: "system", tone: "warning",  group: "updates", actionLabel: "See your products", href: "/products", audience: "seller" },
+  product_flagged:       { type: "system", tone: "warning",  group: "updates", actionLabel: "See your products", href: "/products", audience: "seller" },
+  product_reinstated:    { type: "system", tone: "positive", group: "updates", actionLabel: "See your products", href: "/products", audience: "seller" },
+  video_approved:        { type: "system", tone: "positive", group: "updates", actionLabel: "See your videos", href: "/upload-video", audience: "seller" },
+  video_rejected:        { type: "system", tone: "warning",  group: "updates", actionLabel: "See your videos", href: "/upload-video", audience: "seller" },
+  catalogue_approved:    { type: "system", tone: "positive", group: "updates", actionLabel: "See your catalogues", href: "/upload-catalogue", audience: "seller" },
+  catalogue_rejected:    { type: "system", tone: "warning",  group: "updates", actionLabel: "See your catalogues", href: "/upload-catalogue", audience: "seller" },
   // Seller registration (2026-11-13): the decision, and a premises photo Cosora didn't approve.
-  registration_approved: { type: "system", tone: "positive", group: "updates", actionLabel: "View KYC", href: "/kyc" },
-  registration_rejected: { type: "system", tone: "warning",  group: "updates", actionLabel: "See what to change", href: "/kyc" },
-  premises_photo_rejected: { type: "system", tone: "warning", group: "updates", actionLabel: "See your photos", href: "/business-profile?focus=office-pictures" },
+  registration_approved: { type: "system", tone: "positive", group: "updates", actionLabel: "View KYC", href: "/kyc", audience: "seller" },
+  registration_rejected: { type: "system", tone: "warning",  group: "updates", actionLabel: "See what to change", href: "/kyc", audience: "seller" },
+  premises_photo_rejected: { type: "system", tone: "warning", group: "updates", actionLabel: "See your photos", href: "/business-profile?focus=office-pictures", audience: "seller" },
   // Account deletion (Phase 2 of the My Profile brief): the request and its cancellation.
-  account_deletion_scheduled: { type: "system", tone: "warning", group: "updates", actionLabel: "See the request", href: "/profile/help" },
-  account_deletion_cancelled: { type: "system", tone: "neutral", group: "updates", actionLabel: "See your account", href: "/profile" },
+  account_deletion_scheduled: { type: "system", tone: "warning", group: "updates", actionLabel: "See the request", href: "/profile/help", audience: "account" },
+  account_deletion_cancelled: { type: "system", tone: "neutral", group: "updates", actionLabel: "See your account", href: "/profile", audience: "account" },
   // A buyer's requirement that suits this vendor (subscriptions P6).
-  lead_match:            { type: "requirement", tone: "brand", group: "requirements", actionLabel: "Open my leads", href: "/leads" },
+  lead_match:            { type: "requirement", tone: "brand", group: "requirements", actionLabel: "Open my leads", href: "/leads", audience: "seller" },
   // A buyer's requirement reviewed by Cosora (2026-10-17): approved and live, or not approved with the reason.
-  rfq_review:            { type: "requirement", tone: "neutral", group: "requirements", actionLabel: "Open My Quotes", href: "/requirement/my-quotes" },
+  rfq_review:            { type: "requirement", tone: "neutral", group: "requirements", actionLabel: "Open My Quotes", href: "/requirement/my-quotes", audience: "buyer" },
   // A CRM follow-up that is due (subscriptions P8).
-  crm_follow_up:         { type: "system", tone: "warning",  group: "updates", actionLabel: "Open follow-ups", href: "/crm/follow-ups" },
+  crm_follow_up:         { type: "system", tone: "warning",  group: "updates", actionLabel: "Open follow-ups", href: "/crm/follow-ups", audience: "seller" },
   // From the vendor's account manager or team (subscriptions P9): a message, a missed call, a VIP note.
-  account_manager_message: { type: "message", tone: "neutral", group: "updates", actionLabel: "Open", href: "/account-manager" },
-  account_manager_note:    { type: "system",  tone: "positive", group: "updates", actionLabel: "Open", href: "/account-manager" },
+  account_manager_message: { type: "message", tone: "neutral", group: "updates", actionLabel: "Open", href: "/account-manager", audience: "seller" },
+  account_manager_note:    { type: "system",  tone: "positive", group: "updates", actionLabel: "Open", href: "/account-manager", audience: "seller" },
+  // A buyer's activity (2026-12-02, migration 20261202120100). The row's own link wins over these: the quote notices
+  // open the requirement on My Quotes, a message the chat, a listing notice the seller's store.
+  quote_received:          { type: "quote", tone: "brand", group: "quotes", actionLabel: "See the quote", href: "/requirement/my-quotes", audience: "buyer", bodyIsUserText: true },
+  quote_revised:           { type: "quote", tone: "neutral", group: "quotes", actionLabel: "See the quote", href: "/requirement/my-quotes", audience: "buyer", bodyIsUserText: true },
+  chat_message:            { type: "message", tone: "brand", group: "messages", actionLabel: "Reply", href: "/chats", audience: "buyer", bodyIsUserText: true },
+  review_reply:            { type: "review", tone: "neutral", group: "messages", actionLabel: "See the reply", href: "/profile/reviews", audience: "buyer", bodyIsUserText: true },
+  rfq_closing:             { type: "requirement", tone: "warning", group: "requirements", actionLabel: "Extend deadline", href: "/requirement/my-quotes", audience: "buyer", bodyIsUserText: true },
+  followed_new_listings:   { type: "lead", tone: "neutral", group: "following", actionLabel: "See the store", href: "/home/followings", audience: "buyer", bodyIsUserText: true },
+  followed_listings_digest: { type: "lead", tone: "neutral", group: "following", actionLabel: "Open Following", href: "/home/followings", audience: "buyer", bodyIsUserText: true },
 };
 
 const FALLBACK_META: KindMeta = {
@@ -350,6 +371,8 @@ const FALLBACK_META: KindMeta = {
   tone: "neutral",
   group: "updates",
   actionLabel: "View",
+  // The database shows a kind it doesn't know on both sides (admin.notification_audience's else).
+  audience: "account",
   // No href: an unknown kind has no known destination, so it falls through to
   // the conversation_id rule like every kind did before.
 };
@@ -357,8 +380,8 @@ const FALLBACK_META: KindMeta = {
 // Kinds built by concatenation in the database: 'ad_' || decision (approve, reject, pause, resume, suspend,
 // request changes…) and 'certificate_' || status. Every one of them is about the seller's campaigns or certificate,
 // both of which live on /advertisements.
-const AD_META: KindMeta = { type: "ad", tone: "neutral", group: "updates", actionLabel: "See your campaigns", href: "/advertisements" };
-const CERTIFICATE_META: KindMeta = { type: "system", tone: "neutral", group: "updates", actionLabel: "See your certificate", href: "/advertisements" };
+const AD_META: KindMeta = { type: "ad", tone: "neutral", group: "updates", actionLabel: "See your campaigns", href: "/advertisements", audience: "seller" };
+const CERTIFICATE_META: KindMeta = { type: "system", tone: "neutral", group: "updates", actionLabel: "See your certificate", href: "/advertisements", audience: "seller" };
 
 /** The view metadata for a kind, exported for scripts/notification-kinds-check.mjs. */
 export function notificationKindMeta(kind: string): KindMeta & { known: boolean } {
@@ -381,7 +404,13 @@ export interface RawNotification {
   conversation_id: string | null;
   read: boolean;
   created_at: string;
+  /** The row's own destination, a path on Cosora (checked by the database). */
+  link?: string | null;
 }
+
+/** A row's link is used only when it is a path on Cosora (the database checks the same; this is belt and braces). */
+const safeLink = (link: string | null | undefined): string | null =>
+  link && /^\/[A-Za-z0-9/_?=&.%-]*$/.test(link) && !link.startsWith("//") ? link : null;
 
 export function toVendorNotification(row: RawNotification): VendorNotification {
   const meta = notificationKindMeta(row.kind);
@@ -400,7 +429,9 @@ export function toVendorNotification(row: RawNotification): VendorNotification {
     // so a row without one lands on the hub instead of a broken deep link.
     // A kind with nowhere to go has no action at all (SH-034): it used to fall through to /notifications, the page
     // the reader is already on, pushed onto itself.
-    href: meta.href === null ? null : meta.href ?? (row.conversation_id ? "/chat" : null),
+    // A row's own link (a quote's requirement, a seller's chat, a followed store) wins over the kind's.
+    href: safeLink(row.link) ?? (meta.href === null ? null : meta.href ?? (row.conversation_id ? "/chat" : null)),
     actionLabel: meta.actionLabel,
+    bodyIsUserText: meta.bodyIsUserText ?? false,
   };
 }

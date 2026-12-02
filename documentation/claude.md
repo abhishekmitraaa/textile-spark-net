@@ -584,9 +584,8 @@ undocumented. Deep technical rationale for each lives in
   - Nothing reads `buyer_profiles.notifications` or `vendor_profiles.notifications` to send
     anything. There is no push infrastructure. The only sender (`account-deletion`: email, or
     WhatsApp for an account with no email) is transactional.
-  - `notify()` fills the in-app bell only from ad, certificate, account, deletion, KYC,
-    chat-moderation and seller-registration events (`registration_received`, written when a registration is
-    submitted, 2026-11-16). **No quote, message or RFQ event notifies anyone.**
+  - The in-app bell also carries buyers' activity notices since 2026-12-02 (rule "Each side reads its own notices").
+    They ignore the profile switches, and nothing is sent outside the app.
   - Every surface that shows the switches, or a summary of them, says so:
     `/profile/notifications`, Vendor Settings and the `/profile` row ("Not live yet"). They all read
     `NOTIFICATION_DELIVERY_LIVE` in
@@ -781,10 +780,11 @@ undocumented. Deep technical rationale for each lives in
   not. **Every sample is removed before Cosora opens to customers** (ToDo.md, securityflags.md 2026-11-24).
   28 sample stores (one per main category, 10 listings each) show how Cosora looks. They are labelled everywhere
   ("(Sample)" store names, "Sample ·" listing names, a notice on product and store pages, a tag on feed cards), and
-  nobody can reach them: `admin.refuse_sample_contact` refuses chats, requirements and reviews, they have no phone,
-  GSTIN or badge, their accounts are banned, and `useCallVendor()` dials nothing. A new way to contact a seller checks
-  `public.is_sample_vendor()` (or the app's `useIsSampleVendor()`); a new card that offers Call shows the sample tag
-  instead. Never add an unlabelled sample, a sample review, or a photo whose licence doesn't allow commercial use and
+  they take chats, calls and requests like any seller (Mitra, 2026-12-02, "Open Chat and Call"; `20261202130000`):
+  what is sent is saved and nobody answers, because their accounts are banned. They have no phone, GSTIN or badge, so
+  Call opens the chat; never give one a number. Only reviews of them are refused (`admin.refuse_sample_contact`). A new
+  table that points at a seller is added to `remove-sample-listings.sql` (build.py), which deletes testers' chats and
+  requests too; a request must be deleted there, never turned into a public one. Never add an unlabelled sample, a sample review, or a photo whose licence doesn't allow commercial use and
   changes: a sample photo is Cosora's own, or public domain, CC0, CC BY or CC BY-SA from Wikimedia Commons, stored in Cosora's own
   Storage and credited on its listing (`scripts/samples/photo-sources.json`; Mitra, 2026-11-24, "get the images from
   internet"). They all go with
@@ -1367,6 +1367,25 @@ undocumented. Deep technical rationale for each lives in
   `src/lib/notificationsStore.ts` (the `ad_` and `certificate_` families by prefix); a kind with nowhere in this app
   (`billing_incident`, admin-only) has `href: null` and no action. A new `notify(…, '<kind>'` adds its entry, or
   `node scripts/notification-kinds-check.mjs` fails.
+- **Each side reads its own notices** (Mitra, 2026-12-02; migrations `20261202120000`, `20261202120100`).
+  - `notifications.audience` is buyer, seller, account (both) or staff (neither marketplace bell: embedding-pipeline
+    and billing alerts, which staff read in Cosora-Admin). `admin.notification_audience()` is the server's one map; a
+    new kind is added there and in `KIND_META` with the same audience, or `notification-kinds-check.mjs` fails.
+  - Buyers are told about: a seller's quote or revision, a seller's chat message, a reply to their review, a
+    requirement closing within a day, and new listings from followed sellers (daily). Written only through
+    `admin.notify_activity()` behind the `buyer_activity_notices` switch: one open notice per subject, at most 20 new
+    ones per sender and recipient a day, none across a block, never a message body or a price. A trigger that notifies
+    must never fail the write that fires it (`admin.notify_failures`).
+- **Pages don't zoom or slide sideways** (Mitra, 2026-12-02). The viewport has `maximum-scale=1` (iPhone's deliberate
+  pinch can't be turned off) and `html, body` clip sideways overflow as a net only. A swipeable stage uses `onPan`,
+  never `drag="x"`. Fields are 16 px on touch screens. Product photos are zoomed in `<PhotoViewer>`. Check a new page
+  with `tests/local/overflow-sweep.spec.ts` (phone sizes need `isMobile`; the spec turns the clip net off).
+- **A dialog on a phone is a bottom sheet** (Mitra, 2026-12-02): use `<PhoneSheet>`
+  (`components/buyer/PhoneSheet.tsx`), which is a drawer on phones and touch tablets and a centred dialog on desktop.
+  Don't restyle a shadcn `Dialog` with `max-md:` classes. A confirm may stay centred.
+- **A seller card in search shows only counted facts** (2026-12-02; `search_brand_cards()`, `20261202140000`):
+  followers from `follows`, rating only from `reviews` rows, live listings from `products`. Never
+  `followers_count` or `rating_avg` from `vendor_profiles`.
 - **A seller's contact fields are checked like registration's, in the sheet and the database** (2026-11-17, SH-041–043;
   `20261117100000`). The Contact Details sheet saves only changed fields (`contactChanges`), refuses to edit over a
   failed read, and outside India takes a typed region; `checkContactChanges` normalises a phone to E.164 and a website to

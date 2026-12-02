@@ -131,6 +131,21 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-body);
+    /* A word longer than its line (a pasted web address in a description) wraps instead of pushing the page wider
+       than the phone: on a phone that let the whole page slide sideways (2026-12-02). */
+    overflow-wrap: break-word;
+  }
+
+  /* Pages don't zoom or slide sideways (Mitra, 2026-12-02; index.html's viewport tag has maximum-scale=1).
+     manipulation: no double-tap zoom, and taps don't wait for one. The photo viewer (PhotoViewer) zooms product photos.
+     overflow-x: clip is the safety net under the real fixes, and unlike hidden it leaves position: sticky working.
+     tests/local/overflow-sweep.spec.ts sets data-noclip so the net can't hide a page that is too wide. */
+  html {
+    touch-action: manipulation;
+  }
+  html:not([data-noclip]),
+  html:not([data-noclip]) body {
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -160,6 +175,21 @@
       -webkit-user-select: text;
       user-select: text;
       -webkit-touch-callout: default;
+    }
+  }
+
+  /* Fields on a touch screen are at least 16 px, so iOS never zooms in when one is focused (2026-12-02). A backstop:
+     maximum-scale=1 already stops that zoom. Only the small text sizes are raised (the element-and-class selectors
+     outrank Tailwind's text-* utilities), so large fields such as the sign-in code boxes keep their size. */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+    :is(input, textarea, select):is([class*="text-xs"], [class*="text-sm"], [class*="text-[10px]"], [class*="text-[11px]"],
+      [class*="text-[12px]"], [class*="text-[13px]"], [class*="text-[14px]"], [class*="text-[15px]"]) {
+      font-size: 16px;
     }
   }
 

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "@/lib/toast";
 import { Check, Link2, Mail, MoreHorizontal } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { PhoneSheet, PhoneSheetHeader, useInPhoneSheet } from "@/components/buyer/PhoneSheet";
 import { cn } from "@/lib/utils";
 import { cdnUrl } from "@/lib/imageCdn";
 
@@ -82,6 +82,24 @@ const OPTION_CLASS =
   "group flex w-16 shrink-0 snap-start flex-col items-center gap-1.5 focus:outline-none " +
   "focus-visible:[&>span:first-child]:ring-2 focus-visible:[&>span:first-child]:ring-brand-buyer focus-visible:[&>span:first-child]:ring-offset-2";
 
+/** The destinations: one swipeable row on a phone, like its own share sheet; a grid in the wide screen's dialog. */
+function Destinations({ children }: { children: ReactNode }) {
+  const phone = useInPhoneSheet();
+  return (
+    <div
+      data-share-row=""
+      className={cn(
+        "shrink-0 px-5 pb-5 pt-4",
+        phone
+          ? "flex snap-x scroll-px-5 gap-3 overflow-x-auto scrollbar-hide [justify-content:safe_center]"
+          : "grid grid-cols-4 justify-items-center gap-x-3 gap-y-4",
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
 /** One destination: a round mark and its name. A link when it has an address, else a button. */
 function Option({ label, className, children, href, onClick, testId }: {
   label: string; className: string; children: ReactNode; href?: string; onClick?: () => void; testId: string;
@@ -117,7 +135,10 @@ export interface ShareSheetProps {
   image?: string | null;
   /** The sheet's heading. */
   heading?: string;
-  /** Opened from a full-screen layer (the Video Close-Ups viewer, z-[80]): sit above it. */
+  /**
+   * Opened from a full-screen layer (the Video Close-Ups viewer, z-[80]): sit above it. Back then closes the sheet
+   * and leaves the layer open; elsewhere the caller wires Back (useOverlayState).
+   */
   aboveFullscreen?: boolean;
 }
 
@@ -151,24 +172,11 @@ export default function ShareSheet({ open, onOpenChange, url, title, subtitle, i
   const close = () => onOpenChange(false);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        data-testid="share-sheet"
-        overlayClassName={aboveFullscreen ? "z-[90]" : undefined}
-        className={cn(
-          "max-w-md gap-0 p-0",
-          aboveFullscreen && "z-[90]",
-          "max-md:top-auto max-md:bottom-0 max-md:translate-y-0 max-md:rounded-t-2xl max-md:border-x-0 max-md:border-b-0",
-          "max-md:data-[state=open]:slide-in-from-bottom-full max-md:data-[state=closed]:slide-out-to-bottom-full",
-        )}
-      >
-        <div className="px-5 pt-5 pr-10">
-          <DialogTitle className="text-base font-bold text-gray-900">{heading}</DialogTitle>
-          <DialogDescription className="sr-only">Choose where to share this link.</DialogDescription>
-        </div>
+    <PhoneSheet data-testid="share-sheet" open={open} onOpenChange={onOpenChange} aboveFullscreen={aboveFullscreen} backCloses={aboveFullscreen}>
+      <PhoneSheetHeader title={heading} description="Choose where to share this link." descriptionHidden close />
 
-        {/* What is being shared */}
-        <div className="mx-5 mt-3 flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50 p-2.5">
+      {/* What is being shared */}
+        <div className="mx-5 mt-3 flex shrink-0 items-center gap-3 rounded-xl border border-gray-100 bg-gray-50 p-2.5">
           {image ? (
             <img src={cdnUrl(image)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
           ) : null}
@@ -178,24 +186,22 @@ export default function ShareSheet({ open, onOpenChange, url, title, subtitle, i
           </div>
         </div>
 
-        {/* Destinations: one swipeable row on a phone, like its own share sheet; a grid from md up */}
-        <div className="flex snap-x scroll-px-5 gap-3 overflow-x-auto scrollbar-hide px-5 pb-5 pt-4 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))] md:grid md:grid-cols-4 md:justify-items-center md:gap-y-4 md:overflow-visible">
-          <Option label="WhatsApp" testId="whatsapp" className="bg-[#25D366]" href={targets.whatsapp} onClick={close}><Mark d={PATHS.whatsapp} /></Option>
-          <Option label="Copy link" testId="copy" className={copied ? "bg-brand-success" : "bg-gray-700"} onClick={copy}>
-            {copied ? <Check className="h-6 w-6" /> : <Link2 className="h-6 w-6" />}
+      <Destinations>
+        <Option label="WhatsApp" testId="whatsapp" className="bg-[#25D366]" href={targets.whatsapp} onClick={close}><Mark d={PATHS.whatsapp} /></Option>
+        <Option label="Copy link" testId="copy" className={copied ? "bg-brand-success" : "bg-gray-700"} onClick={copy}>
+          {copied ? <Check className="h-6 w-6" /> : <Link2 className="h-6 w-6" />}
+        </Option>
+        <Option label="Facebook" testId="facebook" className="bg-[#0866FF]" href={targets.facebook} onClick={close}><Mark d={PATHS.facebook} /></Option>
+        <Option label="X" testId="x" className="bg-black" href={targets.x} onClick={close}><Mark d={PATHS.x} /></Option>
+        <Option label="LinkedIn" testId="linkedin" className="bg-[#0A66C2]" href={targets.linkedin} onClick={close}><Mark d={PATHS.linkedin} /></Option>
+        <Option label="Telegram" testId="telegram" className="bg-[#26A5E4]" href={targets.telegram} onClick={close}><Mark d={PATHS.telegram} /></Option>
+        <Option label="Email" testId="email" className="bg-gray-500" href={targets.email} onClick={close}><Mail className="h-6 w-6" /></Option>
+        {canNativeShare && (
+          <Option label="More" testId="more" className="bg-gray-200 !text-gray-700" onClick={nativeShare}>
+            <MoreHorizontal className="h-6 w-6" />
           </Option>
-          <Option label="Facebook" testId="facebook" className="bg-[#0866FF]" href={targets.facebook} onClick={close}><Mark d={PATHS.facebook} /></Option>
-          <Option label="X" testId="x" className="bg-black" href={targets.x} onClick={close}><Mark d={PATHS.x} /></Option>
-          <Option label="LinkedIn" testId="linkedin" className="bg-[#0A66C2]" href={targets.linkedin} onClick={close}><Mark d={PATHS.linkedin} /></Option>
-          <Option label="Telegram" testId="telegram" className="bg-[#26A5E4]" href={targets.telegram} onClick={close}><Mark d={PATHS.telegram} /></Option>
-          <Option label="Email" testId="email" className="bg-gray-500" href={targets.email} onClick={close}><Mail className="h-6 w-6" /></Option>
-          {canNativeShare && (
-            <Option label="More" testId="more" className="bg-gray-200 !text-gray-700" onClick={nativeShare}>
-              <MoreHorizontal className="h-6 w-6" />
-            </Option>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
+        )}
+      </Destinations>
+    </PhoneSheet>
   );
 }

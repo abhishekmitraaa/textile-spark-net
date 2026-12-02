@@ -31,6 +31,11 @@ create temp table sample_ids on commit drop as
   '0538cb41-a6ab-5152-8d92-c5f02cc11367',
   'a91d8fdf-0baa-53ed-a73b-08305fb40d13',
   '6f8ac993-6e25-5b80-847e-8db09cb45a88');
+-- What testers sent the samples (2026-12-02: they take chats and requests). Order matters: messages point at requests,
+-- and a request points at the seller. A request must be deleted, never turned into a public one.
+delete from public.notifications where actor_id in (select vendor_id from sample_ids);
+delete from public.conversations where user_a in (select vendor_id from sample_ids) or user_b in (select vendor_id from sample_ids);
+delete from public.rfqs where vendor_id in (select vendor_id from sample_ids);
 delete from public.product_images where product_id in (select p.id from public.products p where p.vendor_id in (select vendor_id from sample_ids));
 delete from public.products where vendor_id in (select vendor_id from sample_ids);
 delete from admin.registration_exempt where vendor_id in (select vendor_id from sample_ids);

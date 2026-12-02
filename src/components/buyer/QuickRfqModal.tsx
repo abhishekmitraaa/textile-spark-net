@@ -1,6 +1,5 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { m as motion, AnimatePresence } from "framer-motion";
 import { Upload, X, Zap } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
@@ -11,7 +10,7 @@ import { quantityFrom } from "@/lib/requirementNumbers";
 import { UPLOAD_IMAGE_TYPES } from "@/lib/shrinkImage";
 import { errorMessage } from "@/lib/errorMessage";
 import { useBackCloses, isOverOverlay } from "@/hooks/useBackCloses";
-import { useVisibleViewport } from "@/hooks/useVisibleViewport";
+import { PhoneSheet, PhoneSheetBody, PhoneSheetHeader } from "@/components/buyer/PhoneSheet";
 import { cdnUrl } from "@/lib/imageCdn";
 
 interface QuickRfqModalProps {
@@ -30,24 +29,15 @@ interface Photo { file: File; url: string }
  * so. No category is asked for: matching reads the name and notes (semantic leads, RFQ/leads R2).
  *
  * 2026-11-19 (review M-28, M-29): a dialog (role, focus, Escape, Back closes it), pinned above the phone's keyboard
- * (useVisibleViewport, 16 px fields so iOS doesn't zoom), and signed out it asks for sign-in before anything is typed,
+ * (<PhoneSheet>: a bottom sheet on a phone, 16 px fields), and signed out it asks for sign-in before anything is typed,
  * so nothing is lost on the way (claude.md: "A long form asks for sign-in before it starts").
  */
 export default function QuickRfqModal({ isOpen, onClose }: QuickRfqModalProps) {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  const titleId = useId();
+  // The first field takes focus when the sheet opens.
   const firstFieldRef = useRef<HTMLInputElement>(null);
-  const viewport = useVisibleViewport();
   useBackCloses(isOpen, onClose);
-  // Escape closes; the first field takes focus when the sheet opens.
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    const t = window.setTimeout(() => firstFieldRef.current?.focus(), 50);
-    return () => { window.removeEventListener("keydown", onKey); window.clearTimeout(t); };
-  }, [isOpen, onClose]);
   // A link out of the sheet replaces its history entry, so Back from there returns to the page (useBackCloses).
   const goTo = (path: string) => { onClose(); navigate(path, { replace: isOverOverlay() }); };
   const queryClient = useQueryClient();
@@ -136,173 +126,153 @@ export default function QuickRfqModal({ isOpen, onClose }: QuickRfqModalProps) {
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          className="fixed inset-x-0 top-0 z-[60] flex items-end sm:items-center justify-center bg-black/50"
-          // Above the keyboard: the backdrop ends where the keyboard starts, and the sheet fits what's visible.
-          style={{ bottom: viewport?.keyboard ?? 0 }}
-          onClick={onClose}
-          data-clarity-mask="True"
-        >
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
-            onClick={e => e.stopPropagation()}
-            style={viewport ? { maxHeight: Math.round(viewport.height * 0.9) } : undefined}
-            className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl max-h-[90vh] flex flex-col overflow-hidden"
+    <PhoneSheet
+      open={isOpen}
+      onOpenChange={(o) => { if (!o) onClose(); }}
+      noDescription
+      initialFocusRef={firstFieldRef}
+      dialogClassName="sm:rounded-2xl"
+    >
+      <PhoneSheetHeader
+        close
+        title={<span className="flex items-center gap-2"><Zap className="w-4 h-4 text-brand-buyer fill-brand-buyer" /> Quick Quote</span>}
+        className="border-b border-gray-100 pb-4"
+      />
+
+      {/* Signed out: sign in first, so nothing typed is lost on the way. */}
+      {!authLoading && !user ? (
+        <PhoneSheetBody className="py-8 text-center">
+          <p className="text-sm font-semibold text-gray-900">Sign in to post a requirement</p>
+          <p className="mt-1 text-xs text-gray-500">Your requirement is saved to your Cosora account, and sellers reply there.</p>
+          <button
+            onClick={() => goTo("/login")}
+            className="mt-4 w-full rounded-xl bg-brand-buyer py-3 text-sm font-bold text-white hover:bg-brand-buyer/90"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0">
-              <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-brand-buyer fill-brand-buyer" />
-                <h2 id={titleId} className="text-base font-bold text-gray-900">Quick Quote</h2>
-              </div>
-              <button onClick={onClose} aria-label="Close" className="p-1 hover:bg-gray-100 rounded-full transition-colors">
-                <X className="w-5 h-5 text-gray-400" />
-              </button>
-            </div>
+            Sign in
+          </button>
+        </PhoneSheetBody>
+      ) : (
+        <PhoneSheetBody className="py-5 space-y-4">
+          {/* Product/Service Name */}
+          <div>
+            <label className="text-sm font-semibold text-gray-800 mb-1.5 block">
+              Product / Service Name <span className="text-brand-buyer">*</span>
+            </label>
+            <input
+              ref={firstFieldRef}
+              type="text"
+              placeholder="e.g., Cotton T-Shirt, Leather Wallet"
+              value={productName}
+              onChange={e => setProductName(e.target.value)}
+              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-buyer transition-colors"
+            />
+          </div>
 
-            {/* Signed out: sign in first, so nothing typed is lost on the way. */}
-            {!authLoading && !user ? (
-              <div className="px-5 py-8 text-center">
-                <p className="text-sm font-semibold text-gray-900">Sign in to post a requirement</p>
-                <p className="mt-1 text-xs text-gray-500">Your requirement is saved to your Cosora account, and sellers reply there.</p>
-                <button
-                  onClick={() => goTo("/login")}
-                  className="mt-4 w-full rounded-xl bg-brand-buyer py-3 text-sm font-bold text-white hover:bg-brand-buyer/90"
-                >
-                  Sign in
-                </button>
-              </div>
-            ) : (
-            <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
-              {/* Product/Service Name */}
-              <div>
-                <label className="text-sm font-semibold text-gray-800 mb-1.5 block">
-                  Product / Service Name <span className="text-brand-buyer">*</span>
-                </label>
-                <input
-                  ref={firstFieldRef}
-                  type="text"
-                  placeholder="e.g., Cotton T-Shirt, Leather Wallet"
-                  value={productName}
-                  onChange={e => setProductName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-buyer transition-colors"
-                />
-              </div>
+          {/* Quantity */}
+          <div>
+            <label className="text-sm font-semibold text-gray-800 mb-1.5 block">
+              Quantity <span className="text-brand-buyer">*</span>
+            </label>
+            <input
+              type="text"
+              placeholder="e.g., 500 pieces, 1000 units"
+              value={quantity}
+              onChange={e => setQuantity(e.target.value)}
+              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-buyer transition-colors"
+            />
+          </div>
 
-              {/* Quantity */}
-              <div>
-                <label className="text-sm font-semibold text-gray-800 mb-1.5 block">
-                  Quantity <span className="text-brand-buyer">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g., 500 pieces, 1000 units"
-                  value={quantity}
-                  onChange={e => setQuantity(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-buyer transition-colors"
-                />
-              </div>
-
-              {/* Reference Images */}
-              <div>
-                <label className="text-sm font-semibold text-gray-800 mb-1.5 block">
-                  Reference Images <span className="text-gray-400 font-normal">(optional)</span>
-                </label>
-                {photos.length === 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => fileRef.current?.click()}
-                    onDragOver={e => e.preventDefault()}
-                    onDrop={e => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
-                    className="w-full border-2 border-dashed border-gray-200 rounded-xl py-6 flex flex-col items-center gap-2 hover:border-brand-buyer/40 hover:bg-[#fff5f6] transition-colors"
-                  >
-                    <Upload className="w-5 h-5 text-gray-400" />
-                    <span className="text-sm text-brand-buyer font-medium">Click to upload or drag &amp; drop</span>
-                    <span className="text-xs text-gray-400">JPEG, PNG or WebP · up to {RFQ_MAX_IMAGES} photos</span>
-                  </button>
-                ) : (
-                  <>
-                    <div className="grid grid-cols-5 gap-2 mb-1.5">
-                      {photos.map((p, i) => (
-                        <div key={p.url} className="relative aspect-square rounded-lg overflow-hidden border border-gray-100">
-                          <img src={cdnUrl(p.url)} alt={p.file.name} className="w-full h-full object-cover" />
-                          <button
-                            onClick={() => removeImage(i)}
-                            aria-label={`Remove ${p.file.name}`}
-                            className="absolute top-0.5 right-0.5 w-4 h-4 bg-brand-buyer rounded-full flex items-center justify-center"
-                          >
-                            <X className="w-2.5 h-2.5 text-white" />
-                          </button>
-                        </div>
-                      ))}
-                      {photos.length < RFQ_MAX_IMAGES && (
-                        <button
-                          onClick={() => fileRef.current?.click()}
-                          className="aspect-square rounded-lg border-2 border-dashed border-gray-200 flex items-center justify-center hover:border-brand-buyer/40 transition-colors"
-                        >
-                          <Upload className="w-4 h-4 text-gray-300" />
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-xs text-gray-400">{photos.length}/{RFQ_MAX_IMAGES} photos · the first is the cover sellers see</p>
-                  </>
-                )}
-                <input
-                  ref={fileRef} type="file" accept={UPLOAD_IMAGE_TYPES.join(",")} multiple hidden
-                  onChange={e => { handleFiles(e.target.files); e.target.value = ""; }}
-                />
-              </div>
-
-              {/* Quick Notes */}
-              <div>
-                <label className="text-sm font-semibold text-gray-800 mb-1.5 block">
-                  Quick Notes <span className="text-gray-400 font-normal">(optional)</span>
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder="Any specific requirements? Colors, sizes, fabric..."
-                  value={notes}
-                  onChange={e => setNotes(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-buyer transition-colors resize-none"
-                />
-              </div>
-
-              {/* Submit */}
+          {/* Reference Images */}
+          <div>
+            <label className="text-sm font-semibold text-gray-800 mb-1.5 block">
+              Reference Images <span className="text-gray-400 font-normal">(optional)</span>
+            </label>
+            {photos.length === 0 ? (
               <button
-                onClick={handleSubmit}
-                disabled={!isValid || submitting}
-                aria-busy={submitting}
-                className={cn(
-                  "w-full flex items-center justify-center gap-2 py-3.5 text-sm font-bold rounded-xl transition-colors",
-                  isValid
-                    ? "bg-brand-buyer hover:bg-brand-buyer/90 disabled:opacity-70 text-white"
-                    : "bg-gray-200 text-gray-400 cursor-not-allowed"
-                )}
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                onDragOver={e => e.preventDefault()}
+                onDrop={e => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
+                className="w-full border-2 border-dashed border-gray-200 rounded-xl py-6 flex flex-col items-center gap-2 hover:border-brand-buyer/40 hover:bg-[#fff5f6] transition-colors"
               >
-                <Zap className="w-4 h-4 fill-white" />
-                {submitting ? (photos.length ? "Uploading photos…" : "Posting…") : "Submit Quick Quote"}
+                <Upload className="w-5 h-5 text-gray-400" />
+                <span className="text-sm text-brand-buyer font-medium">Click to upload or drag &amp; drop</span>
+                <span className="text-xs text-gray-400">JPEG, PNG or WebP · up to {RFQ_MAX_IMAGES} photos</span>
               </button>
-
-              <p className="text-center text-xs text-gray-400">
-                Need more options?{" "}
-                <button
-                  onClick={() => goTo("/requirement/post-requirement")}
-                  className="text-brand-buyer font-semibold hover:underline"
-                >
-                  Create detailed Quote
-                </button>
-              </p>
-            </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-5 gap-2 mb-1.5">
+                  {photos.map((p, i) => (
+                    <div key={p.url} className="relative aspect-square rounded-lg overflow-hidden border border-gray-100">
+                      <img src={cdnUrl(p.url)} alt={p.file.name} className="w-full h-full object-cover" />
+                      <button
+                        onClick={() => removeImage(i)}
+                        aria-label={`Remove ${p.file.name}`}
+                        className="absolute top-0.5 right-0.5 w-4 h-4 bg-brand-buyer rounded-full flex items-center justify-center"
+                      >
+                        <X className="w-2.5 h-2.5 text-white" />
+                      </button>
+                    </div>
+                  ))}
+                  {photos.length < RFQ_MAX_IMAGES && (
+                    <button
+                      onClick={() => fileRef.current?.click()}
+                      className="aspect-square rounded-lg border-2 border-dashed border-gray-200 flex items-center justify-center hover:border-brand-buyer/40 transition-colors"
+                    >
+                      <Upload className="w-4 h-4 text-gray-300" />
+                    </button>
+                  )}
+                </div>
+                <p className="text-xs text-gray-400">{photos.length}/{RFQ_MAX_IMAGES} photos · the first is the cover sellers see</p>
+              </>
             )}
-          </motion.div>
-        </motion.div>
+            <input
+              ref={fileRef} type="file" accept={UPLOAD_IMAGE_TYPES.join(",")} multiple hidden
+              onChange={e => { handleFiles(e.target.files); e.target.value = ""; }}
+            />
+          </div>
+
+          {/* Quick Notes */}
+          <div>
+            <label className="text-sm font-semibold text-gray-800 mb-1.5 block">
+              Quick Notes <span className="text-gray-400 font-normal">(optional)</span>
+            </label>
+            <textarea
+              rows={3}
+              placeholder="Any specific requirements? Colors, sizes, fabric..."
+              value={notes}
+              onChange={e => setNotes(e.target.value)}
+              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-buyer transition-colors resize-none"
+            />
+          </div>
+
+          {/* Submit */}
+          <button
+            onClick={handleSubmit}
+            disabled={!isValid || submitting}
+            aria-busy={submitting}
+            className={cn(
+              "w-full flex items-center justify-center gap-2 py-3.5 text-sm font-bold rounded-xl transition-colors",
+              isValid
+                ? "bg-brand-buyer hover:bg-brand-buyer/90 disabled:opacity-70 text-white"
+                : "bg-gray-200 text-gray-400 cursor-not-allowed"
+            )}
+          >
+            <Zap className="w-4 h-4 fill-white" />
+            {submitting ? (photos.length ? "Uploading photos…" : "Posting…") : "Submit Quick Quote"}
+          </button>
+
+          <p className="text-center text-xs text-gray-400">
+            Need more options?{" "}
+            <button
+              onClick={() => goTo("/requirement/post-requirement")}
+              className="text-brand-buyer font-semibold hover:underline"
+            >
+              Create detailed Quote
+            </button>
+          </p>
+        </PhoneSheetBody>
       )}
-    </AnimatePresence>
+    </PhoneSheet>
   );
 }

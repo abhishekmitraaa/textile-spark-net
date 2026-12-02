@@ -53,19 +53,32 @@ export interface NotificationRow {
   conversation_id: string | null;
   read: boolean;
   created_at: string;
+  /** The row's own destination (activity notices, 2026-12-02); it wins over the kind's. */
+  link: string | null;
+  /** The account that set the notice off (a seller who quoted, wrote or replied), when there is one. */
+  actor_id: string | null;
 }
+
+/**
+ * Which bell is asking (buyer-five fixes, 2026-12-02). Every row carries an audience set by the database
+ * (`admin.notification_audience`): the buyer side reads buyer + account notices, the seller side seller + account.
+ * Staff alerts (billing incidents, the embedding pipeline) are audience `staff` and neither side reads them.
+ */
+export type NotificationSide = "buyer" | "seller";
+export const sideAudiences = (side: NotificationSide): string[] =>
+  side === "buyer" ? ["buyer", "account"] : ["seller", "account"];
 
 /** Newest first, a page at a time: the page shows this many and "Show older" adds as many again (SH-037). */
 export const NOTIFICATION_PAGE = 100;
 
-async function fetchNotifications(userId: string, limit: number): Promise<NotificationRow[]> {
-  // No `.eq("profile_id", userId)` needed — notifications_select is
-  // `profile_id = auth.uid()`, so RLS is the filter. Kept implicit rather than
-  // duplicated: a filter that disagrees with the policy is a bug waiting to
-  // happen, and the policy is the one that is enforced.
+async function fetchNotifications(userId: string, side: NotificationSide, limit: number): Promise<NotificationRow[]> {
+  // The owner filter matches notifications_select (`profile_id = auth.uid()`) and lets the
+  // (profile_id, audience, created_at, id) index serve the read.
   const { data, error } = await supabase
     .from("notifications")
-    .select("id, kind, title, body, conversation_id, read, created_at")
+    .select("id, kind, title, body, conversation_id, read, created_at, link, actor_id")
+    .eq("profile_id", userId)
+    .in("audience", sideAudiences(side))
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(limit);
@@ -73,17 +86,22 @@ async function fetchNotifications(userId: string, limit: number): Promise<Notifi
   return (data ?? []) as NotificationRow[];
 }
 
-export const notificationUnreadKey = (userId: string | undefined) => ["notification_unread", userId] as const;
+export const notificationUnreadKey = (userId: string | undefined, side?: NotificationSide) =>
+  (side ? ["notification_unread", userId, side] : ["notification_unread", userId]) as readonly unknown[];
 
-export function useNotifications({ enabled = true, limit = NOTIFICATION_PAGE }: { enabled?: boolean; limit?: number } = {}) {
+export function useNotifications({
+  side,
+  enabled = true,
+  limit = NOTIFICATION_PAGE,
+}: { side: NotificationSide; enabled?: boolean; limit?: number }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const userId = user?.id;
   const live = useHubLive();
 
   const query = useQuery({
-    queryKey: ["notifications", userId, limit],
-    queryFn: () => fetchNotifications(userId!, limit),
+    queryKey: ["notifications", userId, side, limit],
+    queryFn: () => fetchNotifications(userId!, side, limit),
     enabled: Boolean(userId) && enabled,
     // A suspension notice arriving a minute ago has to be visible now. Same
     // reasoning as useContactGate's staleTime: moderation state must not be
@@ -167,21 +185,22 @@ export function useNotifications({ enabled = true, limit = NOTIFICATION_PAGE }: 
  * for the page, and a permanent phantom badge on every screen is worse than an
  * un-populated one.
  */
-export function useUnreadCount(): number {
+export function useUnreadCount(side: NotificationSide): number {
   const { user } = useAuth();
   const userId = user?.id;
   const qc = useQueryClient();
   const live = useHubLive();
   // Always a count of its own: every unread one, not the newest 100 (notifications_unread_idx; SH-037). With the hub
   // off, useNotifications() below only keeps the table subscription that refreshes it; with the hub on, hub events do.
-  useNotifications({ enabled: !live, limit: 1 });
+  useNotifications({ side, enabled: !live, limit: 1 });
   const count = useQuery({
-    queryKey: notificationUnreadKey(userId),
+    queryKey: notificationUnreadKey(userId, side),
     queryFn: async () => {
       const { count: n, error } = await supabase
         .from("notifications")
         .select("id", { count: "exact", head: true })
         .eq("profile_id", userId!)
+        .in("audience", sideAudiences(side))
         .eq("read", false);
       if (error) throw error;
       return n ?? 0;
@@ -218,12 +237,16 @@ export async function markNotificationRead(id: string): Promise<boolean> {
   return !error && (data?.length ?? 0) > 0;
 }
 
-/** Mark every unread one read. Same policy, same zero-rows caveat. */
-export async function markAllNotificationsRead(): Promise<number> {
+/**
+ * Mark every unread one on this side read. Same policy, same zero-rows caveat. "Read all" on the buyer side leaves the
+ * seller side's notices unread, and the other way round; account notices show on both, so both clear them.
+ */
+export async function markAllNotificationsRead(side: NotificationSide): Promise<number> {
   const { data, error } = await supabase
     .from("notifications")
     .update({ read: true })
     .eq("read", false)
+    .in("audience", sideAudiences(side))
     .select("id");
   if (error) return 0;
   return data?.length ?? 0;

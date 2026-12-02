@@ -1,11 +1,12 @@
 import { toast } from "@/lib/toast";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { PhoneSheet, PhoneSheetBody, PhoneSheetHeader } from "@/components/buyer/PhoneSheet";
 import { Phone, Copy } from "lucide-react";
 import { useCallNumber, closeCallNumber } from "@/lib/callStore";
 
 // Global "here's the number to call" dialog, shown on desktop (where tel: does
-// nothing). Mounted once in App. Displays the vendor's number big and legible,
-// as a tel: link (works if a soft-phone is installed) with a copy button.
+// nothing); a bottom sheet where it opens on a touch screen. Mounted once in App.
+// Displays the vendor's number big and legible, as a tel: link (works if a
+// soft-phone is installed) with a copy button. Back closes it.
 export default function CallNumberModal() {
   const info = useCallNumber();
   const open = info !== null;
@@ -21,15 +22,13 @@ export default function CallNumberModal() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v) closeCallNumber(); }}>
-      {/* Above full-screen layers (z-[90], like the share sheet). Call Now in Video Closeups opens this over the
-          reel (z-[80]); at the default z-50 it opened underneath, and the dialog's pointer lock left every control
-          in the reel dead with nothing visible to close (2026-10-17). */}
-      <DialogContent className="max-w-xs z-[90]" overlayClassName="z-[90]">
-        <DialogTitle className="text-base font-bold text-gray-900">Call {info?.name ?? "vendor"}</DialogTitle>
-        <DialogDescription className="text-xs text-gray-500">Dial this number from your phone</DialogDescription>
-
-        <div className="mt-3 flex items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-4">
+    // Above full-screen layers (z-[90], like the share sheet). Call Now in Video Closeups opens this over the
+    // reel (z-[80]); at the default z-50 it opened underneath, and the dialog's pointer lock left every control
+    // in the reel dead with nothing visible to close (2026-10-17).
+    <PhoneSheet data-testid="call-number" open={open} onOpenChange={(v) => { if (!v) closeCallNumber(); }} aboveFullscreen backCloses dialogClassName="max-w-xs">
+      <PhoneSheetHeader close title={<>Call {info?.name ?? "vendor"}</>} description="Dial this number from your phone" />
+      <PhoneSheetBody className="pb-5">
+        <div className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-4">
           <span className="w-10 h-10 rounded-full bg-brand-buyer/10 flex items-center justify-center shrink-0">
             <Phone className="w-5 h-5 text-brand-buyer" />
           </span>
@@ -47,7 +46,7 @@ export default function CallNumberModal() {
         >
           <Copy className="w-4 h-4" /> Copy number
         </button>
-      </DialogContent>
-    </Dialog>
+      </PhoneSheetBody>
+    </PhoneSheet>
   );
 }

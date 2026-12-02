@@ -1709,36 +1709,55 @@ export type Database = {
       }
       notifications: {
         Row: {
+          actor_id: string | null
+          audience: string
           body: string | null
           conversation_id: string | null
           created_at: string
+          dedupe_key: string | null
           id: string
           kind: string
+          link: string | null
           profile_id: string
           read: boolean
           title: string
         }
         Insert: {
+          actor_id?: string | null
+          audience?: string
           body?: string | null
           conversation_id?: string | null
           created_at?: string
+          dedupe_key?: string | null
           id?: string
           kind: string
+          link?: string | null
           profile_id: string
           read?: boolean
           title: string
         }
         Update: {
+          actor_id?: string | null
+          audience?: string
           body?: string | null
           conversation_id?: string | null
           created_at?: string
+          dedupe_key?: string | null
           id?: string
           kind?: string
+          link?: string | null
           profile_id?: string
           read?: boolean
           title?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "notifications_conversation_id_fkey"
             columns: ["conversation_id"]

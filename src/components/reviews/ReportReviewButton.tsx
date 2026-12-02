@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { errorMessage } from "@/lib/errorMessage";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PhoneSheet, PhoneSheetBody, PhoneSheetFooter, PhoneSheetHeader } from "@/components/buyer/PhoneSheet";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
@@ -115,13 +115,9 @@ export function ReportReviewButton({
         {reported ? "Reported" : "Report"}
       </button>
 
-      <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Report this review</DialogTitle>
-            <DialogDescription>Tell Cosora what's wrong with it. The person who wrote it isn't told who reported.</DialogDescription>
-          </DialogHeader>
-
+      <PhoneSheet open={open} onOpenChange={(next) => (next ? setOpen(true) : close())} backCloses>
+        <PhoneSheetHeader title="Report this review" description="Tell Cosora what's wrong with it. The person who wrote it isn't told who reported." />
+        <PhoneSheetBody>
           {reasons.isPending ? (
             <div className="space-y-2" aria-busy="true">
               {[0, 1, 2, 3].map((i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-gray-100" />)}
@@ -165,15 +161,15 @@ export function ReportReviewButton({
               </div>
             </div>
           )}
+        </PhoneSheetBody>
 
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={close}>Cancel</Button>
-            <Button type="button" className={cn("text-white", accentBg)} disabled={!reason || sending} onClick={send}>
-              {sending ? "Sending…" : "Report review"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        <PhoneSheetFooter>
+          <Button type="button" variant="outline" onClick={close}>Cancel</Button>
+          <Button type="button" className={cn("text-white", accentBg)} disabled={!reason || sending} onClick={send}>
+            {sending ? "Sending…" : "Report review"}
+          </Button>
+        </PhoneSheetFooter>
+      </PhoneSheet>
     </>
   );
 }

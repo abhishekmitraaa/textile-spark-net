@@ -17,6 +17,7 @@ const ProductQuoteRequestModalImpl = lazy(() => import("./ProductQuoteRequestMod
 const ShareSheetImpl = lazy(() => import("./ShareSheet"));
 const SizeChartSheetImpl = lazy(() => import("./SizeChartSheet"));
 const WriteReviewModalImpl = lazy(() => import("@/components/reviews/WriteReviewModal").then((m) => ({ default: m.WriteReviewModal })));
+const PhotoViewerImpl = lazy(() => import("./PhotoViewer"));
 
 /** True from the first time `open` is true. */
 function useOpenedOnce(open: boolean): boolean {
@@ -65,6 +66,11 @@ export function SizeChartSheet(props: ComponentProps<typeof SizeChartSheetImpl>)
 
 export function WriteReviewModal(props: ComponentProps<typeof WriteReviewModalImpl>) {
   return useOpenedOnce(props.open) ? <Suspense fallback={null}><WriteReviewModalImpl {...props} /></Suspense> : null;
+}
+
+/** The product page's full-screen photos, with zoom (2026-12-02). */
+export function PhotoViewer(props: ComponentProps<typeof PhotoViewerImpl>) {
+  return useOpenedOnce(props.open) ? <Suspense fallback={null}><PhotoViewerImpl {...props} /></Suspense> : null;
 }
 
 /** The buyer top bar's menu. */

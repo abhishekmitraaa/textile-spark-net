@@ -24,10 +24,15 @@ DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName;
 
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & {
+    /** Classes for the dimmed backdrop, e.g. a z-index to sit above a full-screen layer. */
+    overlayClassName?: string;
+    /** Classes for the grab handle. */
+    handleClassName?: string;
+  }
+>(({ className, overlayClassName, handleClassName, children, ...props }, ref) => (
   <DrawerPortal>
-    <DrawerOverlay />
+    <DrawerOverlay className={overlayClassName} />
     <DrawerPrimitive.Content
       ref={ref}
       // Hidden from Microsoft Clarity recordings: an overlay renders in a portal,
@@ -39,7 +44,7 @@ const DrawerContent = React.forwardRef<
       )}
       {...props}
     >
-      <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />
+      <div data-drawer-handle="" className={cn("mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted", handleClassName)} />
       {children}
     </DrawerPrimitive.Content>
   </DrawerPortal>

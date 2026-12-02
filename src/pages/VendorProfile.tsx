@@ -1,4 +1,5 @@
 import { ConvertedPriceNote } from "@/components/buyer/ConvertedPriceNote";
+import { useOverlayState } from "@/hooks/useBackCloses";
 import StoreHeroBackground, { STORE_HERO_BOX } from "@/components/StoreHeroBackground";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { useEffect, useMemo, useState } from "react";
@@ -48,7 +49,7 @@ import { useStepBack } from "@/hooks/useStepBack";
 import { useUrlState } from "@/hooks/useUrlState";
 import { useSavedVendors, useToggleSavedVendor } from "@/lib/queries/savedVendors";
 import { SampleListingNotice } from "@/components/buyer/SampleProfile";
-import { SAMPLES_LABELLED, SAMPLE_CONTACT_COPY, useIsSampleVendor } from "@/lib/samples";
+import { useIsSampleVendor } from "@/lib/samples";
 import { ThumbImg } from "@/components/buyer/CardPhotos";
 
 // === Animation constants (project convention) ===
@@ -114,7 +115,7 @@ const VendorProfile = () => {
   const [genderFilter, setGenderFilter] = useUrlState<"" | GenderFilter>("gender", "", ["", "Men", "Women", "Unisex"]);
   const [sortKey, setSortKey] = useUrlState<"" | "sold" | "rating">("sort", "", ["", "sold", "rating"]);
   const [stuck, setStuck] = useState(false);
-  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useOverlayState();
 
   const vendorId = id ?? "1";
   const chatHref = `/chats/${vendorId}`;
@@ -212,12 +213,8 @@ const VendorProfile = () => {
   // offering an action whose insert can only fail.
   // A seller can't review their own store (guard_review_write refuses it), so
   // the CTA is hidden on it rather than offered and refused.
-  // A sample store (2026-11-24) takes no chats, calls or reviews: the database refuses them, so the buttons go too.
+  // A sample store takes chats and calls like any other (2026-12-02); only reviews of it are refused.
   const isSample = useIsSampleVendor(vendorId);
-  // Labelled samples hide Chat and Call; unlabelled ones (pre-launch testing, 2026-11-24) show them, and a tap says the
-  // seller isn't taking enquiries: the database refuses any contact either way.
-  const hideContact = isSample && SAMPLES_LABELLED;
-  const sampleContact = () => toast.info(SAMPLE_CONTACT_COPY.title, { description: SAMPLE_CONTACT_COPY.description });
   const canReview = Boolean(vendor?.id) && vendor?.id !== user?.id && !isSample;
   const myReview = reviewList.find((r) => r.buyerId && r.buyerId === user?.id);
   const fmtReviewDate = (iso: string) =>
@@ -451,24 +448,20 @@ const VendorProfile = () => {
           {/* Action buttons (Follow / Chat / Call Now). The WhatsApp button is gone (2026-11-28, Mitra: "there
               should not be any WhatsApp button"): with four in a row the labels ran past their boxes on a phone.
               The three left share its room: taller, larger type, one line each. */}
-          <div className={cn("bg-white px-3 py-3 grid gap-2", hideContact ? "grid-cols-1" : "grid-cols-3")}>
+          <div className="bg-white px-3 py-3 grid gap-2 grid-cols-3">
             <motion.button whileTap={TAP} transition={TAP_T} onClick={toggleFollow}
               className={cn(STORE_ACTION, following ? "bg-gray-100 text-gray-700 hover:bg-gray-200" : "bg-brand-buyer/10 text-brand-buyer hover:bg-brand-buyer/15")}>
               {following ? <X className={STORE_ACTION_ICON} /> : <Check className={STORE_ACTION_ICON} />}
               {following ? "Unfollow" : "Follow"}
             </motion.button>
-            {!hideContact && (
-              <motion.button whileTap={TAP} transition={TAP_T} onClick={() => (isSample ? sampleContact() : navigate(chatHref))}
-                className={cn(STORE_ACTION, "border border-gray-200 text-gray-700 hover:border-gray-300")}>
-                <MessageCircle className={STORE_ACTION_ICON} /> Chat
-              </motion.button>
-            )}
-            {!hideContact && (
-              <motion.button whileTap={TAP} transition={TAP_T} onClick={() => callVendor(vendorId, brandName)}
-                className={cn(STORE_ACTION, "bg-brand-buyer text-white hover:bg-brand-buyer/90")}>
-                <Phone className={STORE_ACTION_ICON} /> Call Now
-              </motion.button>
-            )}
+            <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate(chatHref)}
+              className={cn(STORE_ACTION, "border border-gray-200 text-gray-700 hover:border-gray-300")}>
+              <MessageCircle className={STORE_ACTION_ICON} /> Chat
+            </motion.button>
+            <motion.button whileTap={TAP} transition={TAP_T} onClick={() => callVendor(vendorId, brandName)}
+              className={cn(STORE_ACTION, "bg-brand-buyer text-white hover:bg-brand-buyer/90")}>
+              <Phone className={STORE_ACTION_ICON} /> Call Now
+            </motion.button>
           </div>
         </motion.section>
 
@@ -1065,10 +1058,10 @@ const VendorProfile = () => {
                       <span className={cn("font-bold text-gray-700 truncate", gridCols === 2 ? "text-[10px]" : "text-[8px]")}>{product.location}</span>
                     </div>
                     <CardSpecs fabric={product.fabric} gsm={product.gsm} fit={product.fit} className="mt-0.5" lineClassName={cn(gridCols === 2 ? "text-[10px]" : "text-[8px] truncate")} />
-                    {!hideContact && <button onClick={() => callVendor(vendorId, product.name)}
+                    <button onClick={() => callVendor(vendorId, product.name)}
                       className={cn(ABOVE_CARD_LINK, "mt-auto pt-2 w-full flex items-center justify-center gap-1.5 bg-brand-buyer hover:bg-brand-buyer/90 text-white font-bold rounded-lg transition-colors", gridCols === 2 ? "text-xs py-2" : "text-[9px] py-1.5")}>
                       <Phone className={gridCols === 2 ? "h-3 w-3" : "h-2.5 w-2.5"} /> Call Now
-                    </button>}
+                    </button>
                   </div>
                 </div>
               );

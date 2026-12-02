@@ -233,17 +233,15 @@ export default function EverydayFashionHero() {
         <p className="text-xs lg:text-sm text-gray-500 mt-0.5">Discover New Fashion Everyday</p>
       </header>
 
-      {/* Stage — drag-x for swipe gesture; offset/velocity threshold on release */}
+      {/* Stage: a horizontal pan is a swipe (offset/velocity threshold on release). The stage itself never moves: it
+          used to be dragged sideways, sliding the slides and a bare edge into view (2026-12-02). */}
       <motion.div
         className="relative h-[300px] lg:h-[440px] overflow-hidden touch-pan-y select-none"
         aria-live="polite"
-        drag="x"
-        dragConstraints={{ left: 0, right: 0 }}
-        dragElastic={0.18}
-        dragMomentum={false}
-        onDragStart={() => setPaused(true)}
-        onDrag={(_, info) => { if (Math.abs(info.offset.x) > DRAG_CLICK_PX) dragged.current = true; }}
-        onDragEnd={(_, info) => {
+        data-hero-stage=""
+        onPanStart={() => setPaused(true)}
+        onPan={(_, info) => { if (Math.abs(info.offset.x) > DRAG_CLICK_PX) dragged.current = true; }}
+        onPanEnd={(_, info) => {
           const { offset, velocity } = info;
           const flick = offset.x * velocity.x;
           if (offset.x < -SWIPE_OFFSET_PX || velocity.x < -SWIPE_VELOCITY || flick < -10_000) {

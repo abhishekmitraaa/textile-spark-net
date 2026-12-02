@@ -4,7 +4,7 @@ import { supportChatHref } from "@/lib/supportContact";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { Loader2, AlertTriangle } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PhoneSheet, PhoneSheetBody, PhoneSheetFooter, PhoneSheetHeader } from "@/components/buyer/PhoneSheet";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useAuth } from "@/contexts/AuthContext";
 import { errorMessage } from "@/lib/errorMessage";
@@ -159,12 +159,9 @@ export function DeleteAccountCard() {
         </button>
       </div>
 
-      <Dialog open={dialogOpen} onOpenChange={(v) => { if (!busy) setDialogOpen(v); }}>
-        <DialogContent className="max-w-md max-h-[88vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{step === "explain" ? "Delete your account?" : "Enter your code"}</DialogTitle>
-          </DialogHeader>
-
+      <PhoneSheet open={dialogOpen} onOpenChange={setDialogOpen} dismissible={!busy} noDescription dialogClassName="max-h-[88dvh]">
+        <PhoneSheetHeader title={step === "explain" ? "Delete your account?" : "Enter your code"} />
+        <PhoneSheetBody className="space-y-4">
           {step === "explain" ? (
             <ul className="space-y-2 text-sm text-gray-700 list-disc pl-5">
               <li>
@@ -236,36 +233,36 @@ export function DeleteAccountCard() {
               </div>
             </div>
           )}
+        </PhoneSheetBody>
 
-          <div className="flex justify-end gap-2 pt-1">
+        <PhoneSheetFooter>
+          <button
+            onClick={() => setDialogOpen(false)}
+            disabled={busy}
+            className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+          >
+            Keep my account
+          </button>
+          {step === "explain" ? (
             <button
-              onClick={() => setDialogOpen(false)}
+              onClick={onSendCode}
               disabled={busy}
-              className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-60"
             >
-              Keep my account
+              {busy && <Loader2 className="w-4 h-4 animate-spin" />}{" "}
+              {expected === "whatsapp" ? "Send code on WhatsApp" : expected === "email" ? "Email me a code" : "Send me a code"}
             </button>
-            {step === "explain" ? (
-              <button
-                onClick={onSendCode}
-                disabled={busy}
-                className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-60"
-              >
-                {busy && <Loader2 className="w-4 h-4 animate-spin" />}{" "}
-                {expected === "whatsapp" ? "Send code on WhatsApp" : expected === "email" ? "Email me a code" : "Send me a code"}
-              </button>
-            ) : (
-              <button
-                onClick={onConfirm}
-                disabled={busy || code.length !== CODE_LENGTH}
-                className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-60"
-              >
-                {busy && <Loader2 className="w-4 h-4 animate-spin" />} Delete my account
-              </button>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
+          ) : (
+            <button
+              onClick={onConfirm}
+              disabled={busy || code.length !== CODE_LENGTH}
+              className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-60"
+            >
+              {busy && <Loader2 className="w-4 h-4 animate-spin" />} Delete my account
+            </button>
+          )}
+        </PhoneSheetFooter>
+      </PhoneSheet>
     </>
   );
 }

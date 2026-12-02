@@ -32,12 +32,7 @@ import {
   completeOnboarding,
   resetFilters,
 } from "@/lib/preferencesStore";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { PhoneSheet, PhoneSheetBody, PhoneSheetFooter, PhoneSheetHeader } from "@/components/buyer/PhoneSheet";
 import {
   Search,
   SlidersHorizontal,
@@ -839,37 +834,33 @@ const ForYou = () => {
       />
 
       {/* Filter popup = the first two onboarding questions */}
-      <Dialog open={filterOpen} onOpenChange={setFilterOpen}>
-        <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Edit your preferences</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-5">
-            <div>
-              <p className="text-sm font-bold text-gray-900 mb-2">What are you looking to source?</p>
-              <CategoryPicker selected={prefs.categories} />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-gray-900 mb-2">Where do you prefer to source from?</p>
-              <LocationPicker selected={prefs.locations} query={filterLocQuery} setQuery={setFilterLocQuery} />
-            </div>
-            <div className="flex gap-2 pt-1">
-              <button
-                onClick={() => setConfirmReset(true)}
-                className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:border-gray-300 transition-colors"
-              >
-                Reset
-              </button>
-              <button
-                onClick={() => setFilterOpen(false)}
-                className="flex-1 py-2.5 rounded-xl bg-brand-buyer hover:bg-brand-buyer/90 text-white text-sm font-bold transition-colors"
-              >
-                Show {countLabel} products
-              </button>
-            </div>
+      <PhoneSheet open={filterOpen} onOpenChange={setFilterOpen} noDescription>
+        <PhoneSheetHeader close title="Edit your preferences" />
+        <PhoneSheetBody className="space-y-5">
+          <div>
+            <p className="text-sm font-bold text-gray-900 mb-2">What are you looking to source?</p>
+            <CategoryPicker selected={prefs.categories} />
           </div>
-        </DialogContent>
-      </Dialog>
+          <div>
+            <p className="text-sm font-bold text-gray-900 mb-2">Where do you prefer to source from?</p>
+            <LocationPicker selected={prefs.locations} query={filterLocQuery} setQuery={setFilterLocQuery} />
+          </div>
+        </PhoneSheetBody>
+        <PhoneSheetFooter>
+          <button
+            onClick={() => setConfirmReset(true)}
+            className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:border-gray-300 transition-colors"
+          >
+            Reset
+          </button>
+          <button
+            onClick={() => setFilterOpen(false)}
+            className="flex-1 py-2.5 rounded-xl bg-brand-buyer hover:bg-brand-buyer/90 text-white text-sm font-bold transition-colors"
+          >
+            Show {countLabel} products
+          </button>
+        </PhoneSheetFooter>
+      </PhoneSheet>
 
       <QuickRfqModal isOpen={quickRfqOpen} onClose={() => setQuickRfqOpen(false)} />
     </BuyerShell>

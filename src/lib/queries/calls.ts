@@ -9,7 +9,6 @@ import { openCallNumber } from "@/lib/callStore";
 import { isOverOverlay } from "@/hooks/useBackCloses";
 import { errorMessage } from "@/lib/errorMessage";
 import type { CallRecord } from "@/lib/chatData";
-import { SAMPLE_CONTACT_COPY, SAMPLE_IDS_QUERY } from "@/lib/samples";
 
 // ─────────────────────────────────────────────────────────────
 // Click-to-call.
@@ -332,13 +331,6 @@ export function useCallVendor() {
 
   return useCallback(
     async (vendorId: string, productContext?: string) => {
-      // A sample seller (2026-11-24) has no number and takes no chats: say so, and dial nothing. Asked on the tap:
-      // every card uses this hook, and each kept its own subscription to the list (phone speed, 2026-12-01).
-      const samples = await qc.fetchQuery(SAMPLE_IDS_QUERY).catch(() => [] as string[]);
-      if (samples.includes(vendorId)) {
-        toast.info(SAMPLE_CONTACT_COPY.title, { description: SAMPLE_CONTACT_COPY.description });
-        return;
-      }
       // A vendor's number is shared with signed-in accounts only.
       if (!user) {
         const copy = CALL_REFUSAL_COPY.not_signed_in;
