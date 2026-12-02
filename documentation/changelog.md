@@ -1,9 +1,16 @@
-- 2026-12-02 (migrations `20261202120000`, `20261202120100`, `20261202130000`, `20261202140000`; **built on
-  `fix/buyer-five-2026-12-02`, NOT live**) **Five buyer-side fixes** (`documentation/buyer-five-fixes-plan-2026-12-02.md`).
+- 2026-12-02 (migrations `20261202120000`, `20261202120100`, `20261202130000`, `20261202140000`; **LIVE 2026-12-03
+  IST**, Mitra: "commit and release it", then "turn it on and release"; main 997870c) **Five buyer-side fixes**
+  (`documentation/buyer-five-fixes-plan-2026-12-02.md`).
+  - Release: the four migrations applied to Mumbai with the CLI (the two notification ones given `begin`/`commit` first
+    and rehearsed on the local database), the policy check read on production (171 policies, 0 findings), Vercel, Checks
+    and E2E green. Checked signed out at 390 px on cosora.in: viewport tag, New Arrivals, three product pages with long
+    web addresses, the Brands tab (27 sellers) and `/notifications` all as wide as the screen; Share is a bottom sheet;
+    Chat opens the contact choices; no page errors. Not checked: signed in on the live site, and on a real phone.
+    `buyer_activity_notices` turned on for everyone by SQL on 2026-12-03 IST (no notice errors at the time).
   - Notifications: the buyer page is redrawn in the buyer design and reads buyer and account notices only. Embedding
     and billing alerts get audience `staff` and no marketplace bell shows them. New buyer notices (quotes, seller
     messages and review replies, closing requirements, followed sellers' new listings) behind
-    `buyer_activity_notices`, off.
+    `buyer_activity_notices`.
   - Zoom and sideways sliding: pinch and double-tap zoom off, the product gallery and home carousel no longer drag, a
     long web address in a description no longer widens the product page (670 px on a 390 px phone), and a photo viewer
     zooms product photos. The sweep of every route as visitor, buyer and seller passes at 360, 390, 768 and 1440.

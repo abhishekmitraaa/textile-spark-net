@@ -1373,7 +1373,8 @@ undocumented. Deep technical rationale for each lives in
     new kind is added there and in `KIND_META` with the same audience, or `notification-kinds-check.mjs` fails.
   - Buyers are told about: a seller's quote or revision, a seller's chat message, a reply to their review, a
     requirement closing within a day, and new listings from followed sellers (daily). Written only through
-    `admin.notify_activity()` behind the `buyer_activity_notices` switch: one open notice per subject, at most 20 new
+    `admin.notify_activity()` behind the `buyer_activity_notices` switch (on for everyone since 2026-12-03, Mitra: "turn
+    it on and release"): one open notice per subject, at most 20 new
     ones per sender and recipient a day, none across a block, never a message body or a price. A trigger that notifies
     must never fail the write that fires it (`admin.notify_failures`).
 - **Pages don't zoom or slide sideways** (Mitra, 2026-12-02). The viewport has `maximum-scale=1` (iPhone's deliberate

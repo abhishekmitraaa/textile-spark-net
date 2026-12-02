@@ -12,11 +12,12 @@ short list of things someone has to *decide*.
 
 ## High priority
 
-- **Release the five buyer fixes (built 2026-12-02 on `fix/buyer-five-2026-12-02`, not live;
-  `documentation/buyer-five-fixes-plan-2026-12-02.md`).** With Mitra's yes: apply `20261202120000`, `20261202120100`,
-  `20261202130000` and `20261202140000` to Mumbai in that order, run `scripts/rls-policy-check.sql`, push `main`, check
-  the live site, then turn on `buyer_activity_notices` and watch `admin.notify_failures` for a day. Test Save, Share and
-  pinching on a real phone. Once released, buyers can chat with the sample sellers and nobody answers.
+- **Five buyer fixes, after the release on 2026-12-03 IST (`documentation/buyer-five-fixes-plan-2026-12-02.md`).**
+  The signed-out live checks passed. Still to do:
+  - Mitra, on a real phone, signed in: Save and Share on a product page, pinching, Chat on a listing, the bell.
+  - About 2026-12-04: `admin.notify_failures` should still be empty (the buyer notices were switched on at release), and
+    the 18:00 digest and hourly closing reminder should have run without errors.
+  - Buyers can now chat with the sample sellers and nobody answers, until the samples are removed (below).
 
 - **Remove all 280 sample listings before Cosora opens to customers (added 2026-11-24, Mitra).** 28 invented sellers
   and their 280 listings are live and, since 2026-11-24, unlabelled, so testers see the site as a customer will

@@ -5256,7 +5256,7 @@ Plan, results and release checks: `documentation/phone-speed-plan-2026-12-01.md`
 - `scripts/web-vitals-check.mjs`, `scripts/public-data-check.mjs` and `scripts/image-cdn-check.mjs` check their parts
   without a browser. Lab tools for comparing builds live only on the computer that made them (`.claude/tmp/lab/`).
 
-## Five buyer-side fixes (2026-12-02; built, not live)
+## Five buyer-side fixes (2026-12-02; live 2026-12-03 IST, `buyer_activity_notices` on for everyone)
 
 Plan and evidence: `documentation/buyer-five-fixes-plan-2026-12-02.md`.
 

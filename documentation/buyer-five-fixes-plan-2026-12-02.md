@@ -1,7 +1,8 @@
 # Five buyer-side fixes: plan (2026-12-02)
 
-Planned by an Opus 5.5 planner, saved by the orchestrator. Branch `fix/buyer-five-2026-12-02`. Nothing is applied to
-production or pushed.
+Planned by an Opus 5.5 planner, saved by the orchestrator. Branch `fix/buyer-five-2026-12-02`. **Released 2026-12-03
+IST** (main 997870c; the four migrations on Mumbai; `buyer_activity_notices` on for everyone). The text below is the plan
+as written before the work.
 
 ## Orchestrator's changes to the plan below (these win)
 
