@@ -1,4 +1,6 @@
-- 2026-12-03 (migration `20261203090000`; **built on `fix/reviews-open-2026-12-03`, NOT live**) **Any buyer can review
+- 2026-12-03 (migration `20261203090000`; **LIVE 2026-12-03**, Mitra: "commit and release it"; main ac07836; applied to
+  Mumbai with the CLI; Vercel, Checks and E2E green; signed out on cosora.in a sample listing and its store show Write a
+  Review and the form opens, no page errors; no review was submitted on the live site) **Any buyer can review
   any seller and any listing** (Mitra: "any buyer should be able to review any venodr and any product"). The sample
   sellers, who hold 280 of the 281 live listings, refused reviews in the database and showed no Write a Review button;
   both blocks are gone. Own business, one review per buyer per seller or listing, suspended accounts and the Terms gate
