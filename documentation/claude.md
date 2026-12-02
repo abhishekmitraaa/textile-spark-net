@@ -797,6 +797,9 @@ undocumented. Deep technical rationale for each lives in
   sample sellers are no exception. The only refusals: your own business, a second review of the same seller or listing
   (the first is edited), a suspended or deleted account, and a buyer who hasn't accepted the Terms. Don't add another
   without asking.
+  - **Signed in only** (Mitra, 2026-12-03). Signed out, Write a Review still shows and asks the visitor to sign in
+    before any form opens (`useReviewSignIn()`, `src/hooks/useReviewSignIn.ts`); signing in brings them back to the
+    page. A new Write a Review button goes through it.
 - **A view is monotonic; a like is a toggle. They are modelled differently on purpose.**
   Views go through a SECURITY DEFINER `increment_video_view(uuid)` scoped to
   `status='live'` (mirroring `increment_product_view`) — a buyer owns no video row, so the

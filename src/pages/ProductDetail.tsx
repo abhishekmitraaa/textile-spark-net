@@ -44,6 +44,7 @@ import type { Vocabulary } from "@/data/sellerCategories";
 import trustedSeal from "@/assets/Trustedseal.png";
 import { ReportReviewButton } from "@/components/reviews/ReportReviewButton";
 import { useOverlayState } from "@/hooks/useBackCloses";
+import { useReviewSignIn } from "@/hooks/useReviewSignIn";
 import { SampleListingNotice } from "@/components/buyer/SampleProfile";
 
 // === Animation constants ===
@@ -465,6 +466,7 @@ const ProductDetail = () => {
   // CTA is hidden rather than offered and refused.
   // Any buyer can review any listing, sample listings included (2026-12-03).
   const canReview = Boolean(row?.id) && row?.vendorId !== user?.id;
+  const writeReview = useReviewSignIn();
   const myReview = (productReviews?.reviews ?? []).find((r) => r.buyerId && r.buyerId === user?.id);
   const breakdownPct = (star: number) => productReviews?.breakdown.find((b) => b.stars === star)?.percent ?? 0;
   const reviewCards: Review[] = (productReviews?.reviews ?? []).map((r, i) => ({
@@ -892,7 +894,7 @@ const ProductDetail = () => {
                         eventType: "cta_click", ctaName: "view_reviews",
                         vendorId: product.vendor.id, productId: row?.id ?? null,
                       });
-                      setReviewOpen(true);
+                      writeReview(() => setReviewOpen(true));
                     }}
                     className="rounded-full bg-brand-buyer px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-buyer/90"
                   >

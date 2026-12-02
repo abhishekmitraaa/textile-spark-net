@@ -1,5 +1,6 @@
 import { ConvertedPriceNote } from "@/components/buyer/ConvertedPriceNote";
 import { useOverlayState } from "@/hooks/useBackCloses";
+import { useReviewSignIn } from "@/hooks/useReviewSignIn";
 import StoreHeroBackground, { STORE_HERO_BOX } from "@/components/StoreHeroBackground";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { useEffect, useMemo, useState } from "react";
@@ -214,6 +215,7 @@ const VendorProfile = () => {
   // the CTA is hidden on it rather than offered and refused.
   // Any buyer can review any seller, sample stores included (2026-12-03).
   const canReview = Boolean(vendor?.id) && vendor?.id !== user?.id;
+  const writeReview = useReviewSignIn();
   const myReview = reviewList.find((r) => r.buyerId && r.buyerId === user?.id);
   const fmtReviewDate = (iso: string) =>
     new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -573,7 +575,7 @@ const VendorProfile = () => {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-bold text-gray-900">Reviews and Ratings</h2>
             {canReview && (
-              <motion.button whileTap={TAP} transition={TAP_T} onClick={() => setReviewOpen(true)}
+              <motion.button whileTap={TAP} transition={TAP_T} onClick={() => writeReview(() => setReviewOpen(true))}
                 className="rounded-full bg-brand-buyer px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-buyer/90 transition-colors">
                 {myReview ? "Edit your Review" : "Write a Review"}
               </motion.button>

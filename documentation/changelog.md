@@ -1,3 +1,8 @@
+- 2026-12-03 (no migration; not released yet) **Write a Review asks a signed-out visitor to sign in** (Mitra: "only
+  the signed in user should be able to review ... they should get the prompt of signing in"). On product and store pages
+  the button used to open the form, and only Submit said to sign in, losing what was typed. Now no form opens: a "Sign in
+  to write a review" prompt with a Sign in button, and signing in returns to the page. The database already refused
+  signed-out reviews. `tests/local/sample-sellers-contact.spec.ts` 7/7 locally (the 2 new ones failed before).
 - 2026-12-03 (migration `20261203090000`; **LIVE 2026-12-03**, Mitra: "commit and release it"; main ac07836; applied to
   Mumbai with the CLI; Vercel, Checks and E2E green; signed out on cosora.in a sample listing and its store show Write a
   Review and the form opens, no page errors; no review was submitted on the live site) **Any buyer can review

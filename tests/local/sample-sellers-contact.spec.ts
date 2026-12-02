@@ -4,7 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 
 /**
  * Sample sellers take chats, calls and requests (2026-12-02, migration 20261202130000): no popup says they don't.
- * Any buyer can review them and their listings too (2026-12-03, migration 20261203090000). Needs the local sample
+ * Any buyer can review them and their listings too (2026-12-03, migration 20261203090000). Only signed in: signed out,
+ * Write a Review asks the visitor to sign in before they type anything (2026-12-03). Needs the local sample
  * sellers (scripts/samples/seed-sample-listings.sql).
  */
 const sample = () => {
@@ -69,6 +70,31 @@ for (const where of ["product", "store"] as const) {
     expect(problems).toEqual([]);
 
     await service().from(where === "product" ? "product_reviews" : "reviews").delete().eq("buyer_id", buyer.id);
+    await ctx.close();
+  });
+}
+
+for (const where of ["product", "store"] as const) {
+  test(`${where} page: signed out, Write a Review asks to sign in and remembers the page`, async ({ browser }) => {
+    const { product, vendor } = sample();
+    const path = `/${where === "product" ? `product/${product}` : `vendor/${vendor}`}`;
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    const problems = watchErrors(page);
+
+    await page.goto(`${BUYER_URL}${path}`);
+    if (where === "product") await page.getByRole("button", { name: "reviews", exact: true }).click();
+    await page.getByRole("button", { name: "Write a Review" }).first().click();
+    const prompt = page.getByRole("listitem").filter({ hasText: "Sign in to write a review" });
+    await expect(prompt).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Write a Review" })).toHaveCount(0);
+
+    // The store page has its own Sign in under Contact Details: this is the prompt's.
+    await prompt.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL(/\/login/);
+    // Signing in brings a buyer back to this page (lib/returnTo.ts).
+    await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem("cosora.returnTo") ?? "{}").path)).toBe(path);
+    expect(problems).toEqual([]);
     await ctx.close();
   });
 }
