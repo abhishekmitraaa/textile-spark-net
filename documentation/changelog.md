@@ -37,6 +37,26 @@
     Landing's entrances playing twice.
   - Checks: 129 of 129 browser checks. In the local tests, every failure also happens on the live code, or came from the
     spec or the test setup.
+- 2026-12-01 **Todo lists and security flags re-checked and pruned** (Mitra: "update the changelog.md and todo.md
+  (remove the tasks that have been done) and securityflags.md"). Documents only: no code, database or deploy change.
+  - Checked against the code and, read-only, production. Production still has: the 28 sample sellers; 10 premises photos
+    under review; "Abc" without a signed agreement; no billing details; no `RESEND_*`, `WHATSAPP_*` or `OTP_DEV_BYPASS`
+    secret (so the dummy sign-in is on); Razorpay test keys; P13 not applied; the migration ledger still ending at
+    `20261012040000`; no lead alert ever matched (2 runs, no errors). GitHub has no Actions secrets.
+    `scripts/gst-check.mjs` still fails 1 check.
+  - `todo.md`: removed the old buyer interest ids (deleted by `20261120140000`; none left on production). Rewrote the
+    Razorpay and certificate items, whose figures were stale.
+  - `documentation/ToDo.md`: removed the buyer review list (only the M-58 check was left, which has its own entry), the
+    buyer audit's four security findings, the three audit suspicions (confirmed or fixed; the open ones are now in
+    securityflags.md), the local stack snapshot trigger, the Terms' personal contact address, and the new-lead
+    notification wording. Rewrote the onboarding leftovers (signature pad fixed), the Grievance Officer (named and
+    published; reply times left) and Clarity (it is running). Updated the product-page controls, the two registration
+    FAQ answers and the buyer Help FAQ entry.
+  - `documentation/securityflags.md`: one fixed row removed, two Clarity rows corrected, five rows added.
+  - `documentation/claude.md`: records that Clarity is running.
+  - The same day, earlier: an expanded list of the legal, accounting and counsel work was written as a PDF for Mitra
+    (`cosora testing/subscription-session/legal-accounting-counsel-2026-12-01.pdf`).
+  - The phone speed work, in progress on branch `perf/phone-speed` that day, has its own entry (2026-12-02).
 - 2026-11-30 **Complete speed test after the move to Mumbai** (Mitra: "run a complete speed test and compare";
   `documentation/speed-test-mumbai-2026-11-30.md`). No site changes.
   - Live key pages: desktop LCP is lower than in the last Sydney run on 8 of 8 pages in both runs. Phones show no clear

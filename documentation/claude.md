@@ -882,6 +882,8 @@ undocumented. Deep technical rationale for each lives in
   - Detail: `technicalimplementation.md` → "Vendor private fields".
 - **Microsoft Clarity may record the buyer site, and screens with personal data are masked
   from it** (Mitra, 2026-09-27: "install Clarity"; admin completion Phase 8).
+  - **It is running on cosora.in** (found 2026-11-29, still loading 2026-12-01). No consent is asked and the wording
+    has had no legal review (ToDo.md, securityflags.md).
   - `src/lib/analytics/clarity.ts` loads it only in a production build with
     `VITE_CLARITY_PROJECT_ID` set. Never identify anyone to it: no `clarity("identify")`, and
     no name, phone, email or account id in a custom tag.

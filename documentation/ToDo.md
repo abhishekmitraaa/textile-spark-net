@@ -41,28 +41,6 @@ with no need to dictate format, context, or reference each time.
 - Reference: 2026-11-21 session, review leftovers release; Mitra asked to add it ("Add the above task to todo.md").
 - Status: Open
 
-### Buyer-side review 2026-11-18: the full bug list (13 High, 75 Medium, 104 Low) — added 2026-11-18
-- Task: fix every item below; remove each line here once its fix is live. High H-01–H-11 and H-13 are LIVE (2026-11-18,
-  buyer main `33db067`, migrations `20261118140000`, `20261118160000`; plan `documentation/high-bugs-fixes-plan-2026-11-18.md`).
-- Context: review of the buyer home, seller home, post-registration nudges, Back navigation, every buyer route and the
-  production database (main 2b02358). Evidence tags: live = reproduced in the browser on www.cosora.in; DB = production
-  query; plausible = likely, not fully verified; no tag = confirmed in code. "known" = already in this file or
-  securityflags.md. Route map with each route's tables, migrations and Back results: `documentation/sitemap.xml`.
-  Screenshots: `cosora testing/.playwright-mcp/review-2026-11-18/`.
-- Mitra's decisions for High (2026-11-18): H-04 take the demo data off live; H-11 precomputed feed + a scheduled job;
-  H-12 thumbnails, then server-made once a browser-made one was found to skip review; H-13 keep Service Vendors / Freelancers but remove the fakes.
-- Reference: 2026-11-18 review sessions (two passes), SESSION-CONTEXT.md.
-- Status: everything LIVE except M-58's check. Low batches 1–5 LIVE 2026-11-20 (buyer main `1e1fb52`, Cosora-Admin
-  `2cfd65f`); the review leftovers (H-12 follow-ups, M-58, L-63, L-64, and the M-25 / M-33 / M-75 and batch 5
-  follow-ups) LIVE 2026-11-21 (buyer main `91ac3c9`, migration `20261120150000` and hotfix `20261120140200` via the CLI,
-  edge function `product-thumbs`; plan `documentation/review-leftovers-plan-2026-11-21.md`). Medium and High batches LIVE
-  earlier (plans in documentation/).
-
-**Check**
-- M-58 (LIVE 2026-11-21): Mitra signs up once with a Google account, then presses Back from Home. Expected: the page
-  before sign-in, not Home again (the sign-up steps no longer stay in history).
-
-
 ### Andy: the FAQ "Lowest billing plan?" says Free gives 2 listings — added 2026-11-16
 - Task: Andy rewords the answer in Cosora-Admin › FAQs: the Free plan allows 10 listings since 2026-11-16.
 - Context: Mitra raised Free to 10 ("allow 10 lisitng for free plan", other plans unchanged; migration
@@ -102,42 +80,13 @@ with no need to dictate format, context, or reference each time.
 - Reference: 2026-11-13, onboarding audit fixes 1–20 (Task 9).
 - Status: Open
 
-### Onboarding audit 2026-11-13: the findings outside items 1–20 — added 2026-11-13
-- Task: decide and fix, item by item.
-- Context (each still in the code on 2026-11-13):
-  - A rejected Aadhaar keeps its file in `business-docs` until the seller replaces it (audit #28).
-  - The signature pad redraws on every pointer move (slow on old phones).
+### Onboarding audit 2026-11-13: a rejected Aadhaar keeps its file — added 2026-11-13
+- Task: decide whether a rejected Aadhaar's file is deleted at once, then build it.
+- Context: a rejected Aadhaar keeps its file in `business-docs` until the seller replaces it (audit #28). The other
+  finding in this entry (the signature pad redrawing on every pointer move) is fixed: only the new segment is drawn
+  (checked in `src/pages/Onboarding.tsx` on 2026-12-01).
 - Reference: the audit's list delivered in chat on 2026-11-13; items 1–20 were fixed on branch
   `onboarding/registration-fixes`.
-- Status: Open
-
-### Close the buyer audit's remaining security findings — added 2026-11-01
-- Task: fix, in one migration with md5 pre-checks like the other audit migrations:
-  1. `ad_category_benchmarks(uuid)`: its caller check isn't coalesced and anon holds EXECUTE (securityflags.md says it
-     returns null for signed-out callers: that note is wrong). Coalesce the check, revoke anon.
-  2. `hero_slides` read policy checks the end date only, so a slide scheduled for later shows before its
-     `starts_at`. Add `starts_at <= now()`.
-  3. Review `photos` accept any URL (a tracking pixel loads for every viewer). Accept only Cosora storage URLs. The
-     avatar, logo, banner and premises photos already do (`admin.image_urls_check`, 2026-11-20, review M-75).
-  4. `image-search` and `embed-query` edge functions return the upstream (OpenAI) error text to the browser. Return a
-     plain code; log the detail.
-- Context: found in the 2026-10-18 full buyer audit; not on the list Mitra asked to fix on 2026-10-19, so left open
-  (securityflags.md, "Buyer audit, open findings", and the 2026-10-19 log entry). Re-checked on production 2026-11-20:
-  1, 2, 3 and 4 still hold.
-- Reference: 2026-10-18/19 buyer audit session; 2026-11-01 "give me the list of task or flags from this session",
-  then "store everything in the todo.md".
-- Status: Open
-
-### Check three audit suspicions against production — added 2026-11-01
-- Task: confirm or rule out, on production (read-only) or the local stack:
-  1. no server-side length or rate limit on chat messages (`messages` insert): still no length check on the body on
-     2026-11-20 (only the attachment name's);
-  2. a buyer can write their own `country_code`, which stamps requirements as overseas (`rfqs_overseas_stamp`);
-  3. support data isn't purged after an account is deleted (the `support-sweep` job is unscheduled, D-21).
-  Fix what holds, or log it in securityflags.md.
-- Context: listed as "plausible, not verified" in the 2026-10-18 audit (SESSION-CONTEXT.md); the baseline Lovable
-  tables (messages, conversations, products) aren't in migrations, so their constraints weren't visible then.
-- Reference: 2026-10-18 buyer audit; 2026-11-01 todo request.
 - Status: Open
 
 ### Confirm the database API receives Cloudflare's visitor address (cf-connecting-ip) — added 2026-11-01
@@ -149,14 +98,6 @@ with no need to dictate format, context, or reference each time.
   header carries the real address on the image-search EDGE FUNCTION path (securityflags.md log); the database path
   wasn't tested. Drops show in Cosora-Admin › System Health (`seller:<id>`).
 - Reference: 2026-10-19/20 analytics-limit releases; 2026-11-01 todo request.
-- Status: Open
-
-### Make the local stack's snapshot trigger call itself, not production — added 2026-11-01
-- Task: have `public.site_config_queue_snapshot()` read the function URL from configuration (Vault or a setting)
-  instead of the hardcoded production URL.
-- Context: on the local stack every banner, picture, carousel or trending change posts the LOCAL service key to
-  production's `site-config-snapshot` (refused there; a stray outbound call). Securityflags.md, Low, 2026-10-18.
-- Reference: 2026-10-18 trending searches session.
 - Status: Open
 
 ### Show a block to the other person straight away — added 2026-11-01
@@ -355,8 +296,7 @@ with no need to dictate format, context, or reference each time.
   5. Look at the Subscription page (plan comparison) and its FAQs in English, Hindi and Gujarati, signed in as a
      seller; nothing ships in the apps for this, it is data only.
   6. Close the older ToDo entries this settles: "Remove or relabel the three plan-comparison rows that promise lead
-     features nothing delivers" (2026-10-06), "Tell sellers about new leads by dashboard, email or WhatsApp, as 'How
-     are leads managed?' says" (2026-10-02), "Warn sellers as they near their lead limit, as the Subscription FAQ says"
+     features nothing delivers" (2026-10-06), "Warn sellers as they near their lead limit, as the Subscription FAQ says"
      (2026-10-02: there is no lead limit) (the renewal reminder entry was closed on 2026-11-20: P4's reminders
      are live).
 - Context:
@@ -444,9 +384,8 @@ with no need to dictate format, context, or reference each time.
 ### Make "Is there any cost to register?" true, or reword it — added 2026-10-02
 - Task: either build what the Seller Registration answer lists, or have Andy reword it in Cosora-Admin `/faqs`.
 - Context: the live answer says "NO, Basic registration is free. You only pay if you opt for: • Premium listings
-  • Pay-per-lead access • Featured vendor badges". Registration is free (the Free plan), but "Basic" is the name of
-  the ₹699/month plan, so the answer reads as if that plan were free. Pay-per-lead doesn't exist (the leads answer
-  itself calls it future). "Premium listings" and "featured vendor badges" aren't products either: what sellers buy
+  • Featured vendor badges" (read on production 2026-12-01; the pay-per-lead line is gone). Registration is free (the Free plan), but "Basic" is the name of
+  the ₹699/month plan, so the answer reads as if that plan were free. "Premium listings" and "featured vendor badges" aren't products either: what sellers buy
   are the plans and the ad placements on /advertise (MPF-16; that entry closed 2026-11-20, this row is what was left).
 - Reference: 2026-10-02, the FAQ-input work (Andy: "about the other FAQs, add them to todo.md"), after the
   documents, plan changes and money-back guarantee were built to match their FAQs (branch
@@ -460,19 +399,6 @@ with no need to dictate format, context, or reference each time.
   be marked as 'Unverified Seller', which may affect visibility and lead access." Registering without GST is allowed
   (the new documents step keeps that), but no such label exists, and nothing in search or leads looks at GST.
   Deciding the effect on visibility and leads is a product call, not a wording one.
-- Reference: 2026-10-02, the FAQ-input work (Andy: "about the other FAQs, add them to todo.md"), after the
-  documents, plan changes and money-back guarantee were built to match their FAQs (branch
-  `faq-truth/registration-plans-refunds`).
-- Status: Open
-
-### Tell sellers about new leads by dashboard, email or WhatsApp, as "How are leads managed?" says — added 2026-10-02
-- Task: send a seller a notification when a buyer's requirement matches them, in the app first, then by email and
-  WhatsApp; or have Andy reword the answer to what exists (leads appear on the Leads page).
-- Context: the live answer says "You'll get notified via dashboard, email, or WhatsApp when a buyer is interested.
-  In future, you can also choose pay-per-lead plans". Lead alerts were built in subscriptions P6
-  (`admin.lead_alert_fanout`) and the `lead_alerts` switch is on for everyone, but on 2026-11-20 production had sent no
-  alert in the app yet (`admin.lead_alerts`). Check why (matching, channels per plan, or no matching requirement
-  since). Email waits on Resend (the MPF-4 entry below) and WhatsApp on Meta setup (MPF-24).
 - Reference: 2026-10-02, the FAQ-input work (Andy: "about the other FAQs, add them to todo.md"), after the
   documents, plan changes and money-back guarantee were built to match their FAQs (branch
   `faq-truth/registration-plans-refunds`).
@@ -575,32 +501,18 @@ with no need to dictate format, context, or reference each time.
   while Clarity runs. Contact is hello@cosora.in until a Grievance Officer is named (entry above).
 - Reference: 2026-10-01 Help & Support owner answers; 2026-11-05 "complete them fully".
 - Status: Open
-### Name Cosora's Grievance Officer and publish the grievance page — added 2026-09-30
-- Task: choose who is Cosora's Grievance Officer and record their name, designation and a contact email. Then switch
-  on the `/grievance` page, which the Help build creates hidden (Help plan P6c). **Built 2026-10-01 (branch
-  `help-support/p6-background`):** fill in `GRIEVANCE_OFFICER` in `src/lib/grievance.ts`, with the reply times counsel
-  confirms; then link the page from Help and the Terms, and add it to the sitemap.
+### Counsel: confirm the Grievance Officer's reply times — added 2026-09-30, updated 2026-12-01
+- Task: counsel confirms (or changes) the reply times published for the Grievance Officer, and Mitra decides whether
+  the officer's contact address should be a Cosora mailbox. Then update `src/lib/grievance.ts`.
 - Context:
-  - Indian rules may require a named Grievance Officer with published contact details and reply times. The IT
-    (Intermediary Guidelines) Rules 2021 ask for acknowledgement within 24 hours and resolution within 15 days; the
-    Consumer Protection (E-Commerce) Rules 2020 ask for 48 hours and one month. Whether either applies to a B2B
-    marketplace is a question for counsel.
-  - Today no page names a Grievance Officer. The Privacy Policy is published at `/privacy` (2026-11-05) and gives
-    hello@cosora.in until one is named.
-  - Decision D-15 in `documentation/help-feature-plan.md`: name one later; build the page hidden until named.
-- Reference: 2026-09-30, the Help & Support planning session, Stage 3 (Andy: "name one later, be sure to add it to
-  Todo.md").
-- Status: Open
-
-### Replace the personal address in the Terms' Contact Information — added 2026-09-30
-- Task: decide which address the Terms page gives for legal queries, and change it in `TermsConditions.tsx`.
-- Context:
-  - Section 15, "Contact Information" (`src/pages/TermsConditions.tsx:141`), names "Cosora Legal Department" with a
-    personal Gmail address, not a Cosora address. Everywhere else the app uses hello@cosora.in.
-  - Options: hello@cosora.in (one shared, monitored inbox), or a new legal address such as legal@cosora.in. Take
-    counsel's view if the Grievance Officer entry above lands first, so both pages use the same address.
-  - Decision D-17 in `documentation/help-feature-plan.md`: logged here, not changed in the Help build.
-- Reference: 2026-09-30, the Help & Support planning session, Stage 3 (Andy: "add this to todo.md").
+  - Done: the officer is named (Ishani Banerjee, Mitra, 2026-11-24), `/grievance` is public, linked from Help, Contact
+    and the Privacy Policy, listed in the sitemap, and the Terms' section 16 names the officer.
+  - Published today: acknowledgement within "48 hours", resolution within "the timelines required by law". The IT
+    (Intermediary Guidelines) Rules 2021 ask for 24 hours and 15 days; the Consumer Protection (E-Commerce) Rules 2020
+    ask for 48 hours and one month. Whether either applies to a B2B marketplace is counsel's question.
+  - The published officer address is a personal Gmail account, so complaints (with personal data) land there
+    (securityflags.md, 2026-12-01).
+- Reference: 2026-09-30, Help & Support planning; 2026-11-24 company disclosure; 2026-12-01 todo review.
 - Status: Open
 
 ### Decide what a refund does to a discount code's use — added 2026-09-29
@@ -664,23 +576,19 @@ with no need to dictate format, context, or reference each time.
   go in ToDo.
 - Status: Open
 
-### Switch on Microsoft Clarity, after a legal read of the notice — added 2026-09-28
+### Microsoft Clarity is running: legal read, consent decision and masking check — added 2026-09-28, updated 2026-12-01
 - Task:
-  1. Have the Terms page's "Analytics and session replay" section read for legal wording, and
-     decide whether recording needs a consent prompt first (`securityflags.md`, the two
-     2026-09-28 Clarity rows).
-  2. Create the Clarity project, and set its masking mode to Strict.
-  3. Set `VITE_CLARITY_PROJECT_ID` to its id in both Vercel projects (the buyer site and
-     Cosora-Admin), and redeploy both.
-  4. Check: the production bundle adds `clarity.ms/tag/<id>`; a recording of `/login` or a chat
-     shows masked blocks; Cosora-Admin's Live Activity shows the Clarity links.
-- Context: admin completion Phase 8 built the loader (`src/lib/analytics/clarity.ts`), the masks
-  (`<ClarityMask>` in `App.tsx`, the overlay primitives) and the notice, all dormant until the id
-  is set. Vite inlines the id at build time, so the redeploy is what turns it on. Optionally add a
-  Content-Security-Policy that allows `www.clarity.ms` and `*.clarity.ms` at the same time.
-- Reference: 2026-09-28, admin completion Phase 8; Mitra's "native dashboard + install Clarity"
-  choice and the plan's manual steps.
-- Priority: Medium
+  1. Have the Terms' and the Privacy Policy's session-replay wording read for legal wording, and decide whether
+     recording needs a consent prompt first (`securityflags.md`, the two Clarity rows).
+  2. Confirm the Clarity project's masking mode is Strict.
+  3. Check a recording of `/login` or a chat shows masked blocks, and that Cosora-Admin's Live Activity shows the
+     Clarity links.
+  4. Add `www.clarity.ms` and `*.clarity.ms` to the script Content-Security-Policy (today report-only, without them).
+- Context: Clarity is switched on for cosora.in: found running on 2026-11-29, and the live bundle still loads it on
+  2026-12-01. The switch-on happened before steps 1 and 2 were recorded as done. Cosora-Admin's Vercel project was not
+  checked.
+- Reference: 2026-09-28, admin completion Phase 8; 2026-11-29 low-flags release; 2026-12-01 todo review.
+- Priority: High (recording is live and nothing asks the visitor)
 - Status: Open
 
 ### Pre-aggregate Live Activity before traffic grows by orders of magnitude — added 2026-09-28
@@ -732,7 +640,7 @@ with no need to dictate format, context, or reference each time.
 - Priority: High
 - Status: Open
 - [ ] Route applyPendingSignupProfile failures to the same alert channel as the embedding webhook, once that channel exists — Added: 2026-09-11 — Context: `applyPendingSignupProfile()` (`src/lib/queries/signupProfile.ts`) moves a new user's brand name / business details from auth metadata into `vendor_profiles` / `profiles` on every sign-in path (Register, Login, AuthCallback). It is non-blocking by design and its failure path only reaches `console.error` (with user id and role), so a persistent failure would silently lose every new vendor's brand name with no operator-visible signal. Deliberately NOT given its own alerting in Master Prompt 8, Phase 7: the project already has one "must not go unnoticed" precedent — `notify_embedding_alert_webhook()` / `record_embedding_pipeline_health()` and the `embedding_alert_webhook_url` Vault secret (entry above). When that destination is configured, have this failure path report through the same channel (e.g. a small RPC that records the failure and calls the same notifier) rather than inventing a second one. Reference: Master Prompt 8 (2026-09-11), Phase 7 item 3.
-- [ ] Decide which of the five controls removed from the product page should come back as real features — Added: 2026-09-11 — Context: Master Prompt 8, Phase 6 removed them from `/product/:id` because none did anything: "Add Fabric" and "Download PDF" (spec sheet) had no onClick; "Translate" (description) had no onClick; the review "Helpful?" thumbs tally was component state written nowhere; the review ⋮ menu had no onClick. Each needs a spec before it returns: Helpful needs a `review_helpful_votes` table + RLS + write path (additive schema); ⋮ would most plausibly be "Report review", which needs a moderation path for product reviews; Download PDF needs a real spec-sheet generator; Translate needs a translation provider; "Add Fabric" has no defined meaning yet. Reference: Master Prompt 8 (2026-09-11), Mitra chose "remove all five" over wiring or building them in a bug-fix pass.
+- [ ] Decide which of the four controls removed from the product page should come back as real features — Added: 2026-09-11, updated 2026-12-01 ("Report review" is back as `ReportReviewButton`; Add Fabric, Download PDF, Translate and Helpful are still out) — Context: Master Prompt 8, Phase 6 removed them from `/product/:id` because none did anything: "Add Fabric" and "Download PDF" (spec sheet) had no onClick; "Translate" (description) had no onClick; the review "Helpful?" thumbs tally was component state written nowhere; the review ⋮ menu had no onClick. Each needs a spec before it returns: Helpful needs a `review_helpful_votes` table + RLS + write path (additive schema); ⋮ would most plausibly be "Report review", which needs a moderation path for product reviews; Download PDF needs a real spec-sheet generator; Translate needs a translation provider; "Add Fabric" has no defined meaning yet. Reference: Master Prompt 8 (2026-09-11), Mitra chose "remove all five" over wiring or building them in a bug-fix pass.
 
 - [ ] Build a real trends data source for /home/trends — Added: 2026-09-11 — Context: The Trends page's category chips, featured images, curated looks and suggested searches are hand-picked editorial content; there is no trends job, no Google Trends integration and no search-volume log feeding it. Master Prompt 7 (buyer-trust thread, Phase 3) relabelled the page "Curated trend picks" and removed everything that posed as measured data (invented "↑ 800%" search-growth figures, a "Top Brands" list of invented names, USD prices). A real pipeline needs a source — the closest existing one is `engagement_events` rows with `event_type = 'search_impression'` and `query_text`, or an external trends API — plus a scheduled job and a table the page reads; only then should "trending" copy come back. The curated images are also still hotlinked from picsum.photos and need owned replacements. — Reference: 2026-09-11, Master Prompt 7 Phase 3.3, which asked for this to be logged as a future feature rather than built. — Update 2026-10-18: /search now has a measured trending list (`admin.search_trend_runs` / `_items`, refreshed nightly, migration `20261018120000_search_trends`, built, not live); /home/trends can read the same `trending_searches()` instead of its curated chips.
 
@@ -798,8 +706,9 @@ with no need to dictate format, context, or reference each time.
     (`20260925075432_faqs_seed_seller_registration_and_subscription.sql`), and the Subscription "Contact us" writes to
     hello@cosora.in (Mitra's choice over Andy's `/help`).
   - **Left:**
-    - Andy's answers that don't match the product: "Is there any cost to register?", the GST "Unverified Seller"
-      answer and "How are leads managed?" (their own entries above; MPF-16, closed 2026-11-20, held the rest);
+    - Andy's answers that don't match the product: "Is there any cost to register?" and the GST "Unverified Seller"
+      answer (their own entries above; MPF-16, closed 2026-11-20, held the rest). "How are leads managed?" has been
+      reworded to what exists (checked on production 2026-12-01);
     - the Terms' refund wording ("Counsel: word the Terms' refund clause"; refunds work since 2026-10-02);
     - a content pass over the buyer Help answers (MPF-14; its own entry below, since Phase 25);
     - keep the "Lowest billing plan?" prices in step with `subscription_plans`.
@@ -924,6 +833,8 @@ with no need to dictate format, context, or reference each time.
 
     Each claim was checked by searching `src/` and `supabase/migrations/`, and the only
     match was the seed itself.
+  - **2026-12-01:** all 7 old answers are still active on production. For "team members" and "notification
+    settings" a second, accurate row already exists but is switched off: switch it on and the old one off.
   - **How to fix it.** Since Phase 9 (2026-09-23), FAQs are edited in the admin. A
     super_admin signs in to Cosora-Admin, opens `/faqs`, and edits or switches off each row.
     Support can do the same once the Phase 22 admin build is deployed; until then the live

@@ -26,18 +26,10 @@ short list of things someone has to *decide*.
   - Have "Abc" sign the agreement on `/kyc`. That seller is registered but has never signed the Supplier Agreement.
   - `overseas_seller_registration` is on although the CA hasn't confirmed GST on plans sold to sellers outside India.
 
-- **Real Razorpay payments.** `RAZORPAY_KEY_SECRET` is unset. Every ad and
-  subscription payment currently runs through the demo-mode fallback path in
-  `razorpay-verify-payment`, including anything that looks like a real
-  transaction. Confirmed 2026-09-14: `ad_orders` and
-  `subscription_payment_orders` both hold **0 rows** in production, which means
-  no purchase has ever been recorded through the real path. This is running in
-  production today. Decide on payment go-live, then set the secret and verify
-  with one real transaction before trusting any revenue number from this system.
-  - Related, and only reachable once this is on: `RAZORPAY_WEBHOOK_SECRET` is
-    also unset, so `razorpay-webhook` returns `not_configured` and never runs.
-    That is the only reason the seal-grant hole removed on 2026-09-14 never
-    fired in production.
+- **Real Razorpay payments.** Razorpay runs on **test keys** (the key id, secret and webhook secret are all set;
+  checked 2026-12-01), so no purchase takes real money, while plan checkout and autopay are open to every seller
+  (securityflags.md, 2026-10-11). Decide on payment go-live: Cosora's GST details first, then the live keys, both
+  webhooks again in Live Mode, and one real payment and refund (steps under "Razorpay: prove it works on Mumbai").
 
 - **GST / invoicing for ad purchases.** No invoicing exists. Subscriptions
   produce a real tax invoice (`subscription_invoices` carries `invoice_number`,
@@ -46,14 +38,14 @@ short list of things someone has to *decide*.
   footer that it is not a tax invoice. Blocked on the Razorpay item above —
   build invoicing on a live payment path, not a simulated one.
 
-- **Certificates are sellable to every vendor but deliverable to almost none.**
-  Only **2 of 10** `vendor_profiles` rows carry both an address line and a
-  postcode, and the one that does has zero live products.
+- **A certificate can be sold to a vendor it can't be sent to.**
+  **2 of 8** registered sellers (samples left out) lack an address line or a
+  postcode (checked 2026-12-01).
   `certificate_dispatch()` correctly refuses to mark a parcel dispatched with no
   address, so nothing ships blind — but nothing stops the sale. Either require a
   delivery address before the certificate can be added to an order, or let the
   vendor supply one against an existing order. Demonstrable live: demo order
-  `CERT-2609-003` is stuck at `printed` for exactly this reason.
+  `CERT-2609-003` was stuck at `printed` for exactly this reason (one order is still at `printed` on 2026-12-01).
 
 ## Seller Home audit (2026-11-15) — what is still open
 
@@ -116,14 +108,6 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
   their data ready at 4.8 s and 5.7 s (`documentation/phone-speed-plan-2026-12-01.md` §5.10). Signed-out visitors' first
   reads now start with the page's HTML, so what's left is the data itself and the app's own start-up. Check real
   visitors' numbers in System Health first.
-
-- **Retire the old buyer interest ids, on or after 2026-11-12** (Interest Preference v2). `pref_category_map` still
-  holds rows for `tshirts, shirts, coords, dresses, bottomwear, activewear`, for a browser tab still running the
-  pre-2026-10-11 app (it filters its own feed with them). Saved rows can't tell you when that's over: since
-  `20261012040000_interest_preferences_v2_followups` the database translates old ids on every write
-  (`interest_ids_translate()`), so no row ever holds one. The app is replaced on the next page load, so wait a month
-  from the release (2026-10-11), then delete those map rows in a migration. Keep `interest_ids_translate()` and
-  `LEGACY_INTEREST_IDS` (the second covers signed-out picks saved in a browser); both cost nothing.
 
 - **Confirm the rights to the interest photos.** 13 of the 17 in `src/assets/interests/` were resized from photos
   Mitra supplied with no source recorded (the originals, `src/assets/Buyer/Preference/`, were deleted on 2026-10-17); one shows a real brand's label (hobbytime.etsy.com) and one a child. claude.md says an image the
