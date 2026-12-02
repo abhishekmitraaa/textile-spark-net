@@ -4933,6 +4933,8 @@ checks the brand against the company, so every page says it the same way.
 one per main category, 10 listings each, with openly licensed photos (Wikimedia Commons, credited per listing,
 `scripts/samples/photo-sources.json`).
 
+- **Since 2026-12-03 no guard trigger is left** (`20261202130000` dropped the chat and requirement ones,
+  `20261203090000` the review ones): the next bullet is how it was built.
 - **The guard is in the database.** `admin.sample_vendors` lists them; `public.is_sample_vendor(id)` and
   `public.sample_vendor_ids()` answer anyone. `admin.refuse_sample_contact()` refuses a chat
   (`trg_conversations_no_sample`), a requirement sent to one (`trg_rfqs_no_sample`) and a review of one or its listings

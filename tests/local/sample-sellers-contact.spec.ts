@@ -4,7 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 
 /**
  * Sample sellers take chats, calls and requests (2026-12-02, migration 20261202130000): no popup says they don't.
- * Reviews of them stay refused. Needs the local sample sellers (scripts/samples/seed-sample-listings.sql).
+ * Any buyer can review them and their listings too (2026-12-03, migration 20261203090000). Needs the local sample
+ * sellers (scripts/samples/seed-sample-listings.sql).
  */
 const sample = () => {
   const [product, vendor] = sql(`select p.id || '|' || p.vendor_id from public.products p
@@ -15,7 +16,7 @@ const sample = () => {
 const asUser = (token: string) =>
   createClient(stack().API, stack().ANON, { auth: { persistSession: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
 
-test("a buyer can chat with and send a request to a sample seller, but not review it", async () => {
+test("a buyer can chat with, send a request to and review a sample seller and its listing", async () => {
   const { product, vendor } = sample();
   const buyer = await freshAccount("samplechat");
   const db = asUser(buyer.session.access_token);
@@ -34,11 +35,43 @@ test("a buyer can chat with and send a request to a sample seller, but not revie
   expect(call.data?.[0]?.phone ?? null).toBeNull();
 
   const review = await db.from("reviews").insert({ vendor_id: vendor, buyer_id: buyer.id, rating: 5 });
-  expect(review.error?.code).toBe("42501");
+  expect(review.error).toBeNull();
+  const productReview = await db.from("product_reviews").insert({ product_id: product, buyer_id: buyer.id, rating: 3 });
+  expect(productReview.error).toBeNull();
+  expect(sql(`select reviews_count from public.vendor_profiles where id = '${vendor}'`)).not.toBe("0");
+  expect(sql(`select reviews_count from public.products where id = '${product}'`)).not.toBe("0");
 
+  await service().from("reviews").delete().eq("buyer_id", buyer.id);
+  await service().from("product_reviews").delete().eq("buyer_id", buyer.id);
   await service().from("conversations").delete().eq("id", conv.data!.id);
   await service().from("rfqs").delete().eq("id", rfq.data!.id);
 });
+
+for (const where of ["product", "store"] as const) {
+  test(`${where} page: a buyer writes a review of a sample ${where === "product" ? "listing" : "seller"}`, async ({ browser }) => {
+    const { product, vendor } = sample();
+    const buyer = await freshAccount(`samplerev${where}`);
+    const ctx = await contextWithSession(browser, buyer.session, { width: 390, height: 844 }, true);
+    const page = await ctx.newPage();
+    const problems = watchErrors(page);
+    const words = `Checked on the ${where} page ${buyer.id.slice(0, 8)}`;
+
+    await page.goto(`${BUYER_URL}/${where === "product" ? `product/${product}` : `vendor/${vendor}`}`);
+    if (where === "product") await page.getByRole("button", { name: "reviews", exact: true }).click();
+    await page.getByRole("button", { name: "Write a Review" }).first().click();
+    const form = page.getByRole("dialog", { name: "Write a Review" });
+    await form.getByRole("button", { name: "4 stars" }).click();
+    await form.locator("textarea").fill(words);
+    await form.getByRole("button", { name: "Submit Review" }).click();
+    await expect(form).toHaveCount(0);
+    await expect(page.getByText(words).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Edit your Review" }).first()).toBeVisible();
+    expect(problems).toEqual([]);
+
+    await service().from(where === "product" ? "product_reviews" : "reviews").delete().eq("buyer_id", buyer.id);
+    await ctx.close();
+  });
+}
 
 test("product page: Chat opens the options and Call opens the chat", async ({ browser }) => {
   const { product, vendor } = sample();

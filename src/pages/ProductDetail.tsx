@@ -45,7 +45,6 @@ import trustedSeal from "@/assets/Trustedseal.png";
 import { ReportReviewButton } from "@/components/reviews/ReportReviewButton";
 import { useOverlayState } from "@/hooks/useBackCloses";
 import { SampleListingNotice } from "@/components/buyer/SampleProfile";
-import { useIsSampleVendor } from "@/lib/samples";
 
 // === Animation constants ===
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
@@ -464,9 +463,8 @@ const ProductDetail = () => {
   // reviewed — which, after the guards below, is the only kind rendered.
   // Nor by the seller who listed it: guard_review_write refuses that, so the
   // CTA is hidden rather than offered and refused.
-  // A sample listing takes chats and calls like any other (2026-12-02); only reviews of it are refused.
-  const isSample = useIsSampleVendor(row?.vendorId);
-  const canReview = Boolean(row?.id) && row?.vendorId !== user?.id && !isSample;
+  // Any buyer can review any listing, sample listings included (2026-12-03).
+  const canReview = Boolean(row?.id) && row?.vendorId !== user?.id;
   const myReview = (productReviews?.reviews ?? []).find((r) => r.buyerId && r.buyerId === user?.id);
   const breakdownPct = (star: number) => productReviews?.breakdown.find((b) => b.stars === star)?.percent ?? 0;
   const reviewCards: Review[] = (productReviews?.reviews ?? []).map((r, i) => ({

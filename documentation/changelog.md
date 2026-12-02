@@ -1,3 +1,9 @@
+- 2026-12-03 (migration `20261203090000`; **built on `fix/reviews-open-2026-12-03`, NOT live**) **Any buyer can review
+  any seller and any listing** (Mitra: "any buyer should be able to review any venodr and any product"). The sample
+  sellers, who hold 280 of the 281 live listings, refused reviews in the database and showed no Write a Review button;
+  both blocks are gone. Own business, one review per buyer per seller or listing, suspended accounts and the Terms gate
+  are unchanged. The sample removal script was rehearsed with reviews in place (rolled back): they go with the samples.
+  `tests/local/sample-sellers-contact.spec.ts` 5/5 locally (3 failed before the change).
 - 2026-12-02 (migrations `20261202120000`, `20261202120100`, `20261202130000`, `20261202140000`; **LIVE 2026-12-03
   IST**, Mitra: "commit and release it", then "turn it on and release"; main 997870c) **Five buyer-side fixes**
   (`documentation/buyer-five-fixes-plan-2026-12-02.md`).

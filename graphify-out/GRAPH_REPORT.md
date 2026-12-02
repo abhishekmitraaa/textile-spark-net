@@ -1,17 +1,17 @@
 # Graph Report - buyer-five  (2026-12-03)
 
 ## Corpus Check
-- 1329 files · ~2,332,364 words
+- 1330 files · ~2,333,301 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 37 file(s) not represented in the graph (top: .woff2 22, (none) 6, .css 3)
 
 ## Summary
-- 11045 nodes · 26821 edges · 598 communities (373 shown, 225 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 1763 edges (avg confidence: 0.94)
+- 11046 nodes · 26816 edges · 576 communities (360 shown, 216 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 1764 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c1d7ba7b`
+- Built from commit: `b99b20f9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,7 +26,7 @@
 - public.product_videos
 - @tanstack/react-query
 - Test Run History
-- NewArrivals.tsx
+- 2026-09-05 — Documentation system moved into `documentation/`
 - OtpVerify.tsx
 - support.ts
 - BrandResultCard.tsx
@@ -37,7 +37,7 @@
 - stack.ts
 - products.ts
 - BusinessProfile.tsx
-- dependencies
+- package.json
 - countries.ts
 - public.engagement_events
 - DashboardLayout.tsx
@@ -50,7 +50,7 @@
 - My Profile work: fixed flags
 - Upload.tsx
 - subscription-autopay/index.ts
-- useSellerRegistration
+- useAuth
 - ProductDetail.tsx
 - _shared/adPricing.ts
 - lucide-react
@@ -63,7 +63,7 @@
 - requirementSchemas.ts
 - feed.ts
 - seller-home-low.spec.ts
-- 20260923115839_account_deletion_requests.sql
+- 20261009171650_subscriptions_p1_billing_core.sql
 - public.blog_posts
 - AddSocialLinks.tsx
 - recentlyViewedStore.ts
@@ -79,7 +79,7 @@
 - public.rfqs
 - fetch_photos.py
 - sellerCategories.ts
-- NewArrivals.tsx
+- LazyModals.tsx
 - notification-dispatch/index.ts
 - devDependencies
 - buyerCategoryImages.ts
@@ -87,7 +87,7 @@
 - Vendor Side
 - ad-slot-map-check.mjs
 - 20261118190000_product_moderation.sql
-- Local-stack E2E — `tests/local/` (Help & Support launch gate, P7)
+- formAttributes.ts
 - 20261120140000_low_batch5.sql
 - main.tsx
 - Ranking on Cosora: every ordering, how it works
@@ -97,8 +97,8 @@
 - reviews.ts
 - 20261009193707_subscriptions_p8_crm.sql
 - Chat.tsx
-- vendorStore.ts
-- VendorSettings.tsx
+- supabase.ts
+- follows.ts
 - Admin Side
 - Technical Implementation
 - registration-fixes.spec.ts
@@ -145,32 +145,32 @@
 - Seller Home audit, 2026-11-15
 - F. Products and Upload
 - Search.tsx
-- @tanstack/react-query
+- ProfileAccountPrefs.tsx
 - autopay-flow-check.mjs
 - queries/searchTrends.ts
 - onboarding-back.spec.ts
 - VendorProfile.tsx
-- Test Log & Test Suites
-- sql
-- 20260916090000_move_admin_flags_and_review_log_to_admin.sql
+- dataExport.ts
+- ad-attacks.mjs
+- Products.tsx
 - public.faqs
 - compilerOptions
 - 2. Phase-by-phase build narrative
 - i18n.ts
 - B. Seller Home page
 - Review Focus
-- File structure
+- Seller Home Fixes Implementation Plan
 - steps
 - 20260929080502_discount_codes.sql
-- vendorDashboard.ts
+- DisplayCurrencyContext.tsx
 - 20261122100100_admin_review_high_money.sql
 - fetchOpenRfqs
 - faqs-admin-editable.spec.ts
 - ad-pricing-check.mjs
 - Cosora — Product Context
-- languagePreference.ts
+- sql
 - 20261120100000_medium_batch4.sql
-- public.product_videos
+- 20261010124955_listing_edit_rereview.sql
 - components.json
 - public.advertisements
 - 1. Seller Help (new surface `seller_help`, **active**)
@@ -179,16 +179,16 @@
 - surface-sweep-analyze.py
 - pg_proc
 - catalogues.ts
-- admin.ad_reason_codes
+- chatData.ts
 - image-search-check.mjs
 - notification-dispatch-check.mjs
 - categories
 - attr_rules.py
 - route-pages.mjs
 - Review Focus
-- 20261009174014_subscriptions_p3_autopay.sql
+- SupportThread.tsx
 - seller-home-low.spec.ts
-- sellerHome.ts
+- public.log_engagement_event
 - AutoTranslate.tsx
 - compilerOptions
 - tasteskill: Anti-Slop Frontend Skill
@@ -220,14 +220,14 @@
 - faq-cdn-propagation.mjs
 - changelog.md
 - 4. DESIGN ENGINEERING DIRECTIVES (Bias Correction)
-- notifications.ts
+- 20261009175317_subscriptions_p5_ad_reach.sql
 - DirectRequestThread.tsx
 - Appendix B. Browser test output
-- Security Flags & Gaps
-- CompetitorAds.tsx
+- public.seller_home_summary
+- Data Model
 - Migrations — read this before applying any
 - 20260930212818_support_schema.sql
-- AppErrorBoundary.tsx
+- Support: tickets, messages and the admin console (Help & Support, 2026-09-30; live 2026-10-01, rollout Off)
 - Personalised ranking, Part 3: Fit — design
 - Personalised ranking, Part 1: Foundations — design
 - I. Leads, quotes and Analytics
@@ -246,7 +246,7 @@
 - Configure the embedding_alert_webhook_url Vault secret — added 2026-09-10
 - @playwright/test
 - fx-rates-refresh/index.ts
-- 20261118160000_feed_rank.sql
+- lazyPage.ts
 - Razorpay setup — subscriptions + ads
 - batch-a.spec.ts
 - queryPersist.ts
@@ -265,16 +265,16 @@
 - Document 2. Detailed technical recommendations
 - public.admin_support_get
 - mp7-admin-vendor-panels.spec.ts
-- 20261002104116_admin_staff_registry.sql
+- 20260717130000_admin_roles_and_role_gated_rls.sql
 - demoPasswordFor
 - calls.ts
 - 9. AI TELLS (Forbidden Patterns)
-- useVendorEntitlements
+- Testing Patterns
 - quote-rfq-open-check.mjs
 - 20260929114918_blog_cms_rpcs.sql
 - @supabase/supabase-js
 - The work left from the Seller Home review: plan and record (2026-11-18)
-- public.admin_report_summary
+- Integrations
 - self-host-fonts.mjs
 - public.product_photo_in_use
 - public.chat_unread_counts
@@ -295,14 +295,14 @@
 - 20261122130000_admin_review_medium3.sql
 - Flag-fix pass (2026-09-25): quote roles, the Admin Log, refused events, cron alarms
 - Cosora-Admin review 2026-11-22 — High fixes, batch 1 (AR-H01 – AR-H18)
-- playwright
+- Subscriptions P5: ad reach by state (2026-10-09)
 - 20261124100000_company_disclosure_marketing_consent.sql
-- The Animation Decision Framework
+- 20260719121000_enforce_plan_limits_catalogues_ads_quotes.sql
 - clip-path for Animation
 - 2026-09-05 — Chat + Chat-Moderation Full Pipeline (T1–T13, both layers)
-- SellerQuickActionsGrid.tsx
+- Low bugs, batch 2 of 6: listings, stores and browsing content (2026-11-20)
 - My Profile work: flags
-- public.enforce_product_cap
+- Low bugs, batch 1 of 6: buyer Home and feeds (2026-11-20)
 - admin-chat-moderation.spec.ts
 - .instructions.md
 - OpenRfqLeads.tsx
@@ -315,20 +315,20 @@
 - 12. THE BLOCK LIBRARY (Contract - Implementations Land Here Iteratively)
 - 5. CONTEXT-AWARE PROACTIVITY
 - 8. DARK MODE PROTOCOL
-- Core Philosophy
+- Medium bugs, batch 1 of 4: buyer browsing (2026-11-19)
 - Medium bugs, batch 3 of 4: quotes, chat, profile, Seller Home (2026-11-19)
 - migrate-kyc-to-private-bucket.mjs
-- The Sonner Principles (Building Loved Components)
+- Appendix A. What was audited
 - Cosora
 - product-thumbs/index.ts
 - 5. The contextual targeting algorithm — full technical detail
 - page-speed.mjs
-- 4. Listings for buyers
+- RFQ / leads pipeline (2026-10-03, `documentation/rfq-leads-pipeline-design-2026-10-02.md`)
 - 20260910130000_vendor_catalog_recompute_async.sql
 - 20260915170000_admin_flags_and_review_log_rpcs.sql
 - admin.product_views_fold
 - 7. DIAL DEFINITIONS (Technical Reference)
-- Review Focus
+- 2026-09-10 (Master Prompt 6) — first load/scale pass: 2 severe defects invisible at production volume
 - useSiteConfig
 - Interest photos
 - fill.py
@@ -347,9 +347,9 @@
 - 20260929221659_blog_authors.sql
 - rfqs_select_equivalence.sql
 - search_ads.sql
-- 3. Shared building blocks
+- @radix-ui/react-context-menu
 - trg_products_cap
-- trg_follows_count
+- @radix-ui/react-tabs
 - trg_vendor_profiles_registration_guard
 - trg_vendor_profiles_contact_checks
 - 20261118140000_demo_catalogue_offline.sql
@@ -368,32 +368,23 @@
 - Cosora-Admin review — Medium batch 2 (AR-M22 to AR-M41), 2026-11-22
 - admin.notify_activity
 - remove-sample-listings.sql
-- 20261117130000_seller_home_low_batch1.sql
+- public.notifications
 - public.search_query_embeddings
-- assertWrote
 - Cosora-Admin review — Low batch 1 (AR-L01 to AR-L20), 2026-11-23
 - Cosora-Admin review — Low batch 3 (AR-L41 to AR-L52), 2026-11-23
 - 8. Trending searches (built 2026-10-18)
 - Plan: five buyer-side fixes (worktree `.worktrees/buyer-five`, branch `fix/buyer-five-2026-12-02`, base c1d7ba7)
 - Admin-schema separation: rolling context
 - The Three Sides of Cosora
-- fetchVendorProductReviews
 - admin-review-medium3-plan-2026-11-22.md
-- useReviewMutations
 - 2. Results
 - Speed test after the move to Mumbai: final report (2026-11-30)
 - 20260929185739_blog_read_time_counts_all_text.sql
 - CSS Transform Mastery
-- react-hook-form
-- Performance Rules
-- notify
-- fetchVendorReviews
-- react
-- public.buyer_taste_embedding
+- Help & Support: build plan
+- MyBusiness.tsx
 - public.blog_categories_revalidate
 - 20261120110000_low_batch2.sql
-- 20260716120100_subscription_functions.sql
-- BusinessProfileScorePage.tsx
 - search-brands.spec.ts
 - public.csp_violations
 - @radix-ui/react-aspect-ratio
@@ -412,34 +403,20 @@
 - sonner-toaster.tsx
 - 20261129150000_image_cdn_purge.sql
 - 20261130100000_image_cdn_zone_purge.sql
-- SpeechRec
-- @radix-ui/react-alert-dialog
 - closure
 - Terms.tsx
-- Gesture and Drag Interactions
 - Deleted pictures stayed on Bunny: causes and fix (2026-11-30)
-- Sample listings — plan and record (2026-11-24)
 - C. Header, menu and bottom bar
 - image-cdn-purge-harness.sql
-- 5. Sellers for buyers: Standing
 - registration-uploads-sweep/index.ts
-- Spring Animations
-- @radix-ui/react-hover-card
 - route-table.mjs
 - 20261129120000_web_vitals.sql
-- @radix-ui/react-slider
-- Debugging Animations
 - Personalised ranking (2026-10-07, `documentation/ranking-foundations-design-2026-10-07.md`)
 - low-flags/harness.sql
-- @radix-ui/react-toggle
-- @radix-ui/react-tooltip
-- tailwind-merge
-- vaul
 - critical-css.mjs
 - low-flags-plan-2026-11-29.md
 - Local stack for tests (2026-10-01, Help & Support P7)
-- zod@^3.25.76
-- package.json
+- @radix-ui/react-toggle-group
 - loadtest-seed.sql
 - 20261130120000_region_move_repairs.sql
 
@@ -456,81 +433,81 @@
 10. `errorMessage()` - 135 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `ChatMessage`  [INFERRED]
+- `Recommendation for "pages not zoomable" while keeping photos inspectable` --references--> `useBackCloses()`  [INFERRED]
+  documentation/buyer-five-fixes-plan-2026-12-02.md → src/hooks/useBackCloses.ts
+- `Root cause` --references--> `useCallVendor()`  [INFERRED]
+  documentation/buyer-five-fixes-plan-2026-12-02.md → src/lib/queries/calls.ts
+- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `finish()`  [INFERRED]
+  documentation/changelog.md → scripts/bunny-slow-encode-check.mjs
+- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `upload()`  [INFERRED]
+  documentation/changelog.md → scripts/onboarding/race.mjs
+- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `callGroupsInOrder()`  [INFERRED]
   documentation/changelog.md → src/lib/chatData.ts
-- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `Conversation`  [INFERRED]
-  documentation/changelog.md → src/lib/chatData.ts
-- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `CatalogueFile`  [INFERRED]
-  documentation/changelog.md → src/pages/UploadCatalogue.tsx
-- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `UploadedVideoCloseup`  [INFERRED]
-  documentation/changelog.md → src/pages/UploadVideo.tsx
-- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `VendorRegionalSettings`  [INFERRED]
-  documentation/changelog.md → src/lib/queries/vendorStore.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (598 total, 225 thin omitted)
+## Communities (576 total, 216 thin omitted)
 
 ### Community 0 - "public.vendor_profiles"
 Cohesion: 0.02
-Nodes (137): pg_temp.claims(), pg_temp.feed_md5(), pg_temp.feed_products_v0(), pg_temp.reach_fixture(), pg_temp.submit(), public.subscription_plans, public.get_vendor_plan(), public.active_ads() (+129 more)
+Nodes (134): pg_temp.claims(), pg_temp.feed_md5(), pg_temp.feed_products_v0(), pg_temp.reach_fixture(), public.active_ads(), public.ad_category_benchmarks(), public.active_ads(), public.active_ads() (+126 more)
 
 ### Community 1 - "Following.tsx"
-Cohesion: 0.05
-Nodes (54): Database, Decided without asking, Medium bugs, batch 2 of 4: frame, sign-up gate, Back, Register (2026-11-19), Mitra's decisions (2026-11-19), Not done, Batch 1 (20): built and tested locally, 2026-11-17, Batch 2 (7, and the failing chat spec): built and tested locally, 2026-11-17, Mitra's decisions (2026-11-17) (+46 more)
+Cohesion: 0.06
+Nodes (55): 3. Save and Share look like desktop pop-ups on a phone, Root cause, Database, Decided without asking, Medium bugs, batch 2 of 4: frame, sign-up gate, Back, Register (2026-11-19), Mitra's decisions (2026-11-19), Not done, BuyerShell() (+47 more)
 
 ### Community 2 - "public.subscription_plans"
 Cohesion: 0.02
-Nodes (91): admin.apply_due_plan_prices(), public.subscription_invoices, public.subscription_payment_orders, public.subscription_usage, public.vendor_subscriptions, subscription_invoices_vendor_idx, subscription_payment_orders_vendor_idx, vendor_subscriptions_period_idx (+83 more)
+Nodes (90): admin.apply_due_plan_prices(), public.subscription_payment_orders, public.subscription_plans, public.subscription_usage, public.vendor_subscriptions, subscription_invoices_vendor_idx, subscription_payment_orders_vendor_idx, vendor_subscriptions_period_idx (+82 more)
 
 ### Community 3 - "cn"
 Cohesion: 0.02
-Nodes (160): class-variance-authority@^0.7.1, @radix-ui/react-slot@^1.2.3, class-variance-authority, @radix-ui/react-slot, NavLink, NavLinkCompatProps, Alert, AlertDescription (+152 more)
+Nodes (153): class-variance-authority@^0.7.1, @radix-ui/react-slot@^1.2.3, class-variance-authority, @radix-ui/react-slot, NavLink, NavLinkCompatProps, TermsClauses(), Alert (+145 more)
 
 ### Community 4 - "errorMessage"
-Cohesion: 0.04
-Nodes (99): Client, BuyerCard(), Card, Checkbox, DialogContent, DialogDescription, DialogFooter(), DialogHeader() (+91 more)
+Cohesion: 0.07
+Nodes (73): Client, BuyerCard(), Card, Button, Checkbox, DialogContent, DialogDescription, DialogFooter() (+65 more)
 
 ### Community 5 - "public.profiles"
-Cohesion: 0.03
-Nodes (59): pg_temp.claims(), pg_temp.ok(), pg_temp.try_as(), public.enforce_ad_location_scope(), public.enforce_catalogue_plan(), public.enforce_lead_cap(), trg_ads_location_scope, trg_catalogues_plan (+51 more)
+Cohesion: 0.02
+Nodes (90): pg_temp.claims(), pg_temp.ok(), pg_temp.try_as(), pg_temp.ok(), rfqs_open_marketplace_idx, rfqs_product_id_idx, rfqs_vendor_id_status_idx, public.account_is_active() (+82 more)
 
 ### Community 6 - "Help.tsx"
 Cohesion: 0.07
-Nodes (49): FAQ read path — Storage CDN snapshots, table fallback (2026-09-24, Phase 23), FAQs — one table, admin RPCs, three surfaces (2026-09-23), Seller Help and stored translations (Help & Support P5, 2026-10-01), FaqContact, FaqSection(), Accordion, AccordionContent, AccordionContext (+41 more)
+Nodes (48): FAQ read path — Storage CDN snapshots, table fallback (2026-09-24, Phase 23), FAQs — one table, admin RPCs, three surfaces (2026-09-23), Seller Help and stored translations (Help & Support P5, 2026-10-01), FaqContact, FaqSection(), Accordion, AccordionContent, AccordionContext (+40 more)
 
 ### Community 7 - "public.product_videos"
-Cohesion: 0.04
-Nodes (44): pg_temp.as_admin(), pg_temp.claims(), pg_temp.latest_sub(), pg_temp.ok(), public.account_deletion_sweep_list(), public.admin_site_banner_save(), public.countries, admin.office_photos_before_20261113 (+36 more)
+Cohesion: 0.02
+Nodes (79): pg_temp.as_admin(), pg_temp.claims(), pg_temp.latest_sub(), pg_temp.ok(), pg_temp.submit(), public.approve_vendor_content(), product_videos_live_views_idx, public.enforce_product_videos_moderation() (+71 more)
 
 ### Community 8 - "@tanstack/react-query"
-Cohesion: 0.09
-Nodes (39): DeleteAccountCard(), InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, cancelDeletion(), confirmDeletion(), DeletionChannel (+31 more)
+Cohesion: 0.10
+Nodes (36): @tanstack/react-query, DeleteAccountCard(), cancelDeletion(), confirmDeletion(), DeletionChannel, DeletionCopy, deletionCopy(), DeletionResult (+28 more)
 
 ### Community 9 - "Test Run History"
 Cohesion: 0.02
-Nodes (124): 2026-09-10 — No rejection path for non-product images — Severity: Low, 2026-11-23 — Active penetration test (sandbox, rolled back) — Severity: no new finding, 2026-06-02 — Playwright: New Arrivals buyer tabs, 2026-08-02 — Chat moderation 2.5d (contact gate refactor), 2026-08-02 — Flag-pattern regex verification, 2026-09-05 — Chat moderation 3 (notifications, suspension enforcement, contact gate), 2026-09-05 — `product-videos` storage reconciliation queries (Phase 5), 2026-09-05 — Video Closeup engagement counters + saves (Phases 2–3, DB layer) (+116 more)
+Nodes (121): 2026-06-02 — Playwright: New Arrivals buyer tabs, 2026-08-02 — Chat moderation 2.5d (contact gate refactor), 2026-08-02 — Flag-pattern regex verification, 2026-09-05 — Chat moderation 3 (notifications, suspension enforcement, contact gate), 2026-09-05 — `product-videos` storage reconciliation queries (Phase 5), 2026-09-05 — Video Closeup engagement counters + saves (Phases 2–3, DB layer), 2026-09-06 — Bunny Stream end to end, against the real library (Phase 8), 2026-09-07 — Hybrid product search: DB layer verified, browser layer 10/10 GREEN (+113 more)
 
-### Community 10 - "NewArrivals.tsx"
-Cohesion: 0.03
-Nodes (119): 5. Brands tab in search results, Layout, Root cause ("looks cheap"), 2026-09-05 — Documentation system moved into `documentation/`, 1. The map, 6. The results page `/search/results`, Fixed 2026-09-10 (Master Prompt 7), Phase 3: Smaller first script, less work on the phone (3–4 days) (+111 more)
+### Community 10 - "2026-09-05 — Documentation system moved into `documentation/`"
+Cohesion: 0.04
+Nodes (134): 2026-09-05 — Documentation system moved into `documentation/`, 1. The map, Fixed 2026-09-10 (Master Prompt 7), Phase 3: Smaller first script, less work on the phone (3–4 days), Sample sellers (2026-11-24; LIVE, remove before launch), 2026-09-08 — Visit-level tracking (Phase 3): routing 17/17, UI 5/5 GREEN, migration NOT applied, Live-database verification scripts — `scripts/`, T9 — Contact exposure gating (+126 more)
 
 ### Community 11 - "OtpVerify.tsx"
-Cohesion: 0.08
-Nodes (55): Mobile number + OTP login: the brief and where it stands (2026-09-22), 2026-09-27 — Dummy OTP switched on: any 6 digits sign in as any phone number — Severity: High (accepted for now), Buyer side and public pages (61), Buyer sign-up: the record, the steps, the gate and the back button (2026-11-14; branch `buyer-signup/fixes`, not live), Dummy OTP: mobile sign-in without SMS (2026-09-27), Wire up mobile OTP delivery (or finish the dev-mode bypass safely) — added 2026-09-23, CosoraLogo(), CosoraLogoProps (+47 more)
+Cohesion: 0.07
+Nodes (58): Mobile number + OTP login: the brief and where it stands (2026-09-22), 2026-09-27 — Dummy OTP switched on: any 6 digits sign in as any phone number — Severity: High (accepted for now), Buyer sign-up: the record, the steps, the gate and the back button (2026-11-14; branch `buyer-signup/fixes`, not live), Dummy OTP: mobile sign-in without SMS (2026-09-27), Wire up mobile OTP delivery (or finish the dev-mode bypass safely) — added 2026-09-23, CosoraLogo(), CosoraLogoProps, ReturnToTracker() (+50 more)
 
 ### Community 12 - "support.ts"
-Cohesion: 0.06
-Nodes (98): Shared (18), Category pictures, reports in Cosora-Admin, JPEG-only admin pictures (2026-10-16), The requester side (plan P3, buyer app), CallOrEmail(), HoursBanner(), ReceiptLine(), SignInForSupport(), SupportFrame() (+90 more)
+Cohesion: 0.07
+Nodes (83): Shared (18), Category pictures, reports in Cosora-Admin, JPEG-only admin pictures (2026-10-16), The requester side (plan P3, buyer app), CallOrEmail(), HoursBanner(), ReceiptLine(), SignInForSupport(), SupportFrame() (+75 more)
 
 ### Community 13 - "BrandResultCard.tsx"
-Cohesion: 0.09
-Nodes (43): 2.3 Images and media, R-1 Image CDN in India in front of public Storage (A, P1, in two steps; decision D-3), R-8 Thumbnails as WebP (B, P2), Display currency — converted for display, never for money (2026-09-24), BuyerBell(), BuyerTopBar(), ChatsButton(), useMinWidth() (+35 more)
+Cohesion: 0.11
+Nodes (37): Display currency — converted for display, never for money (2026-09-24), BuyerBell(), BuyerTopBar(), ChatsButton(), useMinWidth(), ConvertedPriceNote(), Actions(), Badges() (+29 more)
 
 ### Community 14 - "MyQuotes.tsx"
 Cohesion: 0.09
-Nodes (33): Database: migration B, `20261202120100_buyer_activity_notices.sql` (Opus A), keyFor(), readDismissed(), useDismissed(), canExtendDeadline(), extendRfqDeadline(), fetchMySubmissions(), MY_QUOTES_LIMIT (+25 more)
+Nodes (33): Database: migration B, `20261202120100_buyer_activity_notices.sql` (Opus A), 11. Where the code and tests live, keyFor(), readDismissed(), useDismissed(), canExtendDeadline(), extendRfqDeadline(), useBuyerQuotes() (+25 more)
 
 ### Community 15 - "AccountManager.tsx"
 Cohesion: 0.13
@@ -541,24 +518,24 @@ Cohesion: 0.02
 Nodes (64): dir, outfile, dir, o, outfile, dir, entry, file (+56 more)
 
 ### Community 17 - "Onboarding.tsx"
-Cohesion: 0.05
-Nodes (64): Seller registration — one submit, a publish gate, reviewed photos (2026-11-13), StateSelect(), Drawer(), DrawerContent, DrawerDescription, DrawerFooter(), DrawerHeader(), DrawerOverlay (+56 more)
+Cohesion: 0.04
+Nodes (86): SH-002 · Medium · [T] — The registration banner is hidden in production, Task 8: First minutes after registering (SH-001, SH-002), Batch 1 (20), Seller registration — one submit, a publish gate, reviewed photos (2026-11-13), Subscriptions P0: foundations and safety (2026-10-08), Vendor store — the profile score is a contract, not a number (2026-09-08), ALWAYS_OPEN, BuyerSignupGate() (+78 more)
 
 ### Community 18 - "stack.ts"
 Cohesion: 0.06
 Nodes (40): ROLES, ROUTES, staff, tag, PNG, tag, TILE_JPEG, made (+32 more)
 
 ### Community 19 - "products.ts"
-Cohesion: 0.04
-Nodes (75): Real data to add (Sonnet B), migration `20261202140000_search_brand_cards.sql`, Seller registration (Mitra, 2026-11-13; onboarding audit fixes 1–20), Checked, Code review (medium, 10 findings, all fixed), Decided without asking, Low bugs, batch 2 of 6: listings, stores and browsing content (2026-11-20), Mitra's decisions (2026-11-20), Release (when Mitra says) (+67 more)
+Cohesion: 0.06
+Nodes (58): 2026-09-21: Phase 4a complete (RPCs, additive). HARD STOP: wait for Mitra's independent go before 4b., Real data to add (Sonnet B), migration `20261202140000_search_brand_cards.sql`, 2026-09-05 — Approve no longer leaves a stale rejection reason on a live row, 2026-09-05 — Cosora-Admin can moderate Video Closeups at all (Phase 0), Changelog, Seller registration (Mitra, 2026-11-13; onboarding audit fixes 1–20), Decided without asking, Fewer round trips (2026-11-29; LIVE, main 39b000d) (+50 more)
 
 ### Community 20 - "BusinessProfile.tsx"
-Cohesion: 0.06
-Nodes (64): SH-053 · Low · ✔ checked — Custom sheets aren't dialogs, Home tab strip, carousel and store page (2026-11-25 and 2026-11-28; LIVE), Part 1, F2: who the vendor is, and where, FittedWordmark(), STORE_HERO_BOX, StoreHeroBackground(), AddBusinessCategoriesModal(), SelectCategoryModal() (+56 more)
-
-### Community 21 - "dependencies"
 Cohesion: 0.05
-Nodes (43): dependencies, clsx@^2.1.1, cmdk@^1.1.1, embla-carousel-react@^8.6.0, framer-motion@^12.23.26, @hookform/resolvers@^3.10.0, lucide-react@^0.462.0, qrcode@^1.5.4 (+35 more)
+Nodes (70): SH-053 · Low · ✔ checked — Custom sheets aren't dialogs, Home tab strip, carousel and store page (2026-11-25 and 2026-11-28; LIVE), Part 1, F2: who the vendor is, and where, StateSelect(), FittedWordmark(), STORE_HERO_BOX, StoreHeroBackground(), AddBusinessCategoriesModal() (+62 more)
+
+### Community 21 - "package.json"
+Cohesion: 0.03
+Nodes (85): dependencies, clsx@^2.1.1, cmdk@^1.1.1, embla-carousel-react@^8.6.0, framer-motion@^12.23.26, @hookform/resolvers@^3.10.0, input-otp@^1.4.2, lucide-react@^0.462.0 (+77 more)
 
 ### Community 22 - "countries.ts"
 Cohesion: 0.19
@@ -566,83 +543,83 @@ Nodes (16): Subscriptions P7: overseas requirements (2026-10-09; database applie
 
 ### Community 23 - "public.engagement_events"
 Cohesion: 0.04
-Nodes (60): e_before, pg_temp.cats(), pg_temp.ok(), pg_temp.terms(), pg_temp.win(), engagement_events_vendor_time_idx, engagement_events_vendor_type_time_idx, public.engagement_events (+52 more)
+Nodes (59): e_before, pg_temp.cats(), pg_temp.ok(), pg_temp.terms(), pg_temp.win(), engagement_events_vendor_time_idx, engagement_events_vendor_type_time_idx, public.engagement_events (+51 more)
 
 ### Community 24 - "DashboardLayout.tsx"
-Cohesion: 0.07
-Nodes (46): BuyerFrame(), BuyerShellProps, buyerTabs, DashboardHeader(), DashboardHeaderProps, DashboardLayoutProps, buyerNavigation, CRM (+38 more)
+Cohesion: 0.04
+Nodes (74): Subscriptions P8: the CRM (2026-10-09; database applied 2026-10-09, switch off), react, BuyerFrame(), BuyerShellProps, ROLES, buyerTabs, DashboardHeader(), DashboardHeaderProps (+66 more)
 
 ### Community 25 - "demoAccount"
 Cohesion: 0.03
 Nodes (62): db, env, VENDOR, ADMIN, adminDb, db, env, LOCAL_PATH (+54 more)
 
 ### Community 26 - "admin.admin_users"
-Cohesion: 0.04
-Nodes (62): admin.admin_users, admin.is_admin(), admin.role_of(), admin.sync_from_profiles(), public.admin_role(), public.is_admin(), trg_profiles_sync_admin_users, public.admin_grant() (+54 more)
+Cohesion: 0.03
+Nodes (60): admin.admin_users, admin.is_admin(), admin.role_of(), admin.sync_from_profiles(), public.admin_role(), public.is_admin(), trg_profiles_sync_admin_users, public.admin_grant() (+52 more)
 
 ### Community 27 - "public"
-Cohesion: 0.04
-Nodes (51): pg_temp.search_md5(), r, admin.category_root_unit(), admin.fit_values(), admin.rfq_fit(), admin.vendor_location_history, admin.vendor_location_track(), public.category_root_of() (+43 more)
+Cohesion: 0.03
+Nodes (62): admin.category_root_unit(), admin.fit_values(), admin.rfq_fit(), admin.vendor_location_history, admin.vendor_location_track(), public.category_root_of(), public.match_vendor_rfqs(), trg_vendor_profiles_location_history (+54 more)
 
 ### Community 28 - "public.reviews"
 Cohesion: 0.05
-Nodes (53): pg_temp.act(), _r, public.enforce_vendor_profile_admin_fields(), public.sync_vendor_rating(), public.guard_review_write(), public.reply_to_product_review(), public.reply_to_review(), trg_guard_review_write (+45 more)
+Nodes (50): lt_real_before, lt_real_now, lt_report, lt_users, pg_temp.act(), _r, public.enforce_vendor_profile_admin_fields(), public.sync_vendor_rating() (+42 more)
 
 ### Community 29 - "App.tsx"
 Cohesion: 0.03
-Nodes (108): Task 9: Live-update hub (SH-030, SH-031, SH-036), AccountInfo, AccountManager, AddSocialLinks, AdReceiptDetail, Advertisements, AdvertisementSlideshow, AliasRedirect() (+100 more)
+Nodes (114): Task 9: Live-update hub (SH-030, SH-031, SH-036), AccountInfo, AccountManager, AddSocialLinks, AdReceiptDetail, Advertisements, AdvertisementSlideshow, AliasRedirect() (+106 more)
 
 ### Community 30 - "CrmLeadSheet.tsx"
-Cohesion: 0.09
-Nodes (47): SheetContent, SheetContentProps, SheetDescription, SheetFooter(), SheetHeader(), SheetOverlay, sheetVariants, CrmLeadSheet() (+39 more)
+Cohesion: 0.08
+Nodes (54): SheetContent, SheetContentProps, SheetDescription, SheetFooter(), SheetHeader(), SheetOverlay, SheetTitle, sheetVariants (+46 more)
 
 ### Community 31 - "My Profile work: fixed flags"
-Cohesion: 0.06
-Nodes (36): Fixed flags, Flag-fix pass decisions (2026-09-25), MPF-13: Every page load starts in buyer mode, so a vendor who refreshes sees the buyer sidebar and nav, MPF-19: Interim: signed-in users can still read every user's email and phone, MPF-22: Seller-role accounts with no completed registration go to `/onboarding` when switching back, MPF-23: `log_engagement_event()` swallows every error, MPF-25: The deployed subscription payment functions are older than the repo, MPF-26: FAQ edits and deletes leave no record of who made them or what the text was (+28 more)
+Cohesion: 0.04
+Nodes (56): Database: migration A, `20261202120000_notification_audience.sql` (Opus A), App changes, Company disclosure and messaging consent — plan (2026-11-24), Database: migration `20261124100000_company_disclosure_marketing_consent.sql`, Decisions (Mitra, 2026-11-24), Not changed (outside this brief), Placeholders left for Mitra, The company facts, one copy per repo (+48 more)
 
 ### Community 32 - "Upload.tsx"
 Cohesion: 0.08
-Nodes (45): Mitra's ten bugs (2026-10-17), Progress, DynamicFormFields(), getCategoryById(), getFieldsForCategory(), getOptionalCategoryFields(), getSubCategoryById(), fileExt() (+37 more)
+Nodes (44): Mitra's ten bugs (2026-10-17), Progress, DynamicFormFields(), getCategoryById(), getFieldsForCategory(), getOptionalCategoryFields(), getSubCategoryById(), fileExt() (+36 more)
 
 ### Community 33 - "subscription-autopay/index.ts"
 Cohesion: 0.07
 Nodes (47): Cosora-Admin review 2026-11-22: the High batch (LIVE 2026-11-22), Subscriptions P1: billing core (2026-10-08), Subscriptions P3: autopay (2026-10-08), Candidate, RazorpayPayment, autopayIncident(), ChargeTarget, chargeTarget() (+39 more)
 
-### Community 34 - "useSellerRegistration"
-Cohesion: 0.17
-Nodes (15): A. Right after registration, SH-001 · Medium · ✔ seen · [T] — No next steps after registering, SH-002 · Medium · [T] — The registration banner is hidden in production, SH-003 · Low · ✔ seen · [T] — Forward walks into old registration steps, ALWAYS_OPEN, BuyerSignupGate(), RegisteredVendorGate(), RegistrationBanner() (+7 more)
+### Community 34 - "useAuth"
+Cohesion: 0.08
+Nodes (44): 6. The results page `/search/results`, Subscriptions P10: featured listings, spotlight and seal tiers (2026-10-09; database applied 2026-10-09, switch off), BrandResultsSkeleton(), SpotlightRail(), ToTopButton(), useAuth(), categoriesForBrowse(), useResolvedCategoryId() (+36 more)
 
 ### Community 35 - "ProductDetail.tsx"
-Cohesion: 0.05
-Nodes (76): 2. Pages zoom and slide sideways, Evidence, Files (Opus B), Playwright overflow sweep: `tests/local/overflow-sweep.spec.ts` (Opus B), Recommendation for "pages not zoomable" while keeping photos inspectable, Product detail — rendered from the row, never a template (2026-09-11), Sample sellers (2026-11-24; LIVE, remove before launch), BuyerMenuDrawerImpl (+68 more)
+Cohesion: 0.08
+Nodes (38): Batch 1 (20): built and tested locally, 2026-11-17, Batch 2 (7, and the failing chat spec): built and tested locally, 2026-11-17, Mitra's decisions (2026-11-17), Release, Seller Home audit: the Low items, plan and record (2026-11-17), Product detail — rendered from the row, never a template (2026-09-11), SampleListingNotice(), ReviewPhotoStrip() (+30 more)
 
 ### Community 36 - "_shared/adPricing.ts"
-Cohesion: 0.06
-Nodes (50): Decided after the first build (Mitra, 2026-11-17: "add the field for message and change the wording"), Checks, Data, Edge functions, Release order (when Mitra says), Seller Home high-priority fixes (2026-11-16; branch `seller-home/fixes`, not live), Subscriptions P5: ad reach by state (2026-10-09), What a plan lets an ad reach (+42 more)
+Cohesion: 0.07
+Nodes (42): Decided after the first build (Mitra, 2026-11-17: "add the field for message and change the wording"), Seller Home high-priority fixes (2026-11-16; branch `seller-home/fixes`, not live), corsHeaders, vendorIdFromJwt(), corsHeaders, recordDemoRefundTrace(), vendorIdFromJwt(), checkAdOrder() (+34 more)
 
 ### Community 37 - "lucide-react"
-Cohesion: 0.07
-Nodes (64): Task 1: Back that never leaves the site (H-08, H-09, H-10), Checked on the local stack (browser), Decided without asking, Low bugs, batch 1 of 6: buyer Home and feeds (2026-11-20), Mitra's decision (2026-11-20), react-router-dom, homeTabOf(), Field() (+56 more)
+Cohesion: 0.05
+Nodes (91): Task 1: Back that never leaves the site (H-08, H-09, H-10), Buyer side and public pages (61), Documented asymmetries — re-confirmed, not assumed, lucide-react, react-router-dom, SIGNUP_STEPS, SignupHeader(), homeTabOf() (+83 more)
 
 ### Community 38 - "Log"
 Cohesion: 0.03
-Nodes (62): 2026-09-10 — image-search has no rate limit — Severity: Medium, 2026-09-11 — A vendor could set its own review count and star rating — Severity: Medium, 2026-09-11 — embed-query's per-IP key parses x-forwarded-for identically but was never probed — Severity: Low, 2026-09-11 — Public vendor profile invents a vendor's missing identity and contact details — Severity: Medium, 2026-09-11 — Unverified claim that image-search's per-IP key cannot be spoofed via x-forwarded-for — Severity: Low, 2026-09-22 — Load-test fixtures are live in the buyer catalogue — Severity: Medium, 2026-09-22 — Primary login moved to mobile + OTP with delivery stubbed: the risks to settle before go-live — Severity: Medium (High for option B, design-time), 2026-09-23 — A vendor can mark their own quote accepted — Severity: Low (+54 more)
+Nodes (67): 2026-09-10 — image-search has no rate limit — Severity: Medium, 2026-09-10 — No rejection path for non-product images — Severity: Low, 2026-09-11 — A vendor could set its own review count and star rating — Severity: Medium, 2026-09-11 — embed-query's per-IP key parses x-forwarded-for identically but was never probed — Severity: Low, 2026-09-11 — Public vendor profile invents a vendor's missing identity and contact details — Severity: Medium, 2026-09-11 — Unverified claim that image-search's per-IP key cannot be spoofed via x-forwarded-for — Severity: Low, 2026-09-22 — Load-test fixtures are live in the buyer catalogue — Severity: Medium, 2026-09-22 — Primary login moved to mobile + OTP with delivery stubbed: the risks to settle before go-live — Severity: Medium (High for option B, design-time) (+59 more)
 
 ### Community 39 - "profile-save-diff.spec.ts"
 Cohesion: 0.04
 Nodes (40): Checks, Code review (medium), Low bugs, batch 5: the database items (2026-11-20), Mitra's calls, Release (when Mitra says), What changed, readOwnVendorRow(), VENDOR_PUBLIC_COLUMNS (+32 more)
 
 ### Community 40 - "DashboardLayout"
-Cohesion: 0.04
-Nodes (100): Seller side (33), Sitemap, DashboardLayout(), Badge(), BadgeProps, badgeVariants, Button, Card (+92 more)
+Cohesion: 0.03
+Nodes (112): Seller side (33), Sitemap, framer-motion, DashboardLayout(), Badge(), BadgeProps, badgeVariants, Card (+104 more)
 
 ### Community 41 - "Open"
 Cohesion: 0.04
 Nodes (44): Andy: the FAQ "Lowest billing plan?" says Free gives 2 listings — added 2026-11-16, Apply the final subscriptions cleanup (P13): the plans page and five FAQs, once every feature is on — added 2026-10-10, Build a Cosora-run sale feature, so "MEGA SALE" describes a real sale — added 2026-11-20, Build the AI catalogue (VIP) and the "we do it for you" catalogue service (Gold) — added 2026-10-08, Build the "Unverified Seller" label the GST answer promises, or reword it — added 2026-10-02, CA: GST on plans and ads sold to sellers outside India — added 2026-11-13, Confirm the database API receives Cloudflare's visitor address (cf-connecting-ip) — added 2026-11-01, Cosora-Admin review 2026-11-22: the full bug list (18 High, 46 Medium, 52 Low) — added 2026-11-22 (+36 more)
 
 ### Community 42 - "videos.ts"
-Cohesion: 0.07
-Nodes (42): Known Constraints / Tech Debt, 2026-09-06 (browser half) — Bunny Stream in a real browser: 6/6 GREEN, and a correction, 2026-09-06 — Bunny Stream configuration probe + reconciliation false-positive (Phase 8), 2026-11-16 — Seller Home high-priority fixes (branch `seller-home/fixes`, admin `seller-home/high-fixes`, local stack), ACCEPTED_VIDEO_MIME, BunnyUploadSlot, COVER_UNREADABLE, createProductVideo() (+34 more)
+Cohesion: 0.05
+Nodes (69): Known Constraints / Tech Debt, 2026-09-06 (browser half) — Bunny Stream in a real browser: 6/6 GREEN, and a correction, 2026-09-06 — Bunny Stream configuration probe + reconciliation false-positive (Phase 8), 2026-11-16 — Seller Home high-priority fixes (branch `seller-home/fixes`, admin `seller-home/high-fixes`, local stack), tus-js-client@^4.3.1, tus-js-client, DEV_VIDEO_CLOSE_UPS, devOnlyVideoCloseUps() (+61 more)
 
 ### Community 43 - "freshAccount"
 Cohesion: 0.06
@@ -653,16 +630,16 @@ Cohesion: 0.04
 Nodes (51): Bounds on what a buyer can set off, ACCESSORY_MATERIALS, ACCESSORY_TYPES, adultSizes, APPAREL_TYPES, apparelSchema(), budget(), CAMPAIGN_DURATION (+43 more)
 
 ### Community 45 - "feed.ts"
-Cohesion: 0.08
-Nodes (43): Prompt 5: Image CDN rollout (R-1 step 2, P1), Image CDN: Bunny pull zone `cosora-img` (2026-11-29/30; LIVE), Phone speed (2026-12-01/02; LIVE 2026-12-02, main 5b5a0ee), CardImg(), photoSources(), PRIORITY_CARDS, useSources(), cdnUrl() (+35 more)
+Cohesion: 0.06
+Nodes (59): 2.3 Images and media, R-1 Image CDN in India in front of public Storage (A, P1, in two steps; decision D-3), R-8 Thumbnails as WebP (B, P2), Prompt 5: Image CDN rollout (R-1 step 2, P1), Buyer feeds — pages from `feed_products()` (2026-10-14), Image CDN: Bunny pull zone `cosora-img` (2026-11-29/30; LIVE), Phone speed (2026-12-01/02; LIVE 2026-12-02, main 5b5a0ee), SlideProps (+51 more)
 
 ### Community 46 - "seller-home-low.spec.ts"
 Cohesion: 0.10
 Nodes (16): ACCOUNTS, b64(), env, firstRun, rpc(), token(), campaign(), clientFor() (+8 more)
 
-### Community 47 - "20260923115839_account_deletion_requests.sql"
-Cohesion: 0.08
-Nodes (22): account_deletion_requests_due, account_deletion_requests_one_open, public.account_deletion_otps, public.account_deletion_requests, public.anonymize_account(), public.cancel_account_deletion(), public.confirm_account_deletion(), public.guard_deleted_account() (+14 more)
+### Community 47 - "20261009171650_subscriptions_p1_billing_core.sql"
+Cohesion: 0.09
+Nodes (21): admin.billing_incident_open(), admin.billing_incidents, admin.document_series, admin.payment_events, admin.subscription_invoice_mode_default(), admin.subscription_order_mode_default(), billing_incidents_open_idx, billing_incidents_resolved_by_idx (+13 more)
 
 ### Community 48 - "public.blog_posts"
 Cohesion: 0.22
@@ -673,16 +650,16 @@ Cohesion: 0.09
 Nodes (20): 2026-11-20 — Medium batch 4 (built, not released) — Severity: Low, hostMatches(), MESSAGING_HOSTS, normaliseSocialLink(), SOCIAL_MAX_PER_PLATFORM, SOCIAL_PLATFORMS, SocialKey, socialLinksForDisplay() (+12 more)
 
 ### Community 50 - "recentlyViewedStore.ts"
-Cohesion: 0.09
-Nodes (39): Task 5: Recently Viewed shows only real data (H-05), Animation system, Client stores — `src/lib/*Store.ts`, Data Fetching & State, Key Modules, Seed / mock data (still client-side), Shared helpers, Trends — curated chrome, real cards (2026-09-11) (+31 more)
+Cohesion: 0.14
+Nodes (27): Task 5: Recently Viewed shows only real data (H-05), Client stores — `src/lib/*Store.ts`, fetchProductCardsByIds(), blankRecent(), cardsFor(), clearRecent(), commit(), emit() (+19 more)
 
 ### Community 51 - "seller-home-fixes.spec.ts"
 Cohesion: 0.16
 Nodes (14): bannersMade, clientTopics(), directRequest(), hubAllowed, hubJoined(), hubOn(), LAPTOP, made (+6 more)
 
 ### Community 52 - "ForYou.tsx"
-Cohesion: 0.07
-Nodes (63): Buyer interests — `pref_category_map` (Interest Preference v2, 2026-10-11), For You ranking — `for_you_products()` (location soft boost 2026-09-23), CategoryPickerGrid(), Props, TileCheck(), BUYER_CATEGORIES, BUYER_CATEGORY_LABEL, BuyerCategory (+55 more)
+Cohesion: 0.06
+Nodes (76): Buyer interests — `pref_category_map` (Interest Preference v2, 2026-10-11), Data Fetching & State, For You ranking — `for_you_products()` (location soft boost 2026-09-23), Shared helpers, CategoryPickerGrid(), Props, TileCheck(), ListingProductCardProps (+68 more)
 
 ### Community 53 - "verifiedUserId"
 Cohesion: 0.06
@@ -690,11 +667,11 @@ Nodes (27): 2026-11-23 — Live API / edge probes against production (non-destru
 
 ### Community 54 - "_shared/discounts.ts"
 Cohesion: 0.07
-Nodes (29): Discount codes — priced by the server (admin completion Phase 10, 2026-09-29), 2026-09-29 — Admin completion Phase 10: discount codes (harness 19/19 twice; race 1 of 10; flow 53/53), corsHeaders, PlanRow, OpenMandate, CheckoutGate, checkoutGate(), CheckoutRefusal (+21 more)
+Nodes (30): Discount codes — priced by the server (admin completion Phase 10, 2026-09-29), 2026-09-29 — Admin completion Phase 10: discount codes (harness 19/19 twice; race 1 of 10; flow 53/53), corsHeaders, PlanRow, OpenMandate, CheckoutGate, checkoutGate(), CheckoutRefusal (+22 more)
 
 ### Community 55 - "20261017140000_rfq_review_others.sql"
-Cohesion: 0.09
-Nodes (25): admin.attributes_guard(), attribute_definitions_form_key, trg_products_attributes_valid, trg_rfq_submissions_attributes_valid, trg_rfqs_attributes_valid, public.account_deletion_blocker(), public.account_deletion_blocker(), public.account_deletion_channels() (+17 more)
+Cohesion: 0.05
+Nodes (33): admin.attributes_guard(), attribute_definitions_form_key, trg_products_attributes_valid, trg_rfq_submissions_attributes_valid, trg_rfqs_attributes_valid, public.account_deletion_blocker(), admin.staff_members, admin.staff_work_email() (+25 more)
 
 ### Community 56 - "searchFilters.ts"
 Cohesion: 0.05
@@ -702,31 +679,31 @@ Nodes (41): What "context" actually is, per page, withFacetVocabulary(), APPAREL
 
 ### Community 57 - "Advertisements.tsx"
 Cohesion: 0.06
-Nodes (47): Client, AdCheckoutMessage, AdPublishOutcomeInput, freeAdOutcome(), paidAdOutcome(), hasManualAdType(), MANUAL_AD_TYPES, moderationReasonText() (+39 more)
+Nodes (46): Client, AdCheckoutMessage, AdPublishOutcomeInput, freeAdOutcome(), hasManualAdType(), MANUAL_AD_TYPES, moderationReasonText(), canRunAds() (+38 more)
 
 ### Community 58 - "SellerNotificationsView.tsx"
-Cohesion: 0.06
-Nodes (51): Batch 1 (20), T10 — Notifications, date-fns@^3.6.0, date-fns, Bucket, bucketOf(), BUCKETS, BuyerNotificationsView() (+43 more)
+Cohesion: 0.05
+Nodes (70): 1. Notifications: wrong look, wrong content, Buyer design language to reuse, Front end (Opus A), How to verify (problem 1), Risks (problem 1), Root cause, What the buyer will see, Seller Home fixes (2026-11-16; branch `seller-home/fixes`, not live) (+62 more)
 
 ### Community 59 - "rfqs.ts"
-Cohesion: 0.08
-Nodes (36): Task 4: Vendors and admins see the details, SH-105 · Medium · reviewer — Opening a thread rewrites the conversation, Cosora-Admin review 2026-11-22: Medium batch 2 (LIVE 2026-11-22), allPages(), POSTGREST_MAX_ROWS, ensureConversation(), upsertConversation(), ago() (+28 more)
+Cohesion: 0.07
+Nodes (45): Task 4: Vendors and admins see the details, R2 — The same leads on every plan, SH-006 · High · ✔ checked · [T] — Seller Home won't hold up at 10,000 concurrent users, SH-080 · Medium · reviewer — Analytics reads every message ever, Cosora-Admin review 2026-11-22: Medium batch 2 (LIVE 2026-11-22), allPages(), POSTGREST_MAX_ROWS, attributeDetails() (+37 more)
 
 ### Community 60 - "public.rfqs"
-Cohesion: 0.03
-Nodes (68): rfqs_open_marketplace_idx, rfqs_product_id_idx, rfqs_vendor_id_status_idx, public.enqueue_rfq_embedding(), rfqs_embedding_idx, trg_rfqs_enqueue_embedding, public.embedding_pipeline_health(), _health_before (+60 more)
+Cohesion: 0.05
+Nodes (46): pg_temp.search_md5(), r, public.admin_cron_status(), admin.contact_consent_log, admin.notification_dispatcher_state, admin.notification_outbox, admin.notification_templates, contact_consent_log_profile_idx (+38 more)
 
 ### Community 61 - "fetch_photos.py"
-Cohesion: 0.10
-Nodes (17): R-10 Why a miss costs 0.73–2.3 s (B, P2), _candidates(), category_files(), cmd_alts(), cmd_choose(), cmd_final(), cmd_search(), cmd_sheets() (+9 more)
+Cohesion: 0.11
+Nodes (16): _candidates(), category_files(), cmd_alts(), cmd_choose(), cmd_final(), cmd_search(), cmd_sheets(), credit_name() (+8 more)
 
 ### Community 62 - "sellerCategories.ts"
 Cohesion: 0.07
 Nodes (36): BOTTOMWEAR, DRESS_LENGTH, fashionCertificationOptions, fashionGenderOptions, fashionOccasionOptions, freelancerCommonFields, GARMENTS, NECKLINE (+28 more)
 
-### Community 63 - "NewArrivals.tsx"
-Cohesion: 0.07
-Nodes (67): T9 — Contact exposure gating, ABOVE_CARD_LINK, CardLinkOverlay(), CardPhotos(), CardSpecs(), known(), EverydayFashionHero(), Slide() (+59 more)
+### Community 63 - "LazyModals.tsx"
+Cohesion: 0.13
+Nodes (27): BuyerMenuDrawer(), BuyerMenuDrawerImpl, CallNumberModal(), CallNumberModalImpl, PhotoViewer(), PhotoViewerImpl, ProductChatOptionsSheet(), ProductChatOptionsSheetImpl (+19 more)
 
 ### Community 64 - "notification-dispatch/index.ts"
 Cohesion: 0.09
@@ -737,8 +714,8 @@ Cohesion: 0.07
 Nodes (30): devDependencies, autoprefixer@^10.4.21, eslint@^9.32.0, @eslint/js@^9.32.0, eslint-plugin-react-hooks@^5.2.0, eslint-plugin-react-refresh@^0.4.20, globals@^15.15.0, @playwright/test@^1.44.0 (+22 more)
 
 ### Community 67 - "freelancersData.ts"
-Cohesion: 0.09
-Nodes (24): A1. Accessors (live `pg_get_functiondef`), A2. Column type, A3. Seed set (live), A. Admin identity, Admin-schema separation — Phase 0 spec, Appendix A: queries used (read-only, single statements, via MCP `execute_sql`), B4. RLS policies (live `pg_policies`): the Phase 2 regression contract, B5. Triggers gating on admin role (live) (+16 more)
+Cohesion: 0.06
+Nodes (34): A1. Accessors (live `pg_get_functiondef`), A2. Column type, A3. Seed set (live), A. Admin identity, Admin-schema separation — Phase 0 spec, Appendix A: queries used (read-only, single statements, via MCP `execute_sql`), B4. RLS policies (live `pg_policies`): the Phase 2 regression contract, B5. Triggers gating on admin role (live) (+26 more)
 
 ### Community 68 - "Vendor Side"
 Cohesion: 0.05
@@ -749,28 +726,28 @@ Cohesion: 0.05
 Nodes (35): badge, badgeLeak, badRepeat, badSize, bogus, bothPlacedAndUnplaced, bothRepeatAndInterleaved, cardTypes (+27 more)
 
 ### Community 70 - "20261118190000_product_moderation.sql"
-Cohesion: 0.07
-Nodes (18): pg_temp.pm_claims(), public.admin_flag_add(), public.get_vendor_plan(), public.my_product_cap(), public.vendor_entitlements(), public.admin_am_note(), admin.product_moderation_actions, admin.product_moderation_reasons (+10 more)
+Cohesion: 0.06
+Nodes (26): h16, pg_temp.h16_probe(), pg_temp.pm_claims(), public.ad_apply_decision(), public.ad_review_metrics(), public.admin_ad_review_log_list(), public.guard_ad_deletion(), public.enforce_product_videos_moderation() (+18 more)
 
-### Community 71 - "Local-stack E2E — `tests/local/` (Help & Support launch gate, P7)"
-Cohesion: 0.19
-Nodes (14): AttributeSpec, attributeSpecs(), formFields(), humanise(), NOT_SHOWN, valueText(), attributeDetails(), AttributeValue (+6 more)
+### Community 71 - "formAttributes.ts"
+Cohesion: 0.09
+Nodes (25): Global Constraints, Ranking Part 1 · F1 (keep what the forms collect) Implementation Plan, Review Focus, Task 1: Database — attributes, search text, triggers, admin detail, Task 2: Product form saves every field, Task 3: Requirement form saves its answers, Task 5: Docs and release, DynamicFormFieldsProps (+17 more)
 
 ### Community 72 - "20261120140000_low_batch5.sql"
 Cohesion: 0.10
 Nodes (18): public.account_is_active(), public.account_not_deleted(), public.contact_check(), public.extend_rfq_deadline(), public.my_account_status(), public.my_conversation_ids(), public.my_quoted_rfq_ids(), public.my_rfq_ids() (+10 more)
 
 ### Community 73 - "main.tsx"
-Cohesion: 0.14
-Nodes (11): firstReads, CLARITY_ENABLED, ClarityQueue, inject(), PROJECT_ID, startClarity(), Window, appCss (+3 more)
+Cohesion: 0.09
+Nodes (20): Error boundaries (2026-10-18), firstReads, AppErrorBoundary, Props, RouteErrorBoundary(), State, CLARITY_ENABLED, ClarityQueue (+12 more)
 
 ### Community 74 - "Ranking on Cosora: every ordering, how it works"
-Cohesion: 0.11
-Nodes (17): 10. Known gaps, 12. History, 1. The map, 2. Words used here, 6.1 Who sees which lead (unchanged by Fit), 6.2 The formula, 6.3 The five parts, 6.4 A worked example (+9 more)
+Cohesion: 0.06
+Nodes (33): 10. Known gaps, 12. History, 1. The map, 2. Words used here, 4.1 Feeds and their sorts (`feed_products`), 4.2 For You (`for_you_products`), 4.3 Search (`match_products`), 4.4 Similar listings (`related_products`) (+25 more)
 
 ### Community 75 - "supabase.ts"
-Cohesion: 0.04
-Nodes (64): MPF-1: Profile Quotes and Chats stats over-count for anyone who is also a vendor or an admin, SH-026 · Low · reviewer — Recent Messages shows archived chats and no unread state, Fixed 2026-09-16 (Master Prompt 9), Chat files, blocks and per-person chat state (2026-10-18; migration `20261018160000_chat_real_actions.sql`), Profile stats — owner-filtered counts (2026-09-24), Subscriptions P0: foundations and safety (2026-10-08), The rest of the buyer audit (2026-10-19; migration `20261019100000_audit_second_fixes.sql`), Unread chat messages (2026-10-14) (+56 more)
+Cohesion: 0.06
+Nodes (42): MPF-1: Profile Quotes and Chats stats over-count for anyone who is also a vendor or an admin, SH-026 · Low · reviewer — Recent Messages shows archived chats and no unread state, SH-105 · Medium · reviewer — Opening a thread rewrites the conversation, Fixed 2026-09-16 (Master Prompt 9), Chat files, blocks and per-person chat state (2026-10-18; migration `20261018160000_chat_real_actions.sql`), Profile stats — owner-filtered counts (2026-09-24), The rest of the buyer audit (2026-10-19; migration `20261019100000_audit_second_fixes.sql`), Unread chat messages (2026-10-14) (+34 more)
 
 ### Community 76 - "Buyer Side"
 Cohesion: 0.06
@@ -781,40 +758,40 @@ Cohesion: 0.06
 Nodes (27): accounts, admin, bundledCli, db, DIR, ids, LOAD_USERS, loadIds (+19 more)
 
 ### Community 78 - "reviews.ts"
-Cohesion: 0.11
-Nodes (19): ProductReview, ProductReviewsData, RatingBucket, RawMyProductReview, RawMyServiceReview, RawMyVendorReview, RawProductReview, RawReview (+11 more)
+Cohesion: 0.08
+Nodes (35): L. Reviews, Help and Photo Studio, SH-108 · Low · reviewer — Reviews read whole tables in the browser, SH-109 · Low · ✔ seen — No page heading on Reviews and Help, Reviews: who writes what (2026-09-29, migration `20260928190320`), assertChanged(), bucketsFrom(), fetchMyReviews(), fetchProductReviews() (+27 more)
 
 ### Community 79 - "20261009193707_subscriptions_p8_crm.sql"
 Cohesion: 0.10
-Nodes (28): admin.crm_config, admin.crm_lock(), admin.crm_move(), admin.crm_on_conversation(), admin.crm_on_quote(), admin.crm_on_rfq(), admin.crm_refresh_next(), admin.crm_rfq_for() (+20 more)
+Nodes (26): admin.crm_config, admin.crm_move(), admin.crm_on_conversation(), admin.crm_on_quote(), admin.crm_on_rfq(), admin.crm_refresh_next(), admin.vendor_crm_level(), public.crm_add_follow_up() (+18 more)
 
 ### Community 80 - "Chat.tsx"
-Cohesion: 0.21
-Nodes (15): useIsDesktop(), useCalls(), Avatar(), CallRow(), Chat(), CHAT_VIEWS, ChatRow(), ChatView (+7 more)
-
-### Community 81 - "vendorStore.ts"
-Cohesion: 0.10
-Nodes (30): 2026-09-28 — Vendor private fields, Phase 4a: readers first — Severity: High (open until Phase 4b), Vendor private fields — readers first, then the revoke (admin completion Phase 4, 2026-09-28), 2026-09-28 — Phase 4b applied: vendor private columns revoked (md5 matches; harness 08 18/18 live; signed-out HTTP proof; 21/21 app selects replayed), 2026-09-28 — Phase 4b rehearsal: the revoke rehearsed and rolled back; one blocker found and fixed in code (harness 08 18/18 as designed), 2026-10-08 — Subscriptions P2: notification delivery (local stack: harness 21/21; dispatch check 16/16; end to end 13/13; browser 2/2; flow check 97/97; typecheck 0 in both apps; i18n 7,287/7,287; admin build), fmtDate(), INR, InvoiceSheet() (+22 more)
-
-### Community 82 - "VendorSettings.tsx"
 Cohesion: 0.11
-Nodes (23): LANG_OPTIONS, NOTIFICATION_DELIVERY_LIVE, ContactChannels, Raw, setContactConsent(), useContactChannels(), DEFAULT_VENDOR_NOTIFICATIONS, useVendorSettings() (+15 more)
+Nodes (26): LoadFailed(), useIsDesktop(), useCalls(), Avatar(), CallRow(), Chat(), CHAT_VIEWS, ChatRow() (+18 more)
+
+### Community 81 - "supabase.ts"
+Cohesion: 0.04
+Nodes (68): 2026-09-28 — Vendor private fields, Phase 4a: readers first — Severity: High (open until Phase 4b), Vendor private fields — readers first, then the revoke (admin completion Phase 4, 2026-09-28), 2026-09-28 — Phase 4b applied: vendor private columns revoked (md5 matches; harness 08 18/18 live; signed-out HTTP proof; 21/21 app selects replayed), 2026-09-28 — Phase 4b rehearsal: the revoke rehearsed and rolled back; one blocker found and fixed in code (harness 08 18/18 as designed), 2026-10-08 — Subscriptions P2: notification delivery (local stack: harness 21/21; dispatch check 16/16; end to end 13/13; browser 2/2; flow check 97/97; typecheck 0 in both apps; i18n 7,287/7,287; admin build), fmtDate(), INR, InvoiceSheet() (+60 more)
+
+### Community 82 - "follows.ts"
+Cohesion: 0.13
+Nodes (25): Edits to approved content go back to review; follower counts (2026-10-10), Brand, BrandTopProduct, emit(), followBrand(), getSnapshot(), hideBrand(), isUuid() (+17 more)
 
 ### Community 83 - "Admin Side"
 Cohesion: 0.05
 Nodes (40): Added 2026-09-25 (flag-fix pass), Added 2026-09-26, Added 2026-09-27 (admin completion, Phases 1–3), Added 2026-09-28 (admin completion, Phase 4a), Added 2026-09-28 (admin completion, Phase 5), Added 2026-09-28 (admin completion, Phase 6), Added 2026-09-28 (admin completion, Phase 7), Added 2026-09-28 (admin completion, Phase 8) (+32 more)
 
 ### Community 84 - "Technical Implementation"
-Cohesion: 0.03
-Nodes (65): Account-deletion code limits are per account (2026-10-18; migration `20261018160100_account_deletion_code_cap.sql`), Admin panel, Ads in semantic search; RLS and translation checks in CI; the Bunny slow-encode proof (2026-10-13; built, not live), Architecture, Assert deltas, not absolutes, Buyer-Side Layout & Flows, Checks, Cleanup ahead of P13: subscription_usage and the payment-mode shims (2026-10-10) (+57 more)
+Cohesion: 0.04
+Nodes (48): Account-deletion code limits are per account (2026-10-18; migration `20261018160100_account_deletion_code_cap.sql`), Ads in semantic search; RLS and translation checks in CI; the Bunny slow-encode proof (2026-10-13; built, not live), Architecture, Buyer-Side Layout & Flows, Catalogue review (2026-10-10), Checks, Cleanup ahead of P13: subscription_usage and the payment-mode shims (2026-10-10), Company disclosure and marketing consent (2026-11-24; LIVE) (+40 more)
 
 ### Community 85 - "registration-fixes.spec.ts"
 Cohesion: 0.12
 Nodes (20): gateOn(), listingSellers, objectsOf(), overseasSellerWithListing(), pendingOverseasSeller(), photoUrl(), signContract(), switchedOn (+12 more)
 
 ### Community 86 - "reviews"
-Cohesion: 0.10
-Nodes (21): A — activity, Calls to review (Mitra or Andy), How it is kept, I — buyer interest, New sellers, Not in Standing, Personalised ranking, Part 2: Standing — design, R — reviews (+13 more)
+Cohesion: 0.06
+Nodes (31): 3.1 Paid plans and what they buy in ranking, 3.2 Recent demand (`product_trend`), 3.3 Meaning: embeddings and similarity, 3.4 Ratings, 3.5 Profile score, 3.6 The trade-buyer lift for international sellers, 3. Shared building blocks, A — activity (+23 more)
 
 ### Community 87 - "20260930213451_support_admin_rpcs.sql"
 Cohesion: 0.09
@@ -833,28 +810,28 @@ Cohesion: 0.08
 Nodes (14): admin.bunny_upload_slots, bunny_upload_slots_vendor_time, trg_admin_audit, admin.photo_urls_check(), admin.review_author_fill(), trg_buyer_profiles_created_at, trg_product_reviews_author, trg_product_reviews_photo_urls (+6 more)
 
 ### Community 91 - "surface-sweep.py"
-Cohesion: 0.22
-Nodes (9): 2026-09-28 — Admin completion Phase 6: customers (migration rehearsed and applied, md5 matches; harness 10 21/21 rehearsed and live), fresh(), main(), plan(), setup(), sql(), teardown(), visit() (+1 more)
+Cohesion: 0.14
+Nodes (11): 2. Rehearsal (2026-11-28, production read only, the Mumbai copy written), 2026-09-28 — Admin completion Phase 6: customers (migration rehearsed and applied, md5 matches; harness 10 21/21 rehearsed and live), fresh(), main(), plan(), setup(), sql(), teardown() (+3 more)
 
 ### Community 92 - "ChatThread.tsx"
-Cohesion: 0.05
-Nodes (72): SH-100 · High · ✔ seen — Every chat header shows an invented rating, Task 4: The chat header shows only real data (SH-100), T4 — Participant report (`submit_report`), ConfirmDialog(), AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription (+64 more)
+Cohesion: 0.17
+Nodes (30): T4 — Participant report (`submit_report`), ConfirmDialog(), AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter(), AlertDialogHeader() (+22 more)
 
 ### Community 93 - "ServiceVendors.tsx"
-Cohesion: 0.05
-Nodes (60): Documented asymmetries — re-confirmed, not assumed, SampleProfilesNotice(), SampleTag(), DropdownMenuContent, DropdownMenuItem, STORE_MORE_BUTTON, StoreMoreButton(), StoreMoreMenu (+52 more)
+Cohesion: 0.10
+Nodes (22): GENERIC_PORTFOLIO, LOGISTICS_PORTFOLIO, PHOTO_PORTFOLIO, PRINT_PORTFOLIO, REVIEWS_A, REVIEWS_B, SERVICE_CATEGORIES, SERVICE_VENDORS (+14 more)
 
 ### Community 94 - "VideoCloseUpsViewer.tsx"
-Cohesion: 0.07
-Nodes (50): Bunny's video status enum — read it from Bunny, not from a comment (2026-09-11), Bunny Stream — the first non-Supabase media provider (built, deployed, verified end to end), Data Model, `engagement_events` — visit-level tracking (migration 20260907170000), Notable functions / RPCs, Plan caps — the lead cap counts what the dashboard shows, and holds under concurrency (2026-09-16, 2026-09-23), Storage buckets, Tables — by domain (+42 more)
+Cohesion: 0.11
+Nodes (31): 5. Brands tab in search results, Layout, Root cause ("looks cheap"), Video Closeups: links, real reviews, saved videos (2026-10-16), BrandAvatar(), clamp(), PhotoViewer(), PhotoViewerProps (+23 more)
 
 ### Community 95 - "20261202120100_buyer_activity_notices.sql"
 Cohesion: 0.10
 Nodes (21): public.my_followed_brands(), public.saved_vendors, admin.image_urls_check(), public.video_closeups_feed(), admin.followed_digest_log, admin.followed_listings_digest(), admin.notify_conversation_read(), admin.notify_quote_activity() (+13 more)
 
 ### Community 96 - "lazyPage.ts"
-Cohesion: 0.08
-Nodes (27): Checked on the local stack, Code review of batch 3 (run on this branch, fixed here), Code review of batch 4, Decided without asking, Medium bugs, batch 4 of 4: speed and database (2026-11-20), Mitra's decisions (2026-11-19), Release, 3.1 The database is in Sydney (+19 more)
+Cohesion: 0.11
+Nodes (18): Checked on the local stack, Code review of batch 3 (run on this branch, fixed here), Code review of batch 4, Decided without asking, Medium bugs, batch 4 of 4: speed and database (2026-11-20), Mitra's decisions (2026-11-19), Release, 3.1 The database is in Sydney (+10 more)
 
 ### Community 97 - "invoice-render/index.ts"
 Cohesion: 0.09
@@ -870,7 +847,7 @@ Nodes (31): CampaignLike, daysBooked(), fmt(), holdsDays(), isSealCampaign(), PA
 
 ### Community 100 - "Analytics.tsx"
 Cohesion: 0.07
-Nodes (46): MPF-2: Buyers write their own `calls` rows, and vendor call analytics trusts them, Vendor analytics — three modules, one rule (2026-09-07), adCountersTotal(), AdOrderRow, AdPerformance, CampaignEconomics, campaignEconomics(), CampaignRow (+38 more)
+Nodes (49): MPF-2: Buyers write their own `calls` rows, and vendor call analytics trusts them, Vendor analytics — three modules, one rule (2026-09-07), adCountersTotal(), AdOrderRow, AdPerformance, CampaignEconomics, campaignEconomics(), CampaignRow (+41 more)
 
 ### Community 101 - "quotesData.ts"
 Cohesion: 0.12
@@ -889,24 +866,24 @@ Cohesion: 0.12
 Nodes (17): public.support_callbacks, public.support_messages, public.support_tickets, admin.support_rate_check(), public.support_callback_slots(), public.support_end_chat(), public.support_my_requests(), public.support_post_message() (+9 more)
 
 ### Community 105 - "Quotes.tsx"
-Cohesion: 0.08
-Nodes (35): SH-080 · Medium · reviewer — Analytics reads every message ever, CrmSource, useCrmAnalytics(), fetchMyQuotedRfqs(), fetchMySubmittedQuotes(), mapQuoteStatus(), MySubmittedQuote, useMySubmittedQuotes() (+27 more)
+Cohesion: 0.09
+Nodes (28): CrmSource, useCrmAnalytics(), MySubmittedQuote, fetchVendorResponsiveness(), formatDelay(), formatInrCompact(), useVendorResponsiveness(), CrmAnalytics() (+20 more)
 
 ### Community 106 - "SellerHome.tsx"
-Cohesion: 0.10
-Nodes (25): Task 4: Seller Home data and states (SH-006, SH-007, SH-008, SH-014, SH-016, SH-026, SH-027), BusinessProfileScore(), BusinessProfileScoreProps, NextStepCard(), SellerHomeBlockedState, SellerHomeState(), fetchLeadAlerts(), LeadAlertChannel (+17 more)
+Cohesion: 0.03
+Nodes (87): Checks, Code review (medium), Low bugs, batch 4: Seller Home, the careers page, sign-up leftovers, routes and docs (2026-11-20), Mitra's call, Release (when Mitra says), What changed, File structure, Task 0: Bring the audit onto the branch (+79 more)
 
 ### Community 107 - "lib.mjs"
-Cohesion: 0.12
-Nodes (30): [cat], cap, [cat, catName, catParent], PLANS, price, v, want, asUser() (+22 more)
+Cohesion: 0.13
+Nodes (27): [cat], cap, [cat, catName, catParent], PLANS, price, v, want, asUser() (+19 more)
 
 ### Community 108 - "vendor-serious.spec.ts"
 Cohesion: 0.11
 Nodes (16): asAccount(), clientFor(), openAs(), PNG, quote(), requirement(), tag, BASE_PNG (+8 more)
 
 ### Community 109 - "react"
-Cohesion: 0.04
-Nodes (92): 3. Save and Share look like desktop pop-ups on a phone, Fix (Sonnet A), Root cause, CallNumberModal(), DrawerProps, OpenedSheet(), PhoneContext, PhoneDrawer (+84 more)
+Cohesion: 0.05
+Nodes (85): Fix (Sonnet A), CallNumberModal(), DrawerProps, OpenedSheet(), PhoneContext, PhoneDrawer, PhoneSheet(), PhoneSheetBody() (+77 more)
 
 ### Community 110 - "entry-prerender.tsx"
 Cohesion: 0.17
@@ -925,20 +902,20 @@ Cohesion: 0.16
 Nodes (21): account(), body(), buyer(), capRefusals, feedPage(), GAP, get(), hdr() (+13 more)
 
 ### Community 114 - "savedStore.ts"
-Cohesion: 0.11
-Nodes (38): SaveToFolderModal(), StoreSync(), chunks(), ALL_SAVES_ID, closeSaveModal(), commit(), createFolder(), dbAddToFolder() (+30 more)
+Cohesion: 0.13
+Nodes (34): chunks(), closeSaveModal(), commit(), createFolder(), dbAddToFolder(), deleteFolder(), EMPTY_STATE, folderWrites (+26 more)
 
 ### Community 115 - "details.py"
 Cohesion: 0.11
-Nodes (18): main(), q(), all_details(), _attr_value(), check_hand_tables(), _col_value(), description(), details_for() (+10 more)
+Nodes (17): main(), q(), all_details(), _attr_value(), check_hand_tables(), _col_value(), description(), details_for() (+9 more)
 
 ### Community 116 - "siteConfig.ts"
 Cohesion: 0.11
 Nodes (25): Category pictures and brand suggestions (2026-10-14), New Arrivals carousel, requirement pictures, the pinned bar (2026-10-14, second batch), 2026-10-14 — Eight buyer fixes (local stack: harness 16/16; browser 8/8 new and 13/13 neighbours), 2026-10-18 — Trending searches (local stack; nothing released), DEFAULT_THEME, fromSnapshot(), fromTables(), HERO_SLIDES_MAX (+17 more)
 
 ### Community 117 - "public.profiles"
-Cohesion: 0.02
-Nodes (108): pg_temp.ok(), pg_temp.act(), _r, lt_real_before, lt_real_now, lt_report, lt_users, messages_quote_id_idx (+100 more)
+Cohesion: 0.03
+Nodes (81): pg_temp.act(), _r, messages_quote_id_idx, messages_rfq_id_idx, account_suspensions_open_idx, conversation_reviews_conversation_idx, conversation_reviews_pending_idx, public.account_suspensions (+73 more)
 
 ### Community 118 - "carousel.tsx"
 Cohesion: 0.17
@@ -949,8 +926,8 @@ Cohesion: 0.20
 Nodes (16): admin.customer_rows, admin.customer_summary_meta, admin.customer_tags, admin.profile_tags, customer_summary_active_idx, customer_summary_id_idx, customer_summary_spend_idx, profile_tags_tag_idx (+8 more)
 
 ### Community 120 - "Subscription.tsx"
-Cohesion: 0.05
-Nodes (69): Task 5: Every vendor gets the ranked feed; the cap leaves the vendor UI, Performance audit (2026-11-29; LIVE), DAY, INR, METHOD, AD_SCOPE_LABEL, AdLocationScope, capReached() (+61 more)
+Cohesion: 0.04
+Nodes (81): Task 5: Every vendor gets the ranked feed; the cap leaves the vendor UI, Performance audit (2026-11-29; LIVE), AutopayCard(), DAY, INR, METHOD, AD_SCOPE_LABEL, AdLocationScope (+73 more)
 
 ### Community 121 - "20261013100100_admin_activity_views.sql"
 Cohesion: 0.21
@@ -969,24 +946,24 @@ Cohesion: 0.14
 Nodes (16): public.storage_object_in_use(), public.storage_object_in_use(), public.vendor_documents_guard_verified_delete(), vendor_documents_guard_verified_delete, admin.vendor_documents_archive, public.storage_object_in_use(), public.vendor_documents_guard_verified_delete(), vendor_documents_archive_doc (+8 more)
 
 ### Community 125 - "attributeDefinitions.ts"
-Cohesion: 0.12
-Nodes (23): CategorySelectorProps, iconMap, typeColors, typeLabels, Field, FieldType, requirementSchemas, Section (+15 more)
+Cohesion: 0.10
+Nodes (27): Every detail filled (Mitra, 2026-11-24), Files, Open, Removing them, Sample listings — plan and record (2026-11-24), What is live, Field, FieldType (+19 more)
 
 ### Community 126 - "Seller Home audit, 2026-11-15"
-Cohesion: 0.10
-Nodes (20): A1. Documents and context read, A2. Screens and features, A3. Database objects, A4. Back-button and navigation checks, Appendix A. What was audited, Appendix D. Reviewer output, Appendix E. Screenshots, Appendix F. Clean-up (+12 more)
+Cohesion: 0.12
+Nodes (15): Appendix D. Reviewer output, Appendix E. Screenshots, Appendix F. Clean-up, G. Video Closeup, M. What this review did not cover, Scope and method, Seller Home audit, 2026-11-15, SH-068 · High · ✔ checked — PNG covers always fail and leave the video behind (+7 more)
 
 ### Community 127 - "F. Products and Upload"
 Cohesion: 0.13
 Nodes (15): F. Products and Upload, SH-054 · Medium · ✔ seen — Required fields aren't enforced, SH-055 · Medium · ✔ checked — A blank MOQ is saved as "2", SH-056 · Medium · reviewer — PDFs on a live listing skip review, SH-057 · Medium · reviewer — Any staff role can change live listing photos, SH-058 · Medium · reviewer — A failed photo upload leaves a broken listing, SH-059 · Medium · reviewer — Publishing at the limit discards the form, SH-060 · Medium · reviewer — Back or refresh loses the whole upload (+7 more)
 
 ### Community 128 - "Search.tsx"
-Cohesion: 0.15
-Nodes (19): P3. Requester screens (buyer app), getRecognitionCtor(), Recognition, useSpeechSearch(), useLiveCategoryCounts(), useDebounced(), keyFor(), read() (+11 more)
+Cohesion: 0.19
+Nodes (15): useLiveCategoryCounts(), useDebounced(), keyFor(), read(), useRecentSearches(), write(), E, HighlightMatch() (+7 more)
 
-### Community 129 - "@tanstack/react-query"
-Cohesion: 0.06
-Nodes (70): MPF-11: A second currency picker in the buyer menu drawer saves nothing and converts nothing, Data & Export — client-side, owner-filtered (2026-09-23), 2026-09-24 — Phase 20: MPF-11 fixed (INR byte-identical 239/239; USD spec 1/1; forced + scheduled FX refresh; GST check 30/30 and harness 12/12; MPF-25 found), @tanstack/react-query, BuyerMenuDrawer(), DisplayCurrency, DisplayCurrencyContext, DisplayCurrencyProvider() (+62 more)
+### Community 129 - "ProfileAccountPrefs.tsx"
+Cohesion: 0.10
+Nodes (30): 2026-09-24 — Phase 20: MPF-11 fixed (INR byte-identical 239/239; USD spec 1/1; forced + scheduled FX refresh; GST check 30/30 and harness 12/12; MPF-25 found), BuyerMenuDrawer(), useCurrencySetting(), formatRateDate(), LANGUAGE_NAMES, BUSINESS_TYPES, commit(), CURRENCIES (+22 more)
 
 ### Community 130 - "autopay-flow-check.mjs"
 Cohesion: 0.10
@@ -1002,19 +979,19 @@ Nodes (9): enter(), heading(), pdf(), PNG, png(), toContract(), toStep6(), toSte
 
 ### Community 133 - "VendorProfile.tsx"
 Cohesion: 0.05
-Nodes (44): useAfterFirstPaint(), show(), useCategoryPicture(), allCategoryImageSlots(), categoryBannerSlot(), CategoryImageSlot, categoryTileSlot(), NEW_ARRIVALS_TILE_CATEGORIES (+36 more)
+Nodes (45): useAfterFirstPaint(), show(), useCategoryPicture(), useCountryName(), allCategoryImageSlots(), categoryBannerSlot(), CategoryImageSlot, categoryTileSlot() (+37 more)
 
-### Community 134 - "Test Log & Test Suites"
-Cohesion: 0.14
-Nodes (13): 2026-11-22 — Cosora-Admin review, High batch (local stack; branch `fix/admin-review-high-2026-11-22`), 2026-11-22 — Cosora-Admin review, Medium batch 1 (local stack; branch `fix/admin-review-medium1-2026-11-22`), 2026-11-22 — Cosora-Admin review, Medium batch 2 (local stack; branch `fix/admin-review-medium2-2026-11-22`), 2026-11-22 — Cosora-Admin review, Medium batch 3, and the Medium release, 2026-11-23 — Cosora-Admin review, Low batch 1 (local stack), 2026-11-23 — Cosora-Admin review, Low batch 2 (local stack), 2026-11-23 — Cosora-Admin review, Low batch 3 (local stack), 2026-11-23 — Cosora-Admin review Low batches 1–3, release (+5 more)
+### Community 134 - "dataExport.ts"
+Cohesion: 0.23
+Nodes (19): Data & Export — client-side, owner-filtered (2026-09-23), AllDataExport, allPages(), brandNames(), buildAllDataJson(), buildRfqHistoryCsv(), csvCell(), inChunks() (+11 more)
 
-### Community 135 - "sql"
-Cohesion: 0.13
-Nodes (30): adRow(), cat, product(), served(), one(), anon, buy(), cleanup() (+22 more)
+### Community 135 - "ad-attacks.mjs"
+Cohesion: 0.18
+Nodes (17): adRow(), cat, product(), served(), anon, attack(), check(), cleanup() (+9 more)
 
-### Community 136 - "20260916090000_move_admin_flags_and_review_log_to_admin.sql"
-Cohesion: 0.11
-Nodes (12): h16, pg_temp.h16_probe(), public.ad_apply_decision(), public.ad_review_metrics(), public.admin_ad_review_log_list(), public.guard_ad_deletion(), public.enforce_product_videos_moderation(), public.enforce_products_moderation() (+4 more)
+### Community 136 - "Products.tsx"
+Cohesion: 0.12
+Nodes (19): duplicateProduct(), VendorProductRow, DAY, E, listContainer, listItem, MODERATION, page (+11 more)
 
 ### Community 137 - "public.faqs"
 Cohesion: 0.11
@@ -1030,7 +1007,7 @@ Nodes (20): 10. Complete verification proof log (this session), 11. Complete bug
 
 ### Community 140 - "i18n.ts"
 Cohesion: 0.08
-Nodes (30): Catalogues, Glossary kept across both catalogues, The coverage check (`scripts/i18n-coverage-check.mjs`, `npm run i18n:check`), The page translator (`components/i18n/AutoTranslate.tsx`), UI language — catalogues, the page translator, the account setting (2026-09-26), s(), buildCatalog(), Catalog (+22 more)
+Nodes (38): Catalogues, Glossary kept across both catalogues, The account setting (`lib/languagePreference.ts`, `components/i18n/LanguageSync.tsx`), The coverage check (`scripts/i18n-coverage-check.mjs`, `npm run i18n:check`), The page translator (`components/i18n/AutoTranslate.tsx`), UI language — catalogues, the page translator, the account setting (2026-09-26), 2026-09-26 — Language covers the platform and follows the account (check 6,943/6,943; spec 4/4 + a mutation check; 26% → 79% in a browser), s() (+30 more)
 
 ### Community 141 - "B. Seller Home page"
 Cohesion: 0.10
@@ -1040,9 +1017,9 @@ Nodes (21): B. Seller Home page, SH-005 · High · ✔ seen · [T] — Seller Ho
 Cohesion: 0.10
 Nodes (20): Before releasing (from the review; each step still needs Mitra's yes), Decisions, Deferred minors (not fixed; Mitra decides), Final whole-branch review, Global Constraints, Notes, Record of the build (2026-11-16), Review Focus (+12 more)
 
-### Community 143 - "File structure"
-Cohesion: 0.11
-Nodes (18): Deferred minors (the final review's Minor findings, not fixed), Design (approved 2026-11-16), File structure, Final whole-branch review, Record of the build (2026-11-16), Review Focus, Rulings made while building, in order (what was decided, why, what it costs if wrong), Seller Home Fixes Implementation Plan (+10 more)
+### Community 143 - "Seller Home Fixes Implementation Plan"
+Cohesion: 0.25
+Nodes (7): Deferred minors (the final review's Minor findings, not fixed), Design (approved 2026-11-16), Final whole-branch review, Record of the build (2026-11-16), Review Focus, Rulings made while building, in order (what was decided, why, what it costs if wrong), Seller Home Fixes Implementation Plan
 
 ### Community 144 - "steps"
 Cohesion: 0.10
@@ -1052,17 +1029,17 @@ Nodes (19): name, runs-on, steps, jobs, checks, name, on, pull_request (+11 more
 Cohesion: 0.16
 Nodes (12): admin.discount_attempts, admin.discount_codes, admin.discount_evaluate(), admin.discount_redemptions, discount_attempts_vendor_idx, discount_redemptions_code_idx, discount_redemptions_vendor_idx, public.admin_discount_code_set_active() (+4 more)
 
-### Community 146 - "vendorDashboard.ts"
-Cohesion: 0.16
-Nodes (19): Task 5: Seller Home content and copy (SH-010, SH-012, SH-013, SH-017, SH-018, SH-020, SH-021, SH-022, SH-024, SH-025), SellerHome, ABOUT_MIN_CHARS, aboutCounts(), aboutLength(), charLength(), EMPTY_CHECKS, filled() (+11 more)
+### Community 146 - "DisplayCurrencyContext.tsx"
+Cohesion: 0.23
+Nodes (15): MPF-11: A second currency picker in the buyer menu drawer saves nothing and converts nothing, DisplayCurrency, DisplayCurrencyContext, DisplayCurrencyProvider(), passthrough, CODES, convertInrText(), CurrencyCode (+7 more)
 
 ### Community 147 - "20261122100100_admin_review_high_money.sql"
 Cohesion: 0.13
 Nodes (13): ad_orders_refund_id_idx, ad_orders_refund_review_idx, admin.payment_entries, admin.trg_ad_paid_campaign_stopped(), public.ad_order_refund_claim(), public.ad_order_refund_record(), public.admin_ad_order_resolve(), public.admin_payments_ledger() (+5 more)
 
 ### Community 148 - "fetchOpenRfqs"
-Cohesion: 0.15
-Nodes (12): Delivery, How a removal is stored (approach A), R1 — No RFQ data for signed-out visitors, R2 — The same leads on every plan, R3 — Admin oversight: remove and flag, R4 — Personalisation (later, own spec), Reads and screens, RFQ / Leads pipeline — design (R1–R3) (+4 more)
+Cohesion: 0.17
+Nodes (11): Delivery, How a removal is stored (approach A), R1 — No RFQ data for signed-out visitors, R3 — Admin oversight: remove and flag, R4 — Personalisation (later, own spec), Reads and screens, RFQ / Leads pipeline — design (R1–R3), Testing (+3 more)
 
 ### Community 149 - "faqs-admin-editable.spec.ts"
 Cohesion: 0.19
@@ -1076,17 +1053,17 @@ Nodes (14): built, certOnly, ck, dir, ek, mismatches, mixedSpec, perProductScali
 Cohesion: 0.11
 Nodes (17): Admin Panel, Authentication, Brand Colors, Buyer Side, Core Mechanics, Cosora — Product Context, Current Build Status, How Buyers Operate (+9 more)
 
-### Community 152 - "languagePreference.ts"
-Cohesion: 0.31
-Nodes (11): The account setting (`lib/languagePreference.ts`, `components/i18n/LanguageSync.tsx`), 2026-09-26 — Language covers the platform and follows the account (check 6,943/6,943; spec 4/4 + a mutation check; 26% → 79% in a browser), LanguageSync(), applyDocLang(), isLang(), read(), setLang(), accountLang() (+3 more)
+### Community 152 - "sql"
+Cohesion: 0.18
+Nodes (16): one(), list(), planRow(), rest(), sql(), cat, enumLabels(), probe() (+8 more)
 
 ### Community 153 - "20261120100000_medium_batch4.sql"
 Cohesion: 0.14
 Nodes (11): admin.product_view_queue, admin.products_off_when_deleted(), public.ad_impressions(), public.increment_product_view(), public.new_brand_suggestions(), public.seller_home_chats(), public.top_vendors(), trg_profiles_image_urls (+3 more)
 
-### Community 154 - "public.product_videos"
-Cohesion: 0.04
-Nodes (51): public.admin_role(), public.approve_vendor_content(), public.enforce_admin_grants(), public.enforce_ads_moderation(), public.enforce_products_moderation(), public.enforce_vendor_profile_admin_fields(), trg_ads_moderation, trg_products_moderation (+43 more)
+### Community 154 - "20261010124955_listing_edit_rereview.sql"
+Cohesion: 0.16
+Nodes (13): admin.listing_edit_rereview(), admin.listing_edit_resolve(), admin.listing_edits, admin.product_images_rereview(), listing_edits_history, listing_edits_one_open, trg_catalogues_edit_resolve, trg_catalogues_rereview (+5 more)
 
 ### Community 155 - "components.json"
 Cohesion: 0.12
@@ -1101,24 +1078,24 @@ Cohesion: 0.09
 Nodes (23): `admin.product_moderation_actions` (the ledger), `admin.product_moderation_reasons` (the templates), Buyer/vendor app, Cosora-Admin, Data, Decisions (Mitra, 2026-10-07), Guard: `trg_products_moderation_guard` (BEFORE INSERT OR UPDATE, invoker), Manager joins product moderation (+15 more)
 
 ### Community 159 - "Search on Cosora: how it works"
-Cohesion: 0.07
-Nodes (29): 10. Built for volume: what holds at 10,000 concurrent buyers, and what to watch, 11. Known gaps and open items, 12. Tests and tools, 13. History, 2. The whole path in one picture, 3.1 The text a listing is searched by, 3.2 The meaning of a listing (embeddings), 3. Making a listing findable (+21 more)
+Cohesion: 0.09
+Nodes (24): 10. Built for volume: what holds at 10,000 concurrent buyers, and what to watch, 11. Known gaps and open items, 12. Tests and tools, 13. History, 2. The whole path in one picture, 3.1 The text a listing is searched by, 3.2 The meaning of a listing (embeddings), 3. Making a listing findable (+16 more)
 
 ### Community 160 - "surface-sweep-analyze.py"
-Cohesion: 0.12
+Cohesion: 0.14
 Nodes (3): norm_url(), consider(), encode()
 
 ### Community 161 - "pg_proc"
 Cohesion: 0.03
-Nodes (54): pg_temp.act(), _r, pg_temp.act(), _r, public.for_you_products(), public.log_call(), public.admin_faq_reorder(), admin.audit_actor_name() (+46 more)
+Nodes (75): pg_temp.act(), _r, pg_temp.act(), _r, public.subscription_invoices, public.for_you_products(), public.log_call(), public.admin_faq_reorder() (+67 more)
 
 ### Community 162 - "catalogues.ts"
-Cohesion: 0.10
-Nodes (30): H. Upload Catalogue, SH-071 · High · ✔ checked — "Who can view" is never saved, SH-072 · Medium · reviewer — Deleted catalogues stay downloadable, SH-073 · Medium · ✔ seen — The form stays usable at the Free limit, SH-074 · Low · ✔ seen — Invented and fixed figures, catalogueFileName(), createCatalogue(), deleteCatalogue() (+22 more)
-
-### Community 163 - "admin.ad_reason_codes"
 Cohesion: 0.14
-Nodes (14): admin.ad_reason_codes, public.admin_ad_reason_codes(), public.approve_vendor_videos_bulk(), public.pause_ad_campaign_by_admin(), public.reject_ad_campaign(), public.suspend_ad_campaign(), public.ad_apply_decision(), public.ad_reason_labels() (+6 more)
+Nodes (21): H. Upload Catalogue, SH-071 · High · ✔ checked — "Who can view" is never saved, SH-072 · Medium · reviewer — Deleted catalogues stay downloadable, SH-073 · Medium · ✔ seen — The form stays usable at the Free limit, SH-074 · Low · ✔ seen — Invented and fixed figures, catalogueDownload(), catalogueFileName(), createCatalogue() (+13 more)
+
+### Community 163 - "chatData.ts"
+Cohesion: 0.13
+Nodes (13): SH-100 · High · ✔ seen — Every chat header shows an invented rating, Task 4: The chat header shows only real data (SH-100), callGroupsInOrder(), CallRecord, CALLS, CHAT_MONITORING_NOTICE, ChatMessage, Conversation (+5 more)
 
 ### Community 164 - "image-search-check.mjs"
 Cohesion: 0.07
@@ -1129,11 +1106,11 @@ Cohesion: 0.12
 Nodes (12): ALL, BASE_ENV, dir, EMAIL, many, outfile, rows, run() (+4 more)
 
 ### Community 166 - "categories"
-Cohesion: 0.10
-Nodes (20): 0. Summary, 1. How it was measured, 2.1 Public and buyer pages (production), 2.2 Signed-in seller pages (local stack; production adds the Sydney round trip), 2.3 Second sweep (repeat run, same day), 2. Results (baseline, 2026-11-27), 4. Targets, 5. The build plan (+12 more)
+Cohesion: 0.06
+Nodes (33): 0. Summary, 1. How it was measured, 2.1 Public and buyer pages (production), 2.2 Signed-in seller pages (local stack; production adds the Sydney round trip), 2.3 Second sweep (repeat run, same day), 2. Results (baseline, 2026-11-27), 4. Targets, 5. The build plan (+25 more)
 
 ### Community 167 - "attr_rules.py"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (17): SH-004 · High · ✔ seen · [T] — Back after switching to Buyer shows a broken page, Cosora-Admin review 2026-11-23: Low batch 3 (LIVE 2026-11-23), answer(), load_defs(), option_like(), pick(), questions_for(), tokens() (+9 more)
 
 ### Community 168 - "route-pages.mjs"
@@ -1144,21 +1121,21 @@ Nodes (20): asked, CHAINS, dist, entryKey, FIRST_FONTS, FIRST_SCREENS, html, inF
 Cohesion: 0.13
 Nodes (14): Decisions taken without asking (obvious fixes), Global Constraints, High-priority buyer bugs (H-01 to H-13) Implementation Plan, Mitra's decisions (2026-11-18), Review Focus, Task 10: Precomputed feed (H-11), Task 11: Docs, checks, review, Task 2: Scaffold routes and fill cards (H-02, H-01) (+6 more)
 
-### Community 170 - "20261009174014_subscriptions_p3_autopay.sql"
-Cohesion: 0.18
-Nodes (12): admin.autopay_sync(), admin.subscription_gateway_plans, public.autopay_charge(), public.autopay_gateway_plan(), public.autopay_gateway_plan_save(), public.autopay_incident(), public.autopay_mandate_event(), public.autopay_vendor_open() (+4 more)
+### Community 170 - "SupportThread.tsx"
+Cohesion: 0.15
+Nodes (14): AUDIO_TYPES, endChat(), markRead(), supportFileUrl(), ThreadAttachment, ThreadMessage, CHANNEL_TEXT, dayLabel() (+6 more)
 
 ### Community 171 - "seller-home-low.spec.ts"
 Cohesion: 0.24
 Nodes (9): Tax-id guard, admin activity, review reports, delivery team (2026-10-13; built, not live), account(), category(), clientFor(), firstId(), listing(), made, page() (+1 more)
 
-### Community 172 - "sellerHome.ts"
+### Community 172 - "public.log_engagement_event"
 Cohesion: 0.16
-Nodes (15): GettingStartedCard(), gettingStartedRows(), Row, chatsFrom(), fetchSellerHome(), fetchSellerHomeChats(), num(), numOrNull() (+7 more)
+Nodes (7): admin.engagement_event_failures, public.log_engagement_event(), public.log_engagement_event(), admin.ad_manual_work, public.admin_ad_manual_done(), public.my_ad_manual_work(), trg_admin_audit
 
 ### Community 173 - "AutoTranslate.tsx"
-Cohesion: 0.20
-Nodes (17): applyAttr(), applyAttrs(), applyText(), ATTR_SELECTOR, ATTRS, AutoTranslate(), LAST_SET_ATTR, LAST_SET_TEXT (+9 more)
+Cohesion: 0.17
+Nodes (19): applyAttr(), applyAttrs(), applyText(), ATTR_SELECTOR, ATTRS, AutoTranslate(), LAST_SET_ATTR, LAST_SET_TEXT (+11 more)
 
 ### Community 174 - "compilerOptions"
 Cohesion: 0.12
@@ -1173,8 +1150,8 @@ Cohesion: 0.13
 Nodes (15): Appendix B - Canonical Sources (read these before reinventing), Apple Liquid Glass (Apple platforms only), Atlassian, Bootstrap, Carbon, Fluent UI, GOV.UK, Material Web (+7 more)
 
 ### Community 177 - "Design Engineering"
-Cohesion: 0.22
-Nodes (8): Accessibility, Design Engineering, Initial Response, prefers-reduced-motion, Review Checklist, Review Format (Required), Stagger Animations, Touch device hover states
+Cohesion: 0.04
+Nodes (44): 1. Should this animate at all?, 2. What is the purpose?, 3. What easing should it use?, 4. How fast should it be?, Accessibility, Asymmetric enter/exit timing, Beauty is leverage, Cohesion matters (+36 more)
 
 ### Community 178 - "sub"
 Cohesion: 0.18
@@ -1230,7 +1207,7 @@ Nodes (13): isAppPage(), unserved, APP, catchAll, config, current, fixed, missin
 
 ### Community 191 - "payments.ts"
 Cohesion: 0.09
-Nodes (36): 2026-10-08 — Subscriptions P3: autopay (local stack, mock Razorpay: harness 18/18; all four harnesses green; autopay flow check 49/49; end to end 22/22; browser 11/11; typecheck 0 in both apps; i18n 7,333/7,333; admin build), clampMessages(), AdQuote, DISCOUNT_CHECKOUT_TIMEOUT_S, discountRefusal(), DiscountTarget, invokeQuote(), PlanQuote (+28 more)
+Nodes (35): 2026-10-08 — Subscriptions P3: autopay (local stack, mock Razorpay: harness 18/18; all four harnesses green; autopay flow check 49/49; end to end 22/22; browser 11/11; typecheck 0 in both apps; i18n 7,333/7,333; admin build), paidAdOutcome(), AdQuote, DISCOUNT_CHECKOUT_TIMEOUT_S, discountRefusal(), DiscountTarget, invokeQuote(), PlanQuote (+27 more)
 
 ### Community 192 - "chat-pipeline.spec.ts"
 Cohesion: 0.16
@@ -1253,52 +1230,48 @@ Cohesion: 0.15
 Nodes (13): E. Business Profile Score and profile tiles, SH-041 · Medium · reviewer — The contact sheet can wipe private contact data, SH-042 · Medium · reviewer — Sellers outside India can't save contact details, SH-043 · Medium · reviewer — Contact fields skip registration's checks, SH-044 · Medium · ✔ checked — Social links are scored but shown to no one, SH-045 · Medium · reviewer — A failed read shows a real low score, SH-046 · Medium · [T] — Things waiting for review count as missing, SH-047 · Low · reviewer — An API edit of a live listing doesn't rescore (+5 more)
 
 ### Community 197 - "search.ts"
-Cohesion: 0.17
-Nodes (15): Data access — `src/lib/queries/`, RPCs, 2026-09-10 — Photo search: non-product rejection + rate limit, 18/18 script + 3 browser passes GREEN, 2026-09-11 — x-forwarded-for probe on the live deployment (19 requests) + image-search check 18/18 on v7, fetchSearch(), fetchSuggestions(), productSearchQuery(), RawSearchRow (+7 more)
+Cohesion: 0.10
+Nodes (25): 5.1 `search_products(query, match_count)`, 5.2 `match_products`: the one place results are ranked, 5.3 The first search of a new phrase, 5.4 Back in the browser, 5. Running a search, Animation system, Data access — `src/lib/queries/`, Key Modules (+17 more)
 
 ### Community 198 - "lib/adPricing.ts"
-Cohesion: 0.18
-Nodes (13): AD_PRICE, BROADCAST_MESSAGES, clampDays(), computeOrderRupees(), PER_MESSAGE_TYPES, PriceLine, priceLines(), splitPlacements() (+5 more)
+Cohesion: 0.16
+Nodes (15): AD_PRICE, BROADCAST_MESSAGES, clampDays(), clampMessages(), computeOrderRupees(), PER_MESSAGE_TYPES, PriceLine, priceLines() (+7 more)
 
 ### Community 199 - "chart.tsx"
 Cohesion: 0.20
 Nodes (13): recharts@^2.15.4, recharts, ChartConfig, ChartContainer, ChartContext, ChartContextProps, ChartLegendContent, ChartStyle() (+5 more)
 
 ### Community 200 - "Local-stack E2E — `tests/local/` (Help & Support launch gate, P7)"
-Cohesion: 0.13
-Nodes (15): 2026-10-18 — the audit's "fix first" list (branch `fix/first-fixes-2026-10-18`, local stack), 2026-10-19 — the rest of the buyer audit (branch `fix/audit-second-2026-10-19`, local stack), 2026-10-20 — the admin audit's low list (branch `fix/low-2026-10-20`, local stack), 2026-10-20 — the admin audit's medium list (branch `fix/medium-2026-10-20`, local stack), 2026-10-20 — the admin audit's serious findings (branch `fix/serious-2026-10-20`, local stack), 2026-10-21 — the rest of the vendor audit (branch `fix/vendor-rest-2026-10-21`, local stack), 2026-10-21 — the vendor audit's items 6-10 (branch `fix/vendor-6-10-2026-10-21`, local stack), 2026-10-21 — the vendor audit's serious list (branch `fix/vendor-serious-2026-10-21`, local stack) (+7 more)
+Cohesion: 0.07
+Nodes (28): 2026-10-18 — the audit's "fix first" list (branch `fix/first-fixes-2026-10-18`, local stack), 2026-10-19 — the rest of the buyer audit (branch `fix/audit-second-2026-10-19`, local stack), 2026-10-20 — the admin audit's low list (branch `fix/low-2026-10-20`, local stack), 2026-10-20 — the admin audit's medium list (branch `fix/medium-2026-10-20`, local stack), 2026-10-20 — the admin audit's serious findings (branch `fix/serious-2026-10-20`, local stack), 2026-10-21 — the rest of the vendor audit (branch `fix/vendor-rest-2026-10-21`, local stack), 2026-10-21 — the vendor audit's items 6-10 (branch `fix/vendor-6-10-2026-10-21`, local stack), 2026-10-21 — the vendor audit's serious list (branch `fix/vendor-serious-2026-10-21`, local stack) (+20 more)
 
 ### Community 201 - "faq-cdn-propagation.mjs"
 Cohesion: 0.17
 Nodes (11): acct, admin, env, fileUrl(), read(), results, settled, STYLES (+3 more)
 
 ### Community 202 - "changelog.md"
-Cohesion: 0.05
-Nodes (76): cdnCacheControl(), A row policy is not a column policy (2026-10-10), An edit to approved content goes back to review (Mitra, 2026-10-10), Bunny Stream — the deploy checklist (order matters, twice), Business Rules — Discovered/Decided During Development, Decisions of 2026-10-10 (Mitra), Engineering conventions treated as product rules, Checks (+68 more)
+Cohesion: 0.11
+Nodes (39): cdnCacheControl(), A row policy is not a column policy (2026-10-10), An edit to approved content goes back to review (Mitra, 2026-10-10), Business Rules — Discovered/Decided During Development, Decisions of 2026-10-10 (Mitra), Engineering conventions treated as product rules, MPF-9: Every profile save rewrites every field; an empty country becomes "India", Profile contact details — private columns, narrow readers (2026-09-23) (+31 more)
 
 ### Community 203 - "4. DESIGN ENGINEERING DIRECTIVES (Bias Correction)"
 Cohesion: 0.17
 Nodes (12): 4.10 Quotes & Testimonials, 4.11 Page Theme Lock (Light / Dark Mode Consistency), 4.1 Typography, 4.2 Color Calibration, 4.3 Layout Diversification, 4.4 Materiality, Shadows, Cards, 4.5 Interactive UI States, 4.6 Data & Form Patterns (+4 more)
 
-### Community 204 - "notifications.ts"
-Cohesion: 0.19
-Nodes (20): 1. Notifications: wrong look, wrong content, Buyer design language to reuse, Database: migration A, `20261202120000_notification_audience.sql` (Opus A), Front end (Opus A), How to verify (problem 1), Risks (problem 1), Root cause, What the buyer will see (+12 more)
+### Community 204 - "20261009175317_subscriptions_p5_ad_reach.sql"
+Cohesion: 0.15
+Nodes (5): admin.ad_reach(), public.ad_viewer_location(), admin.product_images_own_folder(), public.storage_url_plain(), trg_product_images_own_folder
 
 ### Community 205 - "DirectRequestThread.tsx"
-Cohesion: 0.19
-Nodes (13): Let the rest of the palette follow the site theme — added 2026-09-29, BLUE, DetailRow(), DirectRequestThread(), E, StatCell(), STATUS_STYLES, RfqReferenceImages() (+5 more)
+Cohesion: 0.10
+Nodes (18): Let the rest of the palette follow the site theme — added 2026-09-29, BLUE, DetailRow(), DirectRequestThread(), E, StatCell(), STATUS_STYLES, RfqReferenceImages() (+10 more)
 
 ### Community 206 - "Appendix B. Browser test output"
 Cohesion: 0.17
 Nodes (12): Appendix B. Browser test output, B10. Messages and notifications (demo seller `2222…`), B11. Using every feature end to end (seller `home-c`), B1. Registration and the welcome screen (3 sellers), B2. Seller Home first load (fresh seller, 390 × 844), B3. Every home link, then Back (fresh seller, 390 × 844), B4. Back-button tests, B5. Header and phone menu (+4 more)
 
-### Community 207 - "Security Flags & Gaps"
-Cohesion: 0.50
-Nodes (3): Open Flags (unresolved, needs attention), Security Flags & Gaps, sendWhatsApp()
-
-### Community 208 - "CompetitorAds.tsx"
-Cohesion: 0.22
-Nodes (10): BenchmarkBar(), CompetitorAds(), E, inr(), listContainer, listItem, page, section (+2 more)
+### Community 208 - "Data Model"
+Cohesion: 0.15
+Nodes (13): Bunny Stream — the deploy checklist (order matters, twice), Bunny's video status enum — read it from Bunny, not from a comment (2026-09-11), Bunny Stream — the first non-Supabase media provider (built, deployed, verified end to end), Data Model, `engagement_events` — visit-level tracking (migration 20260907170000), Notable functions / RPCs, Plan caps — the lead cap counts what the dashboard shows, and holds under concurrency (2026-09-16, 2026-09-23), Storage buckets (+5 more)
 
 ### Community 209 - "Migrations — read this before applying any"
 Cohesion: 0.17
@@ -1308,9 +1281,9 @@ Nodes (11): Admin depends on buyer, Admin-schema separation (all in textile-spar
 Cohesion: 0.20
 Nodes (12): admin.support_append_only(), admin.support_notify(), public.support_attachment_read_allowed(), public.support_attachment_upload_allowed(), public.support_attachments, public.support_events, support_events_ticket_idx, trg_support_events_append_only (+4 more)
 
-### Community 211 - "AppErrorBoundary.tsx"
-Cohesion: 0.25
-Nodes (8): Error boundaries (2026-10-18), AppErrorBoundary, Props, RouteErrorBoundary(), State, removeFirstScreen(), isChunkLoadError(), reloadOnceForNewDeploy()
+### Community 211 - "Support: tickets, messages and the admin console (Help & Support, 2026-09-30; live 2026-10-01, rollout Off)"
+Cohesion: 0.17
+Nodes (12): Access (A5), Attachments (A4), Background (plan P6, 2026-10-01), Live updates (A3), Messages and visibility, Notifications, One request, one ticket (A1), Rate limits (`admin.support_rate_check()`) (+4 more)
 
 ### Community 212 - "Personalised ranking, Part 3: Fit — design"
 Cohesion: 0.18
@@ -1337,8 +1310,8 @@ Cohesion: 0.17
 Nodes (12): 2. Phase-by-phase build narrative, Phase 0 — Inspect before assuming, Phase 10 — Report, Phase 11 — Semantic ad matching, Phase 1 — Campaign state model, Phase 2 — Review RPCs, Phase 3 — Delivery, eligibility, targeting, sweep, frequency capping, Phase 4 — Admin review UI (+4 more)
 
 ### Community 218 - "PostRequirement.tsx"
-Cohesion: 0.10
-Nodes (34): What changed, Task 3: Requirement form saves its answers, Photo, QuickRfqModal(), QuickRfqModalProps, CategorySelector(), schemaForCategory(), isOverOverlay() (+26 more)
+Cohesion: 0.08
+Nodes (37): What changed, Photo, QuickRfqModal(), QuickRfqModalProps, CategorySelector(), CategorySelectorProps, iconMap, typeColors (+29 more)
 
 ### Community 219 - "rls-policy-check.mjs"
 Cohesion: 0.18
@@ -1373,8 +1346,8 @@ Cohesion: 0.23
 Nodes (11): public.chat_buyer_social(), admin.refuse_sample_contact(), admin.sample_vendors, public.is_sample_vendor(), public.sample_vendor_ids(), trg_conversations_no_sample, trg_product_reviews_no_sample, trg_reviews_no_sample (+3 more)
 
 ### Community 227 - "Configure the embedding_alert_webhook_url Vault secret — added 2026-09-10"
-Cohesion: 0.11
-Nodes (18): Phase 7 — WhatsApp via real APIs, P8. After launch, Configure the embedding_alert_webhook_url Vault secret — added 2026-09-10, clickToChatProvider, MessageContext, messaging(), MessagingKind, MessagingProvider (+10 more)
+Cohesion: 0.12
+Nodes (17): Phase 7 — WhatsApp via real APIs, Configure the embedding_alert_webhook_url Vault secret — added 2026-09-10, clickToChatProvider, MessageContext, messaging(), MessagingKind, MessagingProvider, VendorContact (+9 more)
 
 ### Community 228 - "@playwright/test"
 Cohesion: 0.04
@@ -1384,9 +1357,9 @@ Nodes (34): @playwright/test, PHRASES, rows, errors, FABRICATED, failed, results
 Cohesion: 0.22
 Nodes (5): corsHeaders, EurRates, positive(), QUOTES, toInrBase()
 
-### Community 230 - "20261118160000_feed_rank.sql"
-Cohesion: 0.33
-Nodes (9): admin.feed_rank, admin.trg_feed_rank_products(), admin.trg_feed_rank_vendor(), feed_rank_newest_idx, feed_rank_trending_idx, feed_rank_vendor_idx, public.feed_products(), trg_products_feed_rank (+1 more)
+### Community 230 - "lazyPage.ts"
+Cohesion: 0.29
+Nodes (9): canWarm(), Conn, idle(), Loader, scheduleWarmPages(), warmLoaders, WarmSide, warmSideFor() (+1 more)
 
 ### Community 231 - "Razorpay setup — subscriptions + ads"
 Cohesion: 0.20
@@ -1425,8 +1398,8 @@ Cohesion: 0.06
 Nodes (49): Recharts(), RechartsModule, BuyerGeography, coveragePct(), coverageSentence(), DENIED, fetchBuyerGeography(), GeoCityBucket (+41 more)
 
 ### Community 240 - "public-data.ts"
-Cohesion: 0.10
-Nodes (23): argsOk(), classify(), handler(), REFERENCE_TABLES, Req, Res, RPCS, TABLES (+15 more)
+Cohesion: 0.14
+Nodes (16): argsOk(), classify(), handler(), REFERENCE_TABLES, Req, Res, RPCS, TABLES (+8 more)
 
 ### Community 241 - "Ad types done by hand: plan and record (2026-11-17)"
 Cohesion: 0.14
@@ -1449,8 +1422,8 @@ Cohesion: 0.22
 Nodes (3): corsHeaders, serviceHeaders, WorkRow
 
 ### Community 246 - "Document 2. Detailed technical recommendations"
-Cohesion: 0.14
-Nodes (14): 2.10 Performance testing, 2.1 Frontend delivery, 2.2 JavaScript, bundle and React rendering, 2.5 Database, 2.6 Geographic latency: Sydney vs Mumbai vs a read replica, 2.7 Vercel and infrastructure, 2.8 API architecture and caching, 2.9 Monitoring (+6 more)
+Cohesion: 0.12
+Nodes (17): 2.10 Performance testing, 2.1 Frontend delivery, 2.2 JavaScript, bundle and React rendering, 2.4 Supabase request architecture, 2.5 Database, 2.6 Geographic latency: Sydney vs Mumbai vs a read replica, 2.7 Vercel and infrastructure, 2.8 API architecture and caching (+9 more)
 
 ### Community 247 - "public.admin_support_get"
 Cohesion: 0.23
@@ -1460,9 +1433,9 @@ Nodes (9): public.support_categories, public.support_fraud_details, admin.suppor
 Cohesion: 0.28
 Nodes (8): ADMIN, contextFor(), env, panDoc(), REPO_ROOT, session(), SHOTS, VENDOR
 
-### Community 249 - "20261002104116_admin_staff_registry.sql"
-Cohesion: 0.24
-Nodes (6): admin.staff_members, admin.staff_work_email(), public.admin_staff_identifiers(), public.admin_staff_record(), staff_members_personal_email_key, staff_members_registered_by_idx
+### Community 249 - "20260717130000_admin_roles_and_role_gated_rls.sql"
+Cohesion: 0.29
+Nodes (9): public.admin_role(), public.enforce_admin_grants(), public.enforce_ads_moderation(), public.enforce_products_moderation(), public.enforce_vendor_profile_admin_fields(), trg_ads_moderation, trg_products_moderation, trg_profiles_admin_grants (+1 more)
 
 ### Community 250 - "demoPasswordFor"
 Cohesion: 0.03
@@ -1476,9 +1449,9 @@ Nodes (40): 2026-10-18 — Full buyer-side audit; the "fix first" list fixed on 
 Cohesion: 0.25
 Nodes (8): 9.A Visual & CSS, 9. AI TELLS (Forbidden Patterns), 9.B Typography, 9.C Layout & Spacing, 9.D Content & Data ("Jane Doe" Effect), 9.E External Resources & Components, 9.F Production-Test Tells (banned outright), 9.G EM-DASH BAN (the single most-violated Tell)
 
-### Community 253 - "useVendorEntitlements"
-Cohesion: 0.27
-Nodes (9): Subscriptions P8: the CRM (2026-10-09; database applied 2026-10-09, switch off), DashboardLayout, NOT_YOURS, TierGate(), EntitlementFeature, fetchEntitlements(), RawEntitlements, useVendorEntitlements() (+1 more)
+### Community 253 - "Testing Patterns"
+Cohesion: 0.22
+Nodes (9): Assert deltas, not absolutes, Fixtures, Judging a write, Playwright, Prove the negative has a positive, Realtime channels are shared by topic, Test credentials come from the environment (2026-09-11, Master Prompt 8), Testing Patterns (+1 more)
 
 ### Community 254 - "quote-rfq-open-check.mjs"
 Cohesion: 0.22
@@ -1491,6 +1464,10 @@ Nodes (60): @supabase/supabase-js, db, env, env, pageAs(), REPO_ROOT, SHOTS, env
 ### Community 257 - "The work left from the Seller Home review: plan and record (2026-11-18)"
 Cohesion: 0.25
 Nodes (7): Calls I made (obvious fixes), Mitra's decisions (2026-11-18), Release order (Mitra: "Yes, release all"; each production step still checked as it goes), Released 2026-11-18, Tests, The work left from the Seller Home review: plan and record (2026-11-18), What was left, and what happened to it
+
+### Community 258 - "Integrations"
+Cohesion: 0.29
+Nodes (7): Admin panel, Deployment, Edge Functions (`supabase/functions/`), Integrations, Payments — Razorpay, Supabase, Video upload (TUS)
 
 ### Community 259 - "self-host-fonts.mjs"
 Cohesion: 0.18
@@ -1569,20 +1546,20 @@ Cohesion: 0.17
 Nodes (11): MPF-18: A vendor can set their own quote to "accepted", Cron alarms (MPF-27), Flag-fix pass (2026-09-25): quote roles, the Admin Log, refused events, cron alarms, Managers assign teammates' roles (2026-09-26), Quotes: who changes what (MPF-18), Refused analytics events (MPF-23), Scheduled jobs removed (2026-09-26), Subscription functions redeployed (MPF-25) (+3 more)
 
 ### Community 278 - "Cosora-Admin review 2026-11-22 — High fixes, batch 1 (AR-H01 – AR-H18)"
-Cohesion: 0.22
-Nodes (8): Buyer / seller app, Cosora-Admin, Cosora-Admin review 2026-11-22 — High fixes, batch 1 (AR-H01 – AR-H18), Database (buyer repo, migration `20261122100000_admin_review_high.sql`, plus `100100` for the money view), Edge functions, Mitra's decisions (2026-11-22), Release order (after Mitra's go), Tests (local stack)
+Cohesion: 0.14
+Nodes (13): Buyer / seller app, Cosora-Admin, Cosora-Admin review 2026-11-22 — High fixes, batch 1 (AR-H01 – AR-H18), Database (buyer repo, migration `20261122100000_admin_review_high.sql`, plus `100100` for the money view), Edge functions, Mitra's decisions (2026-11-22), Release order (after Mitra's go), Tests (local stack) (+5 more)
 
-### Community 279 - "playwright"
-Cohesion: 0.33
-Nodes (4): playwright@^1.44.0, playwright, { chromium }, { chromium }
+### Community 279 - "Subscriptions P5: ad reach by state (2026-10-09)"
+Cohesion: 0.29
+Nodes (7): Checks, Data, Edge functions, Release order (when Mitra says), Subscriptions P5: ad reach by state (2026-10-09), What a plan lets an ad reach, Who sees an ad
 
 ### Community 280 - "20261124100000_company_disclosure_marketing_consent.sql"
 Cohesion: 0.27
 Nodes (6): admin.marketing_consent_log, admin.marketing_consent_off_when_deleted(), marketing_consent_log_profile_idx, public.marketing_consent, public.my_marketing_consent(), trg_profiles_marketing_consent_off_when_deleted
 
-### Community 281 - "The Animation Decision Framework"
-Cohesion: 0.33
-Nodes (6): 1. Should this animate at all?, 2. What is the purpose?, 3. What easing should it use?, 4. How fast should it be?, Perceived performance, The Animation Decision Framework
+### Community 281 - "20260719121000_enforce_plan_limits_catalogues_ads_quotes.sql"
+Cohesion: 0.43
+Nodes (6): public.enforce_ad_location_scope(), public.enforce_catalogue_plan(), public.enforce_lead_cap(), trg_ads_location_scope, trg_catalogues_plan, trg_quotes_lead_cap
 
 ### Community 282 - "clip-path for Animation"
 Cohesion: 0.33
@@ -1592,13 +1569,17 @@ Nodes (6): clip-path for Animation, Comparison sliders, Hold-to-delete pattern, 
 Cohesion: 0.20
 Nodes (10): 2026-09-05 — Chat + Chat-Moderation Full Pipeline (T1–T13, both layers), T11 — Admin panel structure, T12 — Adversarial / RLS-bypass, every role, T13 — Realtime & resilience, T2 — Keyword blocklist (hard stop), T3 — Regex auto-flag (soft stop), against the 3 live seeded patterns, T5 — Conversation lock, cross-cutting UI, T6 — Admin review queue and resolution (+2 more)
 
-### Community 284 - "SellerQuickActionsGrid.tsx"
-Cohesion: 0.22
-Nodes (9): DoneMap, primaryActions, QuickActionButton(), QuickActionItem, secondaryActions, SellerQuickActionsGrid(), tertiaryActions, TRACKED_ACTIONS (+1 more)
+### Community 284 - "Low bugs, batch 2 of 6: listings, stores and browsing content (2026-11-20)"
+Cohesion: 0.33
+Nodes (5): Checked, Code review (medium, 10 findings, all fixed), Low bugs, batch 2 of 6: listings, stores and browsing content (2026-11-20), Mitra's decisions (2026-11-20), Release (when Mitra says)
 
 ### Community 285 - "My Profile work: flags"
 Cohesion: 0.33
 Nodes (5): Moved to `ToDo.md` (2026-09-25), My Profile work: flags, Open decisions, Open flags, Status at a glance (2026-09-25, after the flag-fix pass)
+
+### Community 286 - "Low bugs, batch 1 of 6: buyer Home and feeds (2026-11-20)"
+Cohesion: 0.40
+Nodes (4): Checked on the local stack (browser), Decided without asking, Low bugs, batch 1 of 6: buyer Home and feeds (2026-11-20), Mitra's decision (2026-11-20)
 
 ### Community 287 - "admin-chat-moderation.spec.ts"
 Cohesion: 0.25
@@ -1610,7 +1591,7 @@ Nodes (5): Code Generation Requirements, Context Management, Operational Philoso
 
 ### Community 289 - "OpenRfqLeads.tsx"
 Cohesion: 0.12
-Nodes (29): Task 10: Leads deep link, fresh counts, promo banner (SH-009, SH-015, SH-019, SH-087), RfqThumb(), BLUE, DirectQuoteRequests(), BLUE, LeadDetails(), OpenRfqLeads(), BrandToken (+21 more)
+Nodes (29): Task 10: Leads deep link, fresh counts, promo banner (SH-009, SH-015, SH-019, SH-087), RfqThumb(), BLUE, DirectQuoteRequests(), BLUE, LeadDetails(), OpenRfqLeads(), trackRequirement() (+21 more)
 
 ### Community 290 - "mp7-product-detail-real-data.spec.ts"
 Cohesion: 0.25
@@ -1629,8 +1610,8 @@ Cohesion: 0.16
 Nodes (11): admin.enforce_buyer_terms(), trg_conversations_buyer_terms, trg_messages_buyer_terms, trg_product_reviews_buyer_terms, trg_reviews_buyer_terms, trg_rfq_submissions_buyer_terms, trg_rfqs_buyer_terms, trg_service_reviews_buyer_terms (+3 more)
 
 ### Community 295 - "webVitalsReport.ts"
-Cohesion: 0.16
-Nodes (14): routePattern(), ROUTES, startWebVitals(), buildId(), deviceTier(), report(), Row, signedIn() (+6 more)
+Cohesion: 0.17
+Nodes (13): routePattern(), ROUTES, buildId(), deviceTier(), report(), Row, signedIn(), headers (+5 more)
 
 ### Community 296 - "12. THE BLOCK LIBRARY (Contract - Implementations Land Here Iteratively)"
 Cohesion: 0.40
@@ -1644,9 +1625,9 @@ Nodes (5): 5.A Sticky-Stack - Canonical Skeleton, 5.B Horizontal-Pan - Canonical
 Cohesion: 0.40
 Nodes (5): 8.A Token Strategy (pick one, stick to it), 8.B Do Not Prescribe Specific Colors Here, 8.C Default Mode, 8.D Test in Both Modes Before Finishing, 8. DARK MODE PROTOCOL
 
-### Community 299 - "Core Philosophy"
-Cohesion: 0.50
-Nodes (4): Beauty is leverage, Core Philosophy, Taste is trained, not innate, Unseen details compound
+### Community 299 - "Medium bugs, batch 1 of 4: buyer browsing (2026-11-19)"
+Cohesion: 0.40
+Nodes (4): Database, Decided without asking (obvious fixes), Medium bugs, batch 1 of 4: buyer browsing (2026-11-19), Mitra's decisions (2026-11-19)
 
 ### Community 300 - "Medium bugs, batch 3 of 4: quotes, chat, profile, Seller Home (2026-11-19)"
 Cohesion: 0.40
@@ -1656,9 +1637,9 @@ Nodes (4): Database, Decided without asking, Medium bugs, batch 3 of 4: quotes, 
 Cohesion: 0.36
 Nodes (7): APPLY, check(), env, findKycObjects(), main(), makeClient(), REPO_ROOT
 
-### Community 302 - "The Sonner Principles (Building Loved Components)"
+### Community 302 - "Appendix A. What was audited"
 Cohesion: 0.40
-Nodes (5): Asymmetric enter/exit timing, Cohesion matters, Review your work the next day, The opacity + height combination, The Sonner Principles (Building Loved Components)
+Nodes (5): A1. Documents and context read, A2. Screens and features, A3. Database objects, A4. Back-button and navigation checks, Appendix A. What was audited
 
 ### Community 303 - "Cosora"
 Cohesion: 0.40
@@ -1673,12 +1654,12 @@ Cohesion: 0.25
 Nodes (8): 5. The contextual targeting algorithm — full technical detail, Step 1 — Eligibility gate (`is_ad_eligible`), Step 2 — Targeting match (`ad_targeting_matches`), Step 3 — Multi-category union (For You's case), Step 4 — Placement type filter, Step 5 — Ordering, Step 6 — Frequency capping (logging-only), Step 7 — Sweep (time-based promotion/expiry)
 
 ### Community 306 - "page-speed.mjs"
-Cohesion: 0.15
-Nodes (15): Measuring speed (2026-11-27 onwards), args, BASE, INTERACT, JOURNEY_RUN, JOURNEYS, lcpImageTtfb(), load() (+7 more)
+Cohesion: 0.10
+Nodes (19): Measuring speed (2026-11-27 onwards), playwright@^1.44.0, playwright, { chromium }, { chromium }, args, BASE, INTERACT (+11 more)
 
-### Community 307 - "4. Listings for buyers"
-Cohesion: 0.22
-Nodes (9): 4.1 Feeds and their sorts (`feed_products`), 4.2 For You (`for_you_products`), 4.3 Search (`match_products`), 4.4 Similar listings (`related_products`), 4.5 Spotlight and featured listings, 4.6 Sponsored search ads (`search_ads` → `admin.search_ads_ranked`), 4.7 Video Closeups, 4.8 Trending searches (+1 more)
+### Community 307 - "RFQ / leads pipeline (2026-10-03, `documentation/rfq-leads-pipeline-design-2026-10-02.md`)"
+Cohesion: 0.40
+Nodes (5): R1: signed-out visitors read no RFQ, R2: the same leads on every plan, R3: admin oversight, remove and flag, RFQ / leads pipeline (2026-10-03, `documentation/rfq-leads-pipeline-design-2026-10-02.md`), SignInForLeads()
 
 ### Community 308 - "20260910130000_vendor_catalog_recompute_async.sql"
 Cohesion: 0.60
@@ -1688,9 +1669,9 @@ Nodes (3): public.drain_vendor_catalog_recompute(), public.vendor_catalog_recomp
 Cohesion: 0.50
 Nodes (4): 7. DIAL DEFINITIONS (Technical Reference), DESIGN_VARIANCE (Level 1-10), MOTION_INTENSITY (Level 1-10), VISUAL_DENSITY (Level 1-10)
 
-### Community 312 - "Review Focus"
-Cohesion: 0.22
-Nodes (8): Global Constraints, Ranking Part 1 · F1 (keep what the forms collect) Implementation Plan, Review Focus, Task 1: Database — attributes, search text, triggers, admin detail, Task 2: Product form saves every field, Task 5: Docs and release, fetchProductForEdit(), useProductForEdit()
+### Community 312 - "2026-09-10 (Master Prompt 6) — first load/scale pass: 2 severe defects invisible at production volume"
+Cohesion: 0.67
+Nodes (3): 2026-09-10 (Master Prompt 6) — first load/scale pass: 2 severe defects invisible at production volume, Part 1 — the four known gaps, Part 2 — scale hardening
 
 ### Community 313 - "useSiteConfig"
 Cohesion: 0.42
@@ -1701,8 +1682,8 @@ Cohesion: 0.50
 Nodes (3): From Mitra (2026-10-11), From Unsplash (2026-10-11), Interest photos
 
 ### Community 318 - "fill.py"
-Cohesion: 0.22
-Nodes (3): extra_for(), answers_for(), load()
+Cohesion: 0.20
+Nodes (4): extra_for(), answers_for(), load(), sub_id_for()
 
 ### Community 321 - "public.vendor_ad_verifications"
 Cohesion: 0.83
@@ -1736,10 +1717,6 @@ Nodes (32): accounts, clientFor(), PDF, PNG, tag, globalSetup(), servedSupabaseU
 Cohesion: 0.29
 Nodes (8): blog_posts_author_idx, public.admin_blog_post_get(), public.authors, public.blog_assert_slug(), public.blog_authors_revalidate(), trg_admin_audit, trg_authors_revalidate, trg_authors_updated_at
 
-### Community 337 - "3. Shared building blocks"
-Cohesion: 0.29
-Nodes (7): 3.1 Paid plans and what they buy in ranking, 3.2 Recent demand (`product_trend`), 3.3 Meaning: embeddings and similarity, 3.4 Ratings, 3.5 Profile score, 3.6 The trade-buyer lift for international sellers, 3. Shared building blocks
-
 ### Community 345 - "purge-orphaned-kyc-objects.mjs"
 Cohesion: 0.33
 Nodes (6): anon(), APPLY, env, OWNERS, referencedPaths(), REPO_ROOT
@@ -1768,17 +1745,13 @@ Nodes (5): Compatibility, Cosora-Admin review — Medium batch 2 (AR-M22 to AR-M
 Cohesion: 0.15
 Nodes (9): admin.notify_activity(), h_first, h_ids, h_sellers, pg_temp.id(), pg_temp.ok(), public.log_engagement_events(), trg_messages_created_at (+1 more)
 
-### Community 508 - "20261117130000_seller_home_low_batch1.sql"
-Cohesion: 0.33
-Nodes (6): public.enforce_notification_update_columns(), public.my_profile_score(), public.product_documents_cap(), trg_notifications_update_columns, trg_products_vendor_score, trg_products_vendor_score_update
+### Community 508 - "public.notifications"
+Cohesion: 0.07
+Nodes (24): notifications_inbox_idx, notifications_unread_idx, public.notifications, embedding_pipeline_health_log_status_idx, public.embedding_pipeline_health_log, public.record_embedding_pipeline_health(), public.notify_embedding_alert_webhook(), public.record_embedding_pipeline_health() (+16 more)
 
 ### Community 509 - "public.search_query_embeddings"
 Cohesion: 0.18
 Nodes (8): public.has_query_embedding(), public.search_products(), public.search_query_embeddings, embed_query_rate_limit_window_idx, public.embed_query_rate_limit, public.prune_search_query_embeddings(), public.image_search_rate_check(), public.search_products()
-
-### Community 510 - "assertWrote"
-Cohesion: 0.33
-Nodes (6): 2026-09-21: Phase 4a complete (RPCs, additive). HARD STOP: wait for Mitra's independent go before 4b., 2026-09-05 — Approve no longer leaves a stale rejection reason on a live row, 2026-09-05 — Cosora-Admin can moderate Video Closeups at all (Phase 0), Changelog, assertWrote(), deleteProduct()
 
 ### Community 511 - "Cosora-Admin review — Low batch 1 (AR-L01 to AR-L20), 2026-11-23"
 Cohesion: 0.50
@@ -1793,20 +1766,12 @@ Cohesion: 0.33
 Nodes (6): 8.1 Why it exists, and its source, 8.2 The rules, 8.3 The machinery, 8.4 Cosora-Admin › Trending searches (`/trending-searches`), 8.5 Where it stands (2026-11-01), 8. Trending searches (built 2026-10-18)
 
 ### Community 514 - "Plan: five buyer-side fixes (worktree `.worktrees/buyer-five`, branch `fix/buyer-five-2026-12-02`, base c1d7ba7)"
-Cohesion: 0.17
-Nodes (11): 4. Chat and Call blocked for sample sellers, Changes (orchestrator), Critical Files for Implementation, Decision on requirements to sample sellers: allow them, Decisions for the user, Five buyer-side fixes: plan (2026-12-02), Orchestrator's changes to the plan below (these win), Plan: five buyer-side fixes (worktree `.worktrees/buyer-five`, branch `fix/buyer-five-2026-12-02`, base c1d7ba7) (+3 more)
+Cohesion: 0.12
+Nodes (18): 2. Pages zoom and slide sideways, 4. Chat and Call blocked for sample sellers, Changes (orchestrator), Critical Files for Implementation, Decision on requirements to sample sellers: allow them, Decisions for the user, Evidence, Files (Opus B) (+10 more)
 
 ### Community 516 - "Admin-schema separation: rolling context"
 Cohesion: 0.29
 Nodes (6): 2026-09-16: Phase 3c complete. HARD STOP: Phase 3 is complete only after Mitra's independent verification. Do not start Phase 4., 2026-09-22: Phase 4c complete (tables moved). HARD STOP: Phase 4 is complete only after Mitra's independent verification., 2026-09-22: Phase 5a complete (identity RPCs, additive). HARD STOP: 5b needs the external gate., 2026-09-22: Phase 5b complete (every reader/writer repointed). HARD STOP: 5c needs the external gate., 2026-09-22: Phase 5c complete. profiles.is_admin/admin_role DROPPED. Admin-db-separation build complete., Admin-schema separation: rolling context
-
-### Community 518 - "fetchVendorProductReviews"
-Cohesion: 0.40
-Nodes (5): L. Reviews, Help and Photo Studio, SH-108 · Low · reviewer — Reviews read whole tables in the browser, SH-109 · Low · ✔ seen — No page heading on Reviews and Help, fetchVendorProductReviews(), useVendorProductReviews()
-
-### Community 520 - "useReviewMutations"
-Cohesion: 0.40
-Nodes (5): Reviews: who writes what (2026-09-29, migration `20260928190320`), assertChanged(), fetchMyReviews(), uploadReviewPhotos(), useReviewMutations()
 
 ### Community 521 - "2. Results"
 Cohesion: 0.17
@@ -1820,29 +1785,13 @@ Nodes (11): 1. Results in brief, 2. How to read the results, 3. Live site: 8 key
 Cohesion: 0.33
 Nodes (6): 3D transforms for depth, CSS Transform Mastery, scale() scales children too, transform-origin, translateY with percentages, translate()
 
-### Community 526 - "Performance Rules"
-Cohesion: 0.33
-Nodes (6): CSS animations beat JS under load, CSS variables are inheritable, Framer Motion hardware acceleration caveat, Only animate transform and opacity, Performance Rules, Use WAAPI for programmatic CSS animations
+### Community 527 - "Help & Support: build plan"
+Cohesion: 0.07
+Nodes (31): 1. Goal, non-goals, done, 2. Decisions, 3. Phase plan, 4. Test plan, 5. Rollout and fallback, 6. Documentation per phase, 7. Risks and open questions, 8. Not building now, and why (+23 more)
 
-### Community 527 - "notify"
-Cohesion: 0.04
-Nodes (45): 1. Goal, non-goals, done, 2. Decisions, 3. Phase plan, 4. Test plan, 5. Rollout and fallback, 6. Documentation per phase, 7. Risks and open questions, 8. Not building now, and why (+37 more)
-
-### Community 528 - "fetchVendorReviews"
-Cohesion: 0.40
-Nodes (5): bucketsFrom(), fetchProductReviews(), fetchVendorReviews(), productReviewsQuery(), vendorReviewsQuery()
-
-### Community 529 - "react"
-Cohesion: 0.04
-Nodes (56): 2026-09-08 (my-store pass) — Vendor "My Store" cluster de-mocked: 11/11 GREEN, through the real UI, framer-motion, lucide-react, react, SIGNUP_STEPS, SignupHeader(), Decision, SignupExits() (+48 more)
-
-### Community 530 - "public.buyer_taste_embedding"
-Cohesion: 0.25
-Nodes (3): public.pref_category_map, public.buyer_cold_start_embedding(), public.buyer_taste_embedding()
-
-### Community 539 - "BusinessProfileScorePage.tsx"
-Cohesion: 0.18
-Nodes (11): PROFILE_SCORE_WEIGHTS, BusinessProfileScorePage(), E, listContainer, listItem, page, scoreItems, ScoreTile() (+3 more)
+### Community 529 - "MyBusiness.tsx"
+Cohesion: 0.09
+Nodes (30): 2026-09-08 (my-store pass) — Vendor "My Store" cluster de-mocked: 11/11 GREEN, through the real UI, reviewLinkFor(), ReviewLinkShare(), useVendorReviews(), DOC_TYPE_LABELS, fetchMyVendorDocuments(), isRejected(), KYC_URL_TTL_SECONDS (+22 more)
 
 ### Community 540 - "search-brands.spec.ts"
 Cohesion: 0.18
@@ -1857,8 +1806,8 @@ Cohesion: 0.20
 Nodes (9): 4. Decisions for Mitra, Database, flat out (no pauses), Database, stepped (1–3 s pause between pages, like a person), Load test, read-only (2026-11-29), Results, Signed-in test (Mitra: "Do all 3", 2026-11-29, 00:25–00:35 UTC), Through the edge cache (`TARGET=edge`, `/api/public-data`), What it means for launch (the `todo.md` 10,000-user target) (+1 more)
 
 ### Community 544 - "Region move: Sydney → Mumbai (speed plan D-2), 2026-11-28"
-Cohesion: 0.17
-Nodes (11): 1. Inventory (read from production, 2026-11-28), 2. Rehearsal (2026-11-28, production read only, the Mumbai copy written), 3. What the move gains now (measured 2026-11-28), 4. Cut-over (not done; needs Mitra's go-ahead and a window), 4b. Second rehearsal (2026-11-29/30, Mitra: "shift the region"; "Prepare now, freeze later"), 5. The rehearsal project now, 6. Done: 2026-11-30, 7. Compared again (2026-11-30, after the switch) (+3 more)
+Cohesion: 0.20
+Nodes (9): 1. Inventory (read from production, 2026-11-28), 3. What the move gains now (measured 2026-11-28), 4. Cut-over (not done; needs Mitra's go-ahead and a window), 4b. Second rehearsal (2026-11-29/30, Mitra: "shift the region"; "Prepare now, freeze later"), 5. The rehearsal project now, 6. Done: 2026-11-30, 7. Compared again (2026-11-30, after the switch), Region move: Sydney → Mumbai (speed plan D-2), 2026-11-28 (+1 more)
 
 ### Community 545 - "buyer-minor-fixes-b.spec.ts"
 Cohesion: 0.22
@@ -1913,76 +1862,52 @@ Cohesion: 0.33
 Nodes (7): closure(), earlyAddress(), earlyReads(), fail(), firstScreen(), pageFiles(), pageKey()
 
 ### Community 561 - "Terms.tsx"
-Cohesion: 0.12
-Nodes (26): App changes, Company disclosure and messaging consent — plan (2026-11-24), Database: migration `20261124100000_company_disclosure_marketing_consent.sql`, Decisions (Mitra, 2026-11-24), Not changed (outside this brief), Placeholders left for Mitra, The company facts, one copy per repo, MarketingConsentSwitches() (+18 more)
-
-### Community 562 - "Gesture and Drag Interactions"
-Cohesion: 0.33
-Nodes (6): Damping at boundaries, Friction instead of hard stops, Gesture and Drag Interactions, Momentum-based dismissal, Multi-touch protection, Pointer capture for drag
+Cohesion: 0.19
+Nodes (19): MarketingConsentSwitches(), MarketingOptIn(), acceptBuyerTerms(), BUYER_TERMS_VERSION, isStaleTerms(), MARKETING_LABELS, MarketingChannel, MarketingChoice (+11 more)
 
 ### Community 563 - "Deleted pictures stayed on Bunny: causes and fix (2026-11-30)"
 Cohesion: 0.33
 Nodes (5): Corrections, Deleted pictures stayed on Bunny: causes and fix (2026-11-30), Tests, The fix, Two separate causes
 
-### Community 564 - "Sample listings — plan and record (2026-11-24)"
-Cohesion: 0.29
-Nodes (6): Every detail filled (Mitra, 2026-11-24), Files, Open, Removing them, Sample listings — plan and record (2026-11-24), What is live
-
 ### Community 565 - "C. Header, menu and bottom bar"
 Cohesion: 0.29
 Nodes (7): C. Header, menu and bottom bar, SH-028 · Medium · ✔ seen · [T] — Header search is broken, SH-029 · Medium · ✔ seen · [T] — The phone menu hides Sign Out, SH-030 · High · reviewer — Live subscriptions don't scale, SH-031 · Medium · reviewer — Badges reload on every navigation, SH-032 · Medium · reviewer — A failed plan check looks like "not on your plan", SH-033 · Low · reviewer — The Chats badge counts archived chats
-
-### Community 567 - "5. Sellers for buyers: Standing"
-Cohesion: 0.29
-Nodes (7): 5.1 What it is, 5.2 The formula, 5.3 The five parts, 5.4 A worked example, 5.5 Where Standing is used, 5.6 How it is kept, and who can see it, 5. Sellers for buyers: Standing
 
 ### Community 568 - "registration-uploads-sweep/index.ts"
 Cohesion: 0.33
 Nodes (3): ALLOWED, corsHeaders, Due
 
-### Community 569 - "Spring Animations"
-Cohesion: 0.40
-Nodes (5): Interruptibility advantage, Spring Animations, Spring-based mouse interactions, Spring configuration, When to use springs
-
 ### Community 571 - "route-table.mjs"
 Cohesion: 0.50
 Nodes (4): APP, routePage(), routeTable(), wrong
 
-### Community 574 - "Debugging Animations"
-Cohesion: 0.50
-Nodes (4): Debugging Animations, Frame-by-frame inspection, Slow motion testing, Test on real devices
-
 ### Community 575 - "Personalised ranking (2026-10-07, `documentation/ranking-foundations-design-2026-10-07.md`)"
-Cohesion: 0.25
-Nodes (8): 11. Where the code and tests live, Part 1, F1: the forms keep every answer, Part 1, F3: one vocabulary, editable by admins (live 2026-11-01), Part 2: Standing (live 2026-11-15), Part 3: Fit (live 2026-11-15), Personalised ranking (2026-10-07, `documentation/ranking-foundations-design-2026-10-07.md`), BuyerStateNudge(), useQuoteOrder()
+Cohesion: 0.33
+Nodes (6): Part 1, F1: the forms keep every answer, Part 1, F3: one vocabulary, editable by admins (live 2026-11-01), Part 2: Standing (live 2026-11-15), Part 3: Fit (live 2026-11-15), Personalised ranking (2026-10-07, `documentation/ranking-foundations-design-2026-10-07.md`), BuyerStateNudge()
 
 ### Community 576 - "low-flags/harness.sql"
 Cohesion: 0.83
 Nodes (3): h_ids, pg_temp.act(), pg_temp.expect_error()
 
-### Community 585 - "package.json"
-Cohesion: 0.06
-Nodes (33): input-otp@^1.4.2, @radix-ui/react-dialog@^1.1.14, @radix-ui/react-menubar@^1.1.15, @radix-ui/react-radio-group@^1.3.7, @radix-ui/react-select@^2.2.5, @radix-ui/react-separator@^1.1.7, @radix-ui/react-switch@^1.2.5, @radix-ui/react-toast@^1.2.14 (+25 more)
-
 ## Knowledge Gaps
 - **3 isolated node(s):** `RFC-4180`, `RFC-2606`, `RFC-4180`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4763 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **225 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4764 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **216 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@supabase/supabase-js` connect `@supabase/supabase-js` to `@tanstack/react-query`, `OtpVerify.tsx`, `suspension-gate-check.mjs`, `react`, `stack.ts`, `dependencies`, `faqs-admin-editable.spec.ts`, `languagePreference.ts`, `demoAccount`, `search-brands.spec.ts`, `admin-chat-moderation.spec.ts`, `seller-home-low-b.spec.ts`, `image-search-check.mjs`, `profile-save-diff.spec.ts`, `seller-home-low.spec.ts`, `migrate-kyc-to-private-bucket.mjs`, `seller-home-low.spec.ts`, `profile-data-export.spec.ts`, `contact-gate-check.mjs`, `chat-pipeline.spec.ts`, `mp12-sourcing-loop.spec.ts`, `sitemap.ts`, `package.json`, `faq-cdn-propagation.mjs`, `changelog.md`, `supabase.ts`, `stack`, `registration-fixes.spec.ts`, `optionalCredential`, `ref_node_fs`, `purge-orphaned-kyc-objects.mjs`, `following-and-quote-chat-check.mjs`, `watchErrors`, `video-closeups-bunny.spec.ts`, `demoPasswordFor`, `vendor-serious.spec.ts`, `overflow-sweep.spec.ts`, `vendor-contract-integrity-check.mjs`, `sql`, `mp7-admin-vendor-panels.spec.ts`, `ref_node_path`, `quote-rfq-open-check.mjs`?**
-  _High betweenness centrality (0.067) - this node is a cross-community bridge._
+- **Why does `@supabase/supabase-js` connect `@supabase/supabase-js` to `@tanstack/react-query`, `OtpVerify.tsx`, `i18n.ts`, `suspension-gate-check.mjs`, `stack.ts`, `package.json`, `faqs-admin-editable.spec.ts`, `DashboardLayout.tsx`, `demoAccount`, `search-brands.spec.ts`, `admin-chat-moderation.spec.ts`, `seller-home-low-b.spec.ts`, `image-search-check.mjs`, `profile-save-diff.spec.ts`, `seller-home-low.spec.ts`, `migrate-kyc-to-private-bucket.mjs`, `seller-home-low.spec.ts`, `profile-data-export.spec.ts`, `SellerNotificationsView.tsx`, `contact-gate-check.mjs`, `chat-pipeline.spec.ts`, `mp12-sourcing-loop.spec.ts`, `sitemap.ts`, `faq-cdn-propagation.mjs`, `changelog.md`, `stack`, `supabase.ts`, `registration-fixes.spec.ts`, `optionalCredential`, `ref_node_fs`, `purge-orphaned-kyc-objects.mjs`, `following-and-quote-chat-check.mjs`, `watchErrors`, `video-closeups-bunny.spec.ts`, `demoPasswordFor`, `vendor-serious.spec.ts`, `overflow-sweep.spec.ts`, `vendor-contract-integrity-check.mjs`, `sql`, `mp7-admin-vendor-panels.spec.ts`, `ref_node_path`, `quote-rfq-open-check.mjs`?**
+  _High betweenness centrality (0.072) - this node is a cross-community bridge._
 - **Are the 251 inferred relationships involving `2026-09-05 — Documentation system moved into `documentation/`` (e.g. with `finish()` and `fileUrl()`) actually correct?**
   _`2026-09-05 — Documentation system moved into `documentation/`` has 251 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-4180`, `RFC-2606`, `RFC-4180` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `public.vendor_profiles` be split into smaller, more focused modules?**
-  _Cohesion score 0.020284237726098192 - nodes in this community are weakly interconnected._
-- **Why does `cn()` connect `cn` to `Search.tsx`, `@tanstack/react-query`, `Following.tsx`, `errorMessage`, `VendorProfile.tsx`, `Help.tsx`, `@tanstack/react-query`, `NewArrivals.tsx`, `OtpVerify.tsx`, `support.ts`, `BrandResultCard.tsx`, `MyQuotes.tsx`, `AccountManager.tsx`, `react`, `Onboarding.tsx`, `BusinessProfile.tsx`, `DashboardLayout.tsx`, `CrmLeadSheet.tsx`, `Upload.tsx`, `OpenRfqLeads.tsx`, `catalogues.ts`, `ProductDetail.tsx`, `lucide-react`, `DashboardLayout`, `videos.ts`, `feed.ts`, `Terms.tsx`, `ForYou.tsx`, `Advertisements.tsx`, `SellerNotificationsView.tsx`, `NewArrivals.tsx`, `payments.ts`, `chart.tsx`, `changelog.md`, `DirectRequestThread.tsx`, `Chat.tsx`, `VendorSettings.tsx`, `PostRequirement.tsx`, `ChatThread.tsx`, `ServiceVendors.tsx`, `OldAdvertisements.tsx`, `Analytics.tsx`, `quotesData.ts`, `Quotes.tsx`, `react`, `savedStore.ts`, `carousel.tsx`, `calls.ts`, `attributeDefinitions.ts`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+  _Cohesion score 0.021329507412721185 - nodes in this community are weakly interconnected._
+- **Why does `2026-09-05 — Documentation system moved into `documentation/`` connect `2026-09-05 — Documentation system moved into `documentation/`` to `Following.tsx`, `Plan: five buyer-side fixes (worktree `.worktrees/buyer-five`, branch `fix/buyer-five-2026-12-02`, base c1d7ba7)`, `Help.tsx`, `OtpVerify.tsx`, `CSS Transform Mastery`, `BrandResultCard.tsx`, `support.ts`, `MyQuotes.tsx`, `MyBusiness.tsx`, `products.ts`, `DashboardLayout.tsx`, `demoAccount`, `CrmLeadSheet.tsx`, `My Profile work: fixed flags`, `Upload.tsx`, `subscription-autopay/index.ts`, `useAuth`, `ProductDetail.tsx`, `_shared/adPricing.ts`, `lucide-react`, `theme-codemod.mjs`, `Log`, `DashboardLayout`, `videos.ts`, `requirementSchemas.ts`, `feed.ts`, `closure`, `AddSocialLinks.tsx`, `recentlyViewedStore.ts`, `Terms.tsx`, `ForYou.tsx`, `searchFilters.ts`, `Advertisements.tsx`, `SellerNotificationsView.tsx`, `rfqs.ts`, `fetch_photos.py`, `formAttributes.ts`, `supabase.ts`, `reviews.ts`, `Chat.tsx`, `supabase.ts`, `follows.ts`, `Technical Implementation`, `reviews`, `ChatThread.tsx`, `invoice-render/index.ts`, `vendorOptions`, `Analytics.tsx`, `quotesData.ts`, `Quotes.tsx`, `SellerHome.tsx`, `react`, `savedStore.ts`, `details.py`, `Subscription.tsx`, `ref_node_path`, `Search.tsx`, `ProfileAccountPrefs.tsx`, `VendorProfile.tsx`, `i18n.ts`, `catalogues.ts`, `chatData.ts`, `categories`, `attr_rules.py`, `SupportThread.tsx`, `seller-home-low.spec.ts`, `AutoTranslate.tsx`, `race.mjs`, `payments.ts`, `search.ts`, `faq-cdn-propagation.mjs`, `changelog.md`, `DirectRequestThread.tsx`, `PostRequirement.tsx`, `fx-rates-refresh/index.ts`, `calls.ts`, `OpenRfqLeads.tsx`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useAuth()` (e.g. with `changelog.md` and `Task 2: Signed-out `/leads` and seller home ask the visitor to sign in`) actually correct?**
   _`useAuth()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Following.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.05432692307692308 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06105834464043419 - nodes in this community are weakly interconnected._

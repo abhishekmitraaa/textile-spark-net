@@ -12,6 +12,9 @@ short list of things someone has to *decide*.
 
 ## High priority
 
+- **Release open reviews (built 2026-12-03 on `fix/reviews-open-2026-12-03`, not live).** With Mitra's yes: apply
+  `20261203090000` to Mumbai, push `main`, then check Write a Review on a live product and store page.
+
 - **Five buyer fixes, after the release on 2026-12-03 IST (`documentation/buyer-five-fixes-plan-2026-12-02.md`).**
   The signed-out live checks passed. Still to do:
   - Mitra, on a real phone, signed in: Save and Share on a product page, pinching, Chat on a listing, the bell.

@@ -49,7 +49,6 @@ import { useStepBack } from "@/hooks/useStepBack";
 import { useUrlState } from "@/hooks/useUrlState";
 import { useSavedVendors, useToggleSavedVendor } from "@/lib/queries/savedVendors";
 import { SampleListingNotice } from "@/components/buyer/SampleProfile";
-import { useIsSampleVendor } from "@/lib/samples";
 import { ThumbImg } from "@/components/buyer/CardPhotos";
 
 // === Animation constants (project convention) ===
@@ -213,9 +212,8 @@ const VendorProfile = () => {
   // offering an action whose insert can only fail.
   // A seller can't review their own store (guard_review_write refuses it), so
   // the CTA is hidden on it rather than offered and refused.
-  // A sample store takes chats and calls like any other (2026-12-02); only reviews of it are refused.
-  const isSample = useIsSampleVendor(vendorId);
-  const canReview = Boolean(vendor?.id) && vendor?.id !== user?.id && !isSample;
+  // Any buyer can review any seller, sample stores included (2026-12-03).
+  const canReview = Boolean(vendor?.id) && vendor?.id !== user?.id;
   const myReview = reviewList.find((r) => r.buyerId && r.buyerId === user?.id);
   const fmtReviewDate = (iso: string) =>
     new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });

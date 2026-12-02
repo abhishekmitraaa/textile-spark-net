@@ -782,16 +782,21 @@ undocumented. Deep technical rationale for each lives in
   ("(Sample)" store names, "Sample ·" listing names, a notice on product and store pages, a tag on feed cards), and
   they take chats, calls and requests like any seller (Mitra, 2026-12-02, "Open Chat and Call"; `20261202130000`):
   what is sent is saved and nobody answers, because their accounts are banned. They have no phone, GSTIN or badge, so
-  Call opens the chat; never give one a number. Only reviews of them are refused (`admin.refuse_sample_contact`). A new
-  table that points at a seller is added to `remove-sample-listings.sql` (build.py), which deletes testers' chats and
-  requests too; a request must be deleted there, never turned into a public one. Never add an unlabelled sample, a sample review, or a photo whose licence doesn't allow commercial use and
-  changes: a sample photo is Cosora's own, or public domain, CC0, CC BY or CC BY-SA from Wikimedia Commons, stored in Cosora's own
+  Call opens the chat; never give one a number. Buyers can review them and their listings (next rule;
+  `20261203090000`). A new table that points at a seller is added to `remove-sample-listings.sql` (build.py), which
+  deletes testers' chats and requests too (reviews cascade); a request must be deleted there, never turned into a public
+  one. Never add an unlabelled sample, a review written or seeded by Cosora, or a photo whose licence doesn't allow
+  commercial use and changes: a sample photo is Cosora's own, or public domain, CC0, CC BY or CC BY-SA from Wikimedia Commons, stored in Cosora's own
   Storage and credited on its listing (`scripts/samples/photo-sources.json`; Mitra, 2026-11-24, "get the images from
   internet"). They all go with
   `scripts/samples/remove-sample-listings.sql`.
   Every sample listing answers every question its category's form asks, except credentials (Mitra, 2026-11-24, "all
   the descriptions filled"): edit `scripts/samples/` (sample_data, attr_*) and rebuild, never the generated SQL. The
   product page shows any listing's `attributes` with the form's labels (`attributeSpecs()`).
+- **Any buyer can review any seller and any listing** (Mitra, 2026-12-03). No purchase, chat or plan is needed, and
+  sample sellers are no exception. The only refusals: your own business, a second review of the same seller or listing
+  (the first is edited), a suspended or deleted account, and a buyer who hasn't accepted the Terms. Don't add another
+  without asking.
 - **A view is monotonic; a like is a toggle. They are modelled differently on purpose.**
   Views go through a SECURITY DEFINER `increment_video_view(uuid)` scoped to
   `status='live'` (mirroring `increment_product_view`) — a buyer owns no video row, so the

@@ -106,7 +106,7 @@ def _moq_line(moq, unit):
 
 # Unlabelled while Cosora isn't open to customers (Mitra, 2026-11-24: "remove the sample listing from all the 280
 # posts ... the app is not open for customers ... will show how it will actually look"). The stores and listings read
-# like real ones; the contact guard (admin.refuse_sample_contact) still refuses chats, requirements and reviews.
+# like real ones, and take chats, requests and reviews like any seller (2026-12-02 and 2026-12-03).
 # They must all be removed before launch (ToDo.md, securityflags.md). True puts every label back.
 LABELLED = False
 

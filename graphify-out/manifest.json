@@ -3336,9 +3336,9 @@
     "semantic_hash": ""
   },
   "src/pages/ProductDetail.tsx": {
-    "mtime": 1796203905.6807876,
-    "seen": 1796226701.1016033,
-    "ast_hash": "5039b27c0017b4104a825190591fb08d",
+    "mtime": 1796241476.6426466,
+    "seen": 1796242085.8339899,
+    "ast_hash": "6594a4f530d7d94112925190bd2d3a48",
     "semantic_hash": ""
   },
   "src/pages/Products.tsx": {
@@ -3558,9 +3558,9 @@
     "semantic_hash": ""
   },
   "src/pages/VendorProfile.tsx": {
-    "mtime": 1796220923.083829,
-    "seen": 1796226701.1016033,
-    "ast_hash": "74b0f366548551adb3dd085beddcd3c0",
+    "mtime": 1796241477.9687998,
+    "seen": 1796242085.8339899,
+    "ast_hash": "32f4a06b38245a8d162a57b64ef8749d",
     "semantic_hash": ""
   },
   "src/pages/VendorSettings.tsx": {
@@ -6420,8 +6420,8 @@
     "semantic_hash": ""
   },
   "vercel.json": {
-    "mtime": 1796201393.0170996,
-    "seen": 1796203539.7258964,
+    "mtime": 1796240789.9998622,
+    "seen": 1796242085.8355095,
     "ast_hash": "873237e6d1c0350e5a216054f2b4c002",
     "semantic_hash": ""
   },
@@ -6504,15 +6504,15 @@
     "semantic_hash": ""
   },
   "documentation/changelog.md": {
-    "mtime": 1796221292.501978,
-    "seen": 1796226701.161955,
-    "ast_hash": "c2f1eb6ad32459e166bf154f99c5ce65",
+    "mtime": 1796241612.2170515,
+    "seen": 1796242085.8355095,
+    "ast_hash": "1d9cd06420e7991912eb3a8818b174d8",
     "semantic_hash": ""
   },
   "documentation/claude.md": {
-    "mtime": 1796221292.4793,
-    "seen": 1796226701.161955,
-    "ast_hash": "8df5b460c9e41e05e5333b24faa1ab5a",
+    "mtime": 1796241608.678369,
+    "seen": 1796242085.8355095,
+    "ast_hash": "765661d9f74b7de8ff9b6ff33cfb6918",
     "semantic_hash": ""
   },
   "documentation/help-content-p5.md": {
@@ -6642,9 +6642,9 @@
     "semantic_hash": ""
   },
   "documentation/securityflags.md": {
-    "mtime": 1796221292.5195858,
-    "seen": 1796226701.161955,
-    "ast_hash": "bede826c0638df09afaa461dcb9db598",
+    "mtime": 1796241613.0032637,
+    "seen": 1796242085.8355095,
+    "ast_hash": "4b2510fe00f5ea8d6b8819bb35da99e0",
     "semantic_hash": ""
   },
   "documentation/seller-home-audit-2026-11-15.md": {
@@ -6696,9 +6696,9 @@
     "semantic_hash": ""
   },
   "documentation/technicalimplementation.md": {
-    "mtime": 1796221292.5158918,
-    "seen": 1796226701.161955,
-    "ast_hash": "4151096de2c5267ec8f6621028703d75",
+    "mtime": 1796241611.4622645,
+    "seen": 1796242085.8355095,
+    "ast_hash": "af9ff8741666033d494ab95f5b127da0",
     "semantic_hash": ""
   },
   "documentation/test.md": {
@@ -6756,9 +6756,9 @@
     "semantic_hash": ""
   },
   "todo.md": {
-    "mtime": 1796221292.5421915,
-    "seen": 1796226701.161955,
-    "ast_hash": "a4419e547be0c46f1651737e7ae16344",
+    "mtime": 1796241613.711834,
+    "seen": 1796242085.8355095,
+    "ast_hash": "96110ddafb93f508e4c1c84c037410f4",
     "semantic_hash": ""
   },
   "public/apple-touch-icon.png": {
@@ -9198,15 +9198,15 @@
     "semantic_hash": ""
   },
   "scripts/samples/build.py": {
-    "mtime": 1796202417.6356285,
-    "seen": 1796203539.7238786,
-    "ast_hash": "814dcc053f6ab5261d8369cd182c0cc1",
+    "mtime": 1796241609.4335787,
+    "seen": 1796242085.831893,
+    "ast_hash": "53b870a36406d92e03096338ad5ad527",
     "semantic_hash": ""
   },
   "scripts/samples/remove-sample-listings.sql": {
-    "mtime": 1796202417.6377606,
-    "seen": 1796203539.7238786,
-    "ast_hash": "d32282a1ffa7d0e01a6d09bc8319cb30",
+    "mtime": 1796241610.0849655,
+    "seen": 1796242085.831893,
+    "ast_hash": "0218a168c7712895920501248de3a153",
     "semantic_hash": ""
   },
   "scripts/samples/sample_data.py": {
@@ -9222,9 +9222,9 @@
     "semantic_hash": ""
   },
   "src/lib/samples.ts": {
-    "mtime": 1796202417.6337361,
-    "seen": 1796203539.7248976,
-    "ast_hash": "f0a9edce9931c42ac834f861b26ac9ee",
+    "mtime": 1796241478.6416602,
+    "seen": 1796242085.832982,
+    "ast_hash": "670fe9ec7b4934db664158438f4fdc6b",
     "semantic_hash": ""
   },
   "supabase/migrations/20261124120000_sample_listings_guard.sql": {
@@ -9270,9 +9270,9 @@
     "semantic_hash": ""
   },
   "scripts/samples/details.py": {
-    "mtime": 1796201391.8246548,
-    "seen": 1796203539.7238786,
-    "ast_hash": "582f8bac2765f3e71282b206f8e67b9b",
+    "mtime": 1796241610.7602699,
+    "seen": 1796242085.831893,
+    "ast_hash": "0a338b85dc8ce61cbb0c5a31da804394",
     "semantic_hash": ""
   },
   "scripts/samples/fill.py": {
@@ -9648,20 +9648,20 @@
     "semantic_hash": ""
   },
   "src/i18n/core-routes.json": {
-    "mtime": 1796226505.3926988,
-    "seen": 1796226701.1004786,
+    "mtime": 1796241733.1344147,
+    "seen": 1796242085.832982,
     "ast_hash": "e99cfb3e7ac0703524bb4e5a2c915aa8",
     "semantic_hash": ""
   },
   "src/i18n/gu.core.json": {
-    "mtime": 1796226505.3906913,
-    "seen": 1796226701.1004786,
+    "mtime": 1796241733.1341145,
+    "seen": 1796242085.832982,
     "ast_hash": "6d48a5303d0598d2e72813a33c8fe648",
     "semantic_hash": ""
   },
   "src/i18n/hi.core.json": {
-    "mtime": 1796226505.3906913,
-    "seen": 1796226701.1004786,
+    "mtime": 1796241733.1330156,
+    "seen": 1796242085.832982,
     "ast_hash": "dfc5c08cc2c8e218997b9c0c4c62b378",
     "semantic_hash": ""
   },
@@ -9918,9 +9918,9 @@
     "semantic_hash": ""
   },
   "tests/local/sample-sellers-contact.spec.ts": {
-    "mtime": 1796220923.0897174,
-    "seen": 1796226701.161955,
-    "ast_hash": "8776c15a44930ff222b43a74d12f6796",
+    "mtime": 1796241382.689045,
+    "seen": 1796242085.8355095,
+    "ast_hash": "21f042ce657b7c45d4c8e6a48fab6dbd",
     "semantic_hash": ""
   },
   "tests/local/search-brands.spec.ts": {
@@ -9936,9 +9936,9 @@
     "semantic_hash": ""
   },
   "documentation/buyer-five-fixes-plan-2026-12-02.md": {
-    "mtime": 1796202285.7345243,
-    "seen": 1796203539.7258964,
-    "ast_hash": "eba00d3946765030ac28f0ce8709094a",
+    "mtime": 1796241155.2373116,
+    "seen": 1796242085.8355095,
+    "ast_hash": "e32b1208fa3dbc65d48681cbf7aa16b8",
     "semantic_hash": ""
   },
   "documentation/image-cdn-pilot-2026-11-29.md": {
@@ -10059,6 +10059,12 @@
     "mtime": 1796220145.9339325,
     "seen": 1796226701.161955,
     "ast_hash": "f6eb2e5fb79e310b94accd157b36cf34",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261203090000_sample_sellers_take_reviews.sql": {
+    "mtime": 1796241460.6445334,
+    "seen": 1796242085.8355095,
+    "ast_hash": "d4291aff17a407c8d1ed42848619619f",
     "semantic_hash": ""
   },
   "package-lock.json": {

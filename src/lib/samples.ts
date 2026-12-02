@@ -4,9 +4,9 @@ import { supabase } from "@/lib/supabase";
 
 /**
  * Sample sellers (Mitra, 2026-11-24, option 1; migration 20261124120000): 28 stores that show how Cosora looks. They
- * take chats and requests like any seller (2026-12-02, migration 20261202130000), and nobody answers; only reviews of
- * them are refused (admin.refuse_sample_contact). They have no phone number, so Call opens the chat. The app reads
- * their ids once per visit (`sample_vendor_ids()`) to label their cards and pages and to hide Write a Review.
+ * take chats and requests like any seller (2026-12-02, migration 20261202130000), and nobody answers; buyers can
+ * review them too (2026-12-03, migration 20261203090000). They have no phone number, so Call opens the chat. The app
+ * reads their ids once per visit (`sample_vendor_ids()`) to label their cards and pages.
  * An unknown answer (loading, or before the migration) is "not a sample": nothing real is hidden.
  */
 export const SAMPLE_IDS_QUERY = {
