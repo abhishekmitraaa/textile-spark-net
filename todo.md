@@ -3,7 +3,8 @@
 Durable record of everything explicitly **deferred rather than built**, so it
 does not get lost the way the previous "still open" ledger nearly did.
 
-Last reviewed: 2026-11-18 (checked against changelog.md; done items removed).
+Last reviewed: 2026-12-02 (checked against documentation/changelog.md, the code and, read-only, production; done
+items removed).
 Longer-form engineering notes live in `documentation/ToDo.md`; this file is the
 short list of things someone has to *decide*.
 
@@ -69,7 +70,7 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
   - Mitra: one full sign-in and one sign-up on a real phone (not done on the live site, so no real account is made).
   - From about 2026-12-09: real visitors' first paint, LCP and INP in System Health, against the week before. TBT alone
     isn't a fair comparison: pages now appear 2–3 s sooner (§5.3). That is also the likely, unproven cause of the rise
-    since 27 November.
+    since 27 November. On 2026-12-02 there were only 6 reports since the release, against 226 in the week before.
   - Run the live key-page test again on another day: it was run once, 25 minutes after the release. Data finished later
     than on 30 November on New Arrivals, search and `/seller` (§5.10), and desktop New Arrivals and search were
     0.2 s slower. Find out whether that repeats.
@@ -86,7 +87,8 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
   - Time Vercel's HTML and JavaScript again on another day. On an open connection they took 94 and 91 ms, against 32
     and 31 ms on 29 November. Space the requests out, and stop at the first 403.
   - Not measured yet: server timings for `/api/public-data` and `/blogs`, and signed-in pages before and after the
-    move. After a week, check real visitors' web vitals in System Health.
+    move (signed-in pages also weren't measured for the phone speed work). Real visitors' web vitals: see the phone
+    speed item above.
 - **Razorpay: prove it works on Mumbai, then go live (added 2026-11-30, Mitra: "keep the razorpay work in todo.md").**
   Mitra changed both webhook addresses on 2026-11-30. No message from Razorpay had reached either project by about 09:30
   UTC that day, so delivery isn't proven. Nothing was lost in the move (region-move runbook §7).
@@ -109,10 +111,11 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
   - Around 2026-12-14, with Mitra's yes: pause Sydney, and remove its host from the CSP and the blog's image config.
   - Maintenance scripts and tests that still name `vxdhhgdfubqedfpwfyrb` need the new ref.
 
-- **Home and search phone LCP: speed up the feed data (added 2026-11-29, after the Bunny CDN release).** Pictures
-  now come from Bunny (`documentation/image-cdn-pilot-2026-11-29.md`), but home and search phone LCP moved only 0.1 s:
-  they wait for the feed calls, which finish at 3.9 s (New Arrivals) and 6.9 s (search). Next speed work is that data
-  path. Check System Health's real-visitor numbers after a week of traffic first.
+- **Home and search phone LCP: speed up the feed data (added 2026-11-29).** Still the slowest part after the phone
+  speed release: in the live test of 2026-12-02, New Arrivals' main content came at 3.3 s and search's at 4.5 s, with
+  their data ready at 4.8 s and 5.7 s (`documentation/phone-speed-plan-2026-12-01.md` §5.10). Signed-out visitors' first
+  reads now start with the page's HTML, so what's left is the data itself and the app's own start-up. Check real
+  visitors' numbers in System Health first.
 
 - **Retire the old buyer interest ids, on or after 2026-11-12** (Interest Preference v2). `pref_category_map` still
   holds rows for `tshirts, shirts, coords, dresses, bottomwear, activewear`, for a browser tab still running the
@@ -122,8 +125,8 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
   from the release (2026-10-11), then delete those map rows in a migration. Keep `interest_ids_translate()` and
   `LEGACY_INTEREST_IDS` (the second covers signed-out picks saved in a browser); both cost nothing.
 
-- **Confirm the rights to the interest photos.** The 13 in `src/assets/Buyer/Preference/` came from Mitra with no
-  source recorded; one shows a real brand's label (hobbytime.etsy.com) and one a child. claude.md says an image the
+- **Confirm the rights to the interest photos.** 13 of the 17 in `src/assets/interests/` were resized from photos
+  Mitra supplied with no source recorded (the originals, `src/assets/Buyer/Preference/`, were deleted on 2026-10-17); one shows a real brand's label (hobbytime.etsy.com) and one a child. claude.md says an image the
   project doesn't own is replaced, not kept. The 4 from Unsplash are recorded in `src/assets/interests/README.md`.
 
 ---

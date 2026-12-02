@@ -4,7 +4,7 @@ Updated automatically whenever implementation details change (schema, APIs, libr
 patterns, infra choices). This is the depth layer — `documentation/claude.md` holds only
 the snapshot.
 
-Last updated: 2026-09-07
+Last updated: 2026-12-02
 
 ---
 
@@ -16,9 +16,12 @@ Last updated: 2026-09-07
 - shadcn-ui (Radix primitives) + Tailwind CSS v3 (`tailwind.config.ts`, `postcss.config.js`)
 - TanStack React Query v5 for server state
 - React Hook Form + Zod for forms and validation
-- Framer Motion for the animation system
+- Framer Motion for the animation system (`LazyMotion` + `m`; the engine loads after the first script)
 - `tus-js-client` for resumable video upload
-- `recharts` for analytics charts, `sonner` for toasts, `embla-carousel-react` for carousels
+- `recharts` for analytics charts (loaded with the first chart), `sonner` for toasts (through `@/lib/toast`),
+  `embla-carousel-react` for carousels
+- `web-vitals` for real visitors' page speed (loaded after the page)
+- Fonts are self-hosted (`src/styles/fonts.css`, `src/assets/fonts/`): no Google request
 
 **Backend**
 - Supabase (Postgres + Auth + Storage + Edge Functions + Realtime)
@@ -27,7 +30,10 @@ Last updated: 2026-09-07
 
 **Tooling / infra**
 - ESLint (`eslint.config.js`), Playwright for E2E
-- Vercel for hosting
+- Vercel for hosting: one HTML file per route (`dist/app-pages/`, written by `scripts/route-pages.mjs`), and two
+  functions in Mumbai (`bom1`): `api/public-data.ts` (signed-out reads through the edge cache) and `api/web-vitals.ts`
+- Bunny: pull zone `cosora-img` for public pictures and videos (Optimizer on), Stream library 825163 for Video
+  Closeups
 - Dev server on `localhost:8080` (non-standard, set in `vite.config.ts`)
 - TypeScript path alias `@/*` → `src/*` (tsconfig.json + vite.config.ts)
 
@@ -2989,6 +2995,8 @@ previous version, recreated in the run), `race.mjs`, `audit-repro.mjs`, `scripts
 ## Integrations
 
 ### Supabase
+**Production is `fjvwzcvaycjbzazcfpkj` (cosora-mumbai, ap-south-1) since 2026-11-30.** Sydney (`vxdhhgdfubqedfpwfyrb`)
+is frozen and still running; never migrate it ("Production in Mumbai" below).
 Postgres + Auth (OTP phone login, Google OAuth secondary) + Storage + Realtime +
 Edge Functions. `conversations` and `messages` are in the `supabase_realtime`
 publication. **The org is on the Free plan: 5 GB/month egress shared org-wide across
@@ -4890,3 +4898,360 @@ plan and every task `documentation/seller-home-fixes-plan-2026-11-16.md`; the ca
   opens, so the Modal's history entry is pushed over the cleaned address.
 - **Tables (L44, L52).** `Table` measures its scroller (ResizeObserver on it and the table) and shows the cue while
   `scrollLeft + clientWidth < scrollWidth`; `fit` removes `min-w-[640px]`.
+
+## Company disclosure and marketing consent (2026-11-24; LIVE)
+
+Plan: `documentation/company-disclosure-plan-2026-11-24.md`. Migration `20261124100000_company_disclosure_marketing_consent.sql`,
+applied with the CLI (not in the ledger). Cosora is a brand of Fearce Textiles Private Limited; Meta's WhatsApp review
+checks the brand against the company, so every page says it the same way.
+
+- **One copy of the facts.** `src/lib/company.ts` (`COMPANY`, `COMPANY_COPYRIGHT`, `COMPANY_REGISTRATION_LINE`,
+  `COMPANY_OWNERSHIP_LINE`, `COMPANY_WHATSAPP_URL`). The Journal keeps the same values in `cosora-blogs/src/lib/site.ts`
+  (and its Organization JSON-LD); the support email and phone are also `support_settings` rows. Never retype one.
+- **`<LegalFooter>`** on every public page; `/contact`, `/refund-policy` and `/grievance` are public routes (in
+  `vercel.json`, the sitemap and `llms.txt`).
+- **Legal texts are data files rendered in English** in every language: `src/data/privacyPolicy.ts`,
+  `src/data/refundPolicy.ts`, `src/data/terms.ts`. They carry `data-no-translate`, and the i18n check skips them
+  (`SKIP_FILES`). `[PLACEHOLDER: …]` is highlighted on the page until the value exists.
+- **Buyer Terms v3** (`buyer_terms_version()` → `2026-11-v3`): names the company, adds the Communications clause, and
+  drops the personal Gmail that clause 15 published.
+- **Marketing consent is separate from `contact_consent`** (consent to service messages):
+  - `public.marketing_consent` (per account and channel; the owner reads its own rows, `marketing_consent_select`) and
+    `admin.marketing_consent_log` (every change, the words shown and the source: signup, checkout, settings).
+  - Written only by `set_marketing_consent()`; read by `my_marketing_consent()`. The server takes the address and the
+    wording itself (`admin.marketing_consent_wording()`).
+  - `<MarketingOptIn>` (unticked; on the buyer Terms step, seller onboarding, plan checkout and both ad checkouts) never
+    withdraws a yes; `<MarketingConsentSwitches>` (Profile › Notifications, seller Settings) does, saved at once.
+  - A deleted account's consent goes (`trg_profiles_marketing_consent_off_when_deleted`); the log keeps no address.
+  - Nothing sends marketing yet. A sender must read `marketing_consent` and honour WhatsApp "Stop promotions" / STOP and
+    an email unsubscribe link, none of which is built.
+- The data export (v4) includes `marketing_consent`.
+
+## Sample sellers (2026-11-24; LIVE, remove before launch)
+
+`documentation/sample-listings-2026-11-24.md`; migration `20261124120000_sample_listings_guard.sql`. 28 sample stores,
+one per main category, 10 listings each, with openly licensed photos (Wikimedia Commons, credited per listing,
+`scripts/samples/photo-sources.json`).
+
+- **The guard is in the database.** `admin.sample_vendors` lists them; `public.is_sample_vendor(id)` and
+  `public.sample_vendor_ids()` answer anyone. `admin.refuse_sample_contact()` refuses a chat
+  (`trg_conversations_no_sample`), a requirement sent to one (`trg_rfqs_no_sample`) and a review of one or its listings
+  (`trg_reviews_no_sample`, `trg_product_reviews_no_sample`). They have no phone, WhatsApp, GSTIN or badge, and their auth
+  accounts are banned.
+- **The app** reads the ids once per visit (`src/lib/samples.ts`: `useSampleVendorIds()`, `useIsSampleVendor()`).
+  `SAMPLES_LABELLED` is **false** since 2026-11-24 (Mitra: testers see the site as a customer would): the "(Sample)" names,
+  notices and tags are off; the contact guard is not. `useCallVendor()` dials nothing for a sample seller.
+- Rows come from `scripts/samples/seed-sample-listings.sql` (generated: edit `scripts/samples/` and rebuild, never the
+  SQL). **`scripts/samples/remove-sample-listings.sql` removes every one**, then delete `product-images/<seller>/samples/`
+  for the 28 sellers it lists (`todo.md`).
+
+## KYC and signed-agreement files can't be swapped (security audit run-2 F-01, 2026-11-24; LIVE)
+
+Three migrations, applied in order: `20261124130000_business_docs_no_swap.sql`,
+`20261124140000_business_docs_pin_referenced.sql`, `20261124150000_kyc_verified_archive.sql`.
+
+- **The hole.** A seller could delete a verified KYC scan (or the agreement's signature) in `business-docs` and upload a
+  different file at the same path: the row stayed verified and now named another file. `storage_object_in_use()` had no
+  `business-docs` branch, and the owner's insert and delete policies had no in-use check.
+- **The fix.**
+  - `business_docs_owner_insert` / `business_docs_owner_delete` carry `not storage_object_in_use(bucket_id, name)`, as
+    the other four buckets do (applied with `ALTER POLICY`, so the live table never lacked a policy).
+  - `storage_object_in_use()` pins any `business-docs` object named by a `vendor_documents` row (verified or not, so a
+    file can't change between an admin opening it and verifying it), by any `vendor_contracts` row, or by
+    `admin.vendor_documents_archive`.
+  - **Verification evidence outlives its row:** deleting or un-verifying a verified `vendor_documents` row first copies it
+    to `admin.vendor_documents_archive` (`vendor_documents_guard_verified_delete`), whatever the route. The archive has its
+    own key, because a browser insert may reuse a document id.
+- Legitimate flows are unchanged: every upload takes a fresh random path (`uploadKycDocument`), and
+  `replaceVendorDocuments()` deletes superseded rows before their files, best-effort, so a replaced verified scan simply
+  stays in Storage.
+
+## Security audit run-2: F-02 to F-06 (2026-11-25; LIVE)
+
+Migration `20261125100000_audit_run2_fixes.sql` (CLI, after a local rehearsal); `bunny-upload-url` redeployed. Rows in
+`securityflags.md`.
+
+- **F-02, Bunny upload slots.** `bunny-upload-url` asks `bunny_upload_slot_claim()` first: a registered seller
+  (`seller_registered()`), at most `BUNNY_DAILY_SLOTS` a day and `BUNNY_OPEN_SLOTS` unused at once, counted under a lock per
+  seller; `bunny_upload_slot_record()` stores the Bunny video id on the slot. Both are service role only.
+- **F-03, image search.** Signed-out callers share half of the hourly budget of 300 (`'img:global:guest'` in
+  `image_search_rate_check()`), so a drain without accounts leaves signed-in buyers the other half.
+- **F-04, staff writes.** Review deletes are super_admin and support only; category writes super_admin and manager; the
+  four tables get `trg_admin_audit`. Staff reads were narrowed later (Low flags, 2026-11-29).
+- **F-05, deletion codes.** `account_deletion_channels()` offers WhatsApp only for a number not confirmed by the dummy
+  sign-in (`otp-dev-verify` creates accounts on numbers nobody proved).
+- **F-06, invoice GSTIN.** `subscription_fulfil()` prints only the seller's saved `vendor_profiles.gstin` (which
+  `trg_vendor_profiles_tax_ids` requires to contain the seller's PAN), never what the checkout sent. Every payment path
+  fulfils there.
+
+## Home tab strip, carousel and store page (2026-11-25 and 2026-11-28; LIVE)
+
+- **`components/buyer/HomeTabs.tsx`:** 14 px tabs that snap as they slide, edge to edge on a phone; the open tab is
+  scrolled into view and a fade marks the side with more; centred where all five fit.
+- **New Arrivals carousel** (`EverydayFashionHero.tsx`): no pause button; it advances 3 s after each slide change. Hover
+  holds it for a mouse only, and focus doesn't (a tapped dot kept focus on a phone and stopped it).
+- **Store page** (`VendorProfile.tsx`): no WhatsApp button (Mitra); Follow, Chat and Call Now are at least 48 px tall
+  (`STORE_ACTION`), and a longer Hindi or Gujarati label wraps inside its box.
+- **Default store banner on phones** (`StoreHeroBackground.tsx`, `FittedWordmark`): the whole store name as a faint
+  wordmark fitted to the width, instead of a first letter that read as a cropped name. Wider screens keep the monogram.
+
+## Speed plan D-1 (2026-11-27/28; LIVE)
+
+Plan and progress: `documentation/speed-build-plan-2026-11-27.md` §5 and §9. Measured with `scripts/perf/page-speed.mjs`
+(see "Measuring speed" below).
+
+- **Caching.** `vercel.json`: `/assets/*` `max-age=31536000, immutable`; HTML `max-age=0`. A build plugin in
+  `vite.config.ts` adds the Supabase preconnect only when `VITE_SUPABASE_URL` is set (a literal `%VITE_…%` broke CI's
+  build).
+- **Signed-out public reads through Vercel's edge cache** (4.1). `api/public-data.ts` (region `bom1`) proxies listed
+  functions and public tables; `src/lib/publicData.ts` (`proxiedUrl()`, `publicDataFetch()`) sends a signed-out visitor's
+  listed reads there. 60 s fresh, 120 s stale (reference tables longer since R-4, below). Private reads are refused.
+  `scripts/public-data-check.mjs` covers both lists.
+- **Data starts with the app** (4.2, 4.4). `src/lib/routeData.ts` (`prefetchRouteData()`) starts product, store and
+  search reads from the address before the page's code arrives, under the page's own query keys.
+- **Public data kept between visits** (4.5). `src/lib/queryPersist.ts` dehydrates public query keys only
+  (`isPublicQueryKey()`: no ads, no For You, nothing of an account's own) to IndexedDB with React Query's own
+  `dehydrate`/`hydrate`.
+- **Engagement events in one request** (4.6). Migration `20261127110000`: `log_engagement_events(jsonb)` (SECURITY
+  INVOKER, at most 50) runs each event through `log_engagement_event()`, so the counting rules stay in one place. The app
+  queues events for 2 s or 25 events (search results: 27 calls → 2).
+- **Thumbnails for every live photo** (2.1). Migration `20261127100000`: `trg_product_images_thumbs` and
+  `trg_products_thumbs_insert` queue `admin.queue_product_thumb_url()` for a photo added to a live listing and a listing
+  inserted live (before, only a change *to* live queued one). Backfilled once (`scripts/perf/thumbs-backfill.sql`).
+  `ThumbImg` on the carousel, sponsored rails, New Arrivals rails and store grids.
+- **Smaller first script.** framer-motion's engine loads after the first script (`<LazyMotion features={domMax}>`,
+  `lib/motionFeatures.ts`; first-script files import `m`); tap-opened buyer dialogs load on first open
+  (`LazyModals.tsx`); `errorMessage` no longer pulls the registration validator (`registrationErrors.ts`); recharts
+  loads with the first chart (`components/vendor/Recharts.tsx`); the Radix toaster is gone; `TooltipProvider` lives in
+  Onboarding only; search results render 24 cards at a time.
+- **Warm-up** (1.4): `lazyPage(…, { warm })`, at most three pages per side, after the first page's files and data and
+  when idle; never on data saver, slow links or low-memory phones.
+- **`/seller`'s YouTube player** loads on the first tap (`components/YouTubeFacade.tsx`).
+- **Bundle budget.** `scripts/perf/bundle-budget.mjs` with `scripts/perf/budget.json` is the last step of
+  `npm run build`; it fails the build over budget. Lower the budget when a change makes the build smaller.
+- **CI.** E2E had run nothing for weeks (runner OS, Node 18, `.env` read at import, local-stack specs, no Supabase
+  settings). Since `ed3b6df` it runs on Node 22 / ubuntu-24.04 without a `.env` and skips local-stack specs.
+
+## Performance audit (2026-11-29; LIVE)
+
+`documentation/performance-audit-2026-11-29.md`; prompts in `performance-implementation-prompts-2026-11-29.md`.
+
+- **R-2:** the Journal runs in Mumbai (`cosora-blogs/vercel.json` `"regions": ["bom1"]`; it ran in `iad1`).
+- **R-4:** `api/public-data.ts` `cdnCacheControl()`: `categories`, `attribute_definitions`, `pref_category_map` and
+  `subscription_plans` get `s-maxage=600, stale-while-revalidate=86400`. Listings, feeds, ads, reviews and stores keep
+  60 s / 120 s, so a takedown leaves within about 3 minutes. The payment functions read plan prices themselves.
+- **R-3, real visitors' page speed.** Migration `20261129120000_web_vitals.sql`.
+  - `src/lib/analytics/webVitals.ts` loads `webVitalsReport.ts` and `web-vitals` after the load event, in production
+    builds only. One row per page load goes by `sendBeacon` (tab hidden) to `api/web-vitals.ts`, then to
+    `web_vitals_ingest()` with the anon key.
+  - The row: route pattern (`routePattern()`, from the SPA rewrites; ids, queries and unknown paths never leave the
+    browser), language, signed in or not, form factor, device tier, connection, navigation type, build, and
+    LCP/INP/CLS/FCP/TTFB. Nothing identifies a person.
+  - The database re-checks every field (no digits in a route, ranges), takes at most 20 rows a call and 2,000 a minute
+    site-wide, and keeps 90 days (`web-vitals-prune`, daily 03:27 UTC). Rows are in **`admin.web_vitals`** (column `at`).
+  - `admin_web_vitals_summary(days)`: p75 per page and screen size, for super_admin and vendor_ops; Cosora-Admin › System
+    Health shows it. Privacy Policy §9 describes it.
+  - `scripts/perf/page-speed.mjs` blocks `/api/web-vitals`: a lab load is not a visitor.
+- **R-6, Hindi and Gujarati first screens.** `scripts/i18n-coverage-check.mjs --write-core` (`npm run i18n:core`, run by
+  the build) writes `src/i18n/hi.core.json` / `gu.core.json` (the strings of the files the first screens can show, ~30 KB
+  gzip of ~230) and `src/i18n/core-routes.json`. `main.tsx` awaits `loadCoreCatalog()` on those routes, then loads the
+  whole catalogue; every other route waits for the whole catalogue, so no page flashes English. Generated: never edit
+  them by hand; `i18n:check` fails when they are stale.
+- **R-7, self-hosted fonts.** `scripts/fonts/self-host-fonts.mjs` writes `src/styles/fonts.css` and 18 woff2 files
+  (latin + latin-ext) under `src/assets/fonts/`; `main.tsx` imports the CSS. No Google request; the theme's Google
+  loader stays for admin-picked fonts that aren't self-hosted.
+- **R-9:** the country list and the checkout code left the first script (`countryName()`; `useVendorPlan` /
+  `fetchVendorPlan` moved to `lib/queries/vendorPlan.ts`, same query key).
+- **Measured, no change:** R-5 (jobs starting together don't slow visitors), R-10 (Vercel's edge runtime would save a
+  few hundred ms on misses only), R-11 (seller pages' calls already go out in one parallel burst; repeats are the
+  live-updates hub's catch-up). R-8 (WebP thumbnails) replaced by Bunny Optimizer.
+- **Blocking time on `/` and `/seller`.** `components/ui/accordion.tsx` is our own (same API and markup, no measuring on
+  mount; Radix's collapsible measured every closed answer). Landing's 18 framer-motion elements are CSS (`enter()`, a
+  `Reveal` IntersectionObserver). Lower sections and footers have `content-visibility: auto` (not the seller FAQ, which
+  specs read by text).
+- **Notifications.** Card entrances are CSS; `usePublishedHeight` takes the height from the ResizeObserver entry and
+  writes only on change; `useIsMobile` answers from the first render with `matchMedia`.
+- **Cosora-Admin:** 42 pages lazy through `page()`, then prefetched one after another when idle (`prefetchPages()`); a
+  replaced page file reloads the tab once (`vite:preloadError`, `lib/newDeploy.ts`).
+- **Registration uploads nothing uses** (migration `20261129100000_registration_uploads_sweep.sql`; edge function
+  `registration-uploads-sweep`, daily 03:53 UTC). `admin.registration_upload_orphans(age, limit)` lists registration
+  folders' files older than `age` (the sweep passes 30 days; it refuses less than 7), not pinned by
+  `storage_object_in_use()` and not named in any text,
+  JSON or text-array column of `public`, `admin` or `auth`. The function brakes above 50, re-checks each folder, deletes
+  through the Storage API and records the run (`admin.registration_upload_sweeps`).
+- **Load tests** (`documentation/load-test-2026-11-29.md`). `scripts/load/public-read.k6.js` (signed-out reads, to
+  Supabase or `TARGET=edge`): 131 req/s at 50 visitors, 0 failures, the database almost idle. Signed in:
+  `scripts/load/loadtest-seed.sql` (40 buyers, 20 sellers through `admin.registration_exempt`, requests addressed only to
+  test sellers so `lead_alert_fanout` never reaches a real one; the password comes from a setting), `mint-tokens.mjs`,
+  `marketplace.k6.js`: 10→50 visitors with real writes, 0 failures. The population was deleted the same night.
+- **Unused indexes:** 127 never scanned in three months of test traffic (2.3 MB); nothing dropped (`todo.md`).
+
+## Low security flags (2026-11-29; LIVE)
+
+Plan `documentation/low-flags-plan-2026-11-29.md`; migration `20261129140000_low_flags.sql` (CLI);
+`subscription-verify-payment`, `image-search` and `embed-query` redeployed. Mitra's decisions: Admin Log "Mask them",
+plan label "Paid plans only", Clarity "Always shown, 'may use'", staff reads "Narrow them now".
+
+- **Staff reads name their roles** on `products`, `product_images`, `product_videos`, `catalogues`, `advertisements`,
+  `rfqs`, `quotes` and `calls`: only the roles whose Cosora-Admin section shows them.
+- **The Admin Log masks a seller's eight private fields** as `[hidden]` (`admin.audit_mask()` in
+  `admin.audit_row_change()`).
+- **Server-owned values:** `created_at` on messages, profiles, buyer_profiles and KYC documents
+  (`trg_*_created_at`); a review's name is its author's (`admin.review_author_fill()`, `trg_*_reviews_author`);
+  requirement and review photo addresses must be this project's Storage (`admin.photo_urls_check()`,
+  `trg_rfqs_photo_urls`, `trg_rfq_submissions_photo_urls`, `trg_product_reviews_photo_urls`).
+- Also: a manager grants only team roles, never to a former super admin or manager; likes can't move between videos;
+  requirement photos are pinned once a requirement names them; `ad_category_benchmarks` answers no signed-out caller;
+  carousel picks wait for their start; chat messages are at most 4,000 characters; `business-docs` takes PDFs and
+  pictures up to 10 MB; visitors lose the grant on a buyer's PAN, GSTIN, street and pincode; the snapshot triggers call
+  their own project.
+- Edge functions: `image-search` and `embed-query` log a provider's error text instead of returning it;
+  `subscription-verify-payment` answers a paid order only to its own seller.
+- App: the store page shows a paid plan's name; the Privacy Policy always carries the Clarity section ("may use").
+- Test: `scripts/low-flags/harness.sql` (13 cases; case 1 fails without the migration).
+
+## Image CDN: Bunny pull zone `cosora-img` (2026-11-29/30; LIVE)
+
+Reports: `documentation/image-cdn-pilot-2026-11-29.md`, `documentation/image-cdn-purge-fix-2026-11-30.md`.
+
+- **The zone** `cosora-img` (`https://cosora-img.b-cdn.net`) pulls from the project's public Storage. Optimizer is on
+  (WebP, `?width=`, width caps 1600 / 1200 px). Cache slicing, request coalescing, stale-while-updating and
+  stale-while-offline are on. **Bunny keeps any copy for one hour at most** (the zone's setting).
+- **The app.** `src/lib/imageCdn.ts`: `cdnUrl()` rewrites an allow-listed public Storage address to the zone when shown;
+  `originUrl()` turns it back; `installCdnFallback()` retries any failed CDN picture from Supabase, document-wide.
+  `<CdnImg>` (`src/components/CdnImg.tsx`) tries CDN → Supabase before its own `onError`; `cdnWidth` asks Optimizer for a
+  smaller copy. The allow-list keeps out premises, KYC and contract folders, private buckets and other projects.
+  `VITE_IMAGE_CDN=off` turns it all off. The CSP's `img-src` and `media-src` allow the zone and `*.b-cdn.net`.
+- **Purging deleted files** (migrations `20261129150000`, `20261129160000`, then `20261130100000`, `20261130110000`):
+  - Bunny answers 200 to a purge of one address and doesn't act on it; a whole-zone purge clears every variant in about
+    3 s. Supabase's own edge cache serves the old file for 53–62 s after a delete or overwrite.
+  - So `trg_image_cdn_purge` on `storage.objects` (any public bucket, delete or replace) only writes
+    `admin.image_cdn_purge_queue`, in the delete's transaction. `admin.image_cdn_purge_run()`, every minute, sends **one
+    whole-zone purge** for every change at least **2 minutes** old, through pg_net with the Vault key
+    `bunny_account_api_key`. Rows go only on Bunny's 204; anything else puts them back. After 60 purges in 24 hours they
+    are at least 10 minutes apart. `site-config` and `faq-snapshots` aren't queued. Runs are in `admin.image_cdn_purges`.
+  - A deleted picture leaves Bunny 2–3 minutes later. **Never purge single addresses, and never shorten the 2 minutes
+    without measuring Supabase's cache again.** Nothing in either app overwrites a served path (every upload takes a new
+    name), and it must stay that way.
+- Test: `scripts/image-cdn-check.mjs`.
+
+## Video Closeups through Bunny (2026-11-29; LIVE)
+
+- **Playback.** The reel plays its clip through `cosora-img` (byte ranges, `206`), and if that fails tries Supabase once
+  before the poster. Posters use `<CdnImg>`; the 48 px reel card asks for a 96 px copy (1.6 KB instead of 9.0 KB).
+  `product-videos` is on the CDN allow-list.
+- **The Stream library** `cosora-video-closeups`, id **825163**: storage replicated to Singapore, pull zone
+  `vz-0977f502-156.b-cdn.net`, 240p–720p, MP4 fallback, originals kept, hotlink protection allowing the buyer site, the
+  admin panel and `localhost:8080`. The secrets `BUNNY_API_KEY`, `BUNNY_LIBRARY_ID` and `BUNNY_CDN_HOSTNAME` point at it.
+- Checks: `bunny-config-check`, `bunny-reconcile`, and `scripts/bunny-e2e-check.mjs` (17 steps: slot, upload, encode,
+  MP4 fallback, 480p, hotlink protection, playback from both origins, the moderation trigger, delete, cleanup).
+
+## Fewer round trips (2026-11-29; LIVE, main 39b000d)
+
+- `fetchCatalogueByIds()` sends its groups of 100 together, and `mapCatalogueRows()` reads categories, plan boosts and
+  sellers together; `loadCategories()` keeps its promise, so parallel callers share one read. Search's hydration went
+  from six rounds to two.
+- Signed-out `search_products` goes through `/api/public-data`. The cold-query retry asks for one more row, so it
+  reaches the database instead of the cached answer.
+- `vite.config.ts` also preconnects to `cosora-img.b-cdn.net`.
+
+## Production in Mumbai (2026-11-30)
+
+Runbook `documentation/region-move-runbook-2026-11-28.md`; scripts in `scripts/region-move/`.
+
+- **Production is `fjvwzcvaycjbzazcfpkj` (cosora-mumbai, ap-south-1, Postgres 17)** since 07:27 UTC on 2026-11-30.
+  Sydney (`vxdhhgdfubqedfpwfyrb`) is **frozen and still running: never migrate it**. `unfreeze.sql` must never run while
+  the apps use Mumbai.
+- **How it was moved.**
+  - **The freeze** (`freeze.sql`): a statement trigger on every public and admin table, on `storage.objects` and on
+    `auth.users` INSERT refuses writes from every role, definer functions and the service key included. What did not work:
+    `default_transaction_read_only` on `authenticator`, `pgrst.db_pre_request`, revoking on `storage.objects`.
+  - Dump and restore, `build-post-restore.py`, `copy-storage.mjs` (files, with their cache setting), `rewrite-ref.sql`
+    (old ref → new in 8 columns and 6 functions, self-checking), `cron-apply.sql` (Vault `service_role_key` and
+    `blog_revalidate_secret`, the jobs with the new ref, and the Bunny Vault key last).
+  - **Compared:** `fingerprint.sql` + `compare-fingerprints.mjs --exact-rows` (schema, rights, row security, policies,
+    triggers, row counts), `content-fingerprint.sql` + `compare-content.mjs` (row contents: counts can't see edits),
+    `file-fingerprint.sql` (checksum, cache setting, owner), `system-fingerprint.sql` (event triggers, unfilled views,
+    jobs, bucket limits, role settings).
+- **What a dump loses** (repaired by `20261130120000_region_move_repairs.sql`): event triggers (`ensure_rls`, which turns
+  on row security for every new public table) and materialized views' contents (`admin.customer_summary`, whose
+  `CONCURRENTLY` refresh fails on a never-filled view while the job reports success; the error is in
+  `admin.customer_summary_meta.last_error`). Files lost `max-age=` until re-copied.
+- **Secrets** are entered again by hand; values can't be read back. Only Mitra has `OPENAI_API_KEY` and the three
+  `RAZORPAY_*` values. Auth settings (site URL, redirects, Google provider, templates, rate limits, OTP and sessions) are
+  per project.
+- **Webhooks retry.** `subscription-webhook` answers **500** to an event the database couldn't save, leaving it
+  unfinished so Razorpay resends it (it answered 200 and lost it until 2026-11-30). `scripts/webhook-retry-check.mjs`.
+  Delivery from Razorpay to Mumbai isn't proven yet (`todo.md`).
+- A freeze also makes `embed-query` and `image-search` fail open (their limiter can't write), so
+  `public.embed_query_rate_limit` was left out of it.
+- The CSP, `cosora-blogs/next.config.mjs` and Bunny's origin name the new host. Maintenance scripts that still name the
+  old ref are in `todo.md`.
+
+## Phone speed (2026-12-01/02; LIVE 2026-12-02, main 5b5a0ee)
+
+Plan, results and release checks: `documentation/phone-speed-plan-2026-12-01.md`. No database change. Rules in
+`claude.md`.
+
+- **One HTML file per route.** `npm run build` = `spa-routes.mjs` → `i18n-coverage-check.mjs --write-core` → `vite build`
+  → **`scripts/route-pages.mjs`** → `emit-404.mjs` → `csp-inline-hashes.mjs` → `perf/bundle-budget.mjs`.
+  - `scripts/lib/route-table.mjs` reads `App.tsx`: each `<Route path="…" element={…} />` on one line, and each
+    `const X = lazyPage(() => import("./pages/X")…`. Keep that shape.
+  - For each route it writes `dist/app-pages/<route>.html` with the route pattern (`<meta name="cosora-route">`), the
+    page's own files as `modulepreload` (from Vite's manifest), and its first public reads (`<meta name="cosora-early">`).
+    `dist/index.html` is Landing's page; `emit-404.mjs` copies the plain app page to `404.html`.
+  - `vercel.json`'s rewrites send each route to its file (`npm run routes:sync`; 113 of them), and `/app-pages/` answers
+    `X-Robots-Tag: noindex`. Don't restore only an old `vercel.json`: `/index.html` is now Landing.
+- **Drawn first screens.** For the 18 routes in `FIRST_SCREENS`, the build renders the real page in Node
+  (`src/entry-prerender.tsx`, `renderRoute()`) into `<div id="first-screen">` beside `#root`, with its own CSS inline
+  (`scripts/lib/critical-css.mjs`).
+  - The inline script in `index.html` adds `no-first-screen` (hiding it) unless the visitor is signed out (no
+    `sb-*-auth-token`), English (`cosora.lang`) and on the route it was drawn for.
+  - While it shows, `#root` renders unseen beside it; `<FirstScreenGone>` (`src/lib/firstScreen.tsx`) removes it in the
+    frame the app's page appears, and the error boundary removes it too. Its fields and buttons ignore the pointer and
+    can't be focused; links work.
+  - A page in `FIRST_SCREENS` must render in Node: check `typeof window` before using the browser while a module loads
+    or a page renders. Data pages draw their loading state. Sign-in, sign-up and account pages are never drawn.
+  - `entrancesPlayed()` stops CSS entrances playing twice; `entrance()` / `entrancesOn()` (`src/lib/entrance.ts`) keep
+    page content from starting at opacity 0 on the first page.
+- **Early reads.** The build records each route's first reads by running `prefetchRouteData()` (`routeData.ts`, with
+  `src/lib/reads/home.ts` and `reads/categories.ts`). The inline script starts them; `takeEarly(url)`
+  (`src/lib/earlyReads.ts`) hands each answer to the app once, within 15 s. The site settings (`site-config/site.json`)
+  start for everyone. Reads through `/api/public-data` start only for signed-out visitors, and only on `cosora.in` or
+  `*.vercel.app` (the meta `cosora-early-host` = `any` allows another host for tests). Search's follow-up
+  reads are described by `CHAINS` in `route-pages.mjs` (the field, group size and address made from the first answer).
+- **The animation engine** (framer-motion's `domMax`, ~30 KB) waits until idle or the first touch
+  (`whenIdleOrTouched()`, `src/lib/whenReady.ts`) only on drawn pages. Elsewhere it loads at once: the sign-in forms start
+  at opacity 0. The four `NEEDS_ENGINE` routes (`/login`, `/auth/login`, `/register`, `/auth/otp-verify`) also list its
+  files in their HTML. Sign-in itself is unchanged.
+- **Less up front.** `useAfterFirstPaint(shown)` (`src/hooks/useAfterFirstPaint.ts`) renders what's below the first
+  screen after it, on New Arrivals, search results, product and store pages; search's two "load more" observers wait for
+  it, or both markers are in range and desktop search draws 48. It isn't a React transition: Chrome then downloads
+  `loading="lazy"` images early. `toast` comes from `@/lib/toast` (the toaster, `components/ui/sonner-toaster.tsx`, loads
+  on the first message, tap, key or idle); the buyer drawer (`BuyerMenuDrawer.tsx`) and the store's 3-dot menu
+  (`StoreMoreMenu.tsx`) load on tap; product pages use `useCategoryVocabulary()`; `useCountryName()` and
+  `data/vendorTypeLists.ts` keep big tables out; product cards are memoised; `preloadPhoto()` / `cardPhotoUrl()` preload
+  the first card photos; search reuses one `Intl.NumberFormat`.
+- **Assets.** A 5 KB logo (was 65), separate `₹` font files (1 KB, was 63), smaller landing and seller pictures, and
+  Landing's headline font preloaded with a narrower fallback (layout shift 0.051 → 0).
+- **CSP.** The two inline scripts' hashes are in the **report-only** policy (`Content-Security-Policy-Report-Only`), which
+  is the one that lists scripts; `csp-inline-hashes.mjs` checks that every route file carries only those scripts. After
+  changing an inline script: build, `npm run csp:sync`, build again.
+- **Budget:** `scripts/perf/budget.json`: `firstLoadGzipKB` 222, `entryGzipKB` 96, `vendorCoreGzipKB` 120 (built:
+  215.8 / 90.8 / 117.5). The first load is now `index.html`'s, so it includes Landing's own files.
+- **Results.** Live, 8 key pages, against 30 November: phone first paint 3.4 → 0.6 s and LCP 4.6 → 3.3 s on the median
+  page. Phone data finished later on New Arrivals, search and `/seller` in that one run (`todo.md`).
+
+## Measuring speed (2026-11-27 onwards)
+
+- **`scripts/perf/page-speed.mjs`** (`npm run perf`, `perf:local`, `perf:key`): Lighthouse's phone limits (390×844 @3,
+  4× CPU, 150 ms, 1.6 Mbps / 750 kbps) and desktop, cold runs in new profiles plus a warm reload. Fields include `ttfb`,
+  `lcpImageTtfb`, `pageData` (use it, not `dataDone`, which counted the activity log), `interactMs` (`--interact`),
+  journeys (`--journeys`) and `--compare` against `scripts/perf/key-baseline.json`. Writes are answered locally and
+  counted (`blockedWrites`); Clarity, analytics and `/api/web-vitals` are blocked.
+- **Rules learned the hard way:** test on mains power and check Windows' power, sleep and session events (105, 42, 566);
+  stop at Vercel's first 403; compare builds side by side in one run, never times from different days; check opacity
+  yourself (Playwright's "visible" ignores it); compare exact counts with the live code; keep Playwright's `--output`
+  outside the folder Vite watches; TBT counts only blocking after first paint, so an earlier first paint can raise it.
+- `scripts/web-vitals-check.mjs`, `scripts/public-data-check.mjs` and `scripts/image-cdn-check.mjs` check their parts
+  without a browser. Lab tools for comparing builds live only on the computer that made them (`.claude/tmp/lab/`).

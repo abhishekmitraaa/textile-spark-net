@@ -1,5 +1,20 @@
+- 2026-12-02 **To-do list re-checked after the phone speed release** (Mitra: "Update the changelog.md and remove
+  to things which have already been done from todo.md"). Documents only: no code, database or deploy change.
+  - Every `todo.md` item was checked against the code and, read-only, production (Mumbai). None was finished, so none
+    was removed. Production still has: the 28 sample sellers; 10 premises photos under review; 1 registered seller
+    without a signed agreement; 2 of 8 registered sellers without an address or postcode, and one certificate order
+    at `printed`; no billing details; no plan order or payment event ever (Razorpay delivery to Mumbai unproven);
+    `overseas_seller_registration` on. `scripts/gst-check.mjs` still fails 1 check; four maintenance scripts still
+    name Sydney (`vxdhhgdfubqedfpwfyrb`), which is still running; both broken skill links are still there.
+  - Updated in `todo.md`: the phone speed item (6 real-visitor reports since the release, against 226 the week
+    before, so System Health can't tell anything yet); the feed-data item, with the live figures of 2026-12-02; the
+    interest photos' folder (the originals were deleted on 2026-10-17, and 13 resized copies are in
+    `src/assets/interests/`). Removed a repeated "check System Health after a week" from the 30 November speed item.
+  - Corrected the phone speed release time: the push was at 04:52 IST (23:22 UTC), not 05:22.
+  - Security-policy reports since the release are Clarity's and `img-src https://cosora.in`, a report-only kind first
+    seen on 2026-10-04; nothing new from the release.
 - 2026-12-02 **Phone speed** (Mitra, 2026-12-01: "start optomising the phone speed now to the max";
-  `documentation/phone-speed-plan-2026-12-01.md`). **Released 2026-12-02** (Mitra: "Release"; main 5b5a0ee, 05:22 IST).
+  `documentation/phone-speed-plan-2026-12-01.md`). **Released 2026-12-02** (Mitra: "Release"; main 5b5a0ee, 04:52 IST).
   No database change.
   - Live, the same 8 key pages as in 30 November's second run: median phone first paint 3.4 → 0.6 s, LCP 4.6 → 3.3 s (3 runs). Every
     address, file, drawn page and search count checked on the live site (report §5.10).

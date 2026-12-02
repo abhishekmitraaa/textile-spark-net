@@ -60,7 +60,7 @@ release.
 
 ## 5. Results (2026-12-02)
 
-**Status:** released 2026-12-02 at 05:22 IST (Mitra: "Release"; `main` 1276fcc → 5b5a0ee, code at `a4f5938`). Live
+**Status:** released 2026-12-02 at 04:52 IST (Mitra: "Release"; `main` 1276fcc → 5b5a0ee, code at `a4f5938`). Live
 checks and the first live speed test are in 5.10.
 
 ### 5.1 In brief
@@ -226,7 +226,7 @@ old `vercel.json`: `/index.html` is now Landing's page.
 
 ### 5.10 Released: the live checks (2026-12-02)
 
-`main` 1276fcc → 5b5a0ee at 05:22 IST. The previous production deployment, `textile-spark-3cddgv5q4`, can be put back.
+`main` 1276fcc → 5b5a0ee at 04:52 IST (23:22 UTC). The previous production deployment, `textile-spark-3cddgv5q4`, can be put back.
 Vercel built it in about 90 seconds, and CI's checks and its live browser tests passed (12 passed, 100 skipped).
 
 **Checked on www.cosora.in**, one request at a time, with nothing written (writes answered on this computer; Clarity,
