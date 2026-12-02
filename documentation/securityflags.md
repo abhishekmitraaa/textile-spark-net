@@ -33,6 +33,9 @@ Fixed and closed flags are removed from this file (pruned 2026-11-28, after chec
 
 ## Log
 
+### 2026-12-02 — The 2026-11-29 fixes re-checked on Mumbai; the thumbnail queue calls its own project — Severity: Low
+- After the move to Mumbai (2026-11-30) every fix of 2026-11-29 was checked on production read-only and found in place, with the three edge functions' deployed code downloaded and read. One more function family named a project's edge-function address in its text (`admin.queue_product_thumbs`, `queue_product_thumb_url`, `queue_product_photo_removal`; the local stack's copy still named Sydney). Fixed and LIVE: `20261202100000_thumbs_call_own_project.sql`; no function names one now.
+
 ### 2026-11-29 — The Low rows fixed and LIVE — Severity: Low / Info
 - Mitra, 2026-11-29: "fix the task with lo proirity"; decisions the same day: managers assign only team roles; a seller's plan is public and shown on the store page; the Clarity clause in the Privacy Policy; the Admin Log masks a seller's private fields; staff reads narrowed ("Narrow them now"). Plan: `documentation/low-flags-plan-2026-11-29.md`.
 - Migration `20261129140000_low_flags.sql` (applied with the CLI, not in the ledger; self-check passed; `scripts/rls-policy-check.sql` 171 policies, 0 findings); `subscription-verify-payment`, `image-search` and `embed-query` deployed; buyer app on main. Rehearsed first with `scripts/low-flags/harness.sql` (13 cases, local stack).

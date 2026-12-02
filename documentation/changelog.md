@@ -1,3 +1,11 @@
+- 2026-12-02 (migration `20261202100000_thumbs_call_own_project.sql`; **LIVE 2026-12-02**, applied with the CLI)
+  **The thumbnail queue calls its own project** (Mitra: "fix these now", re-checking the 2026-11-29 Low fixes after the
+  move to Mumbai). All the 2026-11-29 fixes were checked on Mumbai and are in place (database, the three edge
+  functions' deployed code, the KYC bucket's limits). One gap of the same kind remained: `admin.queue_product_thumbs`,
+  `queue_product_thumb_url` and `queue_product_photo_removal` named the project's `product-thumbs` address in their
+  text, so a copy of the database (the local stack still named Sydney) posted its own service key to a live project.
+  They now use `cosora.functions_origin` if set, else `admin.storage_origin`, like the snapshot triggers. On Mumbai
+  the address is unchanged; no function names an edge-function address any more (the migration's self-check).
 - 2026-12-02 **To-do list re-checked after the phone speed release** (Mitra: "Update the changelog.md and remove
   to things which have already been done from todo.md"). Documents only: no code, database or deploy change.
   - Every `todo.md` item was checked against the code and, read-only, production (Mumbai). None was finished, so none
