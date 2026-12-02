@@ -1,4 +1,6 @@
-- 2026-12-03 (no migration; not released yet) **Write a Review asks a signed-out visitor to sign in** (Mitra: "only
+- 2026-12-03 (no migration; **LIVE 2026-12-03**, Mitra: "commit and release it"; main 30ae105; Vercel, Checks and E2E
+  green; signed out at 390 px on cosora.in, a sample listing and its store show the prompt, no form opens, Sign in goes
+  to `/login` with the page remembered, no page errors; signing in on the live site wasn't tried) **Write a Review asks a signed-out visitor to sign in** (Mitra: "only
   the signed in user should be able to review ... they should get the prompt of signing in"). On product and store pages
   the button used to open the form, and only Submit said to sign in, losing what was typed. Now no form opens: a "Sign in
   to write a review" prompt with a Sign in button, and signing in returns to the page. The database already refused
