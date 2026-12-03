@@ -5,7 +5,8 @@ sign-in secrets and make the specs read them; require a delivery address before 
 the plan comparison (apply the P13 cleanup); the lost social link; the 92 failing local tests; the two old onboarding
 specs; the Mumbai cleanup.
 
-**State: built and tested locally. Not committed, pushed, deployed or applied to production.**
+**State: LIVE 2026-12-03** (Mitra: "Release it, use 20261203160000, add the secrets"). Buyer main 056fd41, Cosora-Admin e143a91, Journal c65e674. The three migrations are applied to Mumbai, the two payment functions
+redeployed and the three GitHub secrets created. Vercel and Checks green; E2E 36 passed, 0 failed, 17 skipped.
 
 ## Two bugs found that are on the live site
 
@@ -101,6 +102,10 @@ Set the secrets together with the push of this branch, not before: the code on m
 2. Deploy `razorpay-create-order` and `razorpay-verify-payment` from this repo.
 3. Create the three GitHub secrets, then push buyer main; push Cosora-Admin and the blog.
 4. Check on cosora.in: a video like survives a reload; Get verified shows the certificate's address.
+
+Done in that order on 2026-12-03. On cosora.in, Get verified tells demo-vendor (no address on file) to add the
+area, city and PIN code first; no page errors. The like couldn't be tried live: production has no live video (one
+draft). A repeat like through the API was refused the old way (42501) and passed the permission check the new way.
 
 ## Bunny single-address purge (rechecked 2026-12-03)
 

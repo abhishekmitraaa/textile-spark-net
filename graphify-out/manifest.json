@@ -6486,9 +6486,9 @@
     "semantic_hash": ""
   },
   "documentation/changelog.md": {
-    "mtime": 1796315766.6635923,
-    "seen": 1796316380.1567872,
-    "ast_hash": "29e9e5c4ec9e3dcaa86187977ff37291",
+    "mtime": 1796321928.3553326,
+    "seen": 1796321961.7754805,
+    "ast_hash": "eb0b769b9af1fed96ec27deef6729812",
     "semantic_hash": ""
   },
   "documentation/claude.md": {
@@ -6738,9 +6738,9 @@
     "semantic_hash": ""
   },
   "todo.md": {
-    "mtime": 1796253830.5198772,
-    "seen": 1796316380.1567872,
-    "ast_hash": "56eac22c01146275e2ec96eaa34f6ed6",
+    "mtime": 1796321928.3472197,
+    "seen": 1796321961.7754805,
+    "ast_hash": "aad9bd69ecb496f1af3e581b2cd0aef7",
     "semantic_hash": ""
   },
   "public/apple-touch-icon.png": {
@@ -10104,9 +10104,9 @@
     "semantic_hash": ""
   },
   "documentation/seven-technical-tasks-2026-12-03.md": {
-    "mtime": 1796320303.5851722,
-    "seen": 1796320338.8231735,
-    "ast_hash": "4802daa4f163b0c665d89c453fa1c0c8",
+    "mtime": 1796321928.3574252,
+    "seen": 1796321961.7754805,
+    "ast_hash": "b2fe1632f400fc367aebea34fff5d7ce",
     "semantic_hash": ""
   },
   "package-lock.json": {

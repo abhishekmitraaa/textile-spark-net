@@ -1,7 +1,7 @@
 # Graph Report - todo-seven  (2026-12-03)
 
 ## Corpus Check
-- 1337 files · ~2,338,645 words
+- 1337 files · ~2,338,807 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 37 file(s) not represented in the graph (top: .woff2 22, (none) 6, .css 3)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `accb9ed3`
+- Built from commit: `056fd41d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -464,15 +464,15 @@
 10. `errorMessage()` - 135 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Two bugs found that are on the live site` --references--> `likeVideo()`  [INFERRED]
-  documentation/seven-technical-tasks-2026-12-03.md → src/lib/queries/videoEngagement.ts
-- `Noticed, then fixed the same day` --references--> `useUrlState()`  [INFERRED]
-  documentation/seven-technical-tasks-2026-12-03.md → src/hooks/useUrlState.ts
-- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `VendorRegionalSettings`  [INFERRED]
-  documentation/changelog.md → src/lib/queries/vendorStore.ts
-- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `ChatMessage`  [INFERRED]
+- `2026-09-05 — Cosora-Admin can moderate Video Closeups at all (Phase 0)` --references--> `assertWrote()`  [INFERRED]
+  documentation/changelog.md → src/lib/queries/products.ts
+- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `finish()`  [INFERRED]
+  documentation/changelog.md → scripts/bunny-slow-encode-check.mjs
+- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `upload()`  [INFERRED]
+  documentation/changelog.md → scripts/onboarding/race.mjs
+- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `callGroupsInOrder()`  [INFERRED]
   documentation/changelog.md → src/lib/chatData.ts
-- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `Conversation`  [INFERRED]
+- `2026-09-05 — Documentation system moved into `documentation/`` --references--> `ChatMessage`  [INFERRED]
   documentation/changelog.md → src/lib/chatData.ts
 
 ## Import Cycles
@@ -2033,15 +2033,15 @@ Nodes (3): tus-js-client@^4.3.1, tus-js-client, bunnyResumableUpload()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `@supabase/supabase-js` connect `@supabase/supabase-js` to `test-credentials.mjs`, `onboarding-back.spec.ts`, `following-and-quote-chat-check.mjs`, `OtpVerify.tsx`, `i18n.ts`, `buyer-signup.spec.ts`, `suspension-gate-check.mjs`, `stack.ts`, `package.json`, `faqs-admin-editable.spec.ts`, `demoAccount`, `search-brands.spec.ts`, `migrate-kyc-to-private-bucket.mjs`, `admin-chat-moderation.spec.ts`, `freshAccount`, `image-search-check.mjs`, `profile-save-diff.spec.ts`, `freshAccount`, `profile-data-export.spec.ts`, `contact-gate-check.mjs`, `chat-pipeline.spec.ts`, `mp12-sourcing-loop.spec.ts`, `sitemap.ts`, `faq-cdn-propagation.mjs`, `stack`, `useAuth`, `seller-home-low.spec.ts`, `registration-fixes.spec.ts`, `faq-snapshot-check.mjs`, `ref_node_fs`, `seller-home-low-b.spec.ts`, `notifications.ts`, `overflow-sweep.spec.ts`, `@playwright/test`, `video-closeups-bunny.spec.ts`, `vendor-serious.spec.ts`, `targeted-lead-cap-check.mjs`, `mp7-admin-vendor-panels.spec.ts`, `quote-rfq-open-check.mjs`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+  _High betweenness centrality (0.079) - this node is a cross-community bridge._
 - **Are the 251 inferred relationships involving `2026-09-05 — Documentation system moved into `documentation/`` (e.g. with `finish()` and `fileUrl()`) actually correct?**
   _`2026-09-05 — Documentation system moved into `documentation/`` has 251 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-4180`, `RFC-2606`, `RFC-4180` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `public.vendor_profiles` be split into smaller, more focused modules?**
   _Cohesion score 0.02037381521835415 - nodes in this community are weakly interconnected._
-- **Why does `2026-09-05 — Documentation system moved into `documentation/`` connect `videos.ts` to `ProfileAccountPrefs.tsx`, `VendorProfile.tsx`, `Help.tsx`, `Following.tsx`, `OtpVerify.tsx`, `i18n.ts`, `support.ts`, `BrandResultCard.tsx`, `Onboarding.tsx`, `Vendor analytics — three modules, one rule (2026-09-07)`, `products.ts`, `fetchOpenRfqs`, `utils.ts`, `VendorSettings.tsx`, `DashboardLayout`, `demoAccount`, `BusinessProfileScorePage.tsx`, `CrmLeadSheet.tsx`, `Upload.tsx`, `OpenRfqLeads.tsx`, `catalogues.ts`, `useAuth`, `_shared/adPricing.ts`, `useStepBack`, `subscription-autopay/index.ts`, `attr_rules.py`, `route-pages.mjs`, `sub`, `chatData.ts`, `requirementSchemas.ts`, `ads.ts`, `follows.ts`, `ChatThread.tsx`, `preferencesStore.ts`, `searchFilters.ts`, `Advertisements.tsx`, `race.mjs`, `SellerNotificationsView.tsx`, `rfqs.ts`, `fetch_photos.py`, `Chat.tsx`, `ProductDetail.tsx`, `Terms.tsx`, `recentlyViewedStore.ts`, `formAttributes.ts`, `faq-cdn-propagation.mjs`, `Engineering conventions treated as product rules`, `ForYou.tsx`, `buyerCategories.ts`, `Settings.tsx`, `Search.tsx`, `useAuth`, `seller-home-low.spec.ts`, `reviews`, `ref_node_fs`, `CompetitorAds.tsx`, `PostRequirement.tsx`, `ChatThread.tsx`, `invoice-render/index.ts`, `notifications.ts`, `vendorOptions`, `framer-motion`, `fx-rates-refresh/index.ts`, `vendorDashboard.ts`, `lucide-react`, `public-data.ts`, `savedStore.ts`, `details.py`, `returnTo.ts`, `errorMessage`, `f3-seed.mjs`, `calls.ts`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+- **Why does `react` connect `cn` to `ProfileAccountPrefs.tsx`, `Products.tsx`, `VendorProfile.tsx`, `Help.tsx`, `usePendingEnquiry.ts`, `Analytics.tsx`, `Following.tsx`, `OtpVerify.tsx`, `i18n.ts`, `support.ts`, `BrandResultCard.tsx`, `AccountManager.tsx`, `Onboarding.tsx`, `BusinessProfile.tsx`, `package.json`, `utils.ts`, `VendorSettings.tsx`, `DashboardLayout`, `App.tsx`, `CrmLeadSheet.tsx`, `Upload.tsx`, `OpenRfqLeads.tsx`, `useAuth`, `useStepBack`, `LeadAlerts.tsx`, `videos.ts`, `sonner-toaster.tsx`, `countries.ts`, `ads.ts`, `follows.ts`, `ChatThread.tsx`, `preferencesStore.ts`, `whenIdleOrTouched`, `SellerNotificationsView.tsx`, `Advertisements.tsx`, `Terms.tsx`, `Chat.tsx`, `ProductDetail.tsx`, `Recharts.tsx`, `SellerPromoBanner.tsx`, `recentlyViewedStore.ts`, `chart.tsx`, `main.tsx`, `BuyerFrame`, `ForYou.tsx`, `buyerCategories.ts`, `Settings.tsx`, `reviews.ts`, `sheet.tsx`, `Search.tsx`, `useAuth`, `VideoCloseUpsViewer.tsx`, `PostRequirement.tsx`, `ChatThread.tsx`, `sellerHome.ts`, `lazyPage.ts`, `ClarityMask.tsx`, `notifications.ts`, `RecentlyViewed.tsx`, `framer-motion`, `BusinessReachSheets.tsx`, `lucide-react`, `profile.ts`, `vendorAnalytics.ts`, `savedStore.ts`, `siteConfig.ts`, `carousel.tsx`, `returnTo.ts`, `errorMessage`, `calls.ts`, `attributeDefinitions.ts`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useAuth()` (e.g. with `changelog.md` and `Task 2: Signed-out `/leads` and seller home ask the visitor to sign in`) actually correct?**
   _`useAuth()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Products.tsx` be split into smaller, more focused modules?**

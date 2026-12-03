@@ -46,14 +46,15 @@ short list of things someone has to *decide*.
   footer that it is not a tax invoice. Blocked on the Razorpay item above —
   build invoicing on a live payment path, not a simulated one.
 
-- **A certificate can be sold to a vendor it can't be sent to.**
-  **2 of 8** registered sellers (samples left out) lack an address line or a
-  postcode (checked 2026-12-01).
-  `certificate_dispatch()` correctly refuses to mark a parcel dispatched with no
-  address, so nothing ships blind — but nothing stops the sale. Either require a
-  delivery address before the certificate can be added to an order, or let the
-  vendor supply one against an existing order. Demonstrable live: demo order
-  `CERT-2609-003` was stuck at `printed` for exactly this reason (one order is still at `printed` on 2026-12-01).
+- **Plan comparison: the fuller wording waits for delivery (added 2026-12-03).** The plans page and five FAQs say what
+  works today (`20261203160000`): leads on the website, in-app alerts from Silver, the shared account team, no email,
+  WhatsApp or SMS. When Resend, WhatsApp and named account managers exist, put P13's fuller wording in with a new
+  migration (`20261009170000` can't be applied as written: it says Free allows 2 listings) and rerun
+  `scripts/subscriptions/p13_truth_pass.sql`.
+
+- **Two small things noticed on 2026-12-03.** The demo certificate order `CERT-2609-003` has no address, so it can't
+  be dispatched (certificates now need one before they are sold). Featured places show only on category pages reached
+  through a tile: a `?category=` that isn't a tile is a text search since L-25.
 
 ## Seller Home audit (2026-11-15) — what is still open
 
@@ -74,14 +75,6 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
   - Run the live key-page test again on another day: it was run once, 25 minutes after the release. Data finished later
     than on 30 November on New Arrivals, search and `/seller` (§5.10), and desktop New Arrivals and search were
     0.2 s slower. Find out whether that repeats.
-- **A seller's typed social link can be lost (found 2026-12-02; on the live code too).** On `/add-social-links`, text
-  typed before the saved links load can disappear. Nothing is saved, and no message appears. The "social links" spec in
-  `seller-home-medium.spec.ts` hits this in 3 of 20 runs on the live code. Likely cause, not proven: the saved links
-  load after typing starts and replace the text, and Save does nothing until then.
-- **92 local tests fail on the live code (found 2026-12-02; list in `.claude/tmp/lab/suite-compare.json`, only on this
-  computer).** Start with the 20 that can't find seller registration's "Edit details" button: nobody has checked
-  whether the test is old or registration has a bug. Some of the rest need the service on port 8099
-  (`f3_edge_runtime`), and some are out of date, such as tests that expect one checkbox on the Terms step.
 - **Speed: follow up the 30 November test (added 2026-11-30; `documentation/speed-test-mumbai-2026-11-30.md` §6 and §9).**
   Always test on mains power.
   - Time Vercel's HTML and JavaScript again on another day. On an open connection they took 94 and 91 ms, against 32
@@ -106,10 +99,7 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
   4. Going live: set the live `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` on Mumbai, create both webhooks again in
      **Live Mode** with the same secret, and make one small real payment and refund. Billing details and GST come first.
 - **After the Mumbai move (2026-11-30).**
-  - Ask Bunny why a purge of one address answers 200 and does nothing on zone 7102892 (the fix doesn't need it).
-  - `scripts/gst-check.mjs` #31 fails on main too: the webhook no longer works out GST itself, so update the check.
   - Around 2026-12-14, with Mitra's yes: pause Sydney, and remove its host from the CSP and the blog's image config.
-  - Maintenance scripts and tests that still name `vxdhhgdfubqedfpwfyrb` need the new ref.
 
 - **Home and search phone LCP: speed up the feed data (added 2026-11-29).** Still the slowest part after the phone
   speed release: in the live test of 2026-12-02, New Arrivals' main content came at 3.3 s and search's at 4.5 s, with

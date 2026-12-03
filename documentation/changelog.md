@@ -1,3 +1,19 @@
+- 2026-12-03 (migrations `20261203150000`, `20261203160000`, `20261203170000`; **LIVE 2026-12-03**, Mitra: "Release it,
+  use 20261203160000, add the secrets"; main 056fd41, admin e143a91, Journal c65e674; migrations applied to Mumbai with
+  the CLI, `razorpay-create-order` and `razorpay-verify-payment` redeployed, GitHub secrets `DEMO_BUYER_PASSWORD`,
+  `DEMO_VENDOR_PASSWORD`, `MP_VENDOR_PASSWORD` created; Vercel and Checks green, E2E 36 passed / 0 failed / 17 skipped
+  (was 12 passed); on cosora.in Get verified tells demo-vendor, who has no address, to add one; no live video exists to
+  like) **Seven todo tasks** (`documentation/seven-technical-tasks-2026-12-03.md`).
+  - The printed certificate isn't sold without a postal address (a building line or area, the city, the PIN code), and
+    `certificate_dispatch()` asks the same.
+  - The plans page and five FAQs say what works today; P13's fuller wording waits for email, WhatsApp and managers.
+  - Two live bugs from the 2026-11-29 release: video likes were refused (likes now insert and ignore a repeat), and
+    Excel and CSV catalogues were refused by the documents bucket (it takes them again).
+  - Social links (seller and buyer pages) no longer replace what was typed before the saved links arrived; a tab in
+    Cosora-Admin › Subscriptions stays chosen after a search; Seller Home reads its summary once.
+  - E2E in CI signs in as three test accounts and leaves out specs that write; the local suite passes file by file;
+    old onboarding specs retired; scripts and docs name the Mumbai project. A Bunny recheck found single-address purges
+    work again; the zone purge job stays.
 - 2026-12-03 (no migration; **LIVE 2026-12-03**, Mitra: "Release"; main 40f930a, admin 7561e80, Journal cf5cf01; Vercel, Checks and
   E2E green; signed out at 1280 and 390 px the new logos load on cosora.in, /blogs and the admin sign-in page, no errors;
   signed-in screens weren't looked at) **The logos are SVG** (Mitra: "change the
