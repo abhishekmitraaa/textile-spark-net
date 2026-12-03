@@ -1,4 +1,6 @@
-- 2026-12-03 (no migration; branch `feat/logo-svg-2026-12-03`, not released) **The logos are SVG** (Mitra: "change the
+- 2026-12-03 (no migration; **LIVE 2026-12-03**, Mitra: "Release"; main 40f930a, admin 7561e80, Journal cf5cf01; Vercel, Checks and
+  E2E green; signed out at 1280 and 390 px the new logos load on cosora.in, /blogs and the admin sign-in page, no errors;
+  signed-in screens weren't looked at) **The logos are SVG** (Mitra: "change the
   logo to svg of cosora and cosora seller from everywhere", "you convert into svg"). Traced from the old artwork: the
   wordmark (`src/assets/Buyer/logos/cosora-logo.svg`), the seller lockup (`public/cosora-seller-logo.svg`, "For
   Sellers" redrawn in Arial, side lines level, the PNG's stray dots gone) and the tab icon (`public/favicon.svg`).
