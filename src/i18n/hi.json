@@ -9355,5 +9355,13 @@
  "A seller replied to your review": "एक विक्रेता ने आपकी समीक्षा का जवाब दिया",
  "Your requirement closes within a day": "आपकी आवश्यकता एक दिन के अंदर बंद हो जाएगी",
  "New listings from a seller you follow": "आपके फ़ॉलो किए विक्रेता की नई लिस्टिंग",
- "Sellers you follow added new listings": "आपके फ़ॉलो किए विक्रेताओं ने नई लिस्टिंग जोड़ीं"
+ "Sellers you follow added new listings": "आपके फ़ॉलो किए विक्रेताओं ने नई लिस्टिंग जोड़ीं",
+ "Loading your saved links…": "आपके सेव किए लिंक लोड हो रहे हैं…",
+ "The certificate is posted to your registered business address. Add the area, city and PIN code first.": "सर्टिफ़िकेट आपके रजिस्टर्ड कारोबारी पते पर डाक से भेजा जाता है। पहले इलाका, शहर और पिन कोड जोड़ें।",
+ "Add your address": "अपना पता जोड़ें",
+ "Posted to your registered address:": "आपके रजिस्टर्ड पते पर भेजा जाएगा:",
+ "Add your business address first, with the area, city and PIN code. The certificate is posted there.": "पहले इलाका, शहर और पिन कोड के साथ अपना कारोबारी पता जोड़ें। सर्टिफ़िकेट वहीं भेजा जाता है।",
+ "Couldn't check your address. Try again in a moment.": "आपका पता जाँचा नहीं जा सका। थोड़ी देर में फिर कोशिश करें।",
+ "Website + app": "वेबसाइट + ऐप",
+ "Website + app, first in line": "वेबसाइट + ऐप, सबसे पहले"
 }

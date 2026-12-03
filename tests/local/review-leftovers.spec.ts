@@ -37,7 +37,7 @@ async function buyerSteps(page: Page): Promise<void> {
   await page.locator("[data-interest-id]").first().click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/auth\/terms$/);
-  await page.getByRole("checkbox").check();
+  await page.locator("#terms-agree").check();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/auth\/welcome$/, { timeout: 20_000 });
   await page.getByRole("button", { name: /^(Go to Home|Continue where you were)$/ }).click();

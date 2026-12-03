@@ -143,12 +143,14 @@ interface PlatformCardProps {
   fields: SocialField[];
   /** Field ids whose text doesn't belong in this box (SH-044). */
   invalid: Set<string>;
+  /** False until the saved links are in the boxes: they replace whatever was typed before. */
+  ready: boolean;
   onChange: (id: string, value: string) => void;
   onAdd: () => void;
   onRemove: (id: string) => void;
 }
 
-function PlatformCard({ platform, fields, invalid, onChange, onAdd, onRemove }: PlatformCardProps) {
+function PlatformCard({ platform, fields, invalid, ready, onChange, onAdd, onRemove }: PlatformCardProps) {
   const reduced = useReducedMotion();
   const isAnyFilled = fields.some((f) => f.value.trim().length > 0);
 
@@ -202,11 +204,12 @@ function PlatformCard({ platform, fields, invalid, onChange, onAdd, onRemove }: 
                 <input
                   type="text"
                   value={field.value}
+                  disabled={!ready}
                   onChange={(e) => onChange(field.id, e.target.value)}
                   placeholder={platform.placeholder}
                   aria-label={`${platform.label} link${idx > 0 ? ` ${idx + 1}` : ""}`}
                   aria-invalid={invalid.has(field.id) || undefined}
-                  className="w-full text-sm text-gray-900 placeholder:text-gray-300 bg-transparent border-none outline-none"
+                  className="w-full text-sm text-gray-900 placeholder:text-gray-300 bg-transparent border-none outline-none disabled:cursor-wait"
                 />
                 {invalid.has(field.id) && (
                   <p role="alert" className="mt-1 text-xs font-medium text-red-600">
@@ -238,7 +241,8 @@ function PlatformCard({ platform, fields, invalid, onChange, onAdd, onRemove }: 
         whileTap={TAP}
         transition={TAP_T}
         onClick={onAdd}
-        className="w-full flex items-center gap-2 px-4 py-3 text-sm font-medium text-brand-vendor hover:bg-blue-50/40 transition-colors"
+        disabled={!ready}
+        className="w-full flex items-center gap-2 px-4 py-3 text-sm font-medium text-brand-vendor hover:bg-blue-50/40 transition-colors disabled:cursor-wait disabled:opacity-60"
       >
         <Plus className="w-3.5 h-3.5" />
         Add another link
@@ -263,7 +267,7 @@ function buildFieldMap(social: Record<string, string[]> | undefined): Record<str
 // ── Main Page ──────────────────────────────────────────────────────────────
 export default function AddSocialLinks() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   // Save waits for the saved links (SH-044): the page starts empty, and a save before the row loaded wrote {} over them.
   const { data: store, isPending: storePending, error: storeError, refetch: refetchStore, isFetching: storeFetching } = useMyVendorProfile(user?.id);
   const qc = useQueryClient();
@@ -277,12 +281,19 @@ export default function AddSocialLinks() {
 
   // Seed once from the profile row. Re-seeding on every `store` change would
   // wipe whatever the vendor is mid-way through typing when the query refetches.
+  // Until that first seed the boxes take no text: a link typed before the saved
+  // ones arrived was replaced by them, with nothing saved and no message.
   const hydratedRef = useRef(false);
+  const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
-    if (!store || hydratedRef.current) return;
+    if (!loaded || hydratedRef.current) return;
     hydratedRef.current = true;
-    setFieldMap(buildFieldMap(store.social));
-  }, [store]);
+    setFieldMap(buildFieldMap(store?.social));
+    setHydrated(true);
+  }, [loaded, store]);
+  const signedOut = !authLoading && !user;
+  const ready = hydrated || signedOut;
+  const waiting = !ready && !storeError;
 
   const handleChange = (platformKey: string, id: string, value: string) => {
     setFieldMap((prev) => ({
@@ -374,10 +385,12 @@ export default function AddSocialLinks() {
           </motion.button>
           <div>
             <h1 className="text-xl font-semibold text-gray-900 tracking-tight">Social Links</h1>
-            <p className="text-sm text-gray-400 mt-0.5">
-              {filledCount > 0
-                ? `${filledCount} of ${PLATFORMS.length} platforms connected`
-                : "Connect your business profiles"}
+            <p className="text-sm text-gray-400 mt-0.5" aria-live="polite">
+              {waiting
+                ? "Loading your saved links…"
+                : filledCount > 0
+                  ? `${filledCount} of ${PLATFORMS.length} platforms connected`
+                  : "Connect your business profiles"}
             </p>
           </div>
         </motion.div>
@@ -412,6 +425,7 @@ export default function AddSocialLinks() {
             platform={platform}
             fields={fieldMap[platform.key]}
             invalid={invalid}
+            ready={ready}
             onChange={(id, value) => handleChange(platform.key, id, value)}
             onAdd={() => handleAdd(platform.key)}
             onRemove={(id) => handleRemove(platform.key, id)}

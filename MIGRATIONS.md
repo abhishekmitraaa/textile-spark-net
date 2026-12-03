@@ -3,7 +3,7 @@
 **Three repositories share one Supabase project.** `textile-spark-net` (buyer +
 vendor app), `Cosora-Admin` (admin panel) and `cosora-blogs` (the Journal at
 `/blogs`) each hold a `supabase/migrations/` directory, and all three apply to
-the **same database** (project `vxdhhgdfubqedfpwfyrb`).
+the **same database** (project `fjvwzcvaycjbzazcfpkj`).
 
 No repo's migration set is self-contained. Applying one repo's migrations on a
 fresh database without the others', or applying them in repo order rather than

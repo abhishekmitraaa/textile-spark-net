@@ -74,7 +74,8 @@ test("New Arrivals and Trends load page by page, every listing once", async ({ b
   await scrollToEnd(page, async () => (await ours(page)).filter((n) => /FD \S+ \d\d$/.test(n)).length >= 30);
   const names = (await ours(page)).filter((n) => /FD \S+ \d\d$/.test(n));
   expect(new Set(names).size).toBe(30);                       // all 30, none twice
-  expect(names.slice(0, 3)).toEqual([`FD ${tag} 30`, `FD ${tag} 29`, `FD ${tag} 28`]); // newest first (no plan)
+  // Newest first (no plan). A rail above the grid can show the newest ones again, so each counts where it appears first.
+  expect([...new Set(names)].slice(0, 3)).toEqual([`FD ${tag} 30`, `FD ${tag} 29`, `FD ${tag} 28`]);
   // A second page was asked for: 24 on, overlapping the first by 4 since review L-04 (PAGE_OVERLAP), so from 20.
   expect(feedCalls.filter((b) => b.includes('"p_offset":20')).length).toBeGreaterThan(0);
   // The local copy holds other live listings too: keep scrolling until the feed says it has ended.

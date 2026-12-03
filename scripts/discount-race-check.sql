@@ -33,7 +33,7 @@ with k as (select s.decrypted_secret as key from vault.decrypted_secrets s where
 v as (select p.id, row_number() over (order by p.id) as n from public.vendor_profiles p limit 10),
 reqs as (
   select 'LAST' as race, v.n, net.http_post(
-           url := 'https://vxdhhgdfubqedfpwfyrb.supabase.co/rest/v1/rpc/discount_reserve',
+           url := 'https://fjvwzcvaycjbzazcfpkj.supabase.co/rest/v1/rpc/discount_reserve',
            headers := jsonb_build_object('Content-Type', 'application/json', 'apikey', k.key, 'Authorization', 'Bearer ' || k.key),
            body := jsonb_build_object('p_code', 'TESTRACE-LAST-SUFFIX', 'p_vendor', v.id, 'p_order_kind', 'ad',
                                       'p_order_ref', 'testrace_last_' || v.n, 'p_ad_rupees', 1000),
@@ -41,7 +41,7 @@ reqs as (
     from v, k
   union all
   select 'SAME', g.n, net.http_post(
-           url := 'https://vxdhhgdfubqedfpwfyrb.supabase.co/rest/v1/rpc/discount_reserve',
+           url := 'https://fjvwzcvaycjbzazcfpkj.supabase.co/rest/v1/rpc/discount_reserve',
            headers := jsonb_build_object('Content-Type', 'application/json', 'apikey', k.key, 'Authorization', 'Bearer ' || k.key),
            body := jsonb_build_object('p_code', 'TESTRACE-SAME-SUFFIX', 'p_vendor', '22222222-2222-2222-2222-222222222222',
                                       'p_order_kind', 'ad', 'p_order_ref', 'testrace_same_' || g.n, 'p_ad_rupees', 1000),

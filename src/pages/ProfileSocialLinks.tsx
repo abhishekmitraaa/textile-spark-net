@@ -51,7 +51,7 @@ const CHANNELS: {
   { key: "other",     label: "Other",        hint: "Any other link",    icon: Link2,     color: "text-gray-500",  tint: "bg-gray-100",       placeholder: "https://..." },
 ];
 
-const inputCls = "w-full rounded-xl border border-gray-300 bg-white pl-3.5 pr-9 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-brand-buyer focus:ring-2 focus:ring-brand-buyer/15 transition-all";
+const inputCls = "w-full rounded-xl border border-gray-300 bg-white pl-3.5 pr-9 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-brand-buyer focus:ring-2 focus:ring-brand-buyer/15 transition-all disabled:bg-gray-50";
 
 function normalizeUrl(v: string) {
   const t = v.trim();
@@ -90,15 +90,22 @@ const ProfileSocialLinks = () => {
   const [draft, setDraft] = useState<SocialLinks>(social);
   const [saving, setSaving] = useState(false);
 
-  // Load the signed-in user's saved links from the DB once they arrive.
-  useEffect(() => { if (user && settings) setDraft(settings.social); }, [user, settings]);
+  // Load the signed-in user's saved links once, when they first arrive (2026-12-03). The boxes take no text until then:
+  // they used to, and the saved links then replaced whatever had been typed, as did any later re-read of the settings.
+  const [seededFor, setSeededFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user || !settings || seededFor === user.id) return;
+    setDraft(settings.social);
+    setSeededFor(user.id);
+  }, [user, settings, seededFor]);
+  const ready = Boolean(user) && seededFor === user?.id;
 
   const set = (key: keyof SocialLinks, v: string) => setDraft((d) => ({ ...d, [key]: v }));
 
   const connectedCount = CHANNELS.filter((c) => (draft[c.key] || "").trim().length > 0).length;
 
   const onSave = async () => {
-    if (settingsUnknown) return;
+    if (settingsUnknown || !ready) return;
     if (saving) return;
     setSaving(true);
     try {
@@ -163,7 +170,9 @@ const ProfileSocialLinks = () => {
             <h2 className="text-sm font-bold text-gray-900">Connect your social profiles</h2>
             <p className="text-xs text-gray-500 mt-0.5">
               Sellers you write to in a chat see these links on your buyer card.{" "}
-              {connectedCount > 0
+              {!ready && !settingsQuery.isError
+                ? "Loading your saved links…"
+                : connectedCount > 0
                 ? `${connectedCount} of ${CHANNELS.length} added.`
                 : "All fields are optional."}
             </p>
@@ -198,6 +207,7 @@ const ProfileSocialLinks = () => {
                   <input
                     className={inputCls}
                     value={draft[key]}
+                    disabled={!ready}
                     onChange={(e) => set(key, e.target.value)}
                     placeholder={placeholder}
                     aria-label={label}
@@ -228,7 +238,7 @@ const ProfileSocialLinks = () => {
           </p>
           <button
             onClick={onSave}
-            disabled={saving || settingsUnknown}
+            disabled={saving || settingsUnknown || !ready}
             className="w-full sm:w-auto sm:min-w-[220px] py-3 px-6 rounded-xl bg-brand-buyer hover:bg-brand-buyer/90 text-white text-sm font-bold transition-colors active:scale-[0.99] disabled:opacity-60"
           >
             {saving ? "Saving…" : "Update Social Links"}

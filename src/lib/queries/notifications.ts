@@ -208,13 +208,27 @@ export function useUnreadCount(side: NotificationSide): number {
     enabled: Boolean(userId),
     staleTime: live ? 60_000 : 0,
   });
-  useHubEvent("notifications", () => {
+  useHubEvent("notifications", (cause) => {
     if (!userId) return;
-    void qc.invalidateQueries({ queryKey: notificationUnreadKey(userId) });
     // A notice is often a review decision (a listing, a document, a registration): Seller Home shows those states
     // (review M-66: it stayed stale until a reload). One summary read, and only when Seller Home's query is in use.
-    void qc.invalidateQueries({ queryKey: ["vendor_dashboard", userId] });
-    void qc.invalidateQueries({ queryKey: ["seller_registration", userId] });
+    const reviewStates = () => {
+      void qc.invalidateQueries({ queryKey: ["vendor_dashboard", userId] });
+      void qc.invalidateQueries({ queryKey: ["seller_registration", userId] });
+    };
+    if (cause === "change") {
+      void qc.invalidateQueries({ queryKey: notificationUnreadKey(userId) });
+      reviewStates();
+      return;
+    }
+    // The hub's catch-up when it joins (2026-12-03): the summary counts every open requirement, so it is read again only
+    // when the unread count moved, i.e. a notice came in before the join. It used to be read twice on every visit.
+    const key = notificationUnreadKey(userId, side);
+    const before = qc.getQueryData<number>(key);
+    void qc.invalidateQueries({ queryKey: notificationUnreadKey(userId) }).then(() => {
+      const after = qc.getQueryData<number>(key);
+      if (before === undefined || after === undefined || after !== before) reviewStates();
+    });
   });
   return count.data ?? 0;
 }

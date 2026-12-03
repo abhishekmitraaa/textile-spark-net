@@ -26,7 +26,7 @@ select cron.schedule('support-sweep', '*/15 * * * *', $cron$
       raise exception 'support-sweep: Vault secret service_role_key is missing, so the support sweep can''t run';
     end if;
     perform net.http_post(
-      url     := 'https://vxdhhgdfubqedfpwfyrb.supabase.co/functions/v1/support-sweep',
+      url     := 'https://fjvwzcvaycjbzazcfpkj.supabase.co/functions/v1/support-sweep',
       headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer ' || v_key),
       body    := '{"reason":"cron"}'::jsonb,
       timeout_milliseconds := 60000

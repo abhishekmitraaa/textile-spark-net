@@ -44,6 +44,8 @@ import { quoteAdDiscount, discountRefusal, DISCOUNT_CHECKOUT_TIMEOUT_S, type AdQ
 import { DiscountCodeField } from "@/components/vendor/DiscountCodeField";
 import { useVendorPlan } from "@/lib/queries/subscriptions";
 import { useSellerRegistration, canPublish, type SellerRegistration } from "@/lib/queries/sellerRegistration";
+import { useMyVendorProfile } from "@/lib/queries/vendorStore";
+import { deliveryAddress } from "@/lib/deliveryAddress";
 import { adStateAllowance, canRunAds, AD_SCOPE_LABEL, type AdLocationScope } from "@/lib/plan";
 import { computeOrderRupees, priceLines, VERIFICATION_DAYS, BROADCAST_MESSAGES, clampMessages, PER_MESSAGE_TYPES } from "@/lib/adPricing";
 import { sellableAdTypes, MANUAL_AD_TYPES, hasManualAdType } from "@/lib/adSlots";
@@ -1669,6 +1671,12 @@ function GetVerified({ vendorId, planGrantsSeal, planName, registered, onCreated
   const payable = quote ? quote.total : price;
   // The server refuses an unregistered seller too (_shared/adOrderChecks.ts, SH-096); this says so before they pick.
   const notRegistered = registered ? !canPublish(registered) : false;
+  // The certificate is posted to the address on the seller's profile, so the server doesn't sell it without one. Only
+  // once the profile is in: one that hasn't loaded isn't a missing address.
+  const { data: store } = useMyVendorProfile(vendorId);
+  const postTo = deliveryAddress(store);
+  const needsAddress = Boolean(store) && !postTo;
+  const noParcel = chosen === "verifiedCertificate" && needsAddress;
 
   const choose = (id: "trustedSeal" | "verifiedCertificate") => {
     setChosen(id); setQuote(null); setQuoteNote(null); setBought(null);
@@ -1739,13 +1747,14 @@ function GetVerified({ vendorId, planGrantsSeal, planName, registered, onCreated
       <div className="mt-5 grid gap-3 md:grid-cols-2">
         {VERIFY_OPTIONS.map((o) => {
           const included = o.id === "trustedSeal" && planGrantsSeal;
+          const unposted = o.id === "verifiedCertificate" && needsAddress;
           const on = chosen === o.id;
           return (
-            <button key={o.id} type="button" disabled={included || Boolean(notRegistered)} aria-pressed={on}
+            <button key={o.id} type="button" disabled={included || Boolean(notRegistered) || unposted} aria-pressed={on}
               onClick={() => choose(o.id)} data-testid={`verify-${o.id}`}
               className={cn("flex items-start gap-3 rounded-2xl border-2 p-4 text-left transition-colors disabled:cursor-not-allowed",
                 on ? "border-[#FF6B6B] bg-[#fff5f5]" : "border-gray-100 hover:border-gray-200",
-                (included || notRegistered) && "opacity-70")}>
+                (included || notRegistered || unposted) && "opacity-70")}>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff5f5]">
                 <o.Icon className="h-5 w-5 text-[#f75f71]" />
               </span>
@@ -1763,11 +1772,23 @@ function GetVerified({ vendorId, planGrantsSeal, planName, registered, onCreated
           );
         })}
       </div>
+      {needsAddress && !notRegistered && (
+        <p data-testid="certificate-needs-address" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          The certificate is posted to your registered business address. Add the area, city and PIN code first.{" "}
+          <Link to="/business-profile?focus=contact-details" className="font-semibold underline">Add your address</Link>
+        </p>
+      )}
       {bought && !chosen && (
         <p className="mt-4 text-sm text-gray-600" role="status">Bought. It's listed under Your Campaigns while Cosora reviews it.</p>
       )}
-      {chosen && (
+      {chosen && !noParcel && (
         <div className="mt-5 space-y-3 md:max-w-md">
+          {chosen === "verifiedCertificate" && postTo && (
+            <p data-testid="certificate-address" className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+              <span>Posted to your registered address:</span> <span className="font-semibold" data-no-translate>{postTo}</span>{" "}
+              <Link to="/business-profile?focus=contact-details" className="font-semibold text-brand-vendor underline">Change</Link>
+            </p>
+          )}
           <DiscountCodeField
             applied={quote ? { code: quote.code, discount: quote.discount } : null}
             onApply={applyCode}

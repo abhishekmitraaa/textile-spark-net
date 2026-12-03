@@ -261,6 +261,8 @@ test("7. a catalogue downloads its PDF, and a store with none shows no demo cata
 
 test("8. Looking for New Brands suggests only sellers with live listings, each with its pictures", async ({ browser }) => {
   const withListings = await seller("b", 2);
+  // On a paid plan, which ranks first: otherwise whichever few of many sellers the rail picks may not include this one.
+  sql(`update public.vendor_profiles set plan_id = 'gold', plan_expires_at = now() + interval '1 day' where id = '${withListings.id}';`);
   const without = await freshAccount(`mfnone${tag}`, { seller: true });
   made.push(without.id);
   const { ctx } = await buyerContext(browser, { width: 1280, height: 900 });
@@ -335,6 +337,8 @@ test("1. a manager changes a category picture in Cosora-Admin, and the buyer sit
 
     // Back to the default: the row clears and the old object is removed.
     await card.getByRole("button", { name: "Use default" }).click();
+    // Removing an uploaded picture is confirmed first (admin review, 2026-11-22).
+    await admin.getByRole("dialog").getByRole("button", { name: "Use default" }).click();
     await expect(admin.getByText("Frocks / Dresses shows the default again")).toBeVisible();
     expect(sql(`select coalesce(image_path, 'null') from public.category_images where id = '${tile}'`)).toBe("null");
     expect(sql(`select count(*) from storage.objects where bucket_id = 'site-content' and name = '${saved}'`)).toBe("0");

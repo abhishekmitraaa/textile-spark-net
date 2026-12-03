@@ -64,7 +64,7 @@ Photo: LeatherGuy9855, CC0, via Wikimedia Commons (https://commons.wikimedia.org
   waist_sizes = null,
   lengths = null
 where id = '0feeafb8-3cd9-5d6c-b92a-bc05dafb2342' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-02.jpg'
 where product_id = '0feeafb8-3cd9-5d6c-b92a-bc05dafb2342' and position = 0;
 -- Accessories 3: Block-printed cotton stole
 update public.products set
@@ -128,7 +128,7 @@ Photo: SpeakingArch, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikime
   waist_sizes = null,
   lengths = null
 where id = '9657553b-a858-5b17-bc79-c5c77a5851e1' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-04.jpg'
 where product_id = '9657553b-a858-5b17-bc79-c5c77a5851e1' and position = 0;
 -- Accessories 5: Embroidered cotton baseball cap
 update public.products set
@@ -162,7 +162,7 @@ Photo: Cloud Rise, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedi
   waist_sizes = null,
   lengths = null
 where id = '69019fce-8c65-562c-a701-933d241afa36' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-05.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-05.jpg'
 where product_id = '69019fce-8c65-562c-a701-933d241afa36' and position = 0;
 -- Accessories 6: Velvet scrunchie set of 6
 update public.products set
@@ -196,7 +196,7 @@ Photo: CharlyBSE, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki
   waist_sizes = null,
   lengths = null
 where id = 'f60e7d0f-09e1-56bb-9ed9-a7d9fad06b9e' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-06.jpg'
 where product_id = 'f60e7d0f-09e1-56bb-9ed9-a7d9fad06b9e' and position = 0;
 -- Accessories 7: Combed cotton ankle socks, 3-pair pack
 update public.products set
@@ -230,7 +230,7 @@ Photo: Светагордсерг, CC BY-SA 4.0, via Wikimedia Commons (https://
   waist_sizes = null,
   lengths = null
 where id = '96eda7e1-ce4d-551a-bf34-428117ad46b4' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-07.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-07.jpg'
 where product_id = '96eda7e1-ce4d-551a-bf34-428117ad46b4' and position = 0;
 -- Accessories 8: Polarised wayfarer sunglasses
 update public.products set
@@ -264,7 +264,7 @@ Photo: Yuaaaner, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = null
 where id = '22197de4-cad7-5af7-9f1a-38984160b97a' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-08.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-08.jpg'
 where product_id = '22197de4-cad7-5af7-9f1a-38984160b97a' and position = 0;
 -- Accessories 9: 3-fold windproof umbrella
 update public.products set
@@ -298,7 +298,7 @@ Photo: Junyu-K, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.o
   waist_sizes = null,
   lengths = null
 where id = '279439f8-4b7a-5c71-86ee-6261e11b6fd4' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-09.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-09.jpg'
 where product_id = '279439f8-4b7a-5c71-86ee-6261e11b6fd4' and position = 0;
 -- Accessories 10: Minimal analogue wrist watch with mesh strap
 update public.products set
@@ -332,7 +332,7 @@ Photo: UmekitaQM, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia
   waist_sizes = null,
   lengths = null
 where id = 'd9e84e51-4931-53bf-b22e-0ec91a389ee5' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-10.jpg'
 where product_id = 'd9e84e51-4931-53bf-b22e-0ec91a389ee5' and position = 0;
 -- Activewear 1: High-waist women's yoga leggings
 update public.products set
@@ -368,7 +368,7 @@ Photo: Beyond My Ken, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikim
   waist_sizes = null,
   lengths = array['Full Length']::text[]
 where id = '4315f0a5-bf16-5549-be3d-f76a68be5ee7' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/listing-01.jpg'
 where product_id = '4315f0a5-bf16-5549-be3d-f76a68be5ee7' and position = 0;
 -- Activewear 2: Medium-support sports bra
 update public.products set
@@ -404,7 +404,7 @@ Photo: Flame, not lame, CC0, via Wikimedia Commons (https://commons.wikimedia.or
   waist_sizes = null,
   lengths = null
 where id = 'dfe07229-854d-5926-aa66-6c8728fa3233' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/listing-02.jpg'
 where product_id = 'dfe07229-854d-5926-aa66-6c8728fa3233' and position = 0;
 -- Activewear 3: Men's dri-fit training T-shirt
 update public.products set
@@ -664,7 +664,7 @@ Photo: Ingolfson, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki
   waist_sizes = null,
   lengths = null
 where id = '711df4c6-d179-52ee-9261-344e372ec83f' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/listing-10.jpg'
 where product_id = '711df4c6-d179-52ee-9261-344e372ec83f' and position = 0;
 -- Apparel & Home Categories 1: Men's 180 GSM combed cotton crew-neck T-shirt
 update public.products set
@@ -700,7 +700,7 @@ Photo: m:User:Taylor_49, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wi
   waist_sizes = null,
   lengths = null
 where id = '8732bd58-1292-53e0-80b7-82e87a0faa6b' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-01.jpg'
 where product_id = '8732bd58-1292-53e0-80b7-82e87a0faa6b' and position = 0;
 -- Apparel & Home Categories 2: Women's rayon printed peplum top
 update public.products set
@@ -767,7 +767,7 @@ Photo: רפאל גורי, CC BY-SA 3.0, via Wikimedia Commons (https://commons.w
   waist_sizes = null,
   lengths = null
 where id = '08b7a844-3cd1-5346-a56c-f7f407c04d8a' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-03.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-03.jpg'
 where product_id = '08b7a844-3cd1-5346-a56c-f7f407c04d8a' and position = 0;
 -- Apparel & Home Categories 4: Kids' printed cotton T-shirt
 update public.products set
@@ -899,7 +899,7 @@ Photo: 19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wiki
   waist_sizes = null,
   lengths = null
 where id = 'e461768d-23f1-5f51-9b67-a013287ea078' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-07.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-07.jpg'
 where product_id = 'e461768d-23f1-5f51-9b67-a013287ea078' and position = 0;
 -- Apparel & Home Categories 8: Unisex oversized drop-shoulder T-shirt
 update public.products set
@@ -935,7 +935,7 @@ Photo: Marie-Walt, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedi
   waist_sizes = null,
   lengths = null
 where id = '88d934fc-57bf-559d-b4ec-b1d1fffbf217' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-08.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-08.jpg'
 where product_id = '88d934fc-57bf-559d-b4ec-b1d1fffbf217' and position = 0;
 -- Apparel & Home Categories 9: Women's tiered cotton midi dress
 update public.products set
@@ -1003,7 +1003,7 @@ Photo: Subornolota, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimed
   waist_sizes = null,
   lengths = null
 where id = '531b4f95-d6a7-5e43-abb3-8315a295340e' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-10.jpg'
 where product_id = '531b4f95-d6a7-5e43-abb3-8315a295340e' and position = 0;
 -- Chemicals & Dyes 1: Reactive dyes for cotton, HE series
 update public.products set
@@ -1036,7 +1036,7 @@ Photo: Sunshinehoney10, CC0, via Wikimedia Commons (https://commons.wikimedia.or
   waist_sizes = null,
   lengths = null
 where id = '91852feb-39eb-559c-83db-70b10672e6fc' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-01.jpg'
 where product_id = '91852feb-39eb-559c-83db-70b10672e6fc' and position = 0;
 -- Chemicals & Dyes 2: Disperse dyes for polyester
 update public.products set
@@ -1069,7 +1069,7 @@ Photo: Junyu-K, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.o
   waist_sizes = null,
   lengths = null
 where id = '2184e3ab-9883-52b2-bea1-e33a60b4695e' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-02.jpg'
 where product_id = '2184e3ab-9883-52b2-bea1-e33a60b4695e' and position = 0;
 -- Chemicals & Dyes 3: Acid dyes for nylon and wool
 update public.products set
@@ -1102,7 +1102,7 @@ Photo: OlenkaHaiduk, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikime
   waist_sizes = null,
   lengths = null
 where id = 'a83e3d7d-2a19-5485-9668-703aede2bbb6' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-03.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-03.jpg'
 where product_id = 'a83e3d7d-2a19-5485-9668-703aede2bbb6' and position = 0;
 -- Chemicals & Dyes 4: Wetting and scouring agent
 update public.products set
@@ -1135,7 +1135,7 @@ Photo: Soddaa, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.or
   waist_sizes = null,
   lengths = null
 where id = '7bc4e637-ec8f-5cb7-b47a-57522987d4c5' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-04.jpg'
 where product_id = '7bc4e637-ec8f-5cb7-b47a-57522987d4c5' and position = 0;
 -- Chemicals & Dyes 5: Sequestering agent for hard water
 update public.products set
@@ -1168,7 +1168,7 @@ Photo: Ajia4ty, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.o
   waist_sizes = null,
   lengths = null
 where id = '2bf2fa4c-716a-5109-8f85-26a30c1d49e4' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-05.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-05.jpg'
 where product_id = '2bf2fa4c-716a-5109-8f85-26a30c1d49e4' and position = 0;
 -- Chemicals & Dyes 6: Levelling agent for reactive dyeing
 update public.products set
@@ -1201,7 +1201,7 @@ Photo: RAJIVVASUDEV, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikime
   waist_sizes = null,
   lengths = null
 where id = '9e0d0ebc-73cf-5edb-8579-faf968f2dbf2' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-06.jpg'
 where product_id = '9e0d0ebc-73cf-5edb-8579-faf968f2dbf2' and position = 0;
 -- Chemicals & Dyes 7: Silicone softener, hydrophilic
 update public.products set
@@ -1263,7 +1263,7 @@ Photo: Maurizio Baldi, CC0, via Wikimedia Commons (https://commons.wikimedia.org
   waist_sizes = null,
   lengths = null
 where id = '193098e6-8c4f-5c79-b766-33c7f2d28b66' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-08.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-08.jpg'
 where product_id = '193098e6-8c4f-5c79-b766-33c7f2d28b66' and position = 0;
 -- Chemicals & Dyes 9: Fixing agent for reactive prints
 update public.products set
@@ -1296,7 +1296,7 @@ Photo: Лапоть, CC0, via Wikimedia Commons (https://commons.wikimedia.org/w
   waist_sizes = null,
   lengths = null
 where id = '8d1327e0-2ebe-5f07-8b36-6fab1bbc4e4e' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-09.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-09.jpg'
 where product_id = '8d1327e0-2ebe-5f07-8b36-6fab1bbc4e4e' and position = 0;
 -- Chemicals & Dyes 10: Anti-pilling finish for knits
 update public.products set
@@ -1329,7 +1329,7 @@ Photo: Unknown author, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wiki
   waist_sizes = null,
   lengths = null
 where id = 'a28a0fed-ddba-5895-8264-9a01188e3601' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-10.jpg'
 where product_id = 'a28a0fed-ddba-5895-8264-9a01188e3601' and position = 0;
 -- Cosmetics & Beauty 1: Vitamin C face serum, 30 ml
 update public.products set
@@ -1391,7 +1391,7 @@ Photo: Ubkoumbogny, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimed
   waist_sizes = null,
   lengths = null
 where id = 'c12a5795-e9df-5ef6-9b0a-9a0582fe3d6a' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-02.jpg'
 where product_id = 'c12a5795-e9df-5ef6-9b0a-9a0582fe3d6a' and position = 0;
 -- Cosmetics & Beauty 3: Onion and black seed hair oil, 200 ml
 update public.products set
@@ -1453,7 +1453,7 @@ Photo: Cybularny, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki
   waist_sizes = null,
   lengths = null
 where id = '41674982-e6f1-561d-8fea-437e23de383b' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-04.jpg'
 where product_id = '41674982-e6f1-561d-8fea-437e23de383b' and position = 0;
 -- Cosmetics & Beauty 5: Tinted lip balm with SPF 15
 update public.products set
@@ -1486,7 +1486,7 @@ Photo: Rawpixel Ltd, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia
   waist_sizes = null,
   lengths = null
 where id = '9b1f8c8d-b81a-5e48-970b-fd1fa99c6071' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-05.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-05.jpg'
 where product_id = '9b1f8c8d-b81a-5e48-970b-fd1fa99c6071' and position = 0;
 -- Cosmetics & Beauty 6: Matte compact powder
 update public.products set
@@ -1519,7 +1519,7 @@ Photo: Joe Haupt from USA, CC BY-SA 2.0, via Wikimedia Commons (https://commons.
   waist_sizes = null,
   lengths = null
 where id = 'b5c9e2a7-ef30-5d28-a1fb-e704ea7f5d52' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-06.jpg'
 where product_id = 'b5c9e2a7-ef30-5d28-a1fb-e704ea7f5d52' and position = 0;
 -- Cosmetics & Beauty 7: Eau de parfum, 50 ml
 update public.products set
@@ -1552,7 +1552,7 @@ Photo: Retired electrician, CC0, via Wikimedia Commons (https://commons.wikimedi
   waist_sizes = null,
   lengths = null
 where id = 'e5abdb71-89d2-5fde-9404-5f26d860a210' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-07.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-07.jpg'
 where product_id = 'e5abdb71-89d2-5fde-9404-5f26d860a210' and position = 0;
 -- Cosmetics & Beauty 8: Beard oil, 30 ml
 update public.products set
@@ -1585,7 +1585,7 @@ Photo: Tools of Men, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia
   waist_sizes = null,
   lengths = null
 where id = '20c0a265-0f4c-5b56-a2c3-1cc93a979a55' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-08.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-08.jpg'
 where product_id = '20c0a265-0f4c-5b56-a2c3-1cc93a979a55' and position = 0;
 -- Cosmetics & Beauty 9: Quick-dry nail polish, 9 ml
 update public.products set
@@ -1618,7 +1618,7 @@ Photo: Esmé James @ezy_bezzie, CC BY-SA 4.0, via Wikimedia Commons (https://com
   waist_sizes = null,
   lengths = null
 where id = '615668a3-75e7-5751-b78a-3b7614f84674' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-09.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-09.jpg'
 where product_id = '615668a3-75e7-5751-b78a-3b7614f84674' and position = 0;
 -- Cosmetics & Beauty 10: Makeup brush set of 10
 update public.products set
@@ -1651,7 +1651,7 @@ Photo: Shixart1985, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = null
 where id = '1507f146-0de7-560d-8a6a-88187c960132' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-10.jpg'
 where product_id = '1507f146-0de7-560d-8a6a-88187c960132' and position = 0;
 -- Dress 1: Women's floral wrap midi dress
 update public.products set
@@ -1719,7 +1719,7 @@ Photo: Halston, 1932-1990, Public domain, via Wikimedia Commons (https://commons
   waist_sizes = null,
   lengths = array['Knee Length']::text[]
 where id = '426cd429-2a50-5126-969a-ddf8f9666c76' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-02.jpg'
 where product_id = '426cd429-2a50-5126-969a-ddf8f9666c76' and position = 0;
 -- Dress 3: Women's satin slip dress
 update public.products set
@@ -1787,7 +1787,7 @@ Photo: Shuma Shuam CHENMIEL, CC BY-SA 4.0, via Wikimedia Commons (https://common
   waist_sizes = null,
   lengths = array['Maxi']::text[]
 where id = '441b9cd4-7a04-50ac-b990-a33438e3178d' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-04.jpg'
 where product_id = '441b9cd4-7a04-50ac-b990-a33438e3178d' and position = 0;
 -- Dress 5: Women's belted jumpsuit
 update public.products set
@@ -1855,7 +1855,7 @@ Photo: Daryl Dress Company, Public domain, via Wikimedia Commons (https://common
   waist_sizes = null,
   lengths = array['Midi']::text[]
 where id = '546b6082-4ae8-5a9a-8dfa-f8b6fa7b212c' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-06.jpg'
 where product_id = '546b6082-4ae8-5a9a-8dfa-f8b6fa7b212c' and position = 0;
 -- Dress 7: Women's A-line denim dress
 update public.products set
@@ -1987,7 +1987,7 @@ Photo: Smithsonian National Museum of African Art, CC0, via Wikimedia Commons (h
   waist_sizes = null,
   lengths = array['Knee Length']::text[]
 where id = '79aa5207-c188-58db-843e-e79b9f09be32' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-10.jpg'
 where product_id = '79aa5207-c188-58db-843e-e79b9f09be32' and position = 0;
 -- Ethnic Wear 1: Women's chikankari cotton kurta
 update public.products set
@@ -2023,7 +2023,7 @@ Photo: Parineetaji123, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wiki
   waist_sizes = null,
   lengths = null
 where id = '457bf549-437f-5035-a277-df3c8498329f' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-01.jpg'
 where product_id = '457bf549-437f-5035-a277-df3c8498329f' and position = 0;
 -- Ethnic Wear 2: Women's kurta, palazzo and dupatta set
 update public.products set
@@ -2091,7 +2091,7 @@ Photo: Equatorstores, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedi
   waist_sizes = null,
   lengths = null
 where id = 'ab4d08e9-192b-590c-84e0-b37c35fa974b' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-03.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-03.jpg'
 where product_id = 'ab4d08e9-192b-590c-84e0-b37c35fa974b' and position = 0;
 -- Ethnic Wear 4: Men's Nehru jacket
 update public.products set
@@ -2127,7 +2127,7 @@ Photo: ellenm1, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/
   waist_sizes = null,
   lengths = null
 where id = '1ca613ef-54c2-5aee-8f8d-3c961c499ffb' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-04.jpg'
 where product_id = '1ca613ef-54c2-5aee-8f8d-3c961c499ffb' and position = 0;
 -- Ethnic Wear 5: Women's anarkali gown
 update public.products set
@@ -2226,7 +2226,7 @@ Photo: Nishanth Duraisamy, CC BY-SA 4.0, via Wikimedia Commons (https://commons.
   waist_sizes = null,
   lengths = null
 where id = 'd696ab0d-5f16-5b77-9eda-050ad3601f10' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-07.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-07.jpg'
 where product_id = 'd696ab0d-5f16-5b77-9eda-050ad3601f10' and position = 0;
 -- Ethnic Wear 8: Women's straight kurta with pants
 update public.products set
@@ -2326,7 +2326,7 @@ Photo: Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikim
   waist_sizes = null,
   lengths = array['Knee Length']::text[]
 where id = 'b49d05e2-fede-55fb-806b-264d6c9c148d' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-10.jpg'
 where product_id = 'b49d05e2-fede-55fb-806b-264d6c9c148d' and position = 0;
 -- Fashion Accessories (Unisex) 1: Canvas laptop backpack
 update public.products set
@@ -2360,7 +2360,7 @@ Photo: Sir Tragedy, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wi
   waist_sizes = null,
   lengths = null
 where id = '6151f0e0-08e8-53fd-a2e4-7bf073d6f21e' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-01.jpg'
 where product_id = '6151f0e0-08e8-53fd-a2e4-7bf073d6f21e' and position = 0;
 -- Fashion Accessories (Unisex) 2: Reversible PU belt
 update public.products set
@@ -2426,7 +2426,7 @@ Photo: Panpanchik, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.o
   waist_sizes = null,
   lengths = null
 where id = '3d3c20fa-cd88-5f7e-9963-8dae406bfa92' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-03.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-03.jpg'
 where product_id = '3d3c20fa-cd88-5f7e-9963-8dae406bfa92' and position = 0;
 -- Fashion Accessories (Unisex) 4: Knit touchscreen winter gloves
 update public.products set
@@ -2461,7 +2461,7 @@ Photo: User:Mateus2019, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wik
   waist_sizes = null,
   lengths = null
 where id = '394c85d2-7a59-50ae-b3b6-cf6d93e063a0' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-04.jpg'
 where product_id = '394c85d2-7a59-50ae-b3b6-cf6d93e063a0' and position = 0;
 -- Fashion Accessories (Unisex) 5: Stainless steel chain bracelet
 update public.products set
@@ -2525,7 +2525,7 @@ Photo: Theanday999, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimed
   waist_sizes = null,
   lengths = null
 where id = 'ac079f1c-1b7f-561e-8d55-e679c8a4bd77' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-06.jpg'
 where product_id = 'ac079f1c-1b7f-561e-8d55-e679c8a4bd77' and position = 0;
 -- Fashion Accessories (Unisex) 7: Sports crew socks, 5-pair pack
 update public.products set
@@ -2620,7 +2620,7 @@ Photo: Joe Haupt from USA, CC BY-SA 2.0, via Wikimedia Commons (https://commons.
   waist_sizes = null,
   lengths = null
 where id = '0c94fcc0-77a8-561d-8175-13784ad1c497' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-09.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-09.jpg'
 where product_id = '0c94fcc0-77a8-561d-8175-13784ad1c497' and position = 0;
 -- Fashion Accessories (Unisex) 10: Faux-leather sling bag
 update public.products set
@@ -2654,7 +2654,7 @@ Photo: RuinDig/Yuki Uchida, CC BY 4.0, via Wikimedia Commons (https://commons.wi
   waist_sizes = null,
   lengths = null
 where id = 'f9dd9933-3127-5943-b7f3-e83a21af2a8d' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-10.jpg'
 where product_id = 'f9dd9933-3127-5943-b7f3-e83a21af2a8d' and position = 0;
 -- Finance & Compliance Services 1: Monthly GST return filing for apparel businesses
 update public.products set
@@ -2716,7 +2716,7 @@ Photo: Prouty, Nelson Hindley, Public domain, via Wikimedia Commons (https://com
   waist_sizes = null,
   lengths = null
 where id = '45806af6-2f2c-5d9a-8b21-fac8322a52fd' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/listing-02.jpg'
 where product_id = '45806af6-2f2c-5d9a-8b21-fac8322a52fd' and position = 0;
 -- Finance & Compliance Services 3: Income tax return for proprietors and firms
 update public.products set
@@ -2983,7 +2983,7 @@ Photo: עמית לונן, CC0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = null
 where id = 'e0bed615-423d-5447-872e-9f00974c857d' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-01.jpg'
 where product_id = 'e0bed615-423d-5447-872e-9f00974c857d' and position = 0;
 -- Footwear 2: Men's casual canvas sneakers
 update public.products set
@@ -3018,7 +3018,7 @@ Photo: Nick-D, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.or
   waist_sizes = null,
   lengths = null
 where id = 'b5c2f09b-c9bd-566e-8ca7-324ab8e69929' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-02.jpg'
 where product_id = 'b5c2f09b-c9bd-566e-8ca7-324ab8e69929' and position = 0;
 -- Footwear 3: Women's block-heel sandals
 update public.products set
@@ -3053,7 +3053,7 @@ Photo: Webshoes archive, CC BY 4.0, via Wikimedia Commons (https://commons.wikim
   waist_sizes = null,
   lengths = null
 where id = '4b694662-040b-508a-b8d3-26951f7679ed' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-03.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-03.jpg'
 where product_id = '4b694662-040b-508a-b8d3-26951f7679ed' and position = 0;
 -- Footwear 4: Women's embroidered juttis
 update public.products set
@@ -3088,7 +3088,7 @@ Photo: Vachan Rawal, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikime
   waist_sizes = null,
   lengths = null
 where id = '490c2c90-3a71-5a59-ae4d-dfa34ba2c443' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-04.jpg'
 where product_id = '490c2c90-3a71-5a59-ae4d-dfa34ba2c443' and position = 0;
 -- Footwear 5: Kids' velcro sports shoes
 update public.products set
@@ -3123,7 +3123,7 @@ Photo: Blakegripling ph, CC0, via Wikimedia Commons (https://commons.wikimedia.o
   waist_sizes = null,
   lengths = null
 where id = 'bd5e53a3-89c0-57bd-ac72-c2145fbe04d1' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-05.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-05.jpg'
 where product_id = 'bd5e53a3-89c0-57bd-ac72-c2145fbe04d1' and position = 0;
 -- Footwear 6: Men's leather loafers
 update public.products set
@@ -3158,7 +3158,7 @@ Photo: Samansmaee, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedi
   waist_sizes = null,
   lengths = null
 where id = 'a851268a-87da-56a2-bdb0-03ac96a68740' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-06.jpg'
 where product_id = 'a851268a-87da-56a2-bdb0-03ac96a68740' and position = 0;
 -- Footwear 7: Women's flat ballerinas
 update public.products set
@@ -3193,7 +3193,7 @@ Photo: Inma Molina from Málaga, Spain, CC BY-SA 2.0, via Wikimedia Commons (htt
   waist_sizes = null,
   lengths = null
 where id = '367e7de8-ef1f-5bca-9092-3d7864216c2d' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-07.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-07.jpg'
 where product_id = '367e7de8-ef1f-5bca-9092-3d7864216c2d' and position = 0;
 -- Footwear 8: Men's flip-flops
 update public.products set
@@ -3228,7 +3228,7 @@ Photo: DiwangPingkian, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wiki
   waist_sizes = null,
   lengths = null
 where id = '3011dd60-31da-5a6e-8442-12fe36c267d5' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-08.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-08.jpg'
 where product_id = '3011dd60-31da-5a6e-8442-12fe36c267d5' and position = 0;
 -- Footwear 9: Women's running shoes
 update public.products set
@@ -3263,7 +3263,7 @@ Photo: Femivaco, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org
   waist_sizes = null,
   lengths = null
 where id = '90244d08-825a-5205-afc3-831cd989fcdc' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-09.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-09.jpg'
 where product_id = '90244d08-825a-5205-afc3-831cd989fcdc' and position = 0;
 -- Footwear 10: Kids' school shoes
 update public.products set
@@ -3328,7 +3328,7 @@ Photo: Trekinasibyllinedream, CC0, via Wikimedia Commons (https://commons.wikime
   waist_sizes = null,
   lengths = null
 where id = '70880d4c-09c3-5c6c-99a4-928cbc68ced0' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-01.jpg'
 where product_id = '70880d4c-09c3-5c6c-99a4-928cbc68ced0' and position = 0;
 -- Freelancers & Job Workers 2: Garment tech pack with measurement chart
 update public.products set
@@ -3362,7 +3362,7 @@ Photo: Журнал «Живописное обозрѣнiе странъ свѣ
   waist_sizes = null,
   lengths = null
 where id = '11e2947a-8b3a-5978-9175-9d451e6dd3e3' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-02.jpg'
 where product_id = '11e2947a-8b3a-5978-9175-9d451e6dd3e3' and position = 0;
 -- Freelancers & Job Workers 3: Proto sample development
 update public.products set
@@ -3456,7 +3456,7 @@ Photo: Shixart1985, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = null
 where id = '642eed91-b69b-52b6-aae5-3120d0c3cb10' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-05.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-05.jpg'
 where product_id = '642eed91-b69b-52b6-aae5-3120d0c3cb10' and position = 0;
 -- Freelancers & Job Workers 6: Model and stylist coordination for a shoot day
 update public.products set
@@ -3490,7 +3490,7 @@ Photo: Michiel, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/
   waist_sizes = null,
   lengths = null
 where id = 'f4834694-55c1-5f45-8f15-6903c94c3aeb' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-06.jpg'
 where product_id = 'f4834694-55c1-5f45-8f15-6903c94c3aeb' and position = 0;
 -- Freelancers & Job Workers 7: Micro-influencer campaign management
 update public.products set
@@ -3554,7 +3554,7 @@ Photo: Gabi262, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.o
   waist_sizes = null,
   lengths = null
 where id = '8ace170d-94be-5d67-8705-010ba3c214ff' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-08.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-08.jpg'
 where product_id = '8ace170d-94be-5d67-8705-010ba3c214ff' and position = 0;
 -- Freelancers & Job Workers 9: Trademark filing for a fashion brand
 update public.products set
@@ -3647,7 +3647,7 @@ Photo: YeraC, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org
   waist_sizes = null,
   lengths = null
 where id = 'bf3ad285-cf42-598b-9418-1f722a2800d1' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/listing-01.jpg'
 where product_id = 'bf3ad285-cf42-598b-9418-1f722a2800d1' and position = 0;
 -- IT, Software & SaaS 2: Inventory and warehouse SaaS
 update public.products set
@@ -3944,7 +3944,7 @@ Photo: Heroeswithmetaphors, CC0, via Wikimedia Commons (https://commons.wikimedi
   waist_sizes = array['28', '30', '32', '34', '36']::text[],
   lengths = array['Full Length']::text[]
 where id = '018810a1-28df-5e61-a204-6c14939a86ea' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-01.jpg'
 where product_id = '018810a1-28df-5e61-a204-6c14939a86ea' and position = 0;
 -- Jeans 2: Men's straight-fit rigid jeans
 update public.products set
@@ -4108,7 +4108,7 @@ Photo: Tamorlan, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = array['Full Length']::text[]
 where id = '65e14565-1d06-5fe6-a9b0-d2b6d03c378f' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-06.jpg'
 where product_id = '65e14565-1d06-5fe6-a9b0-d2b6d03c378f' and position = 0;
 -- Jeans 7: Women's mom-fit jeans
 update public.products set
@@ -4144,7 +4144,7 @@ Photo: Sosostein, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia
   waist_sizes = array['26', '28', '30', '32', '34']::text[],
   lengths = array['Full Length']::text[]
 where id = '9ec42e11-8873-5868-adcf-f1c29c50000d' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-07.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-07.jpg'
 where product_id = '9ec42e11-8873-5868-adcf-f1c29c50000d' and position = 0;
 -- Jeans 8: Men's distressed tapered jeans
 update public.products set
@@ -4180,7 +4180,7 @@ Photo: Lee, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimedia.org/w
   waist_sizes = array['28', '30', '32', '34', '36']::text[],
   lengths = array['Full Length']::text[]
 where id = '964ced35-5bea-5277-8763-6037515b4a23' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-08.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-08.jpg'
 where product_id = '964ced35-5bea-5277-8763-6037515b4a23' and position = 0;
 -- Jeans 9: Women's bootcut jeans
 update public.products set
@@ -4472,7 +4472,7 @@ Photo: Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikim
   waist_sizes = null,
   lengths = array['Knee Length']::text[]
 where id = '5786f542-04a6-5050-a845-6639064b2525' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/listing-07.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/listing-07.jpg'
 where product_id = '5786f542-04a6-5050-a845-6639064b2525' and position = 0;
 -- Kidswear 8: Kids' cotton vests, pack of 5
 update public.products set
@@ -4572,7 +4572,7 @@ Photo: Anna.Massini, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikime
   waist_sizes = null,
   lengths = null
 where id = '90c2710a-1109-505a-85e4-63caeba3600b' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/listing-10.jpg'
 where product_id = '90c2710a-1109-505a-85e4-63caeba3600b' and position = 0;
 -- Labels & Tags 1: Damask woven brand labels
 update public.products set
@@ -4663,7 +4663,7 @@ Photo: Yosomono from Fukuoka, Japan, CC BY 2.0, via Wikimedia Commons (https://c
   waist_sizes = null,
   lengths = null
 where id = 'faa60dde-6781-546d-b8ed-5e53bf5c22e0' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/listing-03.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/listing-03.jpg'
 where product_id = 'faa60dde-6781-546d-b8ed-5e53bf5c22e0' and position = 0;
 -- Labels & Tags 4: Kraft paper hang tags
 update public.products set
@@ -4928,7 +4928,7 @@ Photo: Paul Downey from Berkhamsted, UK, CC BY 2.0, via Wikimedia Commons (https
   waist_sizes = null,
   lengths = null
 where id = '6556b08d-52c4-5529-a445-33aada9cc8da' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-02.jpg'
 where product_id = '6556b08d-52c4-5529-a445-33aada9cc8da' and position = 0;
 -- Logistics & Supply Chain 3: Garment warehousing with pick and pack
 update public.products set
@@ -4961,7 +4961,7 @@ Photo: Shixart1985, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = null
 where id = '7897e8be-6c43-58c1-85ec-9d8343d9b937' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-03.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-03.jpg'
 where product_id = '7897e8be-6c43-58c1-85ec-9d8343d9b937' and position = 0;
 -- Logistics & Supply Chain 4: Returns processing for ecommerce
 update public.products set
@@ -4994,7 +4994,7 @@ Photo: HireAHelper, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = null
 where id = '261ea05b-241b-58dd-a6a2-e21e53b72c5f' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-04.jpg'
 where product_id = '261ea05b-241b-58dd-a6a2-e21e53b72c5f' and position = 0;
 -- Logistics & Supply Chain 5: Export customs clearance
 update public.products set
@@ -5027,7 +5027,7 @@ Photo: Peter Jeffery, CC BY-SA 2.0, via Wikimedia Commons (https://commons.wikim
   waist_sizes = null,
   lengths = null
 where id = '41c8ee04-31d4-5d7c-b215-f69c39ab2ad3' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-05.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-05.jpg'
 where product_id = '41c8ee04-31d4-5d7c-b215-f69c39ab2ad3' and position = 0;
 -- Logistics & Supply Chain 6: Sea freight FCL booking
 update public.products set
@@ -5089,7 +5089,7 @@ Photo: Sulthan Naufal, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wiki
   waist_sizes = null,
   lengths = null
 where id = '6d582917-9327-5207-b5e5-6e1a07f504dd' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-07.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-07.jpg'
 where product_id = '6d582917-9327-5207-b5e5-6e1a07f504dd' and position = 0;
 -- Logistics & Supply Chain 8: Air freight for export orders
 update public.products set
@@ -5151,7 +5151,7 @@ Photo: Bukit angkasa makmur, CC BY-SA 4.0, via Wikimedia Commons (https://common
   waist_sizes = null,
   lengths = null
 where id = 'd271e99b-51da-5bef-9fce-7ff974b8ebe9' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-09.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-09.jpg'
 where product_id = 'd271e99b-51da-5bef-9fce-7ff974b8ebe9' and position = 0;
 -- Logistics & Supply Chain 10: Ecommerce last-mile delivery
 update public.products set
@@ -5184,7 +5184,7 @@ Photo: college.library, CC BY 2.0, via Wikimedia Commons (https://commons.wikime
   waist_sizes = null,
   lengths = null
 where id = '15d1ac96-7c42-5fc1-82a3-a8c6b74d192f' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-10.jpg'
 where product_id = '15d1ac96-7c42-5fc1-82a3-a8c6b74d192f' and position = 0;
 -- Machinery & Equipment 1: Single-needle lockstitch machine
 update public.products set
@@ -5217,7 +5217,7 @@ Photo: Eunostos, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org
   waist_sizes = null,
   lengths = null
 where id = '042eaeae-6b7b-5435-9db5-4eafeeb58731' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-01.jpg'
 where product_id = '042eaeae-6b7b-5435-9db5-4eafeeb58731' and position = 0;
 -- Machinery & Equipment 2: Four-thread overlock machine
 update public.products set
@@ -5250,7 +5250,7 @@ Photo: Victuallers, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimed
   waist_sizes = null,
   lengths = null
 where id = '8e96315c-aab5-5c69-85b0-77c38807386a' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-02.jpg'
 where product_id = '8e96315c-aab5-5c69-85b0-77c38807386a' and position = 0;
 -- Machinery & Equipment 3: Straight-knife cutting machine, 8 inch
 update public.products set
@@ -5312,7 +5312,7 @@ Photo: Xofc, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/
   waist_sizes = null,
   lengths = null
 where id = '9a0c4147-cc0f-5db8-b16d-af5f031a2820' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-04.jpg'
 where product_id = '9a0c4147-cc0f-5db8-b16d-af5f031a2820' and position = 0;
 -- Machinery & Equipment 5: Steam iron with vacuum table
 update public.products set
@@ -5404,7 +5404,7 @@ Photo: Amakuha, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org/
   waist_sizes = null,
   lengths = null
 where id = '9ec5bcf6-7135-521e-b698-0c7005982a5f' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-07.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-07.jpg'
 where product_id = '9ec5bcf6-7135-521e-b698-0c7005982a5f' and position = 0;
 -- Machinery & Equipment 8: GSM cutter and digital balance
 update public.products set
@@ -5437,7 +5437,7 @@ Photo: Srini297, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = null
 where id = 'f28a4789-cfa7-59bc-b741-e1da41ed41ee' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-08.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-08.jpg'
 where product_id = 'f28a4789-cfa7-59bc-b741-e1da41ed41ee' and position = 0;
 -- Machinery & Equipment 9: Full-body fibreglass mannequin
 update public.products set
@@ -5471,7 +5471,7 @@ Photo: Matti Blume, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimed
   waist_sizes = null,
   lengths = null
 where id = '0758a6da-c5f6-5ece-8579-a3a8141414c2' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-09.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-09.jpg'
 where product_id = '0758a6da-c5f6-5ece-8579-a3a8141414c2' and position = 0;
 -- Machinery & Equipment 10: Garment folding and polybag sealer
 update public.products set
@@ -5504,7 +5504,7 @@ Photo: ОператороФФ (operatoroff.ru), CC BY 4.0, via Wikimedia Commons
   waist_sizes = null,
   lengths = null
 where id = '096961ff-1454-515b-9c0b-9c8ae7b4a587' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-10.jpg'
 where product_id = '096961ff-1454-515b-9c0b-9c8ae7b4a587' and position = 0;
 -- Marketing, PR & Photography 1: Lookbook photoshoot with model
 update public.products set
@@ -5537,7 +5537,7 @@ Photo: Journyes, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = null
 where id = 'a72e0f8f-81e5-5f75-8b57-1ed697d8670a' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/listing-01.jpg'
 where product_id = 'a72e0f8f-81e5-5f75-8b57-1ed697d8670a' and position = 0;
 -- Marketing, PR & Photography 2: Instagram management for fashion brands
 update public.products set
@@ -5834,7 +5834,7 @@ Photo: Marcus Quigmire from Florida, USA, CC BY-SA 2.0, via Wikimedia Commons (h
   waist_sizes = null,
   lengths = null
 where id = '0abd7833-dfc2-5428-8af6-484e1bb7efad' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-01.jpg'
 where product_id = '0abd7833-dfc2-5428-8af6-484e1bb7efad' and position = 0;
 -- Others (Custom) 2: Industrial workwear coverall
 update public.products set
@@ -5901,7 +5901,7 @@ Photo: Jeangagnon, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedi
   waist_sizes = null,
   lengths = null
 where id = '3defbf94-bdbf-5f49-8b97-78daf76114c5' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-03.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-03.jpg'
 where product_id = '3defbf94-bdbf-5f49-8b97-78daf76114c5' and position = 0;
 -- Others (Custom) 4: Custom cushion covers
 update public.products set
@@ -5936,7 +5936,7 @@ Photo: 丘崈, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/Fi
   waist_sizes = null,
   lengths = null
 where id = '2fbaf9fb-b76f-524c-bda8-ea47e2572737' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-04.jpg'
 where product_id = '2fbaf9fb-b76f-524c-bda8-ea47e2572737' and position = 0;
 -- Others (Custom) 5: Made-to-measure curtains
 update public.products set
@@ -5971,7 +5971,7 @@ Photo: Zohasheikh, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedi
   waist_sizes = null,
   lengths = null
 where id = '6e8bd0c5-bab8-5955-be2d-f86575d4e1f8' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-05.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-05.jpg'
 where product_id = '6e8bd0c5-bab8-5955-be2d-f86575d4e1f8' and position = 0;
 -- Others (Custom) 6: Custom logo towels
 update public.products set
@@ -6006,7 +6006,7 @@ Photo: 泉佐野市観光協会, CC BY 4.0, via Wikimedia Commons (https://commo
   waist_sizes = null,
   lengths = null
 where id = 'ae124cbd-35c6-54ed-b9c6-4c7bcdfa9abb' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-06.jpg'
 where product_id = 'ae124cbd-35c6-54ed-b9c6-4c7bcdfa9abb' and position = 0;
 -- Others (Custom) 7: Custom aprons
 update public.products set
@@ -6071,7 +6071,7 @@ Photo: Handicraft Villa, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wi
   waist_sizes = null,
   lengths = null
 where id = '10589223-f562-56a0-bfb8-81a8f47b38d0' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-08.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-08.jpg'
 where product_id = '10589223-f562-56a0-bfb8-81a8f47b38d0' and position = 0;
 -- Others (Custom) 9: Upholstery fabric to order
 update public.products set
@@ -6106,7 +6106,7 @@ Photo: Eugenepik, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia
   waist_sizes = null,
   lengths = null
 where id = 'dd7789c6-7540-53aa-ac38-bbaad0e3aa7f' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-09.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-09.jpg'
 where product_id = 'dd7789c6-7540-53aa-ac38-bbaad0e3aa7f' and position = 0;
 -- Others (Custom) 10: Custom tote bags for events
 update public.products set
@@ -6141,7 +6141,7 @@ Photo: Maarten Heerlien from Voorschoten, The Netherlands, CC BY 2.0, via Wikime
   waist_sizes = null,
   lengths = null
 where id = 'a5facab8-ab01-5b53-bce9-206733515195' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-10.jpg'
 where product_id = 'a5facab8-ab01-5b53-bce9-206733515195' and position = 0;
 -- Packaging 1: Self-adhesive garment polybags
 update public.products set
@@ -6174,7 +6174,7 @@ Photo: Rdrg109, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.o
   waist_sizes = null,
   lengths = null
 where id = '0383af92-34c5-5074-8ff5-5e3c55699205' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-01.jpg'
 where product_id = '0383af92-34c5-5074-8ff5-5e3c55699205' and position = 0;
 -- Packaging 2: 3-ply corrugated shipping boxes
 update public.products set
@@ -6207,7 +6207,7 @@ Photo: HireAHelper, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = null
 where id = 'ad1e3d9a-7efb-56b6-a0df-b4a5c99088f8' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-02.jpg'
 where product_id = 'ad1e3d9a-7efb-56b6-a0df-b4a5c99088f8' and position = 0;
 -- Packaging 3: Rigid gift boxes for apparel
 update public.products set
@@ -6240,7 +6240,7 @@ Photo: Olugold, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.o
   waist_sizes = null,
   lengths = null
 where id = 'bc01cacc-fecd-5160-84b5-a8d8eeb9add1' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-03.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-03.jpg'
 where product_id = 'bc01cacc-fecd-5160-84b5-a8d8eeb9add1' and position = 0;
 -- Packaging 4: Kraft paper shopping bags
 update public.products set
@@ -6273,7 +6273,7 @@ Photo: YannBernat, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedi
   waist_sizes = null,
   lengths = null
 where id = 'f2f99309-f2bc-5f8e-b4f4-6bb216396d28' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-04.jpg'
 where product_id = 'f2f99309-f2bc-5f8e-b4f4-6bb216396d28' and position = 0;
 -- Packaging 5: Frosted ziplock bags
 update public.products set
@@ -6335,7 +6335,7 @@ Photo: WebjokerNL, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedi
   waist_sizes = null,
   lengths = null
 where id = '2f5e9ffe-70f2-585e-9dbd-b4ddf360d398' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-06.jpg'
 where product_id = '2f5e9ffe-70f2-585e-9dbd-b4ddf360d398' and position = 0;
 -- Packaging 7: Printed tissue paper
 update public.products set
@@ -6484,7 +6484,7 @@ Photo: Unknown author, CC BY-SA 2.5, via Wikimedia Commons (https://commons.wiki
   waist_sizes = null,
   lengths = null
 where id = '0f49cf42-eae3-5a0f-b02a-a8eb9437e7f2' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-01.jpg'
 where product_id = '0f49cf42-eae3-5a0f-b02a-a8eb9437e7f2' and position = 0;
 -- Printing & Manufacturing Services 2: Digital printing on fabric
 update public.products set
@@ -6517,7 +6517,7 @@ Photo: Popolon, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.o
   waist_sizes = null,
   lengths = null
 where id = '6da1caaf-f59e-53a2-a724-fb7ce61b2dd9' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-02.jpg'
 where product_id = '6da1caaf-f59e-53a2-a724-fb7ce61b2dd9' and position = 0;
 -- Printing & Manufacturing Services 3: DTF printing for garments
 update public.products set
@@ -6550,7 +6550,7 @@ Photo: Scrud123, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = null
 where id = '2f1a86a8-0712-57ac-a0e3-71139262a02b' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-03.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-03.jpg'
 where product_id = '2f1a86a8-0712-57ac-a0e3-71139262a02b' and position = 0;
 -- Printing & Manufacturing Services 4: Logo embroidery on garments
 update public.products set
@@ -6583,7 +6583,7 @@ Photo: Breaker222, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wik
   waist_sizes = null,
   lengths = null
 where id = '58faf0be-3a26-52f5-9eb7-aef213d76859' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-04.jpg'
 where product_id = '58faf0be-3a26-52f5-9eb7-aef213d76859' and position = 0;
 -- Printing & Manufacturing Services 5: Sequin and multi-head embroidery
 update public.products set
@@ -6645,7 +6645,7 @@ Photo: Tn.kuvat, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/
   waist_sizes = null,
   lengths = null
 where id = 'edd66412-12b5-5181-9876-eb91cb7ca99b' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-06.jpg'
 where product_id = 'edd66412-12b5-5181-9876-eb91cb7ca99b' and position = 0;
 -- Printing & Manufacturing Services 7: Yarn-dyeing job work
 update public.products set
@@ -6678,7 +6678,7 @@ Photo: THE GOKUL, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki
   waist_sizes = null,
   lengths = null
 where id = '424cddca-0c2e-5549-bc66-e274b28d5db0' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-07.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-07.jpg'
 where product_id = '424cddca-0c2e-5549-bc66-e274b28d5db0' and position = 0;
 -- Printing & Manufacturing Services 8: Fabric finishing, softener and stenter
 update public.products set
@@ -6769,7 +6769,7 @@ Photo: Journyes, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = null
 where id = 'ade9a5bd-46a6-5796-8b64-416a55eedca4' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-10.jpg'
 where product_id = 'ade9a5bd-46a6-5796-8b64-416a55eedca4' and position = 0;
 -- Raw Materials – Fabrics & Inputs 1: Cotton poplin, 40s count
 update public.products set
@@ -6804,7 +6804,7 @@ Photo: MadrasFabricPreppy, CC BY-SA 4.0, via Wikimedia Commons (https://commons.
   waist_sizes = null,
   lengths = null
 where id = 'e64fd938-ad04-5d9f-88b6-8f84799c833b' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-01.jpg'
 where product_id = 'e64fd938-ad04-5d9f-88b6-8f84799c833b' and position = 0;
 -- Raw Materials – Fabrics & Inputs 2: Linen-cotton blend fabric
 update public.products set
@@ -6839,7 +6839,7 @@ Photo: Tess Mattew, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimed
   waist_sizes = null,
   lengths = null
 where id = '6b60dbc1-3ca3-548e-84e6-ed422b8cfa8e' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-02.jpg'
 where product_id = '6b60dbc1-3ca3-548e-84e6-ed422b8cfa8e' and position = 0;
 -- Raw Materials – Fabrics & Inputs 3: Single jersey cotton knit
 update public.products set
@@ -6936,7 +6936,7 @@ Photo: MadrasFabricPreppy, CC BY-SA 4.0, via Wikimedia Commons (https://commons.
   waist_sizes = null,
   lengths = null
 where id = '2ce6c236-7d5b-5249-bbaa-567f9d249b3b' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-05.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-05.jpg'
 where product_id = '2ce6c236-7d5b-5249-bbaa-567f9d249b3b' and position = 0;
 -- Raw Materials – Fabrics & Inputs 6: Cotton combed yarn, 30s
 update public.products set
@@ -6971,7 +6971,7 @@ Photo: Pschemp, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimedia.o
   waist_sizes = null,
   lengths = null
 where id = '46bc08d1-445f-5814-9e70-7db7065e295b' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-06.jpg'
 where product_id = '46bc08d1-445f-5814-9e70-7db7065e295b' and position = 0;
 -- Raw Materials – Fabrics & Inputs 7: Polyester sewing thread, 5000 m
 update public.products set
@@ -7005,7 +7005,7 @@ Photo: Cbuske46, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = null
 where id = 'd28b047d-5656-57a0-82ca-31ae36589c4f' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-07.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-07.jpg'
 where product_id = 'd28b047d-5656-57a0-82ca-31ae36589c4f' and position = 0;
 -- Raw Materials – Fabrics & Inputs 8: Knitted elastic tape, 25 mm
 update public.products set
@@ -7039,7 +7039,7 @@ Photo: Revensburger, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikime
   waist_sizes = null,
   lengths = null
 where id = '98f772e7-f2e2-50aa-805d-116270f835a4' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-08.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-08.jpg'
 where product_id = '98f772e7-f2e2-50aa-805d-116270f835a4' and position = 0;
 -- Raw Materials – Fabrics & Inputs 9: Cotton crochet lace
 update public.products set
@@ -7073,7 +7073,7 @@ Photo: Blanka Luppová, CC0, via Wikimedia Commons (https://commons.wikimedia.or
   waist_sizes = null,
   lengths = null
 where id = '2ef16e02-853e-5311-9a90-547b97a2068b' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-09.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-09.jpg'
 where product_id = '2ef16e02-853e-5311-9a90-547b97a2068b' and position = 0;
 -- Raw Materials – Fabrics & Inputs 10: Fusible interlining
 update public.products set
@@ -7165,7 +7165,7 @@ Photo: Gurdeepdali, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimed
   waist_sizes = null,
   lengths = null
 where id = '990c1efd-9659-58e3-9295-cd179cb1b707' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-02.jpg'
 where product_id = '990c1efd-9659-58e3-9295-cd179cb1b707' and position = 0;
 -- Service Providers (Manufacturing & Fashion Ops) 3: Fabric cutting job work
 update public.products set
@@ -7227,7 +7227,7 @@ Photo: Журнал «Живописное обозрѣнiе странъ свѣ
   waist_sizes = null,
   lengths = null
 where id = 'e4cdd454-76b1-5fbd-88fc-fdb033fa038e' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-04.jpg'
 where product_id = 'e4cdd454-76b1-5fbd-88fc-fdb033fa038e' and position = 0;
 -- Service Providers (Manufacturing & Fashion Ops) 5: Third-party inline and final inspection
 update public.products set
@@ -7288,7 +7288,7 @@ Photo: Dosseman, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = null
 where id = '004db540-1db7-5197-b542-806442b80f91' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-06.jpg'
 where product_id = '004db540-1db7-5197-b542-806442b80f91' and position = 0;
 -- Service Providers (Manufacturing & Fashion Ops) 7: Trims sourcing
 update public.products set
@@ -7320,7 +7320,7 @@ Photo: GearsDatapacks, CC BY 4.0, via Wikimedia Commons (https://commons.wikimed
   waist_sizes = null,
   lengths = null
 where id = '0a83ad0d-d6d9-5d29-a47f-5b4e3c0770b3' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-07.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-07.jpg'
 where product_id = '0a83ad0d-d6d9-5d29-a47f-5b4e3c0770b3' and position = 0;
 -- Service Providers (Manufacturing & Fashion Ops) 8: Tech pack development
 update public.products set
@@ -7475,7 +7475,7 @@ Photo: Crew Clothing, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikim
   waist_sizes = null,
   lengths = null
 where id = '643c70c0-78e4-5d09-87ac-a793cf1b297d' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-02.jpg'
 where product_id = '643c70c0-78e4-5d09-87ac-a793cf1b297d' and position = 0;
 -- Shirt 3: Men's formal poplin shirt
 update public.products set
@@ -7511,7 +7511,7 @@ Photo: Unknown author, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wiki
   waist_sizes = null,
   lengths = null
 where id = '7f8ebf96-a37d-5e3b-b028-b6c1b2cbac57' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-03.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-03.jpg'
 where product_id = '7f8ebf96-a37d-5e3b-b028-b6c1b2cbac57' and position = 0;
 -- Shirt 4: Men's checked flannel shirt
 update public.products set
@@ -7547,7 +7547,7 @@ Photo: Kgbo, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/
   waist_sizes = null,
   lengths = null
 where id = '7c9bb626-66db-5c85-8eb9-db21628775fa' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-04.jpg'
 where product_id = '7c9bb626-66db-5c85-8eb9-db21628775fa' and position = 0;
 -- Shirt 5: Men's denim shirt
 update public.products set
@@ -7647,7 +7647,7 @@ Photo: Crew Clothing, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikim
   waist_sizes = null,
   lengths = null
 where id = '834ab2df-d719-5baa-820a-c7fdbc2c6c76' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-07.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-07.jpg'
 where product_id = '834ab2df-d719-5baa-820a-c7fdbc2c6c76' and position = 0;
 -- Shirt 8: Men's printed resort shirt
 update public.products set
@@ -7683,7 +7683,7 @@ Photo: Peachyeung316, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikim
   waist_sizes = null,
   lengths = null
 where id = '8c380e85-2e35-5c39-9a1e-10fe8d34a552' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-08.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-08.jpg'
 where product_id = '8c380e85-2e35-5c39-9a1e-10fe8d34a552' and position = 0;
 -- Shirt 9: Men's corduroy overshirt
 update public.products set
@@ -7783,7 +7783,7 @@ Photo: Ensahequ, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.
   waist_sizes = null,
   lengths = null
 where id = '5a0ea691-0a55-5824-a4e4-9e5e7ddb2ca3' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/listing-01.jpg'
 where product_id = '5a0ea691-0a55-5824-a4e4-9e5e7ddb2ca3' and position = 0;
 -- T-shirts/Tops 2: Men's henley T-shirt
 update public.products set
@@ -7819,7 +7819,7 @@ Photo: Tradlands, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.or
   waist_sizes = null,
   lengths = null
 where id = '3a1e6f1a-1652-53ab-b308-c3388d27ca2d' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/listing-02.jpg'
 where product_id = '3a1e6f1a-1652-53ab-b308-c3388d27ca2d' and position = 0;
 -- T-shirts/Tops 3: Women's crop T-shirt
 update public.products set
@@ -8139,7 +8139,7 @@ Photo: Woodbine9, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia
   waist_sizes = null,
   lengths = null
 where id = 'e75f1dae-ad52-5c62-b0fd-b0fe18cd8ee1' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-02.jpg'
 where product_id = 'e75f1dae-ad52-5c62-b0fd-b0fe18cd8ee1' and position = 0;
 -- Trims & Accessories 3: Copper rivets for denim
 update public.products set
@@ -8173,7 +8173,7 @@ Photo: Grzegorz W. Tężycki, CC BY-SA 4.0, via Wikimedia Commons (https://commo
   waist_sizes = null,
   lengths = null
 where id = '612e9b3c-7735-5eca-bbc0-cde5029f5d40' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-03.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-03.jpg'
 where product_id = '612e9b3c-7735-5eca-bbc0-cde5029f5d40' and position = 0;
 -- Trims & Accessories 4: Brass eyelets for hoodies
 update public.products set
@@ -8207,7 +8207,7 @@ Photo: PlastpotOfficial, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wi
   waist_sizes = null,
   lengths = null
 where id = '6abd694c-0e3c-5e05-8d7a-13879dce97c3' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-04.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-04.jpg'
 where product_id = '6abd694c-0e3c-5e05-8d7a-13879dce97c3' and position = 0;
 -- Trims & Accessories 5: Flat cotton drawcords with tips
 update public.products set
@@ -8271,7 +8271,7 @@ Photo: MichaelFrey, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimed
   waist_sizes = null,
   lengths = null
 where id = '0bb67581-d5eb-576a-91e2-c75c391dc5ca' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-06.jpg'
 where product_id = '0bb67581-d5eb-576a-91e2-c75c391dc5ca' and position = 0;
 -- Trims & Accessories 7: Hook and loop tape, 25 mm
 update public.products set
@@ -8395,7 +8395,7 @@ Photo: Thomas Wolf / Gotha, CC BY 4.0, via Wikimedia Commons (https://commons.wi
   waist_sizes = null,
   lengths = null
 where id = '540e0cc3-dc8f-5251-b6d9-11175fbe3317' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-10.jpg'
 where product_id = '540e0cc3-dc8f-5251-b6d9-11175fbe3317' and position = 0;
 -- Trousers 1: Men's cotton chinos
 update public.products set
@@ -8463,7 +8463,7 @@ Photo: Unknown author, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wiki
   waist_sizes = array['28', '30', '32', '34', '36']::text[],
   lengths = array['Full Length']::text[]
 where id = '7fd2cbb1-c5b6-5931-9def-46e7025108a2' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/listing-02.jpg'
 where product_id = '7fd2cbb1-c5b6-5931-9def-46e7025108a2' and position = 0;
 -- Trousers 3: Women's high-waist trousers
 update public.products set
@@ -8499,7 +8499,7 @@ Photo: Keenpublications, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wi
   waist_sizes = array['26', '28', '30', '32', '34']::text[],
   lengths = array['Full Length']::text[]
 where id = '811a830a-362c-5255-b611-8d6cf8101368' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/listing-03.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/listing-03.jpg'
 where product_id = '811a830a-362c-5255-b611-8d6cf8101368' and position = 0;
 -- Trousers 4: Women's palazzo pants
 update public.products set
@@ -8695,7 +8695,7 @@ Photo: Rocknrollmancer, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wik
   waist_sizes = array['28', '30', '32', '34', '36']::text[],
   lengths = array['Full Length']::text[]
 where id = '5b15c974-8839-5a91-b19f-2d508fb9d5ae' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/listing-09.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/listing-09.jpg'
 where product_id = '5b15c974-8839-5a91-b19f-2d508fb9d5ae' and position = 0;
 -- Trousers 10: Kids' chino pants
 update public.products set
@@ -8763,7 +8763,7 @@ Photo: Anna.Massini, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikime
   waist_sizes = null,
   lengths = null
 where id = '04ca219e-a7c1-5089-ad9a-caa3716484a5' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-01.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-01.jpg'
 where product_id = '04ca219e-a7c1-5089-ad9a-caa3716484a5' and position = 0;
 -- Winter Wear 2: Women's longline cardigan
 update public.products set
@@ -8799,7 +8799,7 @@ Photo: Hallands kulturhistoriska museum, CC BY 4.0, via Wikimedia Commons (https
   waist_sizes = null,
   lengths = null
 where id = 'ef563942-616c-5614-9c57-91d34c91f098' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-02.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-02.jpg'
 where product_id = 'ef563942-616c-5614-9c57-91d34c91f098' and position = 0;
 -- Winter Wear 3: Men's quilted puffer jacket
 update public.products set
@@ -8835,7 +8835,7 @@ Photo: Mr.ちゅらさん, CC BY-SA 3.0, via Wikimedia Commons (https://commons.
   waist_sizes = null,
   lengths = null
 where id = '46713dc9-51fa-5743-8104-754c78b5a6ab' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-03.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-03.jpg'
 where product_id = '46713dc9-51fa-5743-8104-754c78b5a6ab' and position = 0;
 -- Winter Wear 4: Women's wool-blend overcoat
 update public.products set
@@ -8903,7 +8903,7 @@ Photo: Siarhei Besarab, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wik
   waist_sizes = null,
   lengths = null
 where id = 'bfb45155-7b10-5e79-b40e-2430dcde1619' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-05.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-05.jpg'
 where product_id = 'bfb45155-7b10-5e79-b40e-2430dcde1619' and position = 0;
 -- Winter Wear 6: Women's thermal top
 update public.products set
@@ -8939,7 +8939,7 @@ Photo: Bevaringstenestene, CC BY-SA 4.0, via Wikimedia Commons (https://commons.
   waist_sizes = null,
   lengths = null
 where id = '23db7ebc-7bf9-5750-a177-6af0f8bf65a5' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-06.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-06.jpg'
 where product_id = '23db7ebc-7bf9-5750-a177-6af0f8bf65a5' and position = 0;
 -- Winter Wear 7: Men's thermal set
 update public.products set
@@ -8975,7 +8975,7 @@ Photo: Hanne Dale, Tekstilindustrimuseet, CC BY-SA 4.0, via Wikimedia Commons (h
   waist_sizes = null,
   lengths = null
 where id = '22acb4d4-779a-5546-a2cf-673b6938f30c' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-07.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-07.jpg'
 where product_id = '22acb4d4-779a-5546-a2cf-673b6938f30c' and position = 0;
 -- Winter Wear 8: Pashmina-blend shawl
 update public.products set
@@ -9010,7 +9010,7 @@ Photo: The art of hand, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wik
   waist_sizes = null,
   lengths = null
 where id = '8a51aef9-d9cc-5be6-8990-86707e5b2a6b' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-08.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-08.jpg'
 where product_id = '8a51aef9-d9cc-5be6-8990-86707e5b2a6b' and position = 0;
 -- Winter Wear 9: Men's bomber jacket
 update public.products set
@@ -9076,7 +9076,7 @@ Photo: Squideewiki, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimed
   waist_sizes = null,
   lengths = null
 where id = '66904f7c-20a4-5707-b785-1e0a4722991a' and vendor_id in (select vendor_id from admin.sample_vendors);
-update public.product_images set url = 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-10.jpg'
+update public.product_images set url = 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-10.jpg'
 where product_id = '66904f7c-20a4-5707-b785-1e0a4722991a' and position = 0;
 -- store: Accessories
 update public.vendor_profiles set brand_name = 'Jaipur Craft Accents', about = 'Jaipur Craft Accents makes handcrafted bags, belts, stoles and jewellery for retailers and brands, from Jaipur.'

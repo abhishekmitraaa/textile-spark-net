@@ -74,6 +74,8 @@ test("2. a requirement with 5 photos is approved into a live requirement with al
   await admin.goto(`${ADMIN_URL}/requirement-review`);
   const card = admin.getByTestId("rfq-submission-card").filter({ hasText: title });
   await card.getByRole("button", { name: "Approve", exact: true }).click();
+  // Approving is confirmed first (admin review, 2026-11-22).
+  await admin.getByRole("dialog").getByRole("button", { name: "Approve and publish" }).click();
   await expect(card).toHaveCount(0, { timeout: 30_000 });
   expect(sql(`select cardinality(images) from public.rfqs where buyer_id = '${buyer.id}' and title = '${title}'`)).toBe("5");
   await ctx.close();
@@ -87,7 +89,8 @@ test("4. a buyer can't store a javascript: photo address on a requirement", asyn
     buyer_id: buyer.id, title: `js ${tag}`, product_name: `js ${tag}`, quantity: 1,
     images: ["javascript:alert(document.domain)"],
   });
-  expect(error?.message ?? "").toMatch(/rfq_submissions_image_urls_web/);
+  // Refused by the photo guard (only Cosora uploads), which now answers before the column check.
+  expect(error?.message ?? "").toMatch(/rfq_submissions_image_urls_web|Pictures must be uploaded to Cosora/);
   expect(sql(`select count(*) from public.rfq_submissions where buyer_id = '${buyer.id}'`)).toBe("0");
 });
 

@@ -48,7 +48,7 @@ test("the admin FAQs page lists Seller Help with its translations", async ({ bro
   const ctx = await signedInContext(browser, "support", { width: 1440, height: 1000 });
   const page = await ctx.newPage();
   await page.goto(`${ADMIN_URL}/faqs`);
-  await page.getByRole("button", { name: /^Seller Help \d+$/ }).click();
+  await page.getByRole("tab", { name: /^Seller Help ?\d+$/ }).click();
   await expect(page.getByText(SELLER_Q).first()).toBeVisible();
   await ctx.close();
 });

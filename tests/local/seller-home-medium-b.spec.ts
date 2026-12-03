@@ -124,6 +124,8 @@ test("a Free seller buys the Trusted Seal with no campaign and no listing", asyn
 
 test("the certificate is a year, and the builder sells neither the seal nor the deferred banners", async ({ browser }) => {
   const who = await account("mb-cert");
+  // Posted to the registered address, so it isn't sold without one (2026-12-03).
+  sql(`update public.vendor_profiles set area = 'Udhna', city = 'Surat', state = 'Gujarat', postal_code = '394210' where id = '${who.id}';`);
   const page = await open(browser, who.session, "/advertisements");
   // The campaign builder: no seal, no certificate, no website banners. The goals that pick a type done by hand are
   // back since Mitra brought those types back (2026-11-17).

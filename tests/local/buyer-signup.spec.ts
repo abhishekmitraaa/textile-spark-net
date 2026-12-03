@@ -109,7 +109,7 @@ test.describe("B5 · accepting the Terms is recorded", () => {
     const page = await ctx.newPage();
     try {
       await page.goto(`${BUYER_URL}/auth/terms`);
-      await page.getByRole("checkbox").check();
+      await page.locator("#terms-agree").check();
       await page.getByRole("button", { name: "Continue" }).click();
       await passWelcome(page);
       await expect(page).toHaveURL(/\/home\/new-arrivals$/);
@@ -137,7 +137,8 @@ test.describe("B5 · accepting the Terms is recorded", () => {
       expect(await page.locator("[data-terms-heading]").allInnerTexts()).toEqual(full);
       // The Privacy Policy has its own page since 2026-11-14.
       await expect(page.getByRole("link", { name: "Terms & Conditions" })).toHaveAttribute("href", "/terms");
-      await expect(page.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy");
+      // The consent words' link; the offers consent below links to a part of the same page (2026-11-24).
+      await expect(page.getByRole("link", { name: "Privacy Policy" }).first()).toHaveAttribute("href", "/privacy");
     } finally {
       await ctx.close();
     }
@@ -419,7 +420,7 @@ test.describe("B6 · an unfinished sign-up is finished first, behind buyer_signu
     try {
       await page.goto(`${BUYER_URL}/home/new-arrivals`);
       await expect(page).toHaveURL(/\/auth\/terms$/);
-      await page.getByRole("checkbox").check();
+      await page.locator("#terms-agree").check();
       await page.getByRole("button", { name: "Continue" }).click();
       await passWelcome(page);
       await expect(page).toHaveURL(/\/home\/new-arrivals$/);
@@ -547,7 +548,8 @@ test.describe("B7 · back controls and Register", () => {
       expect(text).not.toContain("10,000+");
       await page.getByRole("button", { name: /Continue/ }).click();
       await expect(page.getByRole("link", { name: "Terms of Service" })).toHaveAttribute("href", "/terms");
-      await expect(page.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy");
+      // The consent words' link; the offers consent below links to a part of the same page (2026-11-24).
+      await expect(page.getByRole("link", { name: "Privacy Policy" }).first()).toHaveAttribute("href", "/privacy");
     } finally {
       await ctx.close();
     }
@@ -651,7 +653,7 @@ async function finishBuyerSteps(page: Page): Promise<void> {
   await page.locator("[data-interest-id]").first().click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/auth\/terms$/);
-  await page.getByRole("checkbox").check();
+  await page.locator("#terms-agree").check();
   await page.getByRole("button", { name: "Continue" }).click();
   await passWelcome(page);
   await expect(page).toHaveURL(/\/home\/new-arrivals$/);

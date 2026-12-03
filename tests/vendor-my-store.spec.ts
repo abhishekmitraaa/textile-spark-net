@@ -144,7 +144,7 @@ test("/my-store header matches the vendor row", async ({ browser }) => {
 
   // The completion bar the vendor documentation specifies and the build omitted.
   await expect(page.getByText("Profile Completion")).toBeVisible();
-  await expect(page.getByText("Complete your profile to get verified and attract more buyers")).toBeVisible();
+  await expect(page.getByText("A complete profile tells buyers more about your business")).toBeVisible();
 
   await page.screenshot({ path: path.join(SHOTS, "vendor-my-store.png"), fullPage: true });
   expect(errors, "no console errors on /my-store").toEqual([]);
@@ -160,8 +160,8 @@ test("/business-profile renders real counts, real identity and honest empty stat
   await page.goto("/business-profile");
   await expect(page.getByRole("heading", { name: row.brand_name as string }).first()).toBeVisible({ timeout: 20_000 });
 
-  // 4.2 — real hero counts.
-  await expect(page.getByText((row.followers_count as number).toLocaleString("en-IN"))).toBeVisible();
+  // 4.2 — real hero counts. A small follower count also appears elsewhere on the page.
+  await expect(page.getByText((row.followers_count as number).toLocaleString("en-IN"), { exact: true }).first()).toBeVisible();
   await expect(page.getByText(String(products), { exact: true }).first()).toBeVisible();
 
   // 4.3 — demo-vendor IS admin-verified, so the seal is earned and must show.
@@ -282,10 +282,9 @@ test("/kyc reads vendor_documents", async ({ browser }) => {
   await page.goto("/kyc");
   await expect(page.getByRole("heading", { name: "KYC" })).toBeVisible({ timeout: 20_000 });
   // demo-vendor submitted no documents, so every row says so rather than
-  // claiming a verification that never happened. No Aadhaar row: onboarding
-  // cannot collect one (deferred for Aadhaar Act reasons), so /kyc stopped
-  // listing it — this assertion still expected it until Master Prompt 8.
-  for (const label of ["PAN", "GST", "CIN"]) {
+  // claiming a verification that never happened. The rows are the documents
+  // registration collects (2026-10-02); CIN went with the business registration row.
+  for (const label of ["PAN", "GST", "Business registration", "Aadhaar (masked)", "Product catalogue"]) {
     await expect(page.getByText(label, { exact: true })).toBeVisible();
   }
   await expect(page.getByText("Not submitted").first()).toBeVisible();
@@ -297,59 +296,19 @@ test("/kyc reads vendor_documents", async ({ browser }) => {
 
 // ── 8.2 ────────────────────────────────────────────────────────────────────
 test("8.2 a signed-out registration cannot reach the success screen", async ({ browser }) => {
-  // No session at all: a plain context with nothing in localStorage.
+  // No session at all: a plain context with nothing in localStorage. The form isn't offered: registration is saved to
+  // an account, so /onboarding asks for one first (2026-11-13).
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   page.setDefaultTimeout(20_000);
 
   await page.goto("/onboarding");
-  await page.getByRole("button", { name: "Edit details" }).click();
-
-  // Step 2
-  await page.getByPlaceholder("Business name").fill("Signed Out Looms");
-  // No "Verify" button and no OTP dialog: phone is a plain contact field now.
-  await page.getByPlaceholder("Phone number").fill("9876500022");
-  await expect(page.getByRole("button", { name: "Verify", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Next" }).click();
-
-  // Step 3
-  await page.getByPlaceholder("Area / Sector / Locality*").fill("Ring Road");
-  await page.getByPlaceholder("City").fill("Surat");
-  await page.locator("#onboarding-state").selectOption({ label: "Gujarat" });
-  await page.getByPlaceholder("6-digit pincode").fill("395002");
-  await page.getByRole("button", { name: "Add business address" }).click();
-  await page.getByRole("button", { name: "Save business address" }).click();
-
-  // Step 4
-  await page.getByPlaceholder("Full name").fill("Nobody");
-  await page.getByPlaceholder("name@company.com").fill("nobody@example.com");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-
-  // Step 5 — category
-  await expect(page.getByRole("heading", { name: "What kind of business are you?" })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: /business categories/i }).first().click();
-  await page.getByRole("button", { name: /Add New Category/ }).click();
-  await page.getByRole("button", { name: "Garment Manufacturer", exact: true }).click();
-  await page.getByRole("button", { name: /^Done/ }).click();
-  await page.getByRole("button", { name: "Proceed" }).click();
-  await page.getByRole("button", { name: "Next" }).click();
-
-  // Step 6 — and here it stops. Premises photos upload to storage under the
-  // vendor's own id, so with no session there is nothing to upload them as.
-  // The registration is blocked EARLIER than the old submit-time guard would
-  // have caught it, which is the stronger outcome: nothing is silently lost
-  // because nothing is silently accepted.
-  await expect(page.getByRole("heading", { name: "Add business images" })).toBeVisible();
-  await page.locator('input[type="file"][accept="image/*"]').setInputFiles({
-    name: "shopfront.png", mimeType: "image/png",
-    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"),
-  });
-  await expect(page.getByText("Sign in to upload business images")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Next" })).toBeDisabled();
-
-  // The success screen is unreachable — it never rendered at any point.
+  await expect(page.getByRole("heading", { name: "Sign in to register your business" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Create an account" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start registration", exact: true })).toHaveCount(0);
+  await expect(page.getByPlaceholder("Business name")).toHaveCount(0);
   await expect(page.getByText("Welcome to Cosora")).toHaveCount(0);
-  await expect(page.getByText("The Good Times Start Now.")).toHaveCount(0);
 
   await ctx.close();
 });

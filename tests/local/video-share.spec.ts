@@ -18,13 +18,16 @@ test.afterAll(() => {
 test("Share opens above the viewer, and its link opens the reel on that video", async ({ browser }) => {
   test.setTimeout(120_000);
   seller = (await freshAccount(`vshare${tag}`, { seller: true })).id;
-  // 31 popular videos fill the feed's first page; the 32nd has no views, so it's only reachable by its link.
-  sql(`insert into public.product_videos (vendor_id, category, brand_line, price, status, views_count, thumbnail_url)
-       select '${seller}', 'Shirts', 'VS ${tag} ' || g, '₹' || (100 + g), 'live', 100000 + g, '${BUYER_URL}/icon-192.png'
+  // 31 new videos fill the feed's first page; the 32nd is two months old, so it's only reachable by its link. Since
+  // 2026-11-20 (review M-22) the feed ranks by the tagged listing's demand and the video's age, not by view counts.
+  sql(`insert into public.product_videos (vendor_id, category, brand_line, price, status, created_at, thumbnail_url)
+       select '${seller}', 'Shirts', 'VS ${tag} ' || g, '₹' || (100 + g), 'live', now() - g * interval '1 second', '${BUYER_URL}/icon-192.png'
          from generate_series(1, 31) g;
-       insert into public.product_videos (vendor_id, category, brand_line, price, status, views_count, thumbnail_url)
-       values ('${seller}', 'Shirts', 'VS ${tag} hidden', '₹99', 'live', 0, '${BUYER_URL}/icon-192.png');`);
-  const top = sql(`select id from public.product_videos where vendor_id = '${seller}' order by views_count desc limit 1`);
+       insert into public.product_videos (vendor_id, category, brand_line, price, status, created_at, thumbnail_url)
+       values ('${seller}', 'Shirts', 'VS ${tag} hidden', '₹99', 'live', now() - interval '60 days', '${BUYER_URL}/icon-192.png');`);
+  // What the feed puts first.
+  const [top, topLine] = sql(`select v.id || '|' || v.brand_line from public.video_closeups_feed(1) f
+                                join public.product_videos v on v.id = f.video_id`).split("|");
   const hidden = sql(`select id from public.product_videos where brand_line = 'VS ${tag} hidden'`);
 
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -36,7 +39,7 @@ test("Share opens above the viewer, and its link opens the reel on that video", 
 
   // Share on the first slide.
   await page.goto(`${BUYER_URL}/video-closeups`);
-  await expect(page.getByText(`VS ${tag} 31`).first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(topLine).first()).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Share", exact: true }).first().click();
   const sheet = page.getByTestId("share-sheet");
   await expect(sheet).toBeVisible();
@@ -61,7 +64,7 @@ test("Share opens above the viewer, and its link opens the reel on that video", 
   await expect(first.getByText(`VS ${tag} hidden`)).toBeVisible({ timeout: 30_000 });
   // An id that isn't a live video just opens the feed.
   await page.goto(`${BUYER_URL}/video-closeups?v=00000000-0000-0000-0000-000000000000`);
-  await expect(page.locator("[data-index='0']").getByText(`VS ${tag} 31`)).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("[data-index='0']").getByText(topLine)).toBeVisible({ timeout: 30_000 });
   expect(errors).toEqual([]);
   await ctx.close();
 });

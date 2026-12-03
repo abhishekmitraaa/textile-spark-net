@@ -63,7 +63,7 @@ ok(note.n >= 1, "the requester was told the request closed");
 
 // 3) The scheduled job itself: the approval-pending script, pointed at the local gateway, run every 20 s.
 const schedule = readFileSync(resolve("scripts/support-sweep-schedule.sql"), "utf8")
-  .replaceAll("https://vxdhhgdfubqedfpwfyrb.supabase.co", "http://supabase_kong_localstack:8000");
+  .replaceAll("https://fjvwzcvaycjbzazcfpkj.supabase.co", "http://supabase_kong_localstack:8000");
 await db.query(schedule);
 await q(`select cron.alter_job((select jobid from cron.job where jobname = 'support-sweep'), schedule := '20 seconds')`);
 const again = await fixtures("zz-e2e-cron");

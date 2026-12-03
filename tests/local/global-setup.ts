@@ -3,7 +3,8 @@
  * servers must be pointed at it. A dev server started from a normal .env would point at
  * production, so its Supabase URL is read back from the module Vite serves.
  */
-import { ADMIN_URL, BUYER_URL, assertLocal, stack } from "./stack";
+import { readFileSync } from "node:fs";
+import { ADMIN_URL, BUYER_URL, assertLocal, sql, stack } from "./stack";
 
 async function servedSupabaseUrl(base: string): Promise<string> {
   const res = await fetch(`${base}/src/lib/supabase.ts`);
@@ -25,4 +26,6 @@ export default async function globalSetup(): Promise<void> {
       throw new Error(`${base} points at ${url}, not the local stack ${s.API}.`);
     }
   }
+  // Earlier runs' fixtures step out of the review queues, so this run's own are on the first page.
+  sql(readFileSync("scripts/local-stack/tidy-leftovers.sql", "utf8"));
 }

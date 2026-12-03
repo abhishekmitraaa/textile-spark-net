@@ -64,7 +64,7 @@ test("#17 Certificates shows every order past 1,000, the newest included", async
     await page.goto(`${ADMIN_URL}/certificates`);
     await expect(page.getByText(`LOW-${tag}-NEWEST`)).toBeVisible({ timeout: 30_000 });
     const delivered = Number(sql(`select count(*) from public.certificate_orders where status = 'delivered'`));
-    await expect(page.getByRole("button", { name: new RegExp(`Delivered.*${delivered}`) })).toBeVisible();
+    await expect(page.getByRole("tab", { name: new RegExp(`Delivered.*${delivered}`) })).toBeVisible();
     await ctx.close();
   } finally {
     sql(`delete from public.certificate_orders where reference like 'LOW-${tag}-%';`);

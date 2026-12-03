@@ -126,6 +126,8 @@ test("a requirement waits for review; not approved with a reason, or approved fo
   const sub2 = await (async () => { await expect.poll(() => sql(`select count(*) from public.rfq_submissions where buyer_id = '${buyer.id}' and title like '%${second}%'`)).toBe("1"); return sql(`select id from public.rfq_submissions where buyer_id = '${buyer.id}' and title like '%${second}%'`); })();
   await admin.reload();
   await admin.getByTestId("rfq-submission-card").filter({ hasText: second }).getByRole("button", { name: "Approve", exact: true }).click();
+  // Approving is confirmed first (admin review, 2026-11-22).
+  await admin.getByRole("dialog").getByRole("button", { name: "Approve and publish" }).click();
   await expect.poll(() => sql(`select state || '|' || (rfq_id is not null) from public.rfq_submissions where id = '${sub2}'`)).toBe("approved|true");
   const rfqId = sql(`select rfq_id from public.rfq_submissions where id = '${sub2}'`);
   expect(sql(`select r.status || '|' || c.name from public.rfqs r join public.categories c on c.id = r.category_id where r.id = '${rfqId}'`)).toBe("active|Others (Custom)");

@@ -100,7 +100,7 @@ test.skip(!hasCredentials("DEMO_VENDOR_PASSWORD", "DEMO_BUYER_PASSWORD", "DEMO_A
  * and NO 720p), and they are the shape the whole 9:16 viewer is built for.
  */
 const SOURCE_URL =
-  "https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-videos/" +
+  "https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-videos/" +
   "6f66d05d-df40-4019-ac65-4f1599579810/1785812083443-65j7ju.mp4";
 
 // Playwright wipes test-results/ at the start of a run, before hooks execute,

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readEnvText } from "./support/envFile";
+import { COMPANY } from "../src/lib/company";
 
 /**
  * MPF-6 (Phase 18): "Delete my account" words each step for the channel the code
@@ -119,13 +120,13 @@ test("each non-success answer is worded for its channel", async ({ browser }) =>
     await answerOpenRequest(page, []);
     const cases: [Record<string, unknown>, string, string][] = [
       [{ status: "not_configured", channel: "whatsapp" }, "Account deletion isn't available online yet",
-        "Your account has no email, so we confirm over WhatsApp, and that isn't set up yet. Write to hello@cosora.in and we'll delete it for you."],
+        `Your account has no email, so we confirm over WhatsApp, and that isn't set up yet. Write to ${COMPANY.email} and we'll delete it for you.`],
       [{ status: "not_configured", channel: "email" }, "Account deletion isn't available online yet",
-        "Email confirmation isn't set up. Write to hello@cosora.in and we'll delete it for you."],
+        `Email confirmation isn't set up. Write to ${COMPANY.email} and we'll delete it for you.`],
       [{ status: "no_contact" }, "We can't send you a code",
-        "Your account has no confirmed email address or phone number. Write to hello@cosora.in."],
+        `Your account has no confirmed email address or phone number. Write to ${COMPANY.email}.`],
       [{ status: "no_email" }, "We can't send you a code",
-        "Your account has no confirmed email address or phone number. Write to hello@cosora.in."],
+        `Your account has no confirmed email address or phone number. Write to ${COMPANY.email}.`],
       [{ status: "send_failed", channel: "whatsapp", message: "template name (account_deletion_code) does not exist in en" },
         "We couldn't send the WhatsApp message", "template name (account_deletion_code) does not exist in en"],
       [{ status: "send_failed", channel: "email", message: "The from address is not verified." },

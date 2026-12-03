@@ -21,8 +21,7 @@ import { readEnvText } from "./support/envFile";
  * cannot load is the bug the confirm screen replaced.
  *
  * The account it creates is left in place on purpose (see 4.6) and its address
- * is written to screenshots/zz-test-vendor.txt so the follow-up onboarding run
- * can find it.
+ * is written to screenshots/zz-test-vendor.txt.
  */
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -84,9 +83,7 @@ test("a seller signs up through Register.tsx and lands a correct profiles row", 
 (password: TEST_VENDOR_PASSWORD in .env)
 ${BRAND}
 `);
-  console.log(`\n  CREATED: ${email}`);
-  console.log(`  Confirm this user in Supabase → Authentication → Users, then run`);
-  console.log(`  tests/vendor-onboarding-write-path.spec.ts\n`);
+  console.log(`\n  CREATED: ${email}\n`);
 
   expect(consoleErrors, "no console errors on /register").toEqual([]);
 });

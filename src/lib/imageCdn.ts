@@ -2,10 +2,11 @@
  * Public pictures through Bunny's CDN (performance audit 2026-11-29, R-1; documentation/image-cdn-pilot-2026-11-29.md).
  *
  * The pull zone `cosora-img` (https://cosora-img.b-cdn.net) has this project's PUBLIC Storage as its origin, so
- *   https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/<bucket>/<path>
+ *   https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/<bucket>/<path>
  * is the same file at
  *   https://cosora-img.b-cdn.net/<bucket>/<path>
- * served from Bunny's Mumbai location (~0.2 s to first byte against 0.6–1.1 s from Sydney), as WebP where the browser
+ * served from Bunny's Mumbai location (measured ~0.2 s to first byte against 0.6–1.1 s from the old Sydney project,
+ * 2026-11-29; the project moved to Mumbai on 2026-11-30), as WebP where the browser
  * takes it (Bunny Optimizer). URLs are rewritten when a picture is SHOWN, never stored: the database keeps Supabase
  * URLs, and code that reads a Storage path back out of a URL (deleting an old photo) keeps working.
  *

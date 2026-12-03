@@ -52,7 +52,7 @@ const ADMIN = demoAccount("admin");
 // platform's actual user base, and its dimensions are exactly the case that
 // decides whether hardcoding `play_720p.mp4` is safe.
 const SOURCE_URL =
-  "https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-videos/" +
+  "https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-videos/" +
   "6f66d05d-df40-4019-ac65-4f1599579810/1785812083443-65j7ju.mp4";
 // fileURLToPath, not .pathname: this repo lives under a path containing a
 // space, which .pathname hands back percent-encoded and fs cannot open.

@@ -193,7 +193,7 @@ test("6b a super admin adds a requirement question", async ({ browser }) => {
     const ctx = await signedInContext(browser, "admin", { width: 1440, height: 1000 });
     const page = await ctx.newPage();
     await page.goto(`${ADMIN_URL}/attributes`);
-    await page.getByRole("button", { name: "Requirement form" }).click();
+    await page.getByRole("tab", { name: /^Requirement form/ }).click();
     await page.getByLabel("Question set").selectOption("fabrics");
     await page.getByRole("button", { name: "Add a question" }).click();
     const dialog = page.getByRole("dialog");
@@ -219,7 +219,7 @@ test("6c a question is turned off and on; a core question can't be turned off", 
     const ctx = await signedInContext(browser, "admin", { width: 1440, height: 1000 });
     const page = await ctx.newPage();
     await page.goto(`${ADMIN_URL}/attributes`);
-    await page.getByRole("button", { name: "Requirement form" }).click();
+    await page.getByRole("tab", { name: /^Requirement form/ }).click();
     await page.getByLabel("Question set").selectOption("fabrics");
     await expect(page.locator("tr", { hasText: "quantity" }).getByRole("button", { name: "Turn off" })).toHaveCount(0);
     const weave = page.locator("tr", { hasText: "weave" });

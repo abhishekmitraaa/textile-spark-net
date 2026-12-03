@@ -41,7 +41,7 @@ test("a product moderator removes a listing with a reason picked in the dialog; 
   const page = await ctx.newPage();
   const errors = watchErrors(page);
   await page.goto(`${ADMIN_URL}/products`);
-  await page.getByRole("button", { name: "Live", exact: true }).click();
+  await page.getByRole("tab", { name: /^Live( ?\d+)?$/ }).click();
   const card = page.getByTestId(`product-${id}`);
   await card.getByRole("button", { name: "Remove", exact: true }).click();
 
@@ -66,7 +66,7 @@ test("a product moderator removes a listing with a reason picked in the dialog; 
            from public.products p where p.id = '${id}'`),
   ).toBe("rejected|true|1|1");
 
-  await page.getByRole("button", { name: "Removed", exact: true }).click();
+  await page.getByRole("tab", { name: /^Removed( ?\d+)?$/ }).click();
   await expect(card.getByText("removed", { exact: true })).toBeVisible();
   await expect(card.getByText(/Weapons-style buckle/)).toBeVisible();
   // Reinstating is for super admins and managers.
@@ -110,7 +110,7 @@ test("a manager adds a reason, flags a live listing with it, and reinstates a re
 
   // 2. Flag with it: hidden, back in the queue, the vendor told.
   await page.goto(`${ADMIN_URL}/products`);
-  await page.getByRole("button", { name: "Live", exact: true }).click();
+  await page.getByRole("tab", { name: /^Live( ?\d+)?$/ }).click();
   await page.getByTestId(`product-${flagId}`).getByRole("button", { name: "Flag", exact: true }).click();
   await expect(page.getByRole("button", { name: "Flag and hide" })).toBeDisabled();
   await page.getByLabel("Reason (required)").selectOption({ label: `${TAG} reason` });
@@ -118,7 +118,7 @@ test("a manager adds a reason, flags a live listing with it, and reinstates a re
   await expect(page.getByText(`"${flagName}" is hidden and back in the queue.`, { exact: false })).toBeVisible();
   expect(sql(`select status || '|' || flag_reason from public.products where id = '${flagId}'`))
     .toBe("under_review|Check the fabric weight you listed.");
-  await page.getByRole("button", { name: /Queue/ }).click();
+  await page.getByRole("tab", { name: /Queue/ }).click();
   await expect(page.getByTestId(`product-${flagId}`).getByText("flagged", { exact: true })).toBeVisible();
 
   // 3. Remove the other through the API as a moderator would, then reinstate it here.
@@ -129,7 +129,7 @@ test("a manager adds a reason, flags a live listing with it, and reinstates a re
        set local role authenticated;
        select public.admin_product_remove('${removedId}', '${reason}', null);
        commit;`);
-  await page.getByRole("button", { name: "Removed", exact: true }).click();
+  await page.getByRole("tab", { name: /^Removed( ?\d+)?$/ }).click();
   await page.getByTestId(`product-${removedId}`).getByRole("button", { name: "Reinstate" }).click();
   const reinstate = page.getByRole("button", { name: "Reinstate", exact: true }).last();
   await expect(reinstate).toBeDisabled();

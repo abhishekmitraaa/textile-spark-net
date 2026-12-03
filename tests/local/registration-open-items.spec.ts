@@ -14,13 +14,13 @@ async function open(browser: import("@playwright/test").Browser, prefix: string)
   const ctx = await contextWithSession(browser, who.session);
   const page = await ctx.newPage();
   await page.goto(`${BUYER_URL}/onboarding`);
-  await expect(page.getByRole("button", { name: "Edit details", exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Start registration", exact: true })).toBeVisible({ timeout: 15_000 });
   return { ctx, page };
 }
 
 /** Steps 2–4, with valid answers. */
 async function throughOwner(page: Page) {
-  await page.getByRole("button", { name: "Edit details", exact: true }).click();
+  await page.getByRole("button", { name: "Start registration", exact: true }).click();
   await page.getByPlaceholder("Business name").fill("Open Items Mills");
   await page.locator("#mobile").fill("9123456780");
   await page.getByRole("button", { name: "Next", exact: true }).click();
@@ -53,7 +53,7 @@ test("a signed-in seller sees no Login button; the documents list's Okay closes 
 
 test("step 3 has no dead search box or movable-pin claim, and the X clears the address", async ({ browser }) => {
   const { ctx, page } = await open(browser, "oi-addr");
-  await page.getByRole("button", { name: "Edit details", exact: true }).click();
+  await page.getByRole("button", { name: "Start registration", exact: true }).click();
   await page.getByPlaceholder("Business name").fill("Open Items Mills");
   await page.locator("#mobile").fill("9123456780");
   await page.getByRole("button", { name: "Next", exact: true }).click();
@@ -69,7 +69,7 @@ test("step 3 has no dead search box or movable-pin claim, and the X clears the a
 
 test("leaving mid-registration asks first; the help button steps aside while a field is in use", async ({ browser }) => {
   const { ctx, page } = await open(browser, "oi-leave");
-  await page.getByRole("button", { name: "Edit details", exact: true }).click();
+  await page.getByRole("button", { name: "Start registration", exact: true }).click();
   await page.getByPlaceholder("Business name").fill("Half Done Mills");
   const help = page.getByRole("button", { name: "WhatsApp help" });
   await expect(help).toBeHidden(); // the name field has focus
@@ -130,7 +130,7 @@ test("the PAN step says the format looks right, not that anything was submitted;
   await expect(page.getByText("Product details uploaded")).toHaveCount(0);
 
   // Step 9: draw and save a signature, then open the drawer again and Close without saving.
-  await page.getByRole("button", { name: "Edit details", exact: true }).click({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Open the contract", exact: true }).click({ timeout: 10_000 });
   await page.getByRole("button", { name: "Change" }).click();
   const canvas = page.locator("canvas");
   // The drawer slides up: read the canvas's place once it has stopped moving, or the stroke lands beside it.

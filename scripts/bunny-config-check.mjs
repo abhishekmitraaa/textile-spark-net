@@ -87,7 +87,7 @@ if (verdict !== "CONFIGURED") {
     "\nBunny is not usable yet. createProductVideo() will keep taking the Supabase\n" +
       "Storage path (provider='supabase'), which is safe but means the migration has\n" +
       "not actually happened. Set the missing secret(s) with:\n" +
-      "  npx supabase secrets set --project-ref vxdhhgdfubqedfpwfyrb \"NAME=value\"\n",
+      "  npx supabase secrets set --project-ref fjvwzcvaycjbzazcfpkj \"NAME=value\"\n",
   );
   process.exit(1);
 }

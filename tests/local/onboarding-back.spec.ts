@@ -19,7 +19,7 @@ async function enter(browser: import("@playwright/test").Browser, prefix: string
   const page = await ctx.newPage();
   await page.goto(`${BUYER_URL}/seller`);
   await page.locator('a[href="/onboarding"]').filter({ visible: true }).first().click();
-  await expect(page.getByRole("button", { name: "Edit details", exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Start registration", exact: true })).toBeVisible({ timeout: 15_000 });
   return { who, ctx, page };
 }
 
@@ -27,7 +27,7 @@ const heading = (page: Page, name: string) => page.getByRole("heading", { name, 
 const step = (page: Page, n: number) => page.getByText(`Step ${n} of 9`);
 
 async function toStep2(page: Page) {
-  await page.getByRole("button", { name: "Edit details", exact: true }).click();
+  await page.getByRole("button", { name: "Start registration", exact: true }).click();
   await page.getByPlaceholder("Business name").fill("Back Spec Mills");
   await page.locator("#mobile").fill("9123456780");
 }
@@ -81,7 +81,7 @@ async function toStep8(page: Page) {
 async function toContract(page: Page) {
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(heading(page, "Partner contract checkpoint")).toBeVisible({ timeout: 10_000 });
-  await page.getByRole("button", { name: "Edit details", exact: true }).click();
+  await page.getByRole("button", { name: "Open the contract", exact: true }).click();
   await expect(heading(page, "E-Signature")).toBeVisible();
 }
 
@@ -121,14 +121,14 @@ test("back from step 1 asks before leaving once something was answered: Stay kee
   const { ctx, page } = await enter(browser, "ob-leave");
   await toStep2(page);
   await page.goBack();
-  await expect(page.getByRole("button", { name: "Edit details", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start registration", exact: true })).toBeVisible();
   await page.goBack();
   const ask = page.getByRole("dialog", { name: "Leave your registration?" });
   await expect(ask).toBeVisible();
   await expect(page).toHaveURL(/\/onboarding$/);
   await ask.getByRole("button", { name: "Stay and continue" }).click();
   await expect(ask).toHaveCount(0);
-  await page.getByRole("button", { name: "Edit details", exact: true }).click();
+  await page.getByRole("button", { name: "Start registration", exact: true }).click();
   await expect(page.getByPlaceholder("Business name")).toHaveValue("Back Spec Mills");
 
   // The logo asks too.
@@ -169,7 +169,7 @@ test("step 9 has a Back on both screens, and the phone's back works there too", 
   await expect(page.locator("#product-name")).toHaveValue("Spec Cotton Kurta");
 
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("button", { name: "Edit details", exact: true }).click({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Open the contract", exact: true }).click({ timeout: 10_000 });
   await expect(heading(page, "E-Signature")).toBeVisible();
   await page.goBack();
   await expect(heading(page, "Partner contract checkpoint")).toBeVisible();

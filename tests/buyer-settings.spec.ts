@@ -43,13 +43,11 @@ async function pageAs(browser: Browser, email: string) {
   return { ctx, page: await ctx.newPage() };
 }
 
-test("buyer sidebar Settings opens the buyer Settings page, not /profile", async ({ browser }) => {
+test("My Profile's Account & Security opens the buyer Settings page", async ({ browser }) => {
   const { ctx, page } = await pageAs(browser, BUYER);
 
-  await page.goto("/notifications", { waitUntil: "networkidle" });
-  const settingsLink = page.getByRole("link", { name: "Settings", exact: true });
-  await expect(settingsLink).toHaveCount(1);
-  await settingsLink.click();
+  await page.goto("/profile", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Account & Security" }).click();
   await page.waitForURL("**/profile/settings");
   expect(new URL(page.url()).pathname).toBe("/profile/settings");
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
@@ -72,13 +70,6 @@ test("buyer sidebar Settings opens the buyer Settings page, not /profile", async
   await page.getByRole("button", { name: /Download your data/ }).click();
   await page.waitForURL("**/profile/data-export");
 
-  // The /profile entry point, and "My Profile" still going to /profile.
-  await page.goto("/profile", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Account & Security" }).click();
-  await page.waitForURL("**/profile/settings");
-  await page.goto("/notifications", { waitUntil: "networkidle" });
-  await page.getByRole("link", { name: "My Profile", exact: true }).click();
-  await page.waitForURL(/\/profile$/);
   await ctx.close();
 });
 

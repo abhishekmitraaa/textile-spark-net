@@ -50,3 +50,10 @@ that already showed the picture may keep it for up to an hour; nothing can purge
 
 "A deleted photo leaves Bunny in 8 s" (2026-11-29) was wrong to rely on. "Bunny re-fetches through Supabase's CDN" was
 a guess then. Cause 2 measures Supabase's part of it, but single-address purges fail on their own as well.
+
+## Rechecked 2026-12-03
+
+Single-address purges work again. The same conditions as cause 1's test (fresh PNGs, cached, purged 15 s later, plus an
+unpurged control), and five purge forms on older files, all cleared on the next request after the purge; the control
+stayed cached. Zone settings unchanged. Why it failed on 2026-11-30 is still unknown (edge MU1-1528 then, MU1-1550 now).
+The zone-purge job stays; cause 2 is unaffected. Details: `seven-technical-tasks-2026-12-03.md`.

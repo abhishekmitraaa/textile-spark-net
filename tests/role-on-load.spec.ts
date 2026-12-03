@@ -17,8 +17,8 @@ import { readEnvText } from "./support/envFile";
  *
  *   1. demo-vendor (active_role 'seller'), a browser with nothing stored: hard
  *      loads of /seller-home and /notifications show the seller sidebar with no
- *      switching. demo-vendor's onboarding_complete is false (seeded, never
- *      onboarded), and since MPF-22 (2026-09-25) only a seller who completed
+ *      switching. With the registration answered as incomplete (demo-vendor's own
+ *      row is complete now): since MPF-22 (2026-09-25) only a seller who completed
  *      onboarding may use the buyer side: Switch to Buyer goes to /onboarding with
  *      "Finish your seller registration to use the buyer side", and the account
  *      stays on the seller side. Mitra chose onboarding_complete alone as the
@@ -34,7 +34,7 @@ import { readEnvText } from "./support/envFile";
  *      corrected to "false".
  *   4. demo-buyer with no vendor_profiles row: Seller goes to /onboarding.
  *
- * Cases 1b, 2 and 4 answer the app's onboarding_complete read in the browser. No
+ * Cases 1, 1b, 2 and 4 answer the app's onboarding_complete read in the browser. No
  * buyer-role account has a completed registration, and setting one on demo-buyer
  * would list it as a vendor and break the "a completed vendor has a signed
  * contract" rule. Read-only: nothing is written to the database.
@@ -95,23 +95,29 @@ async function spaNavigate(page: Page, to: string) {
   await page.waitForURL(`**${to}`);
 }
 
+// The seller side has the dashboard sidebar; the buyer side has its own top bar, with the switch in its menu.
 const sidebar = (page: Page) => page.locator("aside");
 async function expectSide(page: Page, side: "seller" | "buyer", why: string) {
   const seller = sidebar(page).getByRole("link", { name: "Upload Product", exact: true });
-  const buyer = sidebar(page).getByRole("link", { name: "New Arrivals", exact: true });
-  await expect(side === "seller" ? seller : buyer, `${why}: the ${side} sidebar`).toBeVisible();
+  const buyer = page.getByTestId("buyer-bell");
+  await expect(side === "seller" ? seller : buyer, `${why}: the ${side} side`).toBeVisible();
   await expect(side === "seller" ? buyer : seller, `${why}: not the other one`).toHaveCount(0);
 }
-const switchTo = (page: Page, side: "Buyer" | "Seller") =>
-  sidebar(page).getByRole("button", { name: side, exact: true }).click();
+async function switchTo(page: Page, side: "Buyer" | "Seller") {
+  // The seller frame has the switch in its header; the buyer side's is in the top bar's menu.
+  if (side === "Buyer") return page.getByRole("banner").getByRole("button", { name: "Buyer", exact: true }).click();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Seller", exact: true }).click();
+}
 const hintOf = (page: Page, id: string) => page.evaluate((k) => window.localStorage.getItem(k), hintKey(id));
 
 test("a vendor's hard load is the seller side; an unregistered seller can't switch to Buyer (MPF-22)", async ({ browser }) => {
   const { ctx, page } = await pageAs(browser, "vendor");
   try {
+    await answerRegistration(page, [{ onboarding_complete: false }]);
     const read = waitForRegistration(page);
     await page.goto("/seller-home", { waitUntil: "networkidle" });
-    expect((await (await read).json())[0]?.onboarding_complete, "demo-vendor's real row: never onboarded").toBe(false);
+    await read;
     await expectSide(page, "seller", "hard load of /seller-home");
     await page.screenshot({ path: path.join(SHOTS, "mpf13-vendor-hard-load.png") });
 
@@ -123,8 +129,10 @@ test("a vendor's hard load is the seller side; an unregistered seller can't swit
 
     // MPF-22: only a seller who completed onboarding may use the buyer side.
     await switchTo(page, "Buyer");
-    await page.waitForURL("**/onboarding");
+    // Sent to /onboarding with the reason. demo-vendor's registration is really complete, so the form sends it on to
+    // the dashboard at once: the reason on screen, and the seller side kept, are what this checks.
     await expect(page.getByText("Finish your seller registration to use the buyer side")).toBeVisible();
+    await page.waitForURL(/\/(onboarding|seller-home)$/);
     await page.waitForTimeout(800); // let the page's fade-in finish before the screenshot
     await page.screenshot({ path: path.join(SHOTS, "mpf22-switch-to-buyer-unregistered.png") });
     await spaNavigate(page, "/notifications");
@@ -153,11 +161,12 @@ test("a seller with a completed registration switches to Buyer and back freely; 
     await page.waitForURL("**/seller-home");
     await spaNavigate(page, "/notifications");
     await expectSide(page, "seller", "after switching back to Seller");
-    // ...and a reload seeds from active_role again.
+    // ...and a reload seeds from active_role again. Reloaded on a shared page: on a buyer address the address itself
+    // sets the side (SH-004).
     await switchTo(page, "Buyer");
     await page.waitForURL("**/home/new-arrivals");
-    await page.reload({ waitUntil: "networkidle" });
     await spaNavigate(page, "/notifications");
+    await page.reload({ waitUntil: "networkidle" });
     await expectSide(page, "seller", "after a reload");
   } finally {
     await ctx.close();

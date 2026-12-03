@@ -119,7 +119,7 @@ test("a super admin gives a complimentary Gold plan; a seller with a paid plan r
   await page.getByRole("button", { name: "Give the plan" }).click();
   await expect(page.getByText(new RegExp(`${lucky.brand} has Gold until`))).toBeVisible();
 
-  await page.getByRole("button", { name: "Complimentary", exact: true }).click();
+  await page.getByRole("tab", { name: /^Complimentary( ?\d+)?$/ }).click();
   await expect(page.getByTestId("sub-row").filter({ hasText: lucky.brand })).toContainText("complimentary");
 
   await page.getByTestId("grant-open").click();
@@ -157,16 +157,43 @@ test("the worklists find the plan in grace and the failed first payment; support
   await expect(page.getByTestId("grant-open")).toBeDisabled();
   await expect(page.getByTestId("plan-price-silver").getByRole("button", { name: "Change price" })).toBeDisabled();
 
-  await page.getByRole("button", { name: "In grace days", exact: true }).click();
+  await page.getByRole("tab", { name: /^In grace days( ?\d+)?$/ }).click();
+  // The search is written a moment after typing: wait for its answer, or the next tab click is overtaken by it.
+  const searched = page.waitForResponse((r) => r.url().includes("/rpc/admin_subscription_worklist") && (r.request().postData() ?? "").includes(late.brand));
   await page.locator("#sub-search").fill(late.brand);
+  await searched;
+  await expect(page.getByTestId("sub-row").filter({ hasText: late.brand })).toContainText("in its grace days until");
   await expect(page.getByTestId("sub-row")).toHaveCount(1);
-  await expect(page.getByTestId("sub-row")).toContainText("in its grace days until");
 
-  await page.getByRole("button", { name: "Payment trouble", exact: true }).click();
+  const trouble = page.getByRole("tab", { name: /^Payment trouble( ?\d+)?$/ });
+  await trouble.click();
+  await expect(trouble).toHaveAttribute("aria-selected", "true");
   await page.locator("#sub-search").fill(failed.brand);
+  const row = page.getByTestId("sub-row").filter({ hasText: failed.brand });
+  await expect(row).toContainText("no subscription yet");
+  await expect(row).toContainText("a payment failed");
   await expect(page.getByTestId("sub-row")).toHaveCount(1);
-  await expect(page.getByTestId("sub-row")).toContainText("no subscription yet");
-  await expect(page.getByTestId("sub-row")).toContainText("a payment failed");
   expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+// 2026-12-03: the search is written to the address 300 ms after the last key. It used to be written with the address as
+// it stood when the timer started, so a tab clicked inside those 300 ms was put back to the old tab.
+test("a tab clicked straight after typing a search stays chosen", async ({ browser }) => {
+  const sup = await staffMember("p12-tabrace", "support");
+  const ctx = await contextWithSession(browser, sup.session, { width: 1440, height: 1000 });
+  const page = await ctx.newPage();
+  await page.goto(`${ADMIN_URL}/subscriptions`);
+  await expect(page.getByTestId("subscription-kpis")).toContainText("Payment trouble");
+
+  await page.locator("#sub-search").fill("tabrace");
+  const trouble = page.getByRole("tab", { name: /^Payment trouble( ?\d+)?$/ });
+  await trouble.click();
+  // Past the 300 ms the search waits for, and its answer.
+  await page.waitForTimeout(1_500);
+  await expect(trouble).toHaveAttribute("aria-selected", "true");
+  const url = new URL(page.url());
+  expect(url.searchParams.get("q")).toBe("tabrace");
+  expect(url.searchParams.get("view")).not.toBeNull();
   await ctx.close();
 });

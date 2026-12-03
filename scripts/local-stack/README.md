@@ -56,7 +56,7 @@ reads the same objects from `pg_catalog`.
 ## What runs against it
 | | Command |
 |---|---|
-| Browser specs | `npx playwright test -c playwright.local.config.ts` (refuses a non-local stack, and checks both dev servers point at it) |
+| Browser specs | `npx playwright test -c playwright.local.config.ts` (refuses a non-local stack, and checks both dev servers point at it; first runs `tidy-leftovers.sql`, which steps earlier runs' fixtures out of the review queues and feeds) |
 | SQL suites | `docker exec -i supabase_db_localstack psql -U postgres -At < scripts/<suite>.sql` for `support-role-simulation`, `staff-registry-check`, `faqs-p5-check`, `support-sweep-check`. The role simulation expects rollout Off at the start: `update public.support_settings set rollout = 'off', test_profile_ids = '{}'` first |
 | The sweep, end to end | `node scripts/local-stack/sweep-e2e.mjs` (the function, Storage deletes, then the scheduled job firing every 20 s, then removed) |
 | Load | `scripts/load/support.k6.js` through the `grafana/k6` image (see its header) |

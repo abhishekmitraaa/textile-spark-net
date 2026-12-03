@@ -86,17 +86,17 @@ test("sign-up is finished at the Terms, not at the role; Account Info checks the
   await mail.blur();
   await expect(page.getByText("Enter a valid email address, like name@company.com.")).toBeVisible();
   await page.getByPlaceholder("Your company or brand name").fill("Asha Exports");
-  await page.getByRole("button", { name: "NEXT" }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page).toHaveURL(/\/auth\/account-info/); // not saved
   await mail.fill(`asha.${tag}@example.com`);
-  await page.getByRole("button", { name: "NEXT" }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page).toHaveURL(/\/auth\/interest-preference/, { timeout: 15_000 });
   expect(sql(`select full_name from public.profiles where id = '${buyer.id}'`).trim()).toBe("Asha"); // trimmed
   expect(onboarded()).toBe("f");
 
   await page.goto(`${BUYER_URL}/auth/terms`);
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "NEXT" }).click();
+  await page.locator("#terms-agree").check();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page).toHaveURL(/\/auth\/welcome|\/home\//, { timeout: 15_000 });
   expect(onboarded()).toBe("t");
   expect(errors).toEqual([]);
@@ -197,7 +197,8 @@ test("a changed quote isn't accepted at the old terms; the deadline shows and ex
   // Past the deadline: said, and extendable by 7 days.
   sql(`update public.rfqs set expires_at = now() - interval '1 hour' where id = '${rfq}';`);
   await page.reload();
-  await page.getByText(`AS ${tag} cotton tees`).click();
+  // The accepted quote names the requirement too: the requirement's own card is first.
+  await page.getByText(`AS ${tag} cotton tees`).first().click();
   await expect(page.getByTestId("rfq-deadline")).toContainText("Deadline passed on");
   await page.getByRole("button", { name: "Extend 7 days" }).click();
   await expect(page.getByText("Deadline extended")).toBeVisible({ timeout: 15_000 });

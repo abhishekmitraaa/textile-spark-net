@@ -10,9 +10,11 @@
 //      from subscription_plans, public), both cycles, and a sweep of amounts,
 //      including the x.5 rounding edges;
 //   2. total = base + gst, and the paise amount create-order sends is total × 100;
-//   3. none of the three functions keeps its own copy: each imports gstOn, or
-//      subscriptionAmounts() from _shared/discounts.ts, which imports gstOn
-//      (admin completion Phase 10, 2026-09-29), and none defines GST_RATE;
+//   3. none of the three functions keeps its own copy: create-order and
+//      verify-payment import gstOn, or subscriptionAmounts() from
+//      _shared/discounts.ts, which imports gstOn (admin completion Phase 10,
+//      2026-09-29); the webhook prices nothing and fulfils through
+//      _shared/fulfil.ts (subscriptions P1); none defines GST_RATE;
 //   4. with no discount, subscriptionAmounts() charges exactly what gstOn() did,
 //      and with one, GST is on the discounted price.
 // Nothing buyer-facing calls gstOn() yet: buyers pay Cosora nothing today.
@@ -76,13 +78,19 @@ check("a different rate can be passed", gstOn(1000, 0.05).gst === 50, `₹1000 @
 const discountsSrc = readFileSync("supabase/functions/_shared/discounts.ts", "utf8");
 check("_shared/discounts.ts imports gstOn from gst.ts", discountsSrc.includes('import { gstOn } from "./gst.ts";'));
 check("_shared/discounts.ts has no inline GST_RATE or formula", !/GST_RATE|\* 0\.18/.test(discountsSrc));
-for (const f of ["subscription-create-order", "subscription-verify-payment", "subscription-webhook"]) {
+for (const f of ["subscription-create-order", "subscription-verify-payment"]) {
   const src = readFileSync(`supabase/functions/${f}/index.ts`, "utf8");
   const viaShared = src.includes('import { gstOn } from "../_shared/gst.ts";')
     || /import \{[^}]*\bsubscriptionAmounts\b[^}]*\} from "\.\.\/_shared\/discounts\.ts";/.test(src);
   check(`${f} gets GST from _shared/gst.ts`, viaShared);
   check(`${f} has no inline GST_RATE or formula`, !/GST_RATE|base \* 0\.18/.test(src));
 }
+// The webhook prices nothing (subscriptions P1): a paid order is fulfilled by public.subscription_fulfil() through
+// _shared/fulfil.ts, which splits the order's amount into taxable value and GST. It must not grow a formula of its own.
+const hook = readFileSync("supabase/functions/subscription-webhook/index.ts", "utf8");
+check("subscription-webhook fulfils through _shared/fulfil.ts",
+  /import \{[^}]*\bfulfilOrder\b[^}]*\} from "\.\.\/_shared\/fulfil\.ts";/.test(hook) && /\bfulfilOrder\(/.test(hook));
+check("subscription-webhook works out no GST itself", !/GST_RATE|\bgstOn\b|\bsubscriptionAmounts\b|\* ?0\.18/.test(hook));
 
 // 4. The discounted path: nothing changes without a code, and GST follows the discount.
 const discountsOut = path.join(dir, "discounts.mjs");

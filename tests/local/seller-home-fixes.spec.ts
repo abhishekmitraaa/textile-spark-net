@@ -64,7 +64,10 @@ test("home makes at most 8 API calls on load", async ({ browser }) => {
   // App-wide start-up reads every page makes (session profile, saved items, recently viewed, preferences) aren't
   // Seller Home's; the page and its shell are what this counts.
   const appBoot = /^(profiles\?|rpc\/my_contact_info|rpc\/is_admin|saved_|recently_viewed|buyer_profiles\?|vendor_profiles\?select=onboarding_complete)/;
-  const own = calls.filter((u) => !appBoot.test(u));
+  // The unread-chat count is read once more when its live channel joins (by design: a message could have arrived in
+  // between), which may or may not land before the network goes quiet: counted once.
+  const own = calls.filter((u) => !appBoot.test(u))
+    .filter((u, i, all) => u !== "rpc/chat_unread_counts" || all.indexOf(u) === i);
   expect(own.filter((u) => u.startsWith("rpc/seller_home_summary")).length, own.join("\n")).toBe(1);
   // None of the old per-list downloads and counts.
   expect(own.filter((u) => /^(products|rfqs|quotes|conversations|conversation_member_state|product_videos)\?/.test(u)), own.join("\n")).toEqual([]);
@@ -127,10 +130,7 @@ test("score ring shows a skeleton, never 0%, while loading", async ({ browser })
 
 test("blocked buyer's lead never shows", async ({ browser }) => {
   const who = await seller("sh-block");
-  const [rfqId, buyerId] = sql(
-    `select id || '|' || buyer_id from public.rfqs where status = 'active' and vendor_id is null and expires_at > now()
-       and not overseas and buyer_id <> '${who.id}' order by created_at desc limit 1;`,
-  ).split("|");
+  const [rfqId, buyerId] = openRequirement(who.id, "Blocked buyer requirement");
   const page = await openHome(browser, who.session);
   await expect(page.locator(`[data-lead-id="${rfqId}"]`)).toBeVisible({ timeout: 20_000 });
 
@@ -563,6 +563,18 @@ function directRequest(sellerId: string, title: string): string {
   return id;
 }
 
+/** A requirement open to every seller, from a buyer who isn't `sellerId`: [its id, the buyer's]. Made here, so the spec
+ *  doesn't depend on whatever earlier runs left open. */
+function openRequirement(sellerId: string, title: string): [string, string] {
+  const buyerId = sql(`select id from public.profiles where id <> '${sellerId}' and full_name is not null order by id limit 1;`);
+  const id = sql(
+    `insert into public.rfqs (buyer_id, title, product_name, quantity, status, expires_at)
+     values ('${buyerId}', '${title}', '${title}', 40, 'active', now() + interval '7 days') returning id;`,
+  ).split("\n")[0];
+  rfqsMade.push(id);
+  return [id, buyerId];
+}
+
 test("a recent lead opens itself on Leads", async ({ browser }) => {
   const who = await seller("sh-deeplink");
   const rfq = directRequest(who.id, "Deep link request");
@@ -574,8 +586,7 @@ test("a recent lead opens itself on Leads", async ({ browser }) => {
   await expect(card).toBeInViewport();
 
   // An open-marketplace lead opens the same way from its address.
-  const open = sql(`select id from public.rfqs where status = 'active' and vendor_id is null and expires_at > now()
-                      and not overseas and buyer_id <> '${who.id}' order by created_at desc limit 1;`);
+  const [open] = openRequirement(who.id, "Deep link open request");
   await page.goto(`${BUYER_URL}/leads?rfq=${open}`);
   await expect(page.locator(`#lead-${open}`).getByPlaceholder("Price / unit (₹)")).toBeVisible({ timeout: 20_000 });
   await page.context().close();
@@ -735,5 +746,27 @@ test("laptop dialogs cover the sidebar", async ({ browser }) => {
   await page.waitForTimeout(400);
   const after = await page.screenshot({ clip: spot });
   expect(after.equals(before)).toBe(false);
+  await ctx.close();
+});
+
+// 2026-12-03: when the hub joined, its catch-up "notifications" event re-read Seller Home's whole summary, every time.
+// The catch-up is for a notice (a review decision) that came in before the join; now the unread count is read first and
+// the summary only when that count moved. A notice after the join still re-reads it.
+test("the hub joining doesn't re-read the summary; a notice after it does", async ({ browser }) => {
+  const who = await seller("sh-hub-once");
+  hubOn(who.id);
+  const ctx = await contextWithSession(browser, who.session, { width: 1280, height: 900 });
+  const page = await ctx.newPage();
+  let summaries = 0;
+  page.on("request", (r) => { if (r.url().includes("/rest/v1/rpc/seller_home_summary")) summaries++; });
+  await page.goto(`${BUYER_URL}/seller-home`);
+  await expect(page.getByTestId("analysis-panel")).toBeVisible({ timeout: 20_000 });
+  await hubJoined(page, who.id);
+  // Past the hub's 300 ms fold and the count's answer.
+  await page.waitForTimeout(2_500);
+  expect(summaries).toBe(1);
+
+  sql(`insert into public.notifications (profile_id, kind, title) values ('${who.id}', 'registration_received', 'Hub summary check');`);
+  await expect.poll(() => summaries, { timeout: 5_000 }).toBe(2);
   await ctx.close();
 });

@@ -39,6 +39,9 @@ async function seller(prefix: string, plan: string | null, categoryId: string, p
   return who;
 }
 
+/** A category page is the results with the category filter picked: a bare ?category= is a text search (L-25). */
+const categoryPage = (name: string) => `${BUYER_URL}/search/results?f=${encodeURIComponent(JSON.stringify({ category: [name] }))}`;
+
 function category(name: string): string {
   const id = sql(`insert into public.categories (name) values ('${name}') returning id`).split("\n")[0];
   made.categories.push(id);
@@ -59,7 +62,7 @@ test("a listed buyer sees featured places, the VIP seal and the spotlight; anoth
   let ctx = await contextWithSession(browser, buyer.session, { width: 1280, height: 1000 });
   let page = await ctx.newPage();
   const errors = watchErrors(page);
-  await page.goto(`${BUYER_URL}/search/results?category=${encodeURIComponent(name)}`);
+  await page.goto(categoryPage(name));
   const tags = page.getByTestId("featured-tag");
   await expect(tags).toHaveCount(2);
   const cards = page.locator("div.rounded-xl.border", { has: page.getByTestId("featured-tag") });
@@ -78,7 +81,7 @@ test("a listed buyer sees featured places, the VIP seal and the spotlight; anoth
   made.accounts.push(other.id);
   ctx = await contextWithSession(browser, other.session, { width: 1280, height: 1000 });
   page = await ctx.newPage();
-  await page.goto(`${BUYER_URL}/search/results?category=${encodeURIComponent(name)}`);
+  await page.goto(categoryPage(name));
   await expect(page.getByRole("heading").first()).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(page.getByTestId("featured-tag")).toHaveCount(0);

@@ -116,7 +116,7 @@ test("a tab bar with counts doesn't scroll up and down (vertical scroll arrows o
   const ctx = await signedInContext(browser, "admin", { width: 1440, height: 1000 });
   const page = await ctx.newPage();
   await page.goto(`${ADMIN_URL}/registrations`);
-  const bar = page.getByRole("button", { name: /Documents to review/ }).locator("..");
+  const bar = page.getByRole("tab", { name: /Documents to review/ }).locator("..");
   await expect(bar).toBeVisible({ timeout: 15_000 });
   const box = await bar.evaluate((el) => ({
     overflowY: getComputedStyle(el).overflowY, scrollHeight: el.scrollHeight, clientHeight: el.clientHeight,

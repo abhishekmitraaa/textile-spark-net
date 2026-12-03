@@ -227,7 +227,7 @@ test("Cosora-Admin › Ads › Manual work: an ads writer marks one done; suppor
   await admin.getByLabel(/Note/).fill("Boosted post, 3 days");
   await admin.getByRole("dialog").getByRole("button", { name: "Mark done" }).click();
   await expect(admin.getByText("Marked done. The seller has been told.")).toBeVisible();
-  await admin.getByRole("button", { name: /^Done/ }).click();
+  await admin.getByRole("tab", { name: /^Done/ }).click();
   await expect(admin.getByTestId("manual-row").filter({ hasText: title })).toContainText("Boosted post, 3 days");
   expect(sql(`select count(*) from public.notifications where profile_id = '${s.id}' and kind = 'ad_manual_done'`)).toBe("1");
   expect(errors).toEqual([]);
@@ -237,7 +237,7 @@ test("Cosora-Admin › Ads › Manual work: an ads writer marks one done; suppor
   const sp = await sctx.newPage();
   await sp.goto(`${ADMIN_URL}/ads`);
   await sp.getByRole("radio", { name: "Manual work" }).click();
-  await sp.getByRole("button", { name: /^Done/ }).click();
+  await sp.getByRole("tab", { name: /^Done/ }).click();
   await expect(sp.getByTestId("manual-row").filter({ hasText: title })).toBeVisible();
   await expect(sp.getByRole("button", { name: "Not done" })).toHaveCount(0);
   await sctx.close();

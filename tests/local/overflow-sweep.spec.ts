@@ -31,6 +31,8 @@ const VIEWPORTS: Viewport[] = [
 type Mode = "signed-out" | "buyer" | "seller";
 const CONCURRENCY = Number(process.env.OVERFLOW_CONCURRENCY ?? 4);
 const REPORT = process.env.OVERFLOW_REPORT ?? "test-results/overflow-sweep.json";
+/** SWEEP_TRACE=1 prints each step of each page as it starts, to find where a stalled run is stuck. */
+const trace = (msg: string) => { if (process.env.SWEEP_TRACE === "1") console.log(`TRACE ${new Date().toISOString().slice(11, 23)} heap=${Math.round(process.memoryUsage().heapUsed / 1048576)}MB rss=${Math.round(process.memoryUsage().rss / 1048576)}MB ${msg}`); };
 
 interface Visit { route: string; url: string }
 interface Result {
@@ -71,6 +73,7 @@ let visits: Visit[] | null = null;
 let sellerVisits: Visit[] | null = null;
 async function plan(browser: Browser): Promise<void> {
   if (visits) return;
+  trace("plan");
   const ids = stack().ids;
   const sampleProduct = one(`select p.id from public.products p join admin.sample_vendors s on s.vendor_id = p.vendor_id
     where p.status = 'live' order by p.id limit 1`);
@@ -109,6 +112,7 @@ async function plan(browser: Browser): Promise<void> {
     }
     return urls.map((url) => ({ route: r.path, url }));
   };
+  trace("plan done");
   visits = all.flatMap(expand);
   sellerVisits = all.filter(isSellerRoute).flatMap(expand);
 }
@@ -254,8 +258,11 @@ async function bisect(vw: number) {
 
 async function check(page: Page, vp: Viewport, visit: Visit): Promise<Omit<Result, "mode" | "viewport">> {
   try {
+    trace(`START ${visit.url} goto`);
     await page.goto(`${BUYER_URL}${visit.url}`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+    trace(`${visit.url} networkidle`);
     await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+    trace(`${visit.url} scroll`);
     // Scroll to the bottom, so what waits for useAfterFirstPaint or a scroll is drawn too.
     await page.evaluate(async () => {
       for (let i = 0; i < 40; i++) {
@@ -265,18 +272,23 @@ async function check(page: Page, vp: Viewport, visit: Visit): Promise<Omit<Resul
         if (window.scrollY === before) break;
       }
     });
+    trace(`${visit.url} wait`);
     await page.waitForTimeout(800);
+    trace(`${visit.url} measure`);
     const m = await page.evaluate(measure, vp.width);
     const vw = vp.width;
     const tooWide = m.metrics.innerWidth > vw + 1 || m.metrics.visualViewport > vw + 1 || m.metrics.scrollWidth > vw + 1
       || m.metrics.clientWidth > vw + 1 || m.metrics.scrollX !== 0;
+    if (tooWide && m.offenders.length === 0) trace(`${visit.url} bisect`);
     const culprit = tooWide && m.offenders.length === 0 ? await page.evaluate(bisect, vw) : undefined;
+    trace(`END ${visit.url}`);
     return {
       route: visit.route, url: visit.url, finalUrl: new URL(page.url()).pathname,
       ok: !tooWide && m.offenders.length === 0 && m.fields.length === 0,
       metrics: m.metrics, offenders: m.offenders, fields: m.fields, culprit,
     };
   } catch (e) {
+    trace(`END ${visit.url} error`);
     return { route: visit.route, url: visit.url, ok: false, error: String(e).slice(0, 300) };
   }
 }

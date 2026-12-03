@@ -20,7 +20,7 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN_URL, BUYER_URL, signedInContext, sql, stack, watchErrors } from "./stack";
+import { freshAccount, ADMIN_URL, BUYER_URL, signedInContext, sql, stack, watchErrors } from "./stack";
 
 // Letters only, so a term never holds 5 digits in a row (those are never published).
 const tag = Date.now().toString(36).replace(/[0-9]/g, (d) => "abcdefghij"[Number(d)]);
@@ -57,15 +57,18 @@ async function openSearch(page: Page) {
   await expect(page.getByText("PHOTO SEARCH")).toBeVisible();
 }
 
-test.beforeAll(() => {
+test.beforeAll(async () => {
+  // Only signed-in visitors count towards typed terms (Mitra, 2026-11-18), so three accounts do the searching.
+  const searchers: string[] = [];
+  for (let v = 1; v <= 3; v++) searchers.push((await freshAccount(`trend${v}${tag}`)).id);
   switchBefore = flagState("search_trending");
   termsBefore = flagState("search_trending_terms");
   firstRun = Number(sql("select coalesce(max(id), 0) + 1 from admin.search_trend_runs;"));
   const yesterdayNoon = "((now() at time zone 'Asia/Kolkata')::date - 1 + time '12:00') at time zone 'Asia/Kolkata'";
   const rows = TERMS.flatMap((t, i) => [1, 2, 3].map((v) =>
-    `('search_impression', '${VENDOR}', null, 's:pw-${tag}-${i}-${v}', '${t}', ${yesterdayNoon})`));
-  rows.push(`('search_click', '${VENDOR}', '${SHIRT_PRODUCT}', 's:pw-${tag}-click', 'shirt', ${yesterdayNoon})`);
-  sql(`insert into public.engagement_events (event_type, vendor_id, product_id, session_id, query_text, created_at)
+    `('search_impression', '${VENDOR}', null, 's:pw-${tag}-${i}-${v}', '${t}', ${yesterdayNoon}, '${searchers[v - 1]}'::uuid)`));
+  rows.push(`('search_click', '${VENDOR}', '${SHIRT_PRODUCT}', 's:pw-${tag}-click', 'shirt', ${yesterdayNoon}, null::uuid)`);
+  sql(`insert into public.engagement_events (event_type, vendor_id, product_id, session_id, query_text, created_at, viewer_id)
        values ${rows.join(",\n")};`);
   refresh();
 });

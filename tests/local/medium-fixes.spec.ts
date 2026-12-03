@@ -262,7 +262,7 @@ test("#14 a scheduled campaign is on Review › Scheduled; pausing says only Cos
   const ctx = await signedInContext(browser, "admin", { width: 1440, height: 1000 });
   const page = await ctx.newPage();
   await page.goto(`${ADMIN_URL}/ads`);
-  await page.getByRole("button", { name: "Scheduled", exact: true }).first().click();
+  await page.getByRole("tab", { name: /^Scheduled( ?\d+)?$/ }).first().click();
   const sCard = page.locator("div").filter({ has: page.getByRole("heading", { name: scheduled }) }).filter({ has: page.getByRole("button", { name: "Suspend" }) }).last();
   await expect(sCard.getByRole("button", { name: "Reject" })).toBeVisible({ timeout: 30_000 });
   await expect(sCard.getByRole("button", { name: "Suspend" })).toBeVisible();

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readEnvText } from "./support/envFile";
+import { COMPANY } from "../src/lib/company";
 
 /**
  * Andy's Seller Registration and Subscription FAQs, as seeded (Phase 24 of the My
@@ -14,8 +15,9 @@ import { readEnvText } from "./support/envFile";
  * rows that went live through the admin on 2026-09-23. These are the lists it must
  * produce, and what the pages must show:
  *   /subscription, signed out AND as demo-vendor: 8 questions in this order (Andy's 5,
- *     then the 3 still-accurate seeded ones), the Phase 9 "Lowest billing plan?" answer,
- *     and "Contact us" as a mailto:hello@cosora.in link, not a question;
+ *     then the 3 still-accurate seeded ones; the lead-limit question was replaced on
+ *     2026-10-03), the table's own "Lowest billing plan?" answer, and "Contact us" as a
+ *     mailto link to Cosora's address, not a question;
  *   /seller, signed out (Phase 9's placement for this surface): Andy's 10, in his order.
  * The pages must also match the table exactly (they read the CDN snapshot first).
  * Tracking RPCs are answered in the browser.
@@ -34,12 +36,12 @@ const STORAGE_KEY = `sb-${new URL(SUPABASE_URL).hostname.split(".")[0]}-auth-tok
 const SHOTS = path.join(REPO_ROOT, "screenshots");
 const VENDOR = "demo-vendor@cosora.dev";
 const TRACKING = /\/rest\/v1\/rpc\/(log_engagement_event|ad_impression|ad_click|increment_product_view|increment_video_view|increment_product_enquiry)(\?|$)/;
-const CONTACT = "mailto:hello@cosora.in?subject=Subscription%20question";
+const CONTACT = `mailto:${COMPANY.email}?subject=Subscription%20question`;
 
 const SUBSCRIPTION = [
   "Can I upgrade or downgrade my plan anytime?",
   "Is there a refund policy?",
-  "What happens when I reach my lead limit?",
+  "Is there a limit on how many leads I can quote on?",
   "Do you offer discounts for annual billing?",
   "Lowest billing plan?",
   "How does billing work — is there autopay?",
@@ -67,6 +69,13 @@ async function tableQuestions(surface: string): Promise<string[]> {
     .eq("surface", surface).eq("active", true).order("position").order("created_at").order("id");
   if (error) throw new Error(error.message);
   return (data as { question: string }[]).map((r) => r.question);
+}
+
+async function tableAnswer(surface: string, question: string): Promise<string> {
+  const anon = createClient(SUPABASE_URL, ANON, { auth: { persistSession: false } });
+  const { data, error } = await anon.from("faqs").select("answer").eq("surface", surface).eq("question", question).eq("active", true).single();
+  if (error) throw new Error(error.message);
+  return (data as { answer: string }).answer;
 }
 
 async function open(browser: Browser, url: string, session?: Session) {
@@ -99,10 +108,10 @@ test("/subscription shows the 8 Subscription FAQs in order, and Contact us as a 
 
     const contact = card.getByRole("link", { name: /Contact us/ });
     await expect(contact, `${who}: one Contact us link`).toHaveCount(1);
-    expect(await contact.getAttribute("href"), `${who}: it writes to hello@cosora.in`).toBe(CONTACT);
+    expect(await contact.getAttribute("href"), `${who}: it writes to ${COMPANY.email}`).toBe(CONTACT);
 
     await card.getByRole("button", { name: "Lowest billing plan?" }).click();
-    await expect(card.getByText(/Plans start at just ₹699\/month \(or ₹6,990\/year\) with Basic/), `${who}: the Phase 9 answer`).toBeVisible();
+    await expect(card.getByText((await tableAnswer("subscription", "Lowest billing plan?")).slice(0, 60)), `${who}: the table's answer`).toBeVisible();
     if (session) {
       await card.scrollIntoViewIfNeeded();
       await card.screenshot({ path: path.join(SHOTS, "p24-subscription-faq-vendor.png") });

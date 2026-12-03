@@ -17,6 +17,12 @@ import { useFeatureFlags } from "@/lib/queries/featureFlags";
 // ─────────────────────────────────────────────────────────────
 
 export type HubEvent = "notifications" | "chat";
+/**
+ * Why a listener is called: "change" when the database said something changed, "join" for the one catch-up read when
+ * the channel joins (nothing may have changed). A burst holding a change is a change. (2026-12-03: Seller Home re-read
+ * its whole summary on every join; a listener with an expensive read can check something cheap first on "join".)
+ */
+export type HubCause = "change" | "join";
 
 const DEBOUNCE_MS = 300;
 /** How long callers wait for the hub before opening their own subscriptions. */
@@ -30,7 +36,7 @@ interface Hub {
    * it joins, so nothing is missed meanwhile.
    */
   live: boolean;
-  subscribe: (event: HubEvent, handler: () => void) => () => void;
+  subscribe: (event: HubEvent, handler: (cause: HubCause) => void) => () => void;
 }
 
 const HubContext = createContext<Hub>({ live: false, subscribe: () => () => {} });
@@ -53,9 +59,9 @@ export function RealtimeHubProvider({ children }: { children: ReactNode }) {
   // Derived, not set in the channel effect: the render where the switch first reads as on must already say "wait",
   // or the bell and the chat badge open their own channels before the effect runs (code review of the L-17 fix).
   const waiting = Boolean(userId) && !gaveUp && ((flag === undefined && !flags.isError) || (on && !live));
-  const handlers = useRef(new Map<HubEvent, Set<() => void>>());
+  const handlers = useRef(new Map<HubEvent, Set<(cause: HubCause) => void>>());
 
-  const subscribe = useCallback((event: HubEvent, handler: () => void) => {
+  const subscribe = useCallback((event: HubEvent, handler: (cause: HubCause) => void) => {
     let set = handlers.current.get(event);
     if (!set) handlers.current.set(event, (set = new Set()));
     set.add(handler);
@@ -72,10 +78,16 @@ export function RealtimeHubProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     let channel: RealtimeChannel | null = null;
     const timers = new Map<HubEvent, ReturnType<typeof setTimeout>>();
-    const fire = (event: HubEvent) => {
+    const pending = new Map<HubEvent, HubCause>();
+    const fire = (event: HubEvent, cause: HubCause) => {
       const t = timers.get(event);
       if (t) clearTimeout(t);
-      timers.set(event, setTimeout(() => handlers.current.get(event)?.forEach((h) => h()), DEBOUNCE_MS));
+      if (pending.get(event) !== "change") pending.set(event, cause);
+      timers.set(event, setTimeout(() => {
+        const c = pending.get(event) ?? cause;
+        pending.delete(event);
+        handlers.current.get(event)?.forEach((h) => h(c));
+      }, DEBOUNCE_MS));
     };
 
     // A private channel is authorised with the session's token; give Realtime the new one whenever it changes, or
@@ -91,15 +103,15 @@ export function RealtimeHubProvider({ children }: { children: ReactNode }) {
       if (cancelled) return;
       channel = supabase
         .channel(`user:${userId}`, { config: { private: true } })
-        .on("broadcast", { event: "notifications" }, () => fire("notifications"))
-        .on("broadcast", { event: "chat" }, () => fire("chat"))
+        .on("broadcast", { event: "notifications" }, () => fire("notifications", "change"))
+        .on("broadcast", { event: "chat" }, () => fire("chat", "change"))
         .subscribe((status) => {
           if (cancelled) return;
           if (status === "SUBSCRIBED") {
             setLive(true);
             // Anything that changed between the first reads and the channel joining.
-            fire("notifications");
-            fire("chat");
+            fire("notifications", "join");
+            fire("chat", "join");
           } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
             // Back to the per-hook subscriptions until it joins again.
             setLive(false);
@@ -125,11 +137,11 @@ export function useHubLive(): boolean {
   return useContext(HubContext).live;
 }
 
-/** Calls `handler` (at most once per 300 ms burst) when the hub says this account's `event` changed. */
-export function useHubEvent(event: HubEvent, handler: () => void): boolean {
+/** Calls `handler` (at most once per 300 ms burst) when the hub says this account's `event` changed, or joined. */
+export function useHubEvent(event: HubEvent, handler: (cause: HubCause) => void): boolean {
   const hub = useContext(HubContext);
   const latest = useRef(handler);
   latest.current = handler;
-  useEffect(() => hub.subscribe(event, () => latest.current()), [hub, event]);
+  useEffect(() => hub.subscribe(event, (cause) => latest.current(cause)), [hub, event]);
   return hub.live;
 }

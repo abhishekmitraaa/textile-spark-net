@@ -4,7 +4,7 @@ Both payment flows are already implemented end to end (client → edge function 
 Razorpay → verify → DB). Going live is **configuration only**: set three
 secrets, deploy six functions, register two webhooks.
 
-Project ref: `vxdhhgdfubqedfpwfyrb`
+Project ref: `fjvwzcvaycjbzazcfpkj`
 Key ID: `rzp_live_TF1gnuDb2l6AQW` — **live mode, real money.**
 
 ---
@@ -93,14 +93,14 @@ Use the **same value** in the Razorpay dashboard in step 2.
 <summary>Manual equivalent, if you'd rather not use the script</summary>
 
 ```powershell
-npx supabase secrets set --project-ref vxdhhgdfubqedfpwfyrb `
+npx supabase secrets set --project-ref fjvwzcvaycjbzazcfpkj `
   "RAZORPAY_KEY_ID=rzp_live_TF1gnuDb2l6AQW" `
   "RAZORPAY_KEY_SECRET=<secret>" `
   "RAZORPAY_WEBHOOK_SECRET=<webhook secret>"
 
 foreach ($f in 'razorpay-create-order','razorpay-verify-payment','razorpay-webhook',
                 'subscription-create-order','subscription-verify-payment','subscription-webhook') {
-  npx supabase functions deploy $f --project-ref vxdhhgdfubqedfpwfyrb
+  npx supabase functions deploy $f --project-ref fjvwzcvaycjbzazcfpkj
 }
 ```
 </details>
@@ -114,8 +114,8 @@ Razorpay dashboard → **Settings → Webhooks → Add New Webhook**, twice:
 
 | URL | Events | Secret |
 |---|---|---|
-| `https://vxdhhgdfubqedfpwfyrb.supabase.co/functions/v1/razorpay-webhook` | `payment.captured`, `order.paid` | the webhook secret |
-| `https://vxdhhgdfubqedfpwfyrb.supabase.co/functions/v1/subscription-webhook` | `payment.captured`, `order.paid` | the same webhook secret |
+| `https://fjvwzcvaycjbzazcfpkj.supabase.co/functions/v1/razorpay-webhook` | `payment.captured`, `order.paid` | the webhook secret |
+| `https://fjvwzcvaycjbzazcfpkj.supabase.co/functions/v1/subscription-webhook` | `payment.captured`, `order.paid` | the same webhook secret |
 
 Both webhooks must deploy with `verify_jwt = false`, or Supabase rejects
 Razorpay's callbacks with 401 before the handler ever runs. That is set in
@@ -124,7 +124,7 @@ Razorpay's callbacks with 401 before the handler ever runs. That is set in
 ### 3. Verify
 
 ```powershell
-npx supabase secrets list --project-ref vxdhhgdfubqedfpwfyrb
+npx supabase secrets list --project-ref fjvwzcvaycjbzazcfpkj
 ```
 
 Then in the app: **Subscription** page → buy a plan, and **Advertisements** →
@@ -145,5 +145,5 @@ Unsetting the key secret returns both flows to simulated checkout without a
 redeploy — the functions branch on whether the secret is present:
 
 ```powershell
-npx supabase secrets unset --project-ref vxdhhgdfubqedfpwfyrb RAZORPAY_KEY_SECRET
+npx supabase secrets unset --project-ref fjvwzcvaycjbzazcfpkj RAZORPAY_KEY_SECRET
 ```

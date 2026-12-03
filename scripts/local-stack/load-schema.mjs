@@ -19,7 +19,8 @@ const SERVICE_KEY = process.env.LOCAL_SERVICE_ROLE_KEY;
 
 // Functions that call out by URL are pointed at the local gateway, or nowhere.
 const rewrite = (s) => s
-  .replaceAll("https://vxdhhgdfubqedfpwfyrb.supabase.co", "http://supabase_kong_localstack:8000")
+  // Mumbai, and the frozen Sydney project, so a catalogue saved before the move (2026-11-30) still loads.
+  .replace(/https:\/\/(fjvwzcvaycjbzazcfpkj|vxdhhgdfubqedfpwfyrb)\.supabase\.co/g, "http://supabase_kong_localstack:8000")
   .replaceAll("https://www.cosora.in/blogs/api/revalidate", "http://127.0.0.1:9/local-no-revalidate")
   // pgmq makes its own schema; naming it before it exists fails.
   .replace(/^create extension if not exists pgmq with schema pgmq;$/, "create extension if not exists pgmq;");

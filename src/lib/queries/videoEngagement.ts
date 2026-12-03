@@ -55,11 +55,15 @@ export async function fetchLikedVideoIds(videoIds: string[]): Promise<Set<string
  * The buyer's own row; RLS enforces ownership. Resolves when it is stored and rejects when it isn't, so the
  * viewer can undo the heart and say so (2026-10-16: these were fire-and-forget, and a refused write left a
  * like on screen that a refresh took away).
+ *
+ * Insert-or-ignore: browsers may not UPDATE a like (migration 20261129140000, so one can't be moved to another
+ * video), and a plain upsert needs that permission even when there is nothing to update. From that release until
+ * 2026-12-03 every like was refused.
  */
 export async function likeVideo(buyerId: string, videoId: string): Promise<void> {
   const { error } = await supabase
     .from("video_likes")
-    .upsert({ buyer_id: buyerId, video_id: videoId }, { onConflict: "buyer_id,video_id" });
+    .upsert({ buyer_id: buyerId, video_id: videoId }, { onConflict: "buyer_id,video_id", ignoreDuplicates: true });
   if (error) throw error;
 }
 

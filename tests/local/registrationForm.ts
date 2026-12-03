@@ -31,7 +31,7 @@ async function pasteInto(page: Page, selector: string, text: string) {
 
 /** Walks the whole form as a new seller would. */
 export async function register(page: Page, o: RegisterOpts = {}) {
-  await page.getByRole("button", { name: "Edit details", exact: true }).click();
+  await page.getByRole("button", { name: "Start registration", exact: true }).click();
   // Step 2: business details.
   if (o.overseas) await page.locator("#registered-country").selectOption({ label: "United Arab Emirates" });
   await page.getByPlaceholder("Business name").fill(o.overseas ? "Dubai Spec Trading" : "Spec Mills");
@@ -93,7 +93,7 @@ export async function register(page: Page, o: RegisterOpts = {}) {
   await page.locator("#product-price").fill("450");
   await page.getByRole("button", { name: "Next", exact: true }).click();  // step 8 adds the product; nothing is sent until step 9
   // Step 9: the agreement.
-  await page.getByRole("button", { name: "Edit details", exact: true }).click({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Open the contract", exact: true }).click({ timeout: 10_000 });
   await page.locator("#contract-name").fill("Spec Owner");
   await page.locator("#supplier-agreement").click();
   if (!o.stopBeforeSubmit) await page.getByRole("button", { name: "Submit", exact: true }).click();

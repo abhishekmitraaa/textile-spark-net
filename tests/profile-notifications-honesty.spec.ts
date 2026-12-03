@@ -51,12 +51,17 @@ test("notification switches are presented as saved preferences, and still load t
     expect(body, `"${overclaim}" implies live delivery`).not.toContain(overclaim);
   }
 
-  // Wording changed, loading did not: the newsletter switch shows the saved value.
-  if (typeof saved.emailNewsletter === "boolean") {
-    const row = page.locator("div.flex.items-start").filter({ hasText: "Newsletter & Tips" });
-    await expect(row.getByRole("switch")).toHaveAttribute("data-state", saved.emailNewsletter ? "checked" : "unchecked");
+  // Wording changed, loading did not: each preference switch shows the saved value. (Offers by email and WhatsApp are
+  // consent switches of their own since 2026-11-24, in place of "Newsletter & Tips".)
+  const preferences: [string, string][] = [
+    ["New Quote Received", "emailNewQuote"], ["New Messages", "emailNewMessages"], ["RFQ Updates", "emailRfqUpdates"],
+    ["Quote Notifications", "pushQuote"], ["Message Alerts", "pushMessages"],
+  ];
+  for (const [label, key] of preferences) {
+    const row = page.locator("div.flex.items-start").filter({ has: page.getByText(label, { exact: true }) });
+    await expect(row.getByRole("switch"), label).toHaveCount(1);
+    if (typeof saved[key] === "boolean") await expect(row.getByRole("switch"), label).toHaveAttribute("data-state", saved[key] ? "checked" : "unchecked");
   }
-  await expect(page.getByRole("switch")).toHaveCount(6);
   await page.screenshot({ path: path.join(SHOTS, "profile-notifications-honesty.png") });
   await ctx.close();
 });
@@ -90,7 +95,8 @@ test("MPF-12: /profile, Vendor Settings and the seller home don't imply live del
   {
     const { ctx, page } = await open(BUYER);
     await page.goto("/profile", { waitUntil: "networkidle" });
-    const row = page.getByRole("button", { name: /^Notifications/ });
+    // The row in the page, not the top bar's bell.
+    const row = page.getByRole("button", { name: /^Notifications/ }).and(page.locator(':not([data-testid="buyer-bell"])'));
     await expect(row).toContainText("Not live yet");
     await expect(row).not.toContainText(/\bOn\b|\bOff\b/);
     await ctx.close();
@@ -106,7 +112,8 @@ test("MPF-12: /profile, Vendor Settings and the seller home don't imply live del
   await expect(section.getByText("Saved for when Cosora starts sending email")).toBeVisible();
   await expect(section.getByText("Saved for when browser and app notifications launch")).toBeVisible();
   await expect(section.getByText("Choose what you'd like to be notified about.")).toHaveCount(0);
-  await expect(section.getByRole("switch")).toHaveCount(9);
+  // Nine saved preferences, and the two offers consent switches (WhatsApp, email; 2026-11-24).
+  await expect(section.getByRole("switch")).toHaveCount(11);
   if (typeof saved.emailNewRfq === "boolean") {
     const rfqRow = section.locator("div.flex.items-start").filter({ hasText: "When a buyer posts a requirement" });
     await expect(rfqRow.getByRole("switch")).toHaveAttribute("data-state", saved.emailNewRfq ? "checked" : "unchecked");
@@ -114,9 +121,11 @@ test("MPF-12: /profile, Vendor Settings and the seller home don't imply live del
   await section.screenshot({ path: path.join(SHOTS, "mpf12-vendor-settings-notifications.png") });
 
   await page.goto("/seller-home", { waitUntil: "domcontentloaded" });
-  await expect(page.getByText("New RFQs in your categories")).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText("They appear on your Leads page. Email and push alerts aren't live yet.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "View Leads" })).toBeVisible();
+  // The card (Seller Home, 2026-11-16) names only a channel that is going out: never email or push (review L-79).
+  const card = page.getByTestId("alerts-card");
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  await expect(card).not.toContainText(/e-?mail|push/i);
+  await expect(card.getByRole("link", { name: /View Leads|Set up lead alerts/ })).toBeVisible();
   await expect(page.getByText("Get notified for matching RFQs")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Set Alerts" })).toHaveCount(0);
   await ctx.close();

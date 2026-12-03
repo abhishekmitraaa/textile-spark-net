@@ -7,10 +7,21 @@
 // * SH-095: every listing an ad promotes must be the seller's own and live. The picker offered listings under review,
 //   and nothing on the server checked the owner: a campaign on someone else's listing, or on one buyers can't see, was
 //   paid for and never served.
+// * The Verified Certificate is a printed parcel, posted to the address on the seller's profile, which registration
+//   fills in (Mitra, 2026-12-03). The order copies that address at purchase, so without one there is nothing to put on
+//   the label: it isn't sold. public.certificate_dispatch() asks for the same before a parcel leaves.
 
-import { isVerificationOnly, SELLABLE_AD_TYPES, type AdSpec } from "./adPricing.ts";
+import { CERTIFICATE_TYPES, isVerificationOnly, SELLABLE_AD_TYPES, type AdSpec } from "./adPricing.ts";
 
 export interface OrderCheck { ok: boolean; error?: string; message?: string }
+
+export interface PostalFields { address_line?: string | null; area?: string | null; city?: string | null; postal_code?: string | null }
+
+/** Enough to post to: what registration requires, the area (or a building line), the city and the PIN code. */
+export function hasDeliveryAddress(v: PostalFields | null | undefined): boolean {
+  const has = (s: string | null | undefined) => Boolean(s?.trim());
+  return Boolean(v) && (has(v!.address_line) || has(v!.area)) && has(v!.city) && has(v!.postal_code);
+}
 
 function headers(key: string): Record<string, string> {
   return { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json" };
@@ -31,6 +42,19 @@ export async function checkAdOrder(url: string, key: string, vendorId: string, s
     }
   } catch {
     return { ok: false, error: "unavailable", message: "Couldn't check your registration. Try again in a moment." };
+  }
+
+  if ((spec.placementIds ?? []).some((id) => CERTIFICATE_TYPES.has(id))) {
+    const unread = { ok: false, error: "unavailable", message: "Couldn't check your address. Try again in a moment." };
+    try {
+      const r = await fetch(`${url}/rest/v1/vendor_profiles?select=address_line,area,city,postal_code&id=eq.${vendorId}`, { headers: headers(key) });
+      if (!r.ok) return unread;
+      if (!hasDeliveryAddress(((await r.json()) as PostalFields[])[0])) {
+        return { ok: false, error: "no_delivery_address", message: "Add your business address first, with the area, city and PIN code. The certificate is posted there." };
+      }
+    } catch {
+      return unread;
+    }
   }
 
   if (isVerificationOnly(spec)) return { ok: true };

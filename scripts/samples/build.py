@@ -20,7 +20,7 @@ import details  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 TILES = os.path.join(REPO, "src", "assets", "categories", "tiles")
-STORAGE = "https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images"
+STORAGE = "https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images"
 NS = uuid.UUID("6f1c2b0e-7a51-4c2e-9d0a-2026112401cc")  # Cosora sample listings, 2026-11-24
 
 

@@ -16,7 +16,8 @@ import { readEnvText } from "./support/envFile";
  * the throwaway domain, so confirmation happens out of band (direct SQL against
  * auth.users, the equivalent of supabase.auth.admin.updateUserById with
  * email_confirm: true — there is no service-role key in this environment).
- * mp4-phase2-callback-onboarding.spec.ts picks up from there.
+ * Seller registration itself is covered on the local stack, in
+ * tests/local/registration-fixes.spec.ts.
  *
  *   npx playwright test tests/mp4-phase1-register.spec.ts
  */

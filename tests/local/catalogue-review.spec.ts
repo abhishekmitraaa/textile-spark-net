@@ -58,9 +58,9 @@ test("a moderator approves and rejects catalogues; the seller sees why; an edit 
   await confirm.click();
   await expect.poll(() => catalogue(badId)).toBe("rejected|Prices are missing on pages 3 to 7.");
 
-  await admin.getByRole("button", { name: "Live" }).click();
+  await admin.getByRole("tab", { name: /^Live( ?\d+)?$/ }).click();
   await expect(card(admin, ok)).toHaveCount(1);
-  await admin.getByRole("button", { name: "Rejected (audit)" }).click();
+  await admin.getByRole("tab", { name: /^Rejected \(audit\)/ }).click();
   await expect(card(admin, bad).getByText("Prices are missing on pages 3 to 7.")).toBeVisible();
   expect(adminErrors).toEqual([]);
 
@@ -79,7 +79,7 @@ test("a moderator approves and rejects catalogues; the seller sees why; an edit 
   const { error } = await api.from("catalogues").update({ title: `${ok} (2027)` }).eq("id", okId);
   expect(error).toBeNull();
   expect(catalogue(okId)).toBe("under_review|-");
-  await admin.getByRole("button", { name: "Queue (under review)" }).click();
+  await admin.getByRole("tab", { name: /^Queue \(under review\)/ }).click();
   const edited = card(admin, `${ok} (2027)`);
   await expect(edited.getByText("Edited", { exact: true })).toBeVisible();
   await expect(edited.locator('[data-marker="listing-edit-notice"]')).toContainText(`Title: ${ok} → ${ok} (2027)`);

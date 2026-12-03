@@ -35,7 +35,7 @@ Key details
 • Made in: Jaipur, India', 240, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Accessories'),
   'live', 'Jaipur', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Natural beige', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('5bbc4cd1-88e8-54ea-85ea-e74485dce877', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/accessories-bags.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('5bbc4cd1-88e8-54ea-85ea-e74485dce877', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/accessories-bags.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('0feeafb8-3cd9-5d6c-b92a-bc05dafb2342', 'a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc', 'Genuine leather casual belt, 35 mm', 'Genuine leather casual belt, 35 mm. Full-grain leather strap with a brushed nickel buckle, sizes 28 to 44.
@@ -53,7 +53,7 @@ Key details
 Photo: LeatherGuy9855, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Black_bison_leather_belt.jpg); resized.', 310, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Accessories'),
   'live', 'Jaipur', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Tan, black, brown', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('0feeafb8-3cd9-5d6c-b92a-bc05dafb2342', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('0feeafb8-3cd9-5d6c-b92a-bc05dafb2342', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('e8a7eb6e-170d-50be-9980-e22830a90a04', 'a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc', 'Block-printed cotton stole', 'Block-printed cotton stole. Hand block-printed in Sanganer with natural dyes, 70 × 180 cm.
@@ -69,7 +69,7 @@ Key details
 • Made in: Jaipur, India', 185, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Accessories'),
   'live', 'Jaipur', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Indigo, rust', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('e8a7eb6e-170d-50be-9980-e22830a90a04', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/accessories-scarves-stoles.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e8a7eb6e-170d-50be-9980-e22830a90a04', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/accessories-scarves-stoles.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('9657553b-a858-5b17-bc79-c5c77a5851e1', 'a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc', 'Oxidised silver-tone jhumka earrings', 'Oxidised silver-tone jhumka earrings. Lightweight brass jhumkas with an oxidised finish, nickel-free hooks.
@@ -87,7 +87,7 @@ Key details
 Photo: SpeakingArch, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Silver_Dogri_Jhumka_with_glass,_possibly_late_19th-early_20th_century,_Bilaspur.jpg); resized.', 95, '₹', '300', 'pairs', (select c.id from public.categories c where c.parent_id is null and c.name = 'Accessories'),
   'live', 'Jaipur', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Oxidised silver', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('9657553b-a858-5b17-bc79-c5c77a5851e1', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('9657553b-a858-5b17-bc79-c5c77a5851e1', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('69019fce-8c65-562c-a701-933d241afa36', 'a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc', 'Embroidered cotton baseball cap', 'Embroidered cotton baseball cap. Six-panel twill cap with an adjustable strap; your logo embroidered on the front.
@@ -105,7 +105,7 @@ Key details
 Photo: Cloud Rise, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Caps_on_a_wire_shelf_photographed_with_Casio_QV-R51.jpg); resized.', 130, '₹', '300', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Accessories'),
   'live', 'Jaipur', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Navy, white, olive', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('69019fce-8c65-562c-a701-933d241afa36', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-05.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('69019fce-8c65-562c-a701-933d241afa36', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-05.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('f60e7d0f-09e1-56bb-9ed9-a7d9fad06b9e', 'a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc', 'Velvet scrunchie set of 6', 'Velvet scrunchie set of 6. Soft velvet scrunchies with durable elastic, packed in a kraft pouch.
@@ -123,7 +123,7 @@ Key details
 Photo: CharlyBSE, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Chouchou-anti-drogue-verre-protege.webp); resized.', 72, '₹', '500', 'sets', (select c.id from public.categories c where c.parent_id is null and c.name = 'Accessories'),
   'live', 'Jaipur', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Assorted jewel tones', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('f60e7d0f-09e1-56bb-9ed9-a7d9fad06b9e', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('f60e7d0f-09e1-56bb-9ed9-a7d9fad06b9e', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('96eda7e1-ce4d-551a-bf34-428117ad46b4', 'a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc', 'Combed cotton ankle socks, 3-pair pack', 'Combed cotton ankle socks, 3-pair pack. Combed cotton with spandex for stretch; free size 6–10.
@@ -141,7 +141,7 @@ Key details
 Photo: Светагордсерг, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:%D0%9D%D0%BE%D1%81%D0%BA%D0%B8.jpg); resized.', 88, '₹', '500', 'packs', (select c.id from public.categories c where c.parent_id is null and c.name = 'Accessories'),
   'live', 'Jaipur', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Black, white, grey', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('96eda7e1-ce4d-551a-bf34-428117ad46b4', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-07.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('96eda7e1-ce4d-551a-bf34-428117ad46b4', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-07.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('22197de4-cad7-5af7-9f1a-38984160b97a', 'a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc', 'Polarised wayfarer sunglasses', 'Polarised wayfarer sunglasses. UV400 polarised lenses in a lightweight acetate frame, case included.
@@ -159,7 +159,7 @@ Key details
 Photo: Yuaaaner, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Glasses_on_desk.jpg); resized.', 160, '₹', '300', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Accessories'),
   'live', 'Jaipur', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Black, tortoise', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('22197de4-cad7-5af7-9f1a-38984160b97a', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-08.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('22197de4-cad7-5af7-9f1a-38984160b97a', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-08.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('279439f8-4b7a-5c71-86ee-6261e11b6fd4', 'a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc', '3-fold windproof umbrella', '3-fold windproof umbrella. Fibreglass ribs and a Teflon-coated canopy; logo printing on request.
@@ -177,7 +177,7 @@ Key details
 Photo: Junyu-K, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:202602_Orange_umbrella_at_the_emergency_stairs.jpg); resized.', 210, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Accessories'),
   'live', 'Jaipur', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Black, navy', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('279439f8-4b7a-5c71-86ee-6261e11b6fd4', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-09.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('279439f8-4b7a-5c71-86ee-6261e11b6fd4', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-09.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('d9e84e51-4931-53bf-b22e-0ec91a389ee5', 'a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc', 'Minimal analogue wrist watch with mesh strap', 'Minimal analogue wrist watch with mesh strap. Japanese quartz movement, stainless steel mesh strap, 3 ATM water resistance.
@@ -195,7 +195,7 @@ Key details
 Photo: UmekitaQM, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Bracelet-de-montre-cuir-boeud-de-kobe-01.jpg); resized.', 420, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Accessories'),
   'live', 'Jaipur', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Silver, rose gold', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('d9e84e51-4931-53bf-b22e-0ec91a389ee5', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('d9e84e51-4931-53bf-b22e-0ec91a389ee5', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a71cb5a5-ef71-5ff1-ba72-ff4c7a02e9dc/samples/listing-10.jpg', 0);
 
 -- 02. Activewear: Ludhiana Active Knits (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -232,7 +232,7 @@ Key details
 Photo: Beyond My Ken, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Stretch_pants_on_display_West_207th_Street_(cropped).jpg); resized.', 260, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Activewear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Nylon spandex', '240', 'Black, maroon', 'Women', 'Skinny', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Sports', 'Gym Wear']::text[], null, null, null, null, array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('4315f0a5-bf16-5549-be3d-f76a68be5ee7', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('4315f0a5-bf16-5549-be3d-f76a68be5ee7', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('dfe07229-854d-5926-aa66-6c8728fa3233', '9a64708b-9cd0-5155-8211-0b0c8c2036dd', 'Medium-support sports bra', 'Medium-support sports bra. Removable pads, racerback, moisture-wicking fabric.
@@ -252,7 +252,7 @@ Key details
 Photo: Flame, not lame, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Cream_Colored_Bra_on_Bed.jpg); resized.', 190, '₹', '300', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Activewear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Polyester spandex', '220', 'Black, teal', 'Women', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Sports', 'Gym Wear']::text[], null, 'Sleeveless', null, null, null);
-insert into public.product_images (product_id, url, position) values ('dfe07229-854d-5926-aa66-6c8728fa3233', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('dfe07229-854d-5926-aa66-6c8728fa3233', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('2ab18e09-029b-57fd-9349-ba590968aff5', '9a64708b-9cd0-5155-8211-0b0c8c2036dd', 'Men''s dri-fit training T-shirt', 'Men''s dri-fit training T-shirt. Quick-dry mesh knit with flatlock seams for running and gym.
@@ -270,7 +270,7 @@ Key details
 • Made in: Ludhiana, India', 165, '₹', '300', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Activewear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Polyester dri-fit', '140', 'Navy, charcoal, red', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Sports', 'Gym Wear']::text[], 'Round Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('2ab18e09-029b-57fd-9349-ba590968aff5', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/menswear-sportswear-upper-body.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('2ab18e09-029b-57fd-9349-ba590968aff5', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/menswear-sportswear-upper-body.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('beed7316-5460-5949-be8b-5e3f3423be11', '9a64708b-9cd0-5155-8211-0b0c8c2036dd', 'Men''s tapered jogger track pants', 'Men''s tapered jogger track pants. Zip side pockets, elasticated cuffs and a drawcord waist.
@@ -288,7 +288,7 @@ Key details
 • Made in: Ludhiana, India', 280, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Activewear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton poly fleece', '280', 'Grey melange, black', 'Men', 'Slim', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Sports', 'Gym Wear']::text[], null, null, null, null, array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('beed7316-5460-5949-be8b-5e3f3423be11', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/menswear-sportswear-lower-body.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('beed7316-5460-5949-be8b-5e3f3423be11', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/menswear-sportswear-lower-body.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('b42f0d8a-d4fb-5517-a950-adf21ad5750d', '9a64708b-9cd0-5155-8211-0b0c8c2036dd', 'Men''s 7-inch running shorts', 'Men''s 7-inch running shorts. Built-in brief liner and a back zip pocket.
@@ -306,7 +306,7 @@ Key details
 • Made in: Ludhiana, India', 175, '₹', '300', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Activewear'),
   'live', 'Ludhiana', '{"leadTime": "1-7 days"}'::jsonb, true,
   'Micro polyester', '120', 'Black, royal blue', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Sports', 'Gym Wear']::text[], null, null, null, null, array['Short']::text[]);
-insert into public.product_images (product_id, url, position) values ('b42f0d8a-d4fb-5517-a950-adf21ad5750d', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/menswear-sportswear-lower-body.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('b42f0d8a-d4fb-5517-a950-adf21ad5750d', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/menswear-sportswear-lower-body.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('2e0bc66d-f2ed-5b6a-bc28-51cda782162c', '9a64708b-9cd0-5155-8211-0b0c8c2036dd', 'Women''s cropped seamless tank', 'Women''s cropped seamless tank. Seamless circular knit, breathable ribbed texture.
@@ -324,7 +324,7 @@ Key details
 • Made in: Ludhiana, India', 150, '₹', '300', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Activewear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Seamless nylon', '200', 'Lilac, sage, black', 'Women', 'Slim', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Self Textured']::text[], array['Casual']::text[], 'Round Neck', 'Sleeveless', null, null, null);
-insert into public.product_images (product_id, url, position) values ('2e0bc66d-f2ed-5b6a-bc28-51cda782162c', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/womenswear-sportswear-upper-body.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('2e0bc66d-f2ed-5b6a-bc28-51cda782162c', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/womenswear-sportswear-upper-body.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('327f59de-65e8-5299-a227-7690ae182060', '9a64708b-9cd0-5155-8211-0b0c8c2036dd', 'Unisex hooded training sweatshirt', 'Unisex hooded training sweatshirt. Brushed-back fleece with a kangaroo pocket; screen print or embroidery available.
@@ -342,7 +342,7 @@ Key details
 • Made in: Ludhiana, India', 395, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Activewear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton fleece', '320', 'Black, olive', 'Unisex', 'Relaxed', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Printed']::text[], array['Sports', 'Gym Wear']::text[], 'Hood', 'Full Sleeve', 'Spread Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('327f59de-65e8-5299-a227-7690ae182060', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/menswear-sportswear-upper-body.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('327f59de-65e8-5299-a227-7690ae182060', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/menswear-sportswear-upper-body.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('36f87ff2-6189-5691-aa30-84fb4400ad46', '9a64708b-9cd0-5155-8211-0b0c8c2036dd', 'Women''s flared yoga pants', 'Women''s flared yoga pants. Buttery-soft fabric with a crossover waistband.
@@ -360,7 +360,7 @@ Key details
 • Made in: Ludhiana, India', 270, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Activewear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Nylon spandex', '250', 'Black, mocha', 'Women', 'Flared', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Sports', 'Gym Wear']::text[], null, null, null, null, array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('36f87ff2-6189-5691-aa30-84fb4400ad46', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/womenswear-sportswear-lower-body.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('36f87ff2-6189-5691-aa30-84fb4400ad46', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/womenswear-sportswear-lower-body.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('911d1f3a-48a9-5b8b-82ee-e94dba2f7449', '9a64708b-9cd0-5155-8211-0b0c8c2036dd', 'Men''s compression full-sleeve top', 'Men''s compression full-sleeve top. Thumb holes, UV protection and flatlock seams.
@@ -378,7 +378,7 @@ Key details
 • Made in: Ludhiana, India', 210, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Activewear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Polyester spandex', '190', 'Black, navy', 'Men', 'Compression', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Sports', 'Gym Wear']::text[], 'Round Neck', 'Full Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('911d1f3a-48a9-5b8b-82ee-e94dba2f7449', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/menswear-sportswear-upper-body.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('911d1f3a-48a9-5b8b-82ee-e94dba2f7449', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/menswear-sportswear-upper-body.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('711df4c6-d179-52ee-9261-344e372ec83f', '9a64708b-9cd0-5155-8211-0b0c8c2036dd', 'Women''s zip-up running jacket', 'Women''s zip-up running jacket. Lightweight jacket with reflective trims and zip pockets.
@@ -398,7 +398,7 @@ Key details
 Photo: Ingolfson, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Windbreaker_Jacket,_Hood_Outside_Transparency.png); resized.', 460, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Activewear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Polyester spandex', '230', 'Black, coral', 'Women', 'Slim', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Sports', 'Gym Wear']::text[], 'High Neck', 'Full Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('711df4c6-d179-52ee-9261-344e372ec83f', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('711df4c6-d179-52ee-9261-344e372ec83f', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9a64708b-9cd0-5155-8211-0b0c8c2036dd/samples/listing-10.jpg', 0);
 
 -- 03. Apparel & Home Categories: Tiruppur Knit Mills (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -435,7 +435,7 @@ Key details
 Photo: m:User:Taylor_49, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Worn_T-shirt_white.png); resized.', 135, '₹', '300', 'pieces', (select c.id from public.categories c where c.name = 'Men''s T-Shirts' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Apparel & Home Categories')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "apparelGender": ["Men"], "closure": "Pullover", "washCare": ["Machine Wash"]}'::jsonb, true,
   '100% combed cotton', '180', 'White, black, navy', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Round Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('8732bd58-1292-53e0-80b7-82e87a0faa6b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('8732bd58-1292-53e0-80b7-82e87a0faa6b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('88c90f13-201b-5f77-afe6-afcca0e74cec', '04d9d594-0bd4-5829-8d4a-c396c2ccf8fd', 'Women''s rayon printed peplum top', 'Women''s rayon printed peplum top. Soft rayon with a flattering peplum hem and 3/4 sleeves.
@@ -453,7 +453,7 @@ Key details
 • Made in: Tiruppur, India', 210, '₹', '200', 'pieces', (select c.id from public.categories c where c.name = 'Women''s Tops' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Apparel & Home Categories')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "apparelGender": ["Women"], "closure": "Pullover", "topType": "Peplum"}'::jsonb, true,
   'Rayon', '120', 'Floral prints', 'Women', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Printed']::text[], array['Casual']::text[], 'Round Neck', '3/4 Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('88c90f13-201b-5f77-afe6-afcca0e74cec', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/womenswear-tops-blouses-shirts.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('88c90f13-201b-5f77-afe6-afcca0e74cec', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/womenswear-tops-blouses-shirts.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('08b7a844-3cd1-5346-a56c-f7f407c04d8a', '04d9d594-0bd4-5829-8d4a-c396c2ccf8fd', 'Double bedsheet set, 300 TC cotton percale', 'Double bedsheet set, 300 TC cotton percale. One flat sheet and two pillow covers; 274 × 274 cm.
@@ -472,7 +472,7 @@ Key details
 Photo: רפאל גורי, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:In_the_market.JPG); resized.', 690, '₹', '100', 'sets', (select c.id from public.categories c where c.name = 'Home Textiles' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Apparel & Home Categories')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "productType": "Bedsheet", "threadCount": "300 TC", "size": "274 × 274 cm (double)", "setContains": "1 flat sheet and 2 pillow covers", "washCare": ["Machine Wash", "Tumble Dry Low"]}'::jsonb, true,
   'Cotton percale', null, 'White, ivory, grey', null, null, null, 'India', array['Solid']::text[], null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('08b7a844-3cd1-5346-a56c-f7f407c04d8a', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-03.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('08b7a844-3cd1-5346-a56c-f7f407c04d8a', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-03.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('2995c184-cb97-5269-a28d-cebfb26b1ca2', '04d9d594-0bd4-5829-8d4a-c396c2ccf8fd', 'Kids'' printed cotton T-shirt', 'Kids'' printed cotton T-shirt. Soft single jersey with child-safe water-based prints.
@@ -490,7 +490,7 @@ Key details
 • Made in: Tiruppur, India', 95, '₹', '500', 'pieces', (select c.id from public.categories c where c.name = 'Kids Wear' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Apparel & Home Categories')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "closure": "Pullover", "ageGroup": "4-6 Years", "garmentType": "T-Shirt", "features": ["Skin Safe"]}'::jsonb, true,
   '100% cotton', '160', 'Assorted prints', 'Kids', 'Regular', array['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y']::text[], 'India', array['Printed']::text[], array['Casual']::text[], 'Round Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('2995c184-cb97-5269-a28d-cebfb26b1ca2', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/kidswear-t-shirts-vests-tops.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('2995c184-cb97-5269-a28d-cebfb26b1ca2', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/kidswear-t-shirts-vests-tops.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('0277bc13-6f25-5fcc-bd58-86023724dd07', '04d9d594-0bd4-5829-8d4a-c396c2ccf8fd', 'Women''s cotton pyjama set', 'Women''s cotton pyjama set. Button-down top with an elasticated pyjama, breathable for sleep.
@@ -508,7 +508,7 @@ Key details
 • Made in: Tiruppur, India', 360, '₹', '200', 'sets', (select c.id from public.categories c where c.name = 'Nightwear & Loungewear' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Apparel & Home Categories')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "garmentType": "Pyjama Set"}'::jsonb, true,
   'Cotton', '140', 'Pastel checks', 'Women', 'Relaxed', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Round Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('0277bc13-6f25-5fcc-bd58-86023724dd07', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/womenswear-nightwear-loungewear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('0277bc13-6f25-5fcc-bd58-86023724dd07', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/womenswear-nightwear-loungewear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('34953594-149a-54a0-b7c3-73557bc86398', '04d9d594-0bd4-5829-8d4a-c396c2ccf8fd', 'Men''s cotton trunks, pack of 3', 'Men''s cotton trunks, pack of 3. Soft waistband with a contoured pouch.
@@ -526,7 +526,7 @@ Key details
 • Made in: Tiruppur, India', 210, '₹', '300', 'packs', (select c.id from public.categories c where c.name = 'Men''s Innerwear' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Apparel & Home Categories')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "garmentType": "Trunk", "packOf": "3"}'::jsonb, true,
   'Cotton spandex', '180', 'Assorted', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Round Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('34953594-149a-54a0-b7c3-73557bc86398', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/menswear-innerwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('34953594-149a-54a0-b7c3-73557bc86398', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/menswear-innerwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('e461768d-23f1-5f51-9b67-a013287ea078', '04d9d594-0bd4-5829-8d4a-c396c2ccf8fd', 'Women''s everyday T-shirt bra', 'Women''s everyday T-shirt bra. Moulded padded cups, no visible seams under T-shirts.
@@ -546,7 +546,7 @@ Key details
 Photo: 19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Diversas_fotos_de_sujetadores_en_un_mercadillo_14.jpg); resized.', 170, '₹', '300', 'pieces', (select c.id from public.categories c where c.name = 'Bras' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Apparel & Home Categories')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "braType": "T-Shirt Bra", "wiring": "Non-Wired", "coverage": "Full", "braClosure": "Back Hook"}'::jsonb, true,
   'Cotton spandex', null, 'Skin, black, white', 'Women', 'Regular', array['32B', '34B', '36B', '38C']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, 'Sleeveless', null, null, null);
-insert into public.product_images (product_id, url, position) values ('e461768d-23f1-5f51-9b67-a013287ea078', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-07.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e461768d-23f1-5f51-9b67-a013287ea078', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-07.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('88d934fc-57bf-559d-b4ec-b1d1fffbf217', '04d9d594-0bd4-5829-8d4a-c396c2ccf8fd', 'Unisex oversized drop-shoulder T-shirt', 'Unisex oversized drop-shoulder T-shirt. Heavy GSM, drop shoulders; ready for screen or DTF print.
@@ -566,7 +566,7 @@ Key details
 Photo: Marie-Walt, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Tee_shirt_avec_impression_de_croix_huguenote.jpg); resized.', 175, '₹', '300', 'pieces', (select c.id from public.categories c where c.name = 'Unisex T-Shirts' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Apparel & Home Categories')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "washCare": ["Machine Wash", "Do Not Bleach"]}'::jsonb, true,
   '100% cotton', '220', 'Black, off-white, sage', 'Unisex', 'Oversized', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Printed']::text[], array['Casual']::text[], 'Round Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('88d934fc-57bf-559d-b4ec-b1d1fffbf217', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-08.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('88d934fc-57bf-559d-b4ec-b1d1fffbf217', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-08.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('ffe46099-5266-56b2-bf3c-3aa470c29fa7', '04d9d594-0bd4-5829-8d4a-c396c2ccf8fd', 'Women''s tiered cotton midi dress', 'Women''s tiered cotton midi dress. Tiered midi with a smocked bodice and side pockets.
@@ -584,7 +584,7 @@ Key details
 • Made in: Tiruppur, India', 420, '₹', '150', 'pieces', (select c.id from public.categories c where c.name = 'Women''s Dresses' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Apparel & Home Categories')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "apparelGender": ["Women"], "length": "Midi", "closure": "Back Zip", "dressType": "Midi"}'::jsonb, true,
   'Cotton cambric', '110', 'Mustard, white', 'Women', 'Relaxed', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual', 'Party']::text[], 'V-Neck', 'Half Sleeve', null, null, array['Midi']::text[]);
-insert into public.product_images (product_id, url, position) values ('ffe46099-5266-56b2-bf3c-3aa470c29fa7', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/womenswear-dresses.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('ffe46099-5266-56b2-bf3c-3aa470c29fa7', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/womenswear-dresses.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('531b4f95-d6a7-5e43-abb3-8315a295340e', '04d9d594-0bd4-5829-8d4a-c396c2ccf8fd', 'Soft cotton silk saree with blouse piece', 'Soft cotton silk saree with blouse piece. Woven border saree, 6.3 m including a 0.8 m blouse piece.
@@ -604,7 +604,7 @@ Key details
 Photo: Subornolota, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Border_of_Tangail_sari,from_the_1970s.jpg); resized.', 540, '₹', '100', 'pieces', (select c.id from public.categories c where c.name = 'Sarees' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Apparel & Home Categories')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "sareeLength": "6.3 m (with blouse piece)", "blouse": "Unstitched blouse piece", "work": ["Woven"]}'::jsonb, true,
   'Cotton silk', null, 'Assorted', 'Women', null, array['Free Size']::text[], 'India', array['Solid']::text[], array['Festive', 'Party']::text[], null, 'Full Sleeve', 'Spread Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('531b4f95-d6a7-5e43-abb3-8315a295340e', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('531b4f95-d6a7-5e43-abb3-8315a295340e', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/04d9d594-0bd4-5829-8d4a-c396c2ccf8fd/samples/listing-10.jpg', 0);
 
 -- 04. Chemicals & Dyes: Vapi Textile Chem (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -638,7 +638,7 @@ Key details
 Photo: Sunshinehoney10, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Muestras_de_tela_con_t%C3%A9cnica_Shibori.jpg); resized.', 640, '₹', '25', 'kg', (select c.id from public.categories c where c.name = 'Dyes' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Chemicals & Dyes')),
   'live', 'Vapi', '{"leadTime": "15-30 days", "dyeClass": "Reactive", "fiberSuitability": ["Cotton"], "shadeRange": "Full shade card on request", "form": "Powder", "fastness": ["Wash Fast"], "packSize": "25 kg HDPE bag"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('91852feb-39eb-559c-83db-70b10672e6fc', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('91852feb-39eb-559c-83db-70b10672e6fc', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('2184e3ab-9883-52b2-bea1-e33a60b4695e', 'af38d4ac-6825-5bbd-8c1a-87685385fe68', 'Disperse dyes for polyester', 'Disperse dyes for polyester. High-energy disperse dyes for HT/HP dyeing of polyester.
@@ -655,7 +655,7 @@ Key details
 Photo: Junyu-K, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:202510_%E5%A4%A9%E7%84%B6%E7%B4%A1%E7%B9%94%E6%9F%93%E7%9A%84%E7%B4%A0%E6%9D%90%E5%B1%95%E7%A4%BA%E6%AA%AF.jpg); resized.', 720, '₹', '25', 'kg', (select c.id from public.categories c where c.name = 'Dyes' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Chemicals & Dyes')),
   'live', 'Vapi', '{"leadTime": "15-30 days", "dyeClass": "Disperse", "fiberSuitability": ["Polyester"], "shadeRange": "Full shade card on request", "form": "Powder", "fastness": ["Wash Fast", "Light Fast"], "packSize": "25 kg HDPE bag"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('2184e3ab-9883-52b2-bea1-e33a60b4695e', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('2184e3ab-9883-52b2-bea1-e33a60b4695e', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('a83e3d7d-2a19-5485-9668-703aede2bbb6', 'af38d4ac-6825-5bbd-8c1a-87685385fe68', 'Acid dyes for nylon and wool', 'Acid dyes for nylon and wool. Bright, level-dyeing acid dyes with good light fastness.
@@ -672,7 +672,7 @@ Key details
 Photo: OlenkaHaiduk, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:%D0%A0%D0%BE%D0%B1%D0%BE%D1%82%D0%B0_%D0%BD%D0%B0%D0%B4_%D0%B3%D1%83%D1%86%D1%83%D0%BB%D1%8C%D1%81%D1%8C%D0%BA%D0%B8%D0%BC_%D0%BB%D1%96%D0%B6%D0%BD%D0%B8%D0%BA%D0%BE%D0%BC,_%D1%81._%D0%A7%D0%BE%D1%80%D0%BD%D0%B0_%D0%A2%D0%B8%D1%81%D0%B0,_%D0%97%D0%B0%D0%BA%D0%B0%D1%80%D0%BF%D0%B0%D1%82%D1%82%D1%8F.jpg); resized.', 810, '₹', '25', 'kg', (select c.id from public.categories c where c.name = 'Dyes' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Chemicals & Dyes')),
   'live', 'Vapi', '{"leadTime": "15-30 days", "dyeClass": "Acid", "fiberSuitability": ["Nylon", "Wool"], "shadeRange": "Full shade card on request", "form": "Powder", "fastness": ["Light Fast"], "packSize": "25 kg HDPE bag"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('a83e3d7d-2a19-5485-9668-703aede2bbb6', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-03.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('a83e3d7d-2a19-5485-9668-703aede2bbb6', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-03.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('7bc4e637-ec8f-5cb7-b47a-57522987d4c5', 'af38d4ac-6825-5bbd-8c1a-87685385fe68', 'Wetting and scouring agent', 'Wetting and scouring agent. Non-ionic, low-foam agent for pretreatment of cotton and blends.
@@ -689,7 +689,7 @@ Key details
 Photo: Soddaa, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Recycled-IBC.jpg); resized.', 145, '₹', '50', 'kg', (select c.id from public.categories c where c.name = 'Textile Chemicals' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Chemicals & Dyes')),
   'live', 'Vapi', '{"leadTime": "15-30 days", "chemicalType": "Scouring Agent", "application": ["Pre-treatment", "Dyeing"], "form": "Liquid", "packSize": "50 kg HDPE drum", "shelfLife": "24", "safetyData": "Yes"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('7bc4e637-ec8f-5cb7-b47a-57522987d4c5', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('7bc4e637-ec8f-5cb7-b47a-57522987d4c5', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('2bf2fa4c-716a-5109-8f85-26a30c1d49e4', 'af38d4ac-6825-5bbd-8c1a-87685385fe68', 'Sequestering agent for hard water', 'Sequestering agent for hard water. Binds calcium and iron in process water for even dyeing.
@@ -706,7 +706,7 @@ Key details
 Photo: Ajia4ty, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Market_seller_(Rubber).jpg); resized.', 120, '₹', '50', 'kg', (select c.id from public.categories c where c.name = 'Textile Chemicals' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Chemicals & Dyes')),
   'live', 'Vapi', '{"leadTime": "15-30 days", "chemicalType": "Pre-treatment", "application": ["Pre-treatment", "Dyeing"], "form": "Liquid", "packSize": "50 kg HDPE drum", "shelfLife": "24", "safetyData": "Yes"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('2bf2fa4c-716a-5109-8f85-26a30c1d49e4', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-05.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('2bf2fa4c-716a-5109-8f85-26a30c1d49e4', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-05.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('9e0d0ebc-73cf-5edb-8579-faf968f2dbf2', 'af38d4ac-6825-5bbd-8c1a-87685385fe68', 'Levelling agent for reactive dyeing', 'Levelling agent for reactive dyeing. Prevents patchy dyeing and improves shade reproducibility.
@@ -723,7 +723,7 @@ Key details
 Photo: RAJIVVASUDEV, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Dyeing_machines.jpg); resized.', 165, '₹', '50', 'kg', (select c.id from public.categories c where c.name = 'Textile Chemicals' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Chemicals & Dyes')),
   'live', 'Vapi', '{"leadTime": "15-30 days", "chemicalType": "Levelling Agent", "application": ["Dyeing"], "form": "Liquid", "packSize": "50 kg HDPE drum", "shelfLife": "24", "safetyData": "Yes"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('9e0d0ebc-73cf-5edb-8579-faf968f2dbf2', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('9e0d0ebc-73cf-5edb-8579-faf968f2dbf2', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('861837b0-08a1-5d3e-854b-e716348a27d0', 'af38d4ac-6825-5bbd-8c1a-87685385fe68', 'Silicone softener, hydrophilic', 'Silicone softener, hydrophilic. Gives a soft, smooth hand while keeping fabric absorbent.
@@ -738,7 +738,7 @@ Key details
 • Made in: Vapi, India', 185, '₹', '50', 'kg', (select c.id from public.categories c where c.name = 'Washing & Finishing Chemicals' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Chemicals & Dyes')),
   'live', 'Vapi', '{"leadTime": "15-30 days", "type": "Softener", "finish": ["Soft Hand", "Silky Feel"], "application": "Gives a soft, smooth hand while keeping fabric absorbent", "packSize": "50 kg HDPE drum", "ecoFriendly": "No"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('861837b0-08a1-5d3e-854b-e716348a27d0', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/raw-materials-finishes.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('861837b0-08a1-5d3e-854b-e716348a27d0', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/raw-materials-finishes.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('193098e6-8c4f-5c79-b766-33c7f2d28b66', 'af38d4ac-6825-5bbd-8c1a-87685385fe68', 'Enzyme for denim bio-wash', 'Enzyme for denim bio-wash. Neutral cellulase for vintage looks with low back-staining.
@@ -755,7 +755,7 @@ Key details
 Photo: Maurizio Baldi, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Denim_130426.jpg); resized.', 260, '₹', '25', 'kg', (select c.id from public.categories c where c.name = 'Washing & Finishing Chemicals' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Chemicals & Dyes')),
   'live', 'Vapi', '{"leadTime": "15-30 days", "type": "Enzyme", "finish": ["Soft Hand"], "application": "Neutral cellulase for vintage looks with low back-staining", "packSize": "50 kg HDPE drum", "ecoFriendly": "No"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('193098e6-8c4f-5c79-b766-33c7f2d28b66', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-08.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('193098e6-8c4f-5c79-b766-33c7f2d28b66', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-08.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('8d1327e0-2ebe-5f07-8b36-6fab1bbc4e4e', 'af38d4ac-6825-5bbd-8c1a-87685385fe68', 'Fixing agent for reactive prints', 'Fixing agent for reactive prints. Improves wet fastness of reactive and direct dyes.
@@ -772,7 +772,7 @@ Key details
 Photo: Лапоть, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Woodblocks_-_Tver_Museum_of_Everyday_Life.jpg); resized.', 175, '₹', '50', 'kg', (select c.id from public.categories c where c.name = 'Washing & Finishing Chemicals' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Chemicals & Dyes')),
   'live', 'Vapi', '{"leadTime": "15-30 days", "type": "Neutralizer", "finish": ["Soft Hand"], "application": "Improves wet fastness of reactive and direct dyes", "packSize": "50 kg HDPE drum", "ecoFriendly": "No"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('8d1327e0-2ebe-5f07-8b36-6fab1bbc4e4e', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-09.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('8d1327e0-2ebe-5f07-8b36-6fab1bbc4e4e', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-09.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('a28a0fed-ddba-5895-8264-9a01188e3601', 'af38d4ac-6825-5bbd-8c1a-87685385fe68', 'Anti-pilling finish for knits', 'Anti-pilling finish for knits. Reduces pilling on cotton and blended knit fabrics.
@@ -789,7 +789,7 @@ Key details
 Photo: Unknown author, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Mai%C3%B4,_Acervo_do_Museu_Paulista_da_USP_(12).jpg); resized.', 210, '₹', '50', 'kg', (select c.id from public.categories c where c.name = 'Washing & Finishing Chemicals' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Chemicals & Dyes')),
   'live', 'Vapi', '{"leadTime": "15-30 days", "finish": ["Anti-pilling"], "application": "Reduces pilling on cotton and blended knit fabrics", "packSize": "50 kg HDPE drum", "ecoFriendly": "No"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('a28a0fed-ddba-5895-8264-9a01188e3601', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('a28a0fed-ddba-5895-8264-9a01188e3601', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/af38d4ac-6825-5bbd-8c1a-87685385fe68/samples/listing-10.jpg', 0);
 
 -- 05. Cosmetics & Beauty: Pure Botanica Labs (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -821,7 +821,7 @@ Key details
 • Made in: Bengaluru, India', 145, '₹', '500', 'bottles', (select c.id from public.categories c where c.name = 'Skincare' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Cosmetics & Beauty')),
   'live', 'Bengaluru', '{"leadTime": "30+ days", "brandName": "Pure Botanica Labs", "privateLabelAvailable": "Yes", "customFormulation": "Yes", "shelfLife": "24 Months", "packaging": "Dropper", "batchSize": "500 bottles", "sampleAvailable": "Yes (Paid)", "productType": "Serum", "skinType": ["All Skin Types"], "concerns": ["Dullness", "Pigmentation"], "keyIngredients": ["Vitamin C", "Hyaluronic Acid"], "volume": "30 ml", "formulation": "Serum", "fragrance": "Lightly Scented"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('775055eb-33e8-53f4-81ef-0b2ad2c0c9a1', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/beauty-skincare.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('775055eb-33e8-53f4-81ef-0b2ad2c0c9a1', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/beauty-skincare.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('c12a5795-e9df-5ef6-9b0a-9a0582fe3d6a', '5ea25e88-0b75-56d8-b084-d7d883688538', 'Aloe vera soothing gel, 100 g', 'Aloe vera soothing gel, 100 g. Lightweight gel for face and body, paraben-free.
@@ -838,7 +838,7 @@ Key details
 Photo: Ubkoumbogny, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Oli%C3%A9vera_16.jpg); resized.', 62, '₹', '1000', 'tubes', (select c.id from public.categories c where c.name = 'Skincare' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Cosmetics & Beauty')),
   'live', 'Bengaluru', '{"leadTime": "15-30 days", "brandName": "Pure Botanica Labs", "privateLabelAvailable": "Yes", "customFormulation": "Yes", "shelfLife": "24 Months", "packaging": "Tube", "batchSize": "1000 tubes", "sampleAvailable": "Yes (Paid)", "productType": "Moisturizer", "skinType": ["All Skin Types"], "concerns": ["Hydration", "Redness"], "keyIngredients": ["Aloe Vera"], "volume": "100 g", "formulation": "Gel", "fragrance": "Lightly Scented"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('c12a5795-e9df-5ef6-9b0a-9a0582fe3d6a', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('c12a5795-e9df-5ef6-9b0a-9a0582fe3d6a', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('e46869e8-4020-5b9a-8725-8b0e266ae3d9', '5ea25e88-0b75-56d8-b084-d7d883688538', 'Onion and black seed hair oil, 200 ml', 'Onion and black seed hair oil, 200 ml. Cold-pressed oil blend for scalp care.
@@ -853,7 +853,7 @@ Key details
 • Made in: Bengaluru, India', 88, '₹', '500', 'bottles', (select c.id from public.categories c where c.name = 'Haircare' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Cosmetics & Beauty')),
   'live', 'Bengaluru', '{"leadTime": "15-30 days", "brandName": "Pure Botanica Labs", "privateLabelAvailable": "Yes", "customFormulation": "Yes", "shelfLife": "24 Months", "packaging": "Bottle", "batchSize": "500 bottles", "sampleAvailable": "Yes (Paid)", "productType": "Hair Oil", "hairType": ["All Hair Types"], "concerns": ["Hair Fall"], "keyIngredients": ["Onion"], "volume": "200 ml", "fragrance": "Light herbal"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('e46869e8-4020-5b9a-8725-8b0e266ae3d9', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/beauty-hair-scalp.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e46869e8-4020-5b9a-8725-8b0e266ae3d9', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/beauty-hair-scalp.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('41674982-e6f1-561d-8fea-437e23de383b', '5ea25e88-0b75-56d8-b084-d7d883688538', 'Handmade glycerin soap bar, 100 g', 'Handmade glycerin soap bar, 100 g. Glycerin base with essential oils; custom shapes and fragrances.
@@ -870,7 +870,7 @@ Key details
 Photo: Cybularny, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Myd%C5%82o_z_Aleppo,_2.jpg); resized.', 38, '₹', '1000', 'bars', (select c.id from public.categories c where c.name = 'Bath & Body' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Cosmetics & Beauty')),
   'live', 'Bengaluru', '{"leadTime": "15-30 days", "brandName": "Pure Botanica Labs", "privateLabelAvailable": "Yes", "customFormulation": "Yes", "shelfLife": "24 Months", "packaging": "Box", "batchSize": "1000 bars", "sampleAvailable": "Yes (Paid)", "productType": "Soap Bar", "skinType": ["All Skin Types"], "fragrance": "Light herbal", "keyIngredients": ["Glycerin"], "volume": "100 g", "features": ["Handmade"]}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('41674982-e6f1-561d-8fea-437e23de383b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('41674982-e6f1-561d-8fea-437e23de383b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('9b1f8c8d-b81a-5e48-970b-fd1fa99c6071', '5ea25e88-0b75-56d8-b084-d7d883688538', 'Tinted lip balm with SPF 15', 'Tinted lip balm with SPF 15. Shea butter base in six shades.
@@ -887,7 +887,7 @@ Key details
 Photo: Rawpixel Ltd, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Various_colorful_lip_balm_sticks_(40821280864).jpg); resized.', 45, '₹', '1000', 'pieces', (select c.id from public.categories c where c.name = 'Lip Products' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Cosmetics & Beauty')),
   'live', 'Bengaluru', '{"leadTime": "7-15 days", "brandName": "Pure Botanica Labs", "privateLabelAvailable": "Yes", "customFormulation": "Yes", "shelfLife": "24 Months", "packaging": "Stick", "batchSize": "1000 pieces", "sampleAvailable": "Yes (Paid)", "productType": "Lip Balm", "finish": "Sheer", "shadeRange": "6 shades", "longevity": "4-6 Hours", "formulation": "Tube", "volume": "4.5 g", "features": ["Hydrating"]}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('9b1f8c8d-b81a-5e48-970b-fd1fa99c6071', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-05.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('9b1f8c8d-b81a-5e48-970b-fd1fa99c6071', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-05.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('b5c9e2a7-ef30-5d28-a1fb-e704ea7f5d52', '5ea25e88-0b75-56d8-b084-d7d883688538', 'Matte compact powder', 'Matte compact powder. Oil-control compact in four shades with a mirror case.
@@ -904,7 +904,7 @@ Key details
 Photo: Joe Haupt from USA, CC BY-SA 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Vintage_Stratton_Womens_Powder_Compact,_Colorful_Floral_Design,_Measures_3_Inches_In_Diameter,_Made_In_England_(15559769662).jpg); resized.', 95, '₹', '500', 'pieces', (select c.id from public.categories c where c.name = 'Face Makeup' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Cosmetics & Beauty')),
   'live', 'Bengaluru', '{"leadTime": "15-30 days", "brandName": "Pure Botanica Labs", "privateLabelAvailable": "Yes", "customFormulation": "Yes", "shelfLife": "24 Months", "packaging": "Compact", "batchSize": "500 pieces", "sampleAvailable": "Yes (Paid)", "productType": "Compact Powder", "finish": "Matte", "coverage": "Medium", "formulation": "Powder", "shadeRange": "4 shades", "skinType": ["All Skin Types"], "volume": "9 g", "longevity": "6-8 Hours"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('b5c9e2a7-ef30-5d28-a1fb-e704ea7f5d52', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('b5c9e2a7-ef30-5d28-a1fb-e704ea7f5d52', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('e5abdb71-89d2-5fde-9404-5f26d860a210', '5ea25e88-0b75-56d8-b084-d7d883688538', 'Eau de parfum, 50 ml', 'Eau de parfum, 50 ml. Long-lasting EDP in floral, woody and fresh profiles.
@@ -921,7 +921,7 @@ Key details
 Photo: Retired electrician, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Perfume_flask_with_ground-in_stopper_plug,_13.5_cm_01.jpg); resized.', 210, '₹', '300', 'bottles', (select c.id from public.categories c where c.name = 'Fragrances' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Cosmetics & Beauty')),
   'live', 'Bengaluru', '{"leadTime": "15-30 days", "brandName": "Pure Botanica Labs", "privateLabelAvailable": "Yes", "customFormulation": "Yes", "shelfLife": "24 Months", "packaging": "Spray", "batchSize": "300 bottles", "sampleAvailable": "Yes (Paid)", "productType": "Eau de Parfum", "fragranceFamily": "Floral", "topNotes": "Bergamot, pink pepper", "middleNotes": "Jasmine, rose", "baseNotes": "Sandalwood, musk", "volume": "50 ml", "longevity": "6-8 Hours", "sillage": "Moderate", "concentration": "Eau de parfum (15–18%)"}'::jsonb, true,
   null, null, null, 'Unisex', null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('e5abdb71-89d2-5fde-9404-5f26d860a210', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-07.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e5abdb71-89d2-5fde-9404-5f26d860a210', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-07.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('20c0a265-0f4c-5b56-a2c3-1cc93a979a55', '5ea25e88-0b75-56d8-b084-d7d883688538', 'Beard oil, 30 ml', 'Beard oil, 30 ml. Argan and jojoba blend for soft beards.
@@ -938,7 +938,7 @@ Key details
 Photo: Tools of Men, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Beard_Oil_and_Brush.jpg); resized.', 85, '₹', '500', 'bottles', (select c.id from public.categories c where c.name = 'Men''s Grooming' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Cosmetics & Beauty')),
   'live', 'Bengaluru', '{"leadTime": "30+ days", "brandName": "Pure Botanica Labs", "privateLabelAvailable": "Yes", "customFormulation": "Yes", "shelfLife": "24 Months", "packaging": "Bottle", "batchSize": "500 bottles", "sampleAvailable": "Yes (Paid)", "productType": "Beard Oil", "skinType": ["All Skin Types"], "keyIngredients": ["Jojoba Oil", "Argan Oil"], "volume": "30 ml", "features": ["Natural", "Paraben-free"]}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('20c0a265-0f4c-5b56-a2c3-1cc93a979a55', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-08.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('20c0a265-0f4c-5b56-a2c3-1cc93a979a55', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-08.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('615668a3-75e7-5751-b78a-3b7614f84674', '5ea25e88-0b75-56d8-b084-d7d883688538', 'Quick-dry nail polish, 9 ml', 'Quick-dry nail polish, 9 ml. Chip-resistant formula in 24 shades.
@@ -955,7 +955,7 @@ Key details
 Photo: Esmé James @ezy_bezzie, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Nail_painting.jpg); resized.', 32, '₹', '1000', 'bottles', (select c.id from public.categories c where c.name = 'Nail Products' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Cosmetics & Beauty')),
   'live', 'Bengaluru', '{"leadTime": "15-30 days", "brandName": "Pure Botanica Labs", "privateLabelAvailable": "Yes", "customFormulation": "Yes", "shelfLife": "24 Months", "packaging": "Bottle", "batchSize": "1000 bottles", "sampleAvailable": "Yes (Paid)", "productType": "Nail Polish", "finish": "Glossy", "shadeRange": "24 shades", "dryingTime": "Quick Dry (60s)", "volume": "9 ml", "features": ["Chip-resistant"]}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('615668a3-75e7-5751-b78a-3b7614f84674', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-09.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('615668a3-75e7-5751-b78a-3b7614f84674', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-09.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('1507f146-0de7-560d-8a6a-88187c960132', '5ea25e88-0b75-56d8-b084-d7d883688538', 'Makeup brush set of 10', 'Makeup brush set of 10. Soft synthetic bristles with a faux-leather pouch.
@@ -972,7 +972,7 @@ Key details
 Photo: Shixart1985, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Various_makeup_brushes_arranged_in_a_container_on_a_wooden_surface_in_a_well-lit_beauty_workspace.jpg); resized.', 165, '₹', '300', 'sets', (select c.id from public.categories c where c.name = 'Beauty Tools & Accessories' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Cosmetics & Beauty')),
   'live', 'Bengaluru', '{"leadTime": "15-30 days", "brandName": "Pure Botanica Labs", "privateLabelAvailable": "Yes", "customFormulation": "Yes", "shelfLife": "24 Months", "packaging": "Pouch", "batchSize": "300 sets", "sampleAvailable": "Yes (Paid)", "productType": "Makeup Brushes", "material": "Synthetic", "setSize": "10-piece", "features": ["Cruelty-free", "Travel-friendly"]}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('1507f146-0de7-560d-8a6a-88187c960132', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('1507f146-0de7-560d-8a6a-88187c960132', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/5ea25e88-0b75-56d8-b084-d7d883688538/samples/listing-10.jpg', 0);
 
 -- 06. Dress: Mumbai Muse Studio (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -1007,7 +1007,7 @@ Key details
 • Made in: Mumbai, India', 480, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Dress'),
   'live', 'Mumbai', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Viscose crepe', '110', 'Floral print', 'Women', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Printed']::text[], array['Casual', 'Party']::text[], 'V-Neck', 'Puff Sleeve', null, null, array['Midi']::text[]);
-insert into public.product_images (product_id, url, position) values ('3ee018dd-e3fd-59a0-903d-badb8de6cbe4', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/womenswear-dresses.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('3ee018dd-e3fd-59a0-903d-badb8de6cbe4', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/womenswear-dresses.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('426cd429-2a50-5126-969a-ddf8f9666c76', 'f7e8a5ca-0160-535c-8c16-8c70f9034e38', 'Women''s linen shirt dress', 'Women''s linen shirt dress. Button-through linen dress with a self belt.
@@ -1027,7 +1027,7 @@ Key details
 Photo: Halston, 1932-1990, Public domain, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Woman%27s_Dusty_Pink_Ultrasuede_Dress_by_Halston_-_DPLA_-_903c0128ec895a2b8f6d689248560fb7_(page_3).jpg); resized.', 560, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Dress'),
   'live', 'Mumbai', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Linen blend', '150', 'Sand, sky blue', 'Women', 'Relaxed', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual', 'Party']::text[], 'V-Neck', 'Half Sleeve', null, null, array['Knee Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('426cd429-2a50-5126-969a-ddf8f9666c76', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('426cd429-2a50-5126-969a-ddf8f9666c76', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('25fa719c-5c8c-5eb2-bbe9-6f2498c8846b', 'f7e8a5ca-0160-535c-8c16-8c70f9034e38', 'Women''s satin slip dress', 'Women''s satin slip dress. Bias-cut slip with adjustable straps.
@@ -1045,7 +1045,7 @@ Key details
 • Made in: Mumbai, India', 520, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Dress'),
   'live', 'Mumbai', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Polyester satin', '95', 'Champagne, black', 'Women', 'Bias cut', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual', 'Party']::text[], 'V-Neck', 'Sleeveless', null, null, array['Knee Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('25fa719c-5c8c-5eb2-bbe9-6f2498c8846b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/womenswear-dresses.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('25fa719c-5c8c-5eb2-bbe9-6f2498c8846b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/womenswear-dresses.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('441b9cd4-7a04-50ac-b990-a33438e3178d', 'f7e8a5ca-0160-535c-8c16-8c70f9034e38', 'Women''s tiered maxi dress', 'Women''s tiered maxi dress. Lined tiered maxi with lace trims.
@@ -1065,7 +1065,7 @@ Key details
 Photo: Shuma Shuam CHENMIEL, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:ZS_%E4%B8%AD%E5%B1%B1%E5%B8%82_Zhongshan_%E5%8F%A4%E9%8E%AE_Guzhen_%E9%8E%AE%E8%88%88%E8%B7%AF_Zhenxing_Road_shop_female_dress_clothing_window_display_morning_May_2023_Px3.jpg); resized.', 590, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Dress'),
   'live', 'Mumbai', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton voile', '80', 'White, terracotta', 'Women', 'Relaxed', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual', 'Party']::text[], 'V-Neck', 'Half Sleeve', null, null, array['Maxi']::text[]);
-insert into public.product_images (product_id, url, position) values ('441b9cd4-7a04-50ac-b990-a33438e3178d', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('441b9cd4-7a04-50ac-b990-a33438e3178d', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('7d663d0b-9607-5c6b-a53d-904c85812a9a', 'f7e8a5ca-0160-535c-8c16-8c70f9034e38', 'Women''s belted jumpsuit', 'Women''s belted jumpsuit. Wide-leg jumpsuit with a fabric belt and pockets.
@@ -1083,7 +1083,7 @@ Key details
 • Made in: Mumbai, India', 610, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Dress'),
   'live', 'Mumbai', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Crepe', '140', 'Olive, black', 'Women', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual', 'Party']::text[], 'V-Neck', 'Half Sleeve', null, null, array['Knee Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('7d663d0b-9607-5c6b-a53d-904c85812a9a', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/womenswear-jumpsuits-playsuits.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('7d663d0b-9607-5c6b-a53d-904c85812a9a', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/womenswear-jumpsuits-playsuits.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('546b6082-4ae8-5a9a-8dfa-f8b6fa7b212c', 'f7e8a5ca-0160-535c-8c16-8c70f9034e38', 'Women''s bodycon knit dress', 'Women''s bodycon knit dress. Stretch rib knit with a midi hem.
@@ -1103,7 +1103,7 @@ Key details
 Photo: Daryl Dress Company, Public domain, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Woman%27s_Brown_Wool_Sheath_Dress_Made_by_Daryl_Dress_Company_-_DPLA_-_61ee509c43b2171d929b0ddc4ad90df9_(page_1).jpg); resized.', 390, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Dress'),
   'live', 'Mumbai', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Rib knit', '220', 'Black, rust', 'Women', 'Bodycon', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Self Textured']::text[], array['Casual', 'Party']::text[], 'V-Neck', 'Half Sleeve', null, null, array['Midi']::text[]);
-insert into public.product_images (product_id, url, position) values ('546b6082-4ae8-5a9a-8dfa-f8b6fa7b212c', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('546b6082-4ae8-5a9a-8dfa-f8b6fa7b212c', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('9f467be1-899f-5184-ae59-84bb40b4edf7', 'f7e8a5ca-0160-535c-8c16-8c70f9034e38', 'Women''s A-line denim dress', 'Women''s A-line denim dress. Sleeveless denim dress with button front.
@@ -1121,7 +1121,7 @@ Key details
 • Made in: Mumbai, India', 640, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Dress'),
   'live', 'Mumbai', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton denim', '8 oz', 'Light blue', 'Women', 'A-line', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual', 'Party']::text[], 'V-Neck', 'Sleeveless', null, null, array['Knee Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('9f467be1-899f-5184-ae59-84bb40b4edf7', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/womenswear-dresses.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('9f467be1-899f-5184-ae59-84bb40b4edf7', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/womenswear-dresses.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('e3c3f40f-0d49-53c8-a9be-f082ed949ef1', 'f7e8a5ca-0160-535c-8c16-8c70f9034e38', 'Women''s smocked sundress', 'Women''s smocked sundress. Smocked bodice and tie shoulders.
@@ -1139,7 +1139,7 @@ Key details
 • Made in: Mumbai, India', 430, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Dress'),
   'live', 'Mumbai', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton poplin', '110', 'Yellow, gingham', 'Women', 'Relaxed', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual', 'Party']::text[], 'V-Neck', 'Half Sleeve', null, null, array['Knee Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('e3c3f40f-0d49-53c8-a9be-f082ed949ef1', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/womenswear-dresses.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e3c3f40f-0d49-53c8-a9be-f082ed949ef1', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/womenswear-dresses.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('d933315c-0388-59f2-8ff4-b1fa7cc411d7', 'f7e8a5ca-0160-535c-8c16-8c70f9034e38', 'Women''s shirt-collar sheath dress', 'Women''s shirt-collar sheath dress. Office-ready sheath with a concealed zip.
@@ -1157,7 +1157,7 @@ Key details
 • Made in: Mumbai, India', 620, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Dress'),
   'live', 'Mumbai', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Poly crepe', '150', 'Navy, wine', 'Women', 'Fitted', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Formal', 'Work']::text[], 'V-Neck', 'Half Sleeve', null, null, array['Knee Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('d933315c-0388-59f2-8ff4-b1fa7cc411d7', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/womenswear-dresses.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('d933315c-0388-59f2-8ff4-b1fa7cc411d7', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/womenswear-dresses.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('79aa5207-c188-58db-843e-e79b9f09be32', 'f7e8a5ca-0160-535c-8c16-8c70f9034e38', 'Women''s embroidered kaftan dress', 'Women''s embroidered kaftan dress. Neckline thread embroidery, loose kaftan fit.
@@ -1177,7 +1177,7 @@ Key details
 Photo: Smithsonian National Museum of African Art, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Moroccan_Kaftan,_National_Museum_of_African_Art_(3).jpg); resized.', 550, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Dress'),
   'live', 'Mumbai', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Rayon', '120', 'Ivory, teal', 'Women', 'Free size', array['Free size']::text[], 'India', array['Embroidered']::text[], array['Casual', 'Party']::text[], 'V-Neck', 'Half Sleeve', null, null, array['Knee Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('79aa5207-c188-58db-843e-e79b9f09be32', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('79aa5207-c188-58db-843e-e79b9f09be32', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f7e8a5ca-0160-535c-8c16-8c70f9034e38/samples/listing-10.jpg', 0);
 
 -- 07. Ethnic Wear: Lucknow Chikan House (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -1214,7 +1214,7 @@ Key details
 Photo: Parineetaji123, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Chikan_embroidery_pink_and_green.jpg); resized.', 520, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Ethnic Wear'),
   'live', 'Lucknow', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton', '100', 'White, pastel pink', 'Women', 'Straight', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Embroidered']::text[], array['Festive']::text[], 'Round Neck', '3/4 Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('457bf549-437f-5035-a277-df3c8498329f', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('457bf549-437f-5035-a277-df3c8498329f', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('68d5782b-a16e-57f2-bd27-fd92e1cdbbac', '9d41f29b-9087-5475-821b-65f5f3827da5', 'Women''s kurta, palazzo and dupatta set', 'Women''s kurta, palazzo and dupatta set. Printed three-piece set with a chiffon dupatta.
@@ -1232,7 +1232,7 @@ Key details
 • Made in: Lucknow, India', 780, '₹', '100', 'sets', (select c.id from public.categories c where c.parent_id is null and c.name = 'Ethnic Wear'),
   'live', 'Lucknow', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Rayon', '120', 'Mustard, teal', 'Women', 'Straight', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Printed']::text[], array['Casual']::text[], null, null, null, null, array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('68d5782b-a16e-57f2-bd27-fd92e1cdbbac', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/womenswear-ethnic-wear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('68d5782b-a16e-57f2-bd27-fd92e1cdbbac', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/womenswear-ethnic-wear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('ab4d08e9-192b-590c-84e0-b37c35fa974b', '9d41f29b-9087-5475-821b-65f5f3827da5', 'Men''s cotton kurta pyjama set', 'Men''s cotton kurta pyjama set. Mandarin collar kurta with a drawstring pyjama.
@@ -1252,7 +1252,7 @@ Key details
 Photo: Equatorstores, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Brown_Kurta.png); resized.', 640, '₹', '100', 'sets', (select c.id from public.categories c where c.parent_id is null and c.name = 'Ethnic Wear'),
   'live', 'Lucknow', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton', '130', 'Off-white, sky blue', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Round Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('ab4d08e9-192b-590c-84e0-b37c35fa974b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-03.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('ab4d08e9-192b-590c-84e0-b37c35fa974b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-03.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('1ca613ef-54c2-5aee-8f8d-3c961c499ffb', '9d41f29b-9087-5475-821b-65f5f3827da5', 'Men''s Nehru jacket', 'Men''s Nehru jacket. Fully lined jacket with a stand collar.
@@ -1272,7 +1272,7 @@ Key details
 Photo: ellenm1, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Yohji_Yamamoto_wool_suit_c_1990.jpg); resized.', 690, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Ethnic Wear'),
   'live', 'Lucknow', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Poly silk', '180', 'Navy, maroon', 'Men', 'Slim', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Festive']::text[], 'Round Neck', '3/4 Sleeve', 'Mandarin Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('1ca613ef-54c2-5aee-8f8d-3c961c499ffb', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('1ca613ef-54c2-5aee-8f8d-3c961c499ffb', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('3acf7d3e-a16e-5e53-b1e0-664fb748b9f0', '9d41f29b-9087-5475-821b-65f5f3827da5', 'Women''s anarkali gown', 'Women''s anarkali gown. Floor-length anarkali with a sequin yoke.
@@ -1290,7 +1290,7 @@ Key details
 • Made in: Lucknow, India', 920, '₹', '50', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Ethnic Wear'),
   'live', 'Lucknow', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Georgette', '90', 'Wine, emerald', 'Women', 'Flared', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Embroidered']::text[], array['Festive', 'Party']::text[], 'V-Neck', 'Half Sleeve', null, null, array['Maxi']::text[]);
-insert into public.product_images (product_id, url, position) values ('3acf7d3e-a16e-5e53-b1e0-664fb748b9f0', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/womenswear-ethnic-wear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('3acf7d3e-a16e-5e53-b1e0-664fb748b9f0', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/womenswear-ethnic-wear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('04bfbf29-28c5-5e2d-9d3b-e339ee038897', '9d41f29b-9087-5475-821b-65f5f3827da5', 'Kids'' kurta pyjama set', 'Kids'' kurta pyjama set. Festive kurta set for boys.
@@ -1308,7 +1308,7 @@ Key details
 • Made in: Lucknow, India', 330, '₹', '150', 'sets', (select c.id from public.categories c where c.parent_id is null and c.name = 'Ethnic Wear'),
   'live', 'Lucknow', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton', '120', 'Yellow, white', 'Kids', 'Regular', array['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Round Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('04bfbf29-28c5-5e2d-9d3b-e339ee038897', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/kidswear-ethnic-wear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('04bfbf29-28c5-5e2d-9d3b-e339ee038897', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/kidswear-ethnic-wear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('d696ab0d-5f16-5b77-9eda-050ad3601f10', '9d41f29b-9087-5475-821b-65f5f3827da5', 'Chanderi silk saree', 'Chanderi silk saree. Lightweight saree with zari butis and a blouse piece.
@@ -1327,7 +1327,7 @@ Key details
 Photo: Nishanth Duraisamy, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Pothys.jpg); resized.', 980, '₹', '50', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Ethnic Wear'),
   'live', 'Lucknow', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Chanderi silk', null, 'Gold border, peach', 'Women', null, null, 'India', array['Embroidered']::text[], array['Festive', 'Party']::text[], 'Round Neck', '3/4 Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('d696ab0d-5f16-5b77-9eda-050ad3601f10', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-07.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('d696ab0d-5f16-5b77-9eda-050ad3601f10', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-07.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('0813ccc2-b489-55e0-b5bd-8919949b6320', '9d41f29b-9087-5475-821b-65f5f3827da5', 'Women''s straight kurta with pants', 'Women''s straight kurta with pants. Everyday two-piece set with side slits.
@@ -1345,7 +1345,7 @@ Key details
 • Made in: Lucknow, India', 560, '₹', '100', 'sets', (select c.id from public.categories c where c.parent_id is null and c.name = 'Ethnic Wear'),
   'live', 'Lucknow', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton slub', '140', 'Indigo print', 'Women', 'Straight', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, null, array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('0813ccc2-b489-55e0-b5bd-8919949b6320', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/womenswear-ethnic-wear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('0813ccc2-b489-55e0-b5bd-8919949b6320', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/womenswear-ethnic-wear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('c17c62dc-7299-5c84-8c9a-779dcad28b88', '9d41f29b-9087-5475-821b-65f5f3827da5', 'Men''s embroidered sherwani', 'Men''s embroidered sherwani. Wedding sherwani with resham embroidery and churidar.
@@ -1363,7 +1363,7 @@ Key details
 • Made in: Lucknow, India', 2400, '₹', '20', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Ethnic Wear'),
   'live', 'Lucknow', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Jacquard silk', '220', 'Ivory, gold', 'Men', 'Tailored', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Embroidered']::text[], array['Festive', 'Party']::text[], 'Round Neck', '3/4 Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('c17c62dc-7299-5c84-8c9a-779dcad28b88', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/menswear-ethnic-wear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('c17c62dc-7299-5c84-8c9a-779dcad28b88', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/menswear-ethnic-wear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('b49d05e2-fede-55fb-806b-264d6c9c148d', '9d41f29b-9087-5475-821b-65f5f3827da5', 'Women''s lehenga choli set', 'Women''s lehenga choli set. Flared lehenga with an embroidered blouse and net dupatta.
@@ -1383,7 +1383,7 @@ Key details
 Photo: Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Tamilisches_Stra%C3%9Fenfest_Dortmund_2024-WUS06395.jpg); resized.', 1850, '₹', '30', 'sets', (select c.id from public.categories c where c.parent_id is null and c.name = 'Ethnic Wear'),
   'live', 'Lucknow', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Georgette', '100', 'Pink, red', 'Women', 'Flared', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Embroidered']::text[], array['Festive', 'Party']::text[], 'V-Neck', 'Half Sleeve', null, null, array['Knee Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('b49d05e2-fede-55fb-806b-264d6c9c148d', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('b49d05e2-fede-55fb-806b-264d6c9c148d', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/9d41f29b-9087-5475-821b-65f5f3827da5/samples/listing-10.jpg', 0);
 
 -- 08. Fashion Accessories (Unisex): Delhi Accessory Works (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -1418,7 +1418,7 @@ Key details
 Photo: Sir Tragedy, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Wenger_backpack.jpg); resized.', 450, '₹', '100', 'pieces', (select c.id from public.categories c where c.name = 'Bags' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Fashion Accessories (Unisex)')),
   'live', 'New Delhi', '{"leadTime": "7-15 days", "bagType": "Backpack", "material": "Canvas", "dimensions": "Standard sizes; custom sizes on request", "closure": "Zipper", "compartments": "3"}'::jsonb, true,
   null, null, 'Black, olive', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('6151f0e0-08e8-53fd-a2e4-7bf073d6f21e', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('6151f0e0-08e8-53fd-a2e4-7bf073d6f21e', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('57568753-a6bf-5f0b-aea9-3d2fb8179e62', 'fd79a4e8-e65d-5f3d-8a92-1b50238a62a1', 'Reversible PU belt', 'Reversible PU belt. Rotating buckle, two colours in one belt.
@@ -1435,7 +1435,7 @@ Key details
 • Based in: New Delhi, India', 140, '₹', '300', 'pieces', (select c.id from public.categories c where c.name = 'Belts' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Fashion Accessories (Unisex)')),
   'live', 'New Delhi', '{"leadTime": "15-30 days", "material": "Faux Leather", "buckleType": "Pin Buckle", "width": "35"}'::jsonb, true,
   null, null, 'Black/brown', null, null, array['Free Size']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('57568753-a6bf-5f0b-aea9-3d2fb8179e62', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/accessories-belts.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('57568753-a6bf-5f0b-aea9-3d2fb8179e62', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/accessories-belts.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('3d3c20fa-cd88-5f7e-9963-8dae406bfa92', 'fd79a4e8-e65d-5f3d-8a92-1b50238a62a1', 'Cotton bucket hat', 'Cotton bucket hat. Washed cotton twill with stitched brim.
@@ -1454,7 +1454,7 @@ Key details
 Photo: Panpanchik, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Panama._Chorsu_bazaar002.jpg); resized.', 115, '₹', '300', 'pieces', (select c.id from public.categories c where c.name = 'Caps & Hats' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Fashion Accessories (Unisex)')),
   'live', 'New Delhi', '{"leadTime": "15-30 days", "type": "Bucket Hat", "material": "Cotton"}'::jsonb, true,
   null, null, 'Beige, black', null, null, array['Free Size (Adjustable)']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('3d3c20fa-cd88-5f7e-9963-8dae406bfa92', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-03.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('3d3c20fa-cd88-5f7e-9963-8dae406bfa92', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-03.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('394c85d2-7a59-50ae-b3b6-cf6d93e063a0', 'fd79a4e8-e65d-5f3d-8a92-1b50238a62a1', 'Knit touchscreen winter gloves', 'Knit touchscreen winter gloves. Acrylic knit with conductive fingertips.
@@ -1473,7 +1473,7 @@ Key details
 Photo: User:Mateus2019, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Elektr._beheizbare_Handschuhe_%E2%80%9EMacna_Unite_2.0_RTX%E2%80%9C_(Paar)_2026-03-27_Mattes.jpg); resized.', 90, '₹', '300', 'pairs', (select c.id from public.categories c where c.name = 'Gloves' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Fashion Accessories (Unisex)')),
   'live', 'New Delhi', '{"leadTime": "15-30 days", "gloveType": "Winter", "material": "Synthetic"}'::jsonb, true,
   null, null, 'Black, grey', null, null, array['Free Size']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('394c85d2-7a59-50ae-b3b6-cf6d93e063a0', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('394c85d2-7a59-50ae-b3b6-cf6d93e063a0', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('d2f830f3-d9e3-5e29-a481-d9bbf8df8f43', 'fd79a4e8-e65d-5f3d-8a92-1b50238a62a1', 'Stainless steel chain bracelet', 'Stainless steel chain bracelet. Tarnish-resistant 316L steel.
@@ -1489,7 +1489,7 @@ Key details
 • Based in: New Delhi, India', 120, '₹', '300', 'pieces', (select c.id from public.categories c where c.name = 'Jewellery' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Fashion Accessories (Unisex)')),
   'live', 'New Delhi', '{"leadTime": "15-30 days", "jewelleryType": "Bracelet"}'::jsonb, true,
   null, null, 'Silver, gold', null, null, null, 'India', null, array['Daily Wear']::text[], null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('d2f830f3-d9e3-5e29-a481-d9bbf8df8f43', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/accessories-jewellery.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('d2f830f3-d9e3-5e29-a481-d9bbf8df8f43', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/accessories-jewellery.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('ac079f1c-1b7f-561e-8d55-e679c8a4bd77', 'fd79a4e8-e65d-5f3d-8a92-1b50238a62a1', 'Woollen check muffler', 'Woollen check muffler. Soft acrylic-wool blend with fringed ends.
@@ -1507,7 +1507,7 @@ Key details
 Photo: Theanday999, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:%E1%9E%80%E1%9F%92%E1%9E%9A%E1%9E%8E%E1%9E%B6%E1%9E%8F%E1%9F%8B%E1%9E%87%E1%9E%93%E1%9E%87%E1%9E%B6%E1%9E%8F%E1%9E%B7%E1%9E%8A%E1%9F%81%E1%9E%B8%E1%9E%98%E1%9E%97%E1%9E%B6%E1%9E%82%E1%9E%8F%E1%9E%B7%E1%9E%85.jpg); resized.', 160, '₹', '200', 'pieces', (select c.id from public.categories c where c.name = 'Scarves & Stoles' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Fashion Accessories (Unisex)')),
   'live', 'New Delhi', '{"leadTime": "15-30 days", "material": "Wool", "dimensions": "Standard sizes; custom sizes on request"}'::jsonb, true,
   null, null, 'Assorted checks', null, null, null, 'India', array['Checked']::text[], null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('ac079f1c-1b7f-561e-8d55-e679c8a4bd77', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('ac079f1c-1b7f-561e-8d55-e679c8a4bd77', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('969675ad-2e30-53f9-b0a7-4c37c07b006d', 'fd79a4e8-e65d-5f3d-8a92-1b50238a62a1', 'Sports crew socks, 5-pair pack', 'Sports crew socks, 5-pair pack. Cushioned sole and arch support.
@@ -1524,7 +1524,7 @@ Key details
 • Based in: New Delhi, India', 150, '₹', '300', 'packs', (select c.id from public.categories c where c.name = 'Socks' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Fashion Accessories (Unisex)')),
   'live', 'New Delhi', '{"leadTime": "15-30 days", "sockType": "Crew", "material": "Cotton", "packOf": "5"}'::jsonb, true,
   null, null, 'White, black', null, null, array['Free Size (UK 6-10)']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('969675ad-2e30-53f9-b0a7-4c37c07b006d', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/accessories-socks.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('969675ad-2e30-53f9-b0a7-4c37c07b006d', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/accessories-socks.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('8f2eb6bc-de62-54b0-8a6b-4dce7f1ec671', 'fd79a4e8-e65d-5f3d-8a92-1b50238a62a1', 'Aviator metal-frame sunglasses', 'Aviator metal-frame sunglasses. UV400 lenses with spring hinges.
@@ -1540,7 +1540,7 @@ Key details
 • Based in: New Delhi, India', 175, '₹', '300', 'pieces', (select c.id from public.categories c where c.name = 'Sunglasses' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Fashion Accessories (Unisex)')),
   'live', 'New Delhi', '{"leadTime": "15-30 days", "frameType": "Aviator", "frameMaterial": "Metal", "lensType": "UV Protected"}'::jsonb, true,
   null, null, 'Gold/green, black', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('8f2eb6bc-de62-54b0-8a6b-4dce7f1ec671', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/accessories-sunglasses.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('8f2eb6bc-de62-54b0-8a6b-4dce7f1ec671', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/accessories-sunglasses.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('0c94fcc0-77a8-561d-8175-13784ad1c497', 'fd79a4e8-e65d-5f3d-8a92-1b50238a62a1', 'Digital sports watch', 'Digital sports watch. Stopwatch, alarm and backlight, 5 ATM.
@@ -1558,7 +1558,7 @@ Key details
 Photo: Joe Haupt from USA, CC BY-SA 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Vintage_Texas_Instruments_Series_600_Women%27s_Electronic_Digital_Watch,_Red_LED_Display,_Made_In_USA,_Circa_1970s_(26160613560).jpg); resized.', 260, '₹', '200', 'pieces', (select c.id from public.categories c where c.name = 'Watches' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Fashion Accessories (Unisex)')),
   'live', 'New Delhi', '{"leadTime": "15-30 days", "watchType": "Digital", "strapMaterial": "Silicone", "caseDiameter": "42", "waterResistance": "50m"}'::jsonb, true,
   null, null, 'Black, blue', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('0c94fcc0-77a8-561d-8175-13784ad1c497', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-09.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('0c94fcc0-77a8-561d-8175-13784ad1c497', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-09.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('f9dd9933-3127-5943-b7f3-e83a21af2a8d', 'fd79a4e8-e65d-5f3d-8a92-1b50238a62a1', 'Faux-leather sling bag', 'Faux-leather sling bag. Adjustable strap and two zip compartments.
@@ -1576,7 +1576,7 @@ Key details
 Photo: RuinDig/Yuki Uchida, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Healthy-Back-Bag---Urban-Traveler-Grey_002.jpg); resized.', 290, '₹', '150', 'pieces', (select c.id from public.categories c where c.name = 'Bags' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Fashion Accessories (Unisex)')),
   'live', 'New Delhi', '{"leadTime": "15-30 days", "bagType": "Sling", "material": "Faux Leather", "dimensions": "Standard sizes; custom sizes on request", "closure": "Zipper", "compartments": "2"}'::jsonb, true,
   null, null, 'Tan, black', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('f9dd9933-3127-5943-b7f3-e83a21af2a8d', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('f9dd9933-3127-5943-b7f3-e83a21af2a8d', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fd79a4e8-e65d-5f3d-8a92-1b50238a62a1/samples/listing-10.jpg', 0);
 
 -- 09. Finance & Compliance Services: LedgerWise Advisors (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -1608,7 +1608,7 @@ Key details
 • Based in: Gurugram, India', 1500, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'GST Filing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Finance & Compliance Services')),
   'live', 'Gurugram', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "services": ["GSTR-1", "GSTR-3B"], "industries": ["Apparel", "Textile"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('f5a8bf35-07cc-50ad-941b-2097dfc0356a', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/services-accounting-services.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('f5a8bf35-07cc-50ad-941b-2097dfc0356a', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/services-accounting-services.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('45806af6-2f2c-5d9a-8b21-fac8322a52fd', 'd26d58a9-4303-5389-9747-a40f63e3759c', 'Bookkeeping on Tally or Zoho', 'Bookkeeping on Tally or Zoho. Monthly books, bank reconciliation and ledgers.
@@ -1625,7 +1625,7 @@ Key details
 Photo: Prouty, Nelson Hindley, Public domain, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Double-entry_example_from_1926.png); resized.', 4000, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'Accounting Services' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Finance & Compliance Services')),
   'live', 'Gurugram', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "services": ["Bank Reconciliation", "Bookkeeping"], "software": ["Zoho Books", "Tally"], "clientTypes": ["SMEs", "Manufacturers"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('45806af6-2f2c-5d9a-8b21-fac8322a52fd', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('45806af6-2f2c-5d9a-8b21-fac8322a52fd', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('9056883b-5b4c-5aef-9c18-9a64f87f7055', 'd26d58a9-4303-5389-9747-a40f63e3759c', 'Income tax return for proprietors and firms', 'Income tax return for proprietors and firms. ITR filing with tax computation and advance tax planning.
@@ -1640,7 +1640,7 @@ Key details
 • Based in: Gurugram, India', 2500, '₹', '1', 'return', (select c.id from public.categories c where c.name = 'Income Tax Filing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Finance & Compliance Services')),
   'live', 'Gurugram', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Fixed Price", "services": ["ITR Filing", "Tax Planning", "Advance Tax"], "entityTypes": ["Proprietorship"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('9056883b-5b4c-5aef-9c18-9a64f87f7055', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/services-income-tax-filing.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('9056883b-5b4c-5aef-9c18-9a64f87f7055', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/services-income-tax-filing.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('fd983490-7dd3-5695-837d-455725a081f5', 'd26d58a9-4303-5389-9747-a40f63e3759c', 'Private limited company registration', 'Private limited company registration. Name approval, incorporation, PAN and TAN.
@@ -1655,7 +1655,7 @@ Key details
 • Based in: Gurugram, India', 9000, '₹', '1', 'project', (select c.id from public.categories c where c.name = 'Business Registration' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Finance & Compliance Services')),
   'live', 'Gurugram', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Per Project", "registrations": ["Company Incorporation"], "additionalServices": ["MOA/AOA Drafting", "Director KYC"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('fd983490-7dd3-5695-837d-455725a081f5', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/services-business-registration.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('fd983490-7dd3-5695-837d-455725a081f5', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/services-business-registration.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('1d7aee42-24d6-5bbc-87cc-b9927e4a86e2', 'd26d58a9-4303-5389-9747-a40f63e3759c', 'Payroll with PF and ESIC filing', 'Payroll with PF and ESIC filing. Salary processing, payslips and statutory filings.
@@ -1670,7 +1670,7 @@ Key details
 • Based in: Gurugram, India', 3500, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'Payroll & PF / ESIC' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Finance & Compliance Services')),
   'live', 'Gurugram', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "services": ["Payroll Processing"], "employeeRange": "1-50", "software": ["Zoho Payroll"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('1d7aee42-24d6-5bbc-87cc-b9927e4a86e2', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/services-accounting-services.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('1d7aee42-24d6-5bbc-87cc-b9927e4a86e2', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/services-accounting-services.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('0794a927-6370-5c76-ac72-d5c35c34a2aa', 'd26d58a9-4303-5389-9747-a40f63e3759c', 'IEC registration and export documentation', 'IEC registration and export documentation. Import Export Code, RCMC and shipping documents.
@@ -1685,7 +1685,7 @@ Key details
 • Based in: Gurugram, India', 4500, '₹', '1', 'project', (select c.id from public.categories c where c.name = 'Import / Export Compliance' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Finance & Compliance Services')),
   'live', 'Gurugram', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Per Project", "services": ["IEC Application"], "countries": ["Middle East", "EU", "USA"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('0794a927-6370-5c76-ac72-d5c35c34a2aa', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/services-import-export-handling.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('0794a927-6370-5c76-ac72-d5c35c34a2aa', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/services-import-export-handling.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('b51afa34-4ad5-54c7-9a72-5159cc4a1d84', 'd26d58a9-4303-5389-9747-a40f63e3759c', 'Statutory audit preparation', 'Statutory audit preparation. Schedules, reconciliations and auditor coordination.
@@ -1700,7 +1700,7 @@ Key details
 • Based in: Gurugram, India', 12000, '₹', '1', 'project', (select c.id from public.categories c where c.name = 'Audit Support' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Finance & Compliance Services')),
   'live', 'Gurugram', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Per Project", "auditTypes": ["Statutory Audit", "Internal Audit", "Tax Audit"], "services": ["Audit Preparation"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('b51afa34-4ad5-54c7-9a72-5159cc4a1d84', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/services-accounting-services.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('b51afa34-4ad5-54c7-9a72-5159cc4a1d84', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/services-accounting-services.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('3f71a2fa-42dc-5be9-bb80-9e7f056f9a8b', 'd26d58a9-4303-5389-9747-a40f63e3759c', 'Garment costing sheet consultation', 'Garment costing sheet consultation. Fabric, trim, CMT and overhead costing per style.
@@ -1715,7 +1715,7 @@ Key details
 • Based in: Gurugram, India', 3000, '₹', '1', 'session', (select c.id from public.categories c where c.name = 'Costing Consultation' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Finance & Compliance Services')),
   'live', 'Gurugram', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Fixed Price", "services": ["Product Costing"], "industries": ["Apparel", "Textile"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('3f71a2fa-42dc-5be9-bb80-9e7f056f9a8b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/freelancers-financial-consulting.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('3f71a2fa-42dc-5be9-bb80-9e7f056f9a8b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/freelancers-financial-consulting.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('ea1b5e11-f7d7-5f63-9db2-e11fbcbe577b', 'd26d58a9-4303-5389-9747-a40f63e3759c', 'MSME working-capital loan advisory', 'MSME working-capital loan advisory. Project report and bank documentation for CC/OD limits.
@@ -1730,7 +1730,7 @@ Key details
 • Based in: Gurugram, India', 5000, '₹', '1', 'project', (select c.id from public.categories c where c.name = 'Loan Advisory' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Finance & Compliance Services')),
   'live', 'Gurugram', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Per Project", "loanTypes": ["Working Capital"], "services": ["Documentation"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('ea1b5e11-f7d7-5f63-9db2-e11fbcbe577b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/freelancers-financial-consulting.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('ea1b5e11-f7d7-5f63-9db2-e11fbcbe577b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/freelancers-financial-consulting.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('dba29647-3acd-52ff-b8b1-e2087e47854c', 'd26d58a9-4303-5389-9747-a40f63e3759c', 'Pitch deck and financial model for fashion brands', 'Pitch deck and financial model for fashion brands. Three-year model and investor deck.
@@ -1745,7 +1745,7 @@ Key details
 • Based in: Gurugram, India', 15000, '₹', '1', 'project', (select c.id from public.categories c where c.name = 'Fundraising Support' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Finance & Compliance Services')),
   'live', 'Gurugram', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Per Project", "services": ["Pitch Deck", "Financial Model"], "fundingStage": ["Pre-seed", "Seed"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('dba29647-3acd-52ff-b8b1-e2087e47854c', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/services-fundraising-support.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('dba29647-3acd-52ff-b8b1-e2087e47854c', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/d26d58a9-4303-5389-9747-a40f63e3759c/samples/services-fundraising-support.jpg', 0);
 
 -- 10. Footwear: Agra Step Footwear (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -1781,7 +1781,7 @@ Key details
 Photo: עמית לונן, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:DerbyShoes.jpg); resized.', 890, '₹', '100', 'pairs', (select c.id from public.categories c where c.parent_id is null and c.name = 'Footwear'),
   'live', 'Agra', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Black, brown', 'Men', null, array['6', '7', '8', '9', '10', '11']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('e0bed615-423d-5447-872e-9f00974c857d', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e0bed615-423d-5447-872e-9f00974c857d', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('b5c2f09b-c9bd-566e-8ca7-324ab8e69929', 'f863a722-c70d-52c3-ae8a-e3022db264e0', 'Men''s casual canvas sneakers', 'Men''s casual canvas sneakers. Vulcanised rubber sole and cushioned insole.
@@ -1800,7 +1800,7 @@ Key details
 Photo: Nick-D, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Dr_Martens_Delray_shoes.jpg); resized.', 420, '₹', '200', 'pairs', (select c.id from public.categories c where c.parent_id is null and c.name = 'Footwear'),
   'live', 'Agra', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'White, navy', 'Men', null, array['6', '7', '8', '9', '10']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('b5c2f09b-c9bd-566e-8ca7-324ab8e69929', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('b5c2f09b-c9bd-566e-8ca7-324ab8e69929', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('4b694662-040b-508a-b8d3-26951f7679ed', 'f863a722-c70d-52c3-ae8a-e3022db264e0', 'Women''s block-heel sandals', 'Women''s block-heel sandals. 2.5-inch block heel with an ankle strap.
@@ -1819,7 +1819,7 @@ Key details
 Photo: Webshoes archive, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Image_of_strappy_sandals.png); resized.', 460, '₹', '150', 'pairs', (select c.id from public.categories c where c.parent_id is null and c.name = 'Footwear'),
   'live', 'Agra', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Tan, black', 'Women', null, array['4', '5', '6', '7', '8']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('4b694662-040b-508a-b8d3-26951f7679ed', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-03.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('4b694662-040b-508a-b8d3-26951f7679ed', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-03.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('490c2c90-3a71-5a59-ae4d-dfa34ba2c443', 'f863a722-c70d-52c3-ae8a-e3022db264e0', 'Women''s embroidered juttis', 'Women''s embroidered juttis. Handcrafted juttis with a padded footbed.
@@ -1838,7 +1838,7 @@ Key details
 Photo: Vachan Rawal, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Handmade_Jutties.jpg); resized.', 380, '₹', '150', 'pairs', (select c.id from public.categories c where c.parent_id is null and c.name = 'Footwear'),
   'live', 'Agra', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Gold, maroon', 'Women', null, array['4', '5', '6', '7', '8']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('490c2c90-3a71-5a59-ae4d-dfa34ba2c443', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('490c2c90-3a71-5a59-ae4d-dfa34ba2c443', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('bd5e53a3-89c0-57bd-ac72-c2145fbe04d1', 'f863a722-c70d-52c3-ae8a-e3022db264e0', 'Kids'' velcro sports shoes', 'Kids'' velcro sports shoes. Lightweight EVA sole with velcro straps.
@@ -1857,7 +1857,7 @@ Key details
 Photo: Blakegripling ph, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Clarks_Daisy_Talk_girls_Mary_Jane_shoes.jpg); resized.', 340, '₹', '200', 'pairs', (select c.id from public.categories c where c.parent_id is null and c.name = 'Footwear'),
   'live', 'Agra', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Blue/red', 'Kids', null, array['10C', '11C', '12C', '13C', '1']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('bd5e53a3-89c0-57bd-ac72-c2145fbe04d1', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-05.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('bd5e53a3-89c0-57bd-ac72-c2145fbe04d1', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-05.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('a851268a-87da-56a2-bdb0-03ac96a68740', 'f863a722-c70d-52c3-ae8a-e3022db264e0', 'Men''s leather loafers', 'Men''s leather loafers. Slip-on loafers with a cushioned sole.
@@ -1876,7 +1876,7 @@ Key details
 Photo: Samansmaee, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:946_black.jpg); resized.', 760, '₹', '100', 'pairs', (select c.id from public.categories c where c.parent_id is null and c.name = 'Footwear'),
   'live', 'Agra', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Brown, black', 'Men', null, array['6', '7', '8', '9', '10']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('a851268a-87da-56a2-bdb0-03ac96a68740', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('a851268a-87da-56a2-bdb0-03ac96a68740', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('367e7de8-ef1f-5bca-9092-3d7864216c2d', 'f863a722-c70d-52c3-ae8a-e3022db264e0', 'Women''s flat ballerinas', 'Women''s flat ballerinas. Soft PU upper with an anti-slip sole.
@@ -1895,7 +1895,7 @@ Key details
 Photo: Inma Molina from Málaga, Spain, CC BY-SA 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Proyect_365_-_Day_13,_Like_Girl_with_new_Shoes_-_Flickr_-_Lolo_%5E_Ol%C3%A9%5E_(Inma).jpg); resized.', 310, '₹', '200', 'pairs', (select c.id from public.categories c where c.parent_id is null and c.name = 'Footwear'),
   'live', 'Agra', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Black, nude', 'Women', null, array['4', '5', '6', '7', '8']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('367e7de8-ef1f-5bca-9092-3d7864216c2d', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-07.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('367e7de8-ef1f-5bca-9092-3d7864216c2d', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-07.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('3011dd60-31da-5a6e-8442-12fe36c267d5', 'f863a722-c70d-52c3-ae8a-e3022db264e0', 'Men''s flip-flops', 'Men''s flip-flops. EVA footbed with a rubber strap.
@@ -1914,7 +1914,7 @@ Key details
 Photo: DiwangPingkian, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Flip_flop_(19446).jpg); resized.', 120, '₹', '500', 'pairs', (select c.id from public.categories c where c.parent_id is null and c.name = 'Footwear'),
   'live', 'Agra', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Black, navy', 'Men', null, array['6', '7', '8', '9', '10']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('3011dd60-31da-5a6e-8442-12fe36c267d5', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-08.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('3011dd60-31da-5a6e-8442-12fe36c267d5', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-08.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('90244d08-825a-5205-afc3-831cd989fcdc', 'f863a722-c70d-52c3-ae8a-e3022db264e0', 'Women''s running shoes', 'Women''s running shoes. Breathable mesh upper and EVA midsole.
@@ -1933,7 +1933,7 @@ Key details
 Photo: Femivaco, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Woman_tying_running_shoes_on_front_steps.jpg); resized.', 640, '₹', '150', 'pairs', (select c.id from public.categories c where c.parent_id is null and c.name = 'Footwear'),
   'live', 'Agra', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Pink/grey', 'Women', null, array['4', '5', '6', '7', '8']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('90244d08-825a-5205-afc3-831cd989fcdc', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-09.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('90244d08-825a-5205-afc3-831cd989fcdc', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/listing-09.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('e23167c9-44b8-5365-822b-d5a98240e9b1', 'f863a722-c70d-52c3-ae8a-e3022db264e0', 'Kids'' school shoes', 'Kids'' school shoes. Durable PU upper with a non-marking sole.
@@ -1950,7 +1950,7 @@ Key details
 • Made in: Agra, India', 360, '₹', '200', 'pairs', (select c.id from public.categories c where c.parent_id is null and c.name = 'Footwear'),
   'live', 'Agra', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Black', 'Kids', null, array['10C', '11C', '12C', '13C', '1', '2']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('e23167c9-44b8-5365-822b-d5a98240e9b1', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/footwear-kids-footwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e23167c9-44b8-5365-822b-d5a98240e9b1', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/f863a722-c70d-52c3-ae8a-e3022db264e0/samples/footwear-kids-footwear.jpg', 0);
 
 -- 11. Freelancers & Job Workers: Studio Threadline Freelance (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -1985,7 +1985,7 @@ Key details
 Photo: Trekinasibyllinedream, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Arend-Basile_Givenchy_Fashion_Illustration.jpg); resized.', 25000, '₹', '1', 'project', (select c.id from public.categories c where c.name = 'Fashion Designing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Freelancers & Job Workers')),
   'live', 'Bengaluru', '{"experience": "6", "availability": "Project Basis", "workMode": "Remote", "hourlyRate": "800", "skills": "Mood board, sketches and colourways for ten styles", "portfolio": "Sample profile: no portfolio", "languages": "English, Hindi", "designServices": ["Collection Design", "Print Design", "Embroidery Design"], "categories": ["Womenswear", "Menswear"], "software": ["Adobe Illustrator", "Photoshop", "CLO 3D"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('70880d4c-09c3-5c6c-99a4-928cbc68ced0', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('70880d4c-09c3-5c6c-99a4-928cbc68ced0', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('11e2947a-8b3a-5978-9175-9d451e6dd3e3', 'c228ce66-f7cd-5171-b273-bdb6bfdf517f', 'Garment tech pack with measurement chart', 'Garment tech pack with measurement chart. Flats, construction details, BOM and graded specs.
@@ -2003,7 +2003,7 @@ Key details
 Photo: Журнал «Живописное обозрѣнiе странъ свѣта» (1872—1900,1902—1905), Public domain, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D0%B2%D0%BE%D0%BF%D0%B8%D1%81%D0%BD%D0%BE%D0%B5_%D0%BE%D0%B1%D0%BE%D0%B7%D1%80%D0%B5%D0%BD%D0%B8%D0%B5_1892,_%E2%84%96_35-45_Page_097.jpg); resized.', 1800, '₹', '1', 'style', (select c.id from public.categories c where c.name = 'Tech Pack Creation' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Freelancers & Job Workers')),
   'live', 'Bengaluru', '{"experience": "6", "availability": "Project Basis", "workMode": "Remote", "hourlyRate": "800", "skills": "Flats, construction details, BOM and graded specs", "portfolio": "Sample profile: no portfolio", "languages": "English, Hindi", "includes": ["Construction Details", "Packaging Specs", "BOM"], "software": ["Techpacker"], "garmentTypes": ["Woven Tops", "Knits", "Dresses"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('11e2947a-8b3a-5978-9175-9d451e6dd3e3', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('11e2947a-8b3a-5978-9175-9d451e6dd3e3', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('19f2c8e7-aff8-5031-b1be-cf9f8dbfff8c', 'c228ce66-f7cd-5171-b273-bdb6bfdf517f', 'Proto sample development', 'Proto sample development. Pattern and one proto sample in your fabric.
@@ -2019,7 +2019,7 @@ Key details
 • Based in: Bengaluru, India', 2500, '₹', '1', 'style', (select c.id from public.categories c where c.name = 'Product Sampling' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Freelancers & Job Workers')),
   'live', 'Bengaluru', '{"experience": "6", "availability": "Project Basis", "workMode": "Remote", "hourlyRate": "800", "skills": "Pattern and one proto sample in your fabric", "portfolio": "Sample profile: no portfolio", "languages": "English, Hindi", "services": ["Proto Development", "Pattern Making", "Sample Stitching"], "garmentTypes": ["Woven", "Knits"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('19f2c8e7-aff8-5031-b1be-cf9f8dbfff8c', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/freelancers-product-sampling.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('19f2c8e7-aff8-5031-b1be-cf9f8dbfff8c', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/freelancers-product-sampling.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('2d95dd58-0193-5a9d-a627-8ec3a3f9c888', 'c228ce66-f7cd-5171-b273-bdb6bfdf517f', 'Ecommerce product photoshoot', 'Ecommerce product photoshoot. White-background photos, four angles per product.
@@ -2035,7 +2035,7 @@ Key details
 • Based in: Bengaluru, India', 350, '₹', '20', 'products', (select c.id from public.categories c where c.name = 'Photography & Videography' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Freelancers & Job Workers')),
   'live', 'Bengaluru', '{"experience": "6", "availability": "Project Basis", "workMode": "Remote", "hourlyRate": "800", "skills": "White-background photos, four angles per product", "portfolio": "Sample profile: no portfolio", "languages": "English, Hindi", "photoServices": ["Product"], "videoServices": ["Product Videos"], "equipment": "DSLR, softbox lighting, white sweep"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('2d95dd58-0193-5a9d-a627-8ec3a3f9c888', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/freelancers-photography-videography.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('2d95dd58-0193-5a9d-a627-8ec3a3f9c888', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/freelancers-photography-videography.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('642eed91-b69b-52b6-aae5-3120d0c3cb10', 'c228ce66-f7cd-5171-b273-bdb6bfdf517f', 'Marketplace catalogue listing', 'Marketplace catalogue listing. Titles, bullets and attributes for Amazon, Myntra or Cosora.
@@ -2053,7 +2053,7 @@ Key details
 Photo: Shixart1985, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Close-up_of_a_woman_looking_at_a_credit_card_while_working_on_her_laptop.jpg); resized.', 120, '₹', '25', 'listings', (select c.id from public.categories c where c.name = 'Content Creation & Cataloging' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Freelancers & Job Workers')),
   'live', 'Bengaluru', '{"experience": "6", "availability": "Project Basis", "workMode": "Remote", "hourlyRate": "800", "skills": "Titles, bullets and attributes for Amazon, Myntra or Cosora", "portfolio": "Sample profile: no portfolio", "languages": "English, Hindi", "services": ["Catalog Copy"], "industries": ["Fashion", "E-commerce"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('642eed91-b69b-52b6-aae5-3120d0c3cb10', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-05.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('642eed91-b69b-52b6-aae5-3120d0c3cb10', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-05.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('f4834694-55c1-5f45-8f15-6903c94c3aeb', 'c228ce66-f7cd-5171-b273-bdb6bfdf517f', 'Model and stylist coordination for a shoot day', 'Model and stylist coordination for a shoot day. Model, stylist and hair-and-makeup booking.
@@ -2071,7 +2071,7 @@ Key details
 Photo: Michiel, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Catwalk_fashion_week_westergas_2010.jpg); resized.', 12000, '₹', '1', 'day', (select c.id from public.categories c where c.name = 'Model Coordination & Styling' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Freelancers & Job Workers')),
   'live', 'Bengaluru', '{"experience": "6", "availability": "Project Basis", "workMode": "Hybrid", "hourlyRate": "800", "skills": "Model, stylist and hair-and-makeup booking", "portfolio": "Sample profile: no portfolio", "languages": "English, Hindi", "services": ["Hair & Makeup Coordination", "Styling"], "shootTypes": ["E-commerce", "Lookbook"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('f4834694-55c1-5f45-8f15-6903c94c3aeb', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('f4834694-55c1-5f45-8f15-6903c94c3aeb', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('c0c937bb-9372-586a-8e70-88175bff22d5', 'c228ce66-f7cd-5171-b273-bdb6bfdf517f', 'Micro-influencer campaign management', 'Micro-influencer campaign management. Outreach, briefs and tracking for 10 creators.
@@ -2087,7 +2087,7 @@ Key details
 • Based in: Bengaluru, India', 18000, '₹', '1', 'campaign', (select c.id from public.categories c where c.name = 'Performance & Influencer Marketing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Freelancers & Job Workers')),
   'live', 'Bengaluru', '{"experience": "6", "availability": "Project Basis", "workMode": "Remote", "hourlyRate": "800", "skills": "Outreach, briefs and tracking for 10 creators", "portfolio": "Sample profile: no portfolio", "languages": "English, Hindi", "services": ["Influencer Outreach", "Campaign Management"], "platforms": ["Instagram", "YouTube"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('c0c937bb-9372-586a-8e70-88175bff22d5', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/freelancers-influencer-marketing.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('c0c937bb-9372-586a-8e70-88175bff22d5', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/freelancers-influencer-marketing.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('8ace170d-94be-5d67-8705-010ba3c214ff', 'c228ce66-f7cd-5171-b273-bdb6bfdf517f', 'Trend report for next season', 'Trend report for next season. Colours, silhouettes and fabrics for your segment.
@@ -2105,7 +2105,7 @@ Key details
 Photo: Gabi262, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Lauren_Lee_Couture_Swatches.jpg); resized.', 8000, '₹', '1', 'report', (select c.id from public.categories c where c.name = 'Trend Forecasting' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Freelancers & Job Workers')),
   'live', 'Bengaluru', '{"experience": "6", "availability": "Project Basis", "workMode": "Remote", "hourlyRate": "800", "skills": "Colours, silhouettes and fabrics for your segment", "portfolio": "Sample profile: no portfolio", "languages": "English, Hindi", "services": ["Color Trends", "Fabric Trends", "Style Trends"], "categories": ["Womenswear", "Menswear"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('8ace170d-94be-5d67-8705-010ba3c214ff', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-08.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('8ace170d-94be-5d67-8705-010ba3c214ff', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/listing-08.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('0599d6e3-5efd-53c4-8e0d-9c9ceca4c07e', 'c228ce66-f7cd-5171-b273-bdb6bfdf517f', 'Trademark filing for a fashion brand', 'Trademark filing for a fashion brand. Search, filing and responses for one class.
@@ -2121,7 +2121,7 @@ Key details
 • Based in: Bengaluru, India', 6500, '₹', '1', 'class', (select c.id from public.categories c where c.name = 'Legal & Compliance' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Freelancers & Job Workers')),
   'live', 'Bengaluru', '{"experience": "6", "availability": "Project Basis", "workMode": "Remote", "hourlyRate": "800", "skills": "Search, filing and responses for one class", "portfolio": "Sample profile: no portfolio", "languages": "English, Hindi", "services": ["IP Registration"], "specialization": ["IP/Trademark"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('0599d6e3-5efd-53c4-8e0d-9c9ceca4c07e', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/freelancers-legal-compliance.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('0599d6e3-5efd-53c4-8e0d-9c9ceca4c07e', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/freelancers-legal-compliance.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('d77caccb-9fd8-568f-ab51-ed38abe1fcee', 'c228ce66-f7cd-5171-b273-bdb6bfdf517f', 'Shopify store setup for a fashion label', 'Shopify store setup for a fashion label. Theme setup, collections and payment gateway.
@@ -2137,7 +2137,7 @@ Key details
 • Based in: Bengaluru, India', 30000, '₹', '1', 'project', (select c.id from public.categories c where c.name = 'UI/UX & Website Development' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Freelancers & Job Workers')),
   'live', 'Bengaluru', '{"experience": "6", "availability": "Project Basis", "workMode": "Remote", "hourlyRate": "800", "skills": "Theme setup, collections and payment gateway", "portfolio": "Sample profile: no portfolio", "languages": "English, Hindi", "services": ["Web Development"], "technologies": ["Shopify"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('d77caccb-9fd8-568f-ab51-ed38abe1fcee', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/freelancers-software-support.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('d77caccb-9fd8-568f-ab51-ed38abe1fcee', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c228ce66-f7cd-5171-b273-bdb6bfdf517f/samples/freelancers-software-support.jpg', 0);
 
 -- 12. IT, Software & SaaS: ThreadOps Software (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -2171,7 +2171,7 @@ Key details
 Photo: YeraC, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:BML_Bamailong_factory_workers_1-013.jpg); resized.', 6000, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'ERP / SaaS Software' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'IT, Software & SaaS')),
   'live', 'Hyderabad', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "modules": ["Production Planning"], "deployment": "Cloud", "industry": ["Apparel", "Textile"], "integrations": ["Tally", "Shopify"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('bf3ad285-cf42-598b-9418-1f722a2800d1', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('bf3ad285-cf42-598b-9418-1f722a2800d1', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('3fd73948-c842-5071-846a-d242278db9d0', 'e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3', 'Inventory and warehouse SaaS', 'Inventory and warehouse SaaS. Barcode stock tracking across warehouses.
@@ -2186,7 +2186,7 @@ Key details
 • Based in: Hyderabad, India', 3500, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'ERP / SaaS Software' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'IT, Software & SaaS')),
   'live', 'Hyderabad', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "modules": ["Inventory"], "deployment": "Cloud", "industry": ["Apparel", "Textile"], "integrations": ["Tally", "Shopify"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('3fd73948-c842-5071-846a-d242278db9d0', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-erp-saas-software.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('3fd73948-c842-5071-846a-d242278db9d0', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-erp-saas-software.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('05429ca2-626e-5dfc-a1a7-ac11a57e7d08', 'e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3', 'GST billing software with e-invoicing', 'GST billing software with e-invoicing. GST invoices, e-way bills and reports.
@@ -2201,7 +2201,7 @@ Key details
 • Based in: Hyderabad, India', 1200, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'Accounting & Billing Software' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'IT, Software & SaaS')),
   'live', 'Hyderabad', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "features": ["GST Billing", "Reports"], "compliance": ["E-way Bill", "E-invoice"], "deployment": "Cloud"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('05429ca2-626e-5dfc-a1a7-ac11a57e7d08', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-accounting-billing-software.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('05429ca2-626e-5dfc-a1a7-ac11a57e7d08', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-accounting-billing-software.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('591f01cf-262c-587b-90b3-3ee079463bf3', 'e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3', 'POS software for apparel stores', 'POS software for apparel stores. Size-colour matrix, barcodes and loyalty.
@@ -2216,7 +2216,7 @@ Key details
 • Based in: Hyderabad, India', 1500, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'Accounting & Billing Software' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'IT, Software & SaaS')),
   'live', 'Hyderabad', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "features": ["GST Billing"], "compliance": ["E-way Bill"], "deployment": "Cloud"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('591f01cf-262c-587b-90b3-3ee079463bf3', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-accounting-billing-software.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('591f01cf-262c-587b-90b3-3ee079463bf3', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-accounting-billing-software.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('899b2676-c5b8-5327-b348-527b5679c1f8', 'e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3', 'B2B CRM for textile traders', 'B2B CRM for textile traders. Leads, follow-ups and WhatsApp reminders.
@@ -2231,7 +2231,7 @@ Key details
 • Based in: Hyderabad, India', 2500, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'CRM & Automation' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'IT, Software & SaaS')),
   'live', 'Hyderabad', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "features": ["Lead Management"], "integrations": ["WhatsApp"], "pricing": "Flat Monthly"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('899b2676-c5b8-5327-b348-527b5679c1f8', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-crm-automation.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('899b2676-c5b8-5327-b348-527b5679c1f8', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-crm-automation.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('0fe49e14-e5cd-5e63-8db6-c9e29eb1ba14', 'e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3', 'Order automation with WhatsApp updates', 'Order automation with WhatsApp updates. Order confirmations and status messages.
@@ -2246,7 +2246,7 @@ Key details
 • Based in: Hyderabad, India', 4000, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'CRM & Automation' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'IT, Software & SaaS')),
   'live', 'Hyderabad', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "features": ["WhatsApp Integration"], "integrations": ["WhatsApp"], "pricing": "Flat Monthly"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('0fe49e14-e5cd-5e63-8db6-c9e29eb1ba14', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-crm-automation.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('0fe49e14-e5cd-5e63-8db6-c9e29eb1ba14', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-crm-automation.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('510368c4-80f0-5f64-9af6-8f45a1a6fe04', 'e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3', 'B2B ordering app for wholesalers', 'B2B ordering app for wholesalers. Android and iOS catalogue ordering app.
@@ -2261,7 +2261,7 @@ Key details
 • Based in: Hyderabad, India', 180000, '₹', '1', 'project', (select c.id from public.categories c where c.name = 'App Development' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'IT, Software & SaaS')),
   'live', 'Hyderabad', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Per Project", "platforms": ["iOS", "Android"], "technologies": ["React Native", "Node.js"], "appTypes": ["B2B Marketplace"], "services": ["Development"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('510368c4-80f0-5f64-9af6-8f45a1a6fe04', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-app-development.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('510368c4-80f0-5f64-9af6-8f45a1a6fe04', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-app-development.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('f88840a9-7aa1-50ca-a83e-41a1a1c0d3f8', 'e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3', 'Custom fashion ecommerce website', 'Custom fashion ecommerce website. Headless storefront with payment and shipping.
@@ -2276,7 +2276,7 @@ Key details
 • Based in: Hyderabad, India', 90000, '₹', '1', 'project', (select c.id from public.categories c where c.name = 'App Development' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'IT, Software & SaaS')),
   'live', 'Hyderabad', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Per Project", "platforms": ["Web App"], "technologies": ["React", "Node.js"], "appTypes": ["E-commerce"], "services": ["Development"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('f88840a9-7aa1-50ca-a83e-41a1a1c0d3f8', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-app-development.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('f88840a9-7aa1-50ca-a83e-41a1a1c0d3f8', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-app-development.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('7fedad95-72ac-5064-be6a-f6da39c99477', 'e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3', 'Digital catalogue microsite', 'Digital catalogue microsite. Shareable catalogue site with enquiry form.
@@ -2291,7 +2291,7 @@ Key details
 • Based in: Hyderabad, India', 15000, '₹', '1', 'project', (select c.id from public.categories c where c.name = 'B2B Directory Listings' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'IT, Software & SaaS')),
   'live', 'Hyderabad', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Per Project", "listingTypes": ["Basic", "Premium"], "features": ["Product Catalog"], "industries": ["Textile", "Apparel"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('7fedad95-72ac-5064-be6a-f6da39c99477', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-b2b-directory-listings.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('7fedad95-72ac-5064-be6a-f6da39c99477', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-b2b-directory-listings.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('52df3b19-de10-57d8-ad32-865f6065c3b8', 'e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3', 'Quality inspection app', 'Quality inspection app. AQL checklists, photos and reports from the factory floor.
@@ -2306,7 +2306,7 @@ Key details
 • Based in: Hyderabad, India', 2000, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'ERP / SaaS Software' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'IT, Software & SaaS')),
   'live', 'Hyderabad', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "modules": ["Quality"], "deployment": "Cloud", "industry": ["Apparel", "Textile"], "integrations": ["Tally", "Shopify"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('52df3b19-de10-57d8-ad32-865f6065c3b8', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-erp-saas-software.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('52df3b19-de10-57d8-ad32-865f6065c3b8', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/e1085b0e-c1dd-5f28-a93d-4d05b55c9cc3/samples/services-erp-saas-software.jpg', 0);
 
 -- 13. Jeans: Ahmedabad Denim Works (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -2343,7 +2343,7 @@ Key details
 Photo: Heroeswithmetaphors, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Kiton_button-fly_jeans.jpg); resized.', 520, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Jeans'),
   'live', 'Ahmedabad', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton stretch denim', '11 oz', 'Mid blue', 'Men', 'Slim', array['28', '30', '32', '34', '36']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, array['28', '30', '32', '34', '36']::text[], array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('018810a1-28df-5e61-a204-6c14939a86ea', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('018810a1-28df-5e61-a204-6c14939a86ea', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('b8b90555-2361-55f9-9c25-a08a6a65ca2f', '063fe3fe-e329-584e-9c65-df6725c7ce91', 'Men''s straight-fit rigid jeans', 'Men''s straight-fit rigid jeans. Heavy rigid denim with copper rivets.
@@ -2361,7 +2361,7 @@ Key details
 • Made in: Ahmedabad, India', 540, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Jeans'),
   'live', 'Ahmedabad', '{"leadTime": "15-30 days"}'::jsonb, true,
   '100% cotton denim', '13 oz', 'Raw indigo', 'Men', 'Straight', array['28', '30', '32', '34', '36']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, array['28', '30', '32', '34', '36']::text[], array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('b8b90555-2361-55f9-9c25-a08a6a65ca2f', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/menswear-bottomwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('b8b90555-2361-55f9-9c25-a08a6a65ca2f', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/menswear-bottomwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('fcf55b2b-f754-5f8a-96a0-03f6d02dfa39', '063fe3fe-e329-584e-9c65-df6725c7ce91', 'Women''s high-rise skinny jeans', 'Women''s high-rise skinny jeans. Super stretch with a sculpting fit.
@@ -2379,7 +2379,7 @@ Key details
 • Made in: Ahmedabad, India', 490, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Jeans'),
   'live', 'Ahmedabad', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton stretch denim', '10 oz', 'Dark blue', 'Women', 'Skinny', array['26', '28', '30', '32', '34']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, array['26', '28', '30', '32', '34']::text[], array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('fcf55b2b-f754-5f8a-96a0-03f6d02dfa39', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/womenswear-bottomwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('fcf55b2b-f754-5f8a-96a0-03f6d02dfa39', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/womenswear-bottomwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('5a81d19f-68fb-5eaa-9b1a-6d165c60b9b5', '063fe3fe-e329-584e-9c65-df6725c7ce91', 'Women''s wide-leg jeans', 'Women''s wide-leg jeans. Relaxed wide leg with a high waist.
@@ -2397,7 +2397,7 @@ Key details
 • Made in: Ahmedabad, India', 560, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Jeans'),
   'live', 'Ahmedabad', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton denim', '11 oz', 'Light blue', 'Women', 'Wide leg', array['26', '28', '30', '32', '34']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, array['26', '28', '30', '32', '34']::text[], array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('5a81d19f-68fb-5eaa-9b1a-6d165c60b9b5', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/womenswear-bottomwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('5a81d19f-68fb-5eaa-9b1a-6d165c60b9b5', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/womenswear-bottomwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('56123a5c-1b4f-5f11-8fff-42c2fae04b4f', '063fe3fe-e329-584e-9c65-df6725c7ce91', 'Men''s relaxed cargo jeans', 'Men''s relaxed cargo jeans. Utility side pockets and tapered hem.
@@ -2415,7 +2415,7 @@ Key details
 • Made in: Ahmedabad, India', 610, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Jeans'),
   'live', 'Ahmedabad', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton denim', '12 oz', 'Black', 'Men', 'Relaxed', array['28', '30', '32', '34', '36']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, array['28', '30', '32', '34', '36']::text[], array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('56123a5c-1b4f-5f11-8fff-42c2fae04b4f', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/menswear-bottomwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('56123a5c-1b4f-5f11-8fff-42c2fae04b4f', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/menswear-bottomwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('65e14565-1d06-5fe6-a9b0-d2b6d03c378f', '063fe3fe-e329-584e-9c65-df6725c7ce91', 'Kids'' pull-on denim jeggings', 'Kids'' pull-on denim jeggings. Soft knit denim with an elastic waist.
@@ -2435,7 +2435,7 @@ Key details
 Photo: Tamorlan, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Leggins_-_Rastro.jpg); resized.', 280, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Jeans'),
   'live', 'Ahmedabad', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Knit denim', '9 oz', 'Blue', 'Kids', 'Slim', array['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, null, array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('65e14565-1d06-5fe6-a9b0-d2b6d03c378f', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('65e14565-1d06-5fe6-a9b0-d2b6d03c378f', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('9ec42e11-8873-5868-adcf-f1c29c50000d', '063fe3fe-e329-584e-9c65-df6725c7ce91', 'Women''s mom-fit jeans', 'Women''s mom-fit jeans. High waist with a tapered leg.
@@ -2455,7 +2455,7 @@ Key details
 Photo: Sosostein, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Momjeans.jpg); resized.', 530, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Jeans'),
   'live', 'Ahmedabad', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton denim', '11 oz', 'Vintage blue', 'Women', 'Mom fit', array['26', '28', '30', '32', '34']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, array['26', '28', '30', '32', '34']::text[], array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('9ec42e11-8873-5868-adcf-f1c29c50000d', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-07.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('9ec42e11-8873-5868-adcf-f1c29c50000d', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-07.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('964ced35-5bea-5277-8763-6037515b4a23', '063fe3fe-e329-584e-9c65-df6725c7ce91', 'Men''s distressed tapered jeans', 'Men''s distressed tapered jeans. Hand-finished abrasions and repairs.
@@ -2475,7 +2475,7 @@ Key details
 Photo: Lee, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Lichtblauwe_spijkerbroek,_%E2%80%9CLee%E2%80%9D,_objectnr_73061(1).JPG); resized.', 580, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Jeans'),
   'live', 'Ahmedabad', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton stretch denim', '11 oz', 'Ice blue', 'Men', 'Tapered', array['28', '30', '32', '34', '36']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, 'Sleeveless', null, array['28', '30', '32', '34', '36']::text[], array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('964ced35-5bea-5277-8763-6037515b4a23', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-08.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('964ced35-5bea-5277-8763-6037515b4a23', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/listing-08.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('affc060f-b891-559e-86e3-3c15a42dbf4b', '063fe3fe-e329-584e-9c65-df6725c7ce91', 'Women''s bootcut jeans', 'Women''s bootcut jeans. Classic bootcut with a mid rise.
@@ -2493,7 +2493,7 @@ Key details
 • Made in: Ahmedabad, India', 520, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Jeans'),
   'live', 'Ahmedabad', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton stretch denim', '10 oz', 'Indigo', 'Women', 'Bootcut', array['26', '28', '30', '32', '34']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, array['26', '28', '30', '32', '34']::text[], array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('affc060f-b891-559e-86e3-3c15a42dbf4b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/womenswear-bottomwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('affc060f-b891-559e-86e3-3c15a42dbf4b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/womenswear-bottomwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('d625ae4b-f98e-5356-bd29-17b5d9fbc8ef', '063fe3fe-e329-584e-9c65-df6725c7ce91', 'Men''s denim shorts', 'Men''s denim shorts. Five-pocket shorts with a rolled hem.
@@ -2511,7 +2511,7 @@ Key details
 • Made in: Ahmedabad, India', 330, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Jeans'),
   'live', 'Ahmedabad', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton denim', '10 oz', 'Mid blue', 'Men', 'Regular', array['28', '30', '32', '34', '36']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, array['28', '30', '32', '34', '36']::text[], array['Short']::text[]);
-insert into public.product_images (product_id, url, position) values ('d625ae4b-f98e-5356-bd29-17b5d9fbc8ef', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/menswear-bottomwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('d625ae4b-f98e-5356-bd29-17b5d9fbc8ef', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/063fe3fe-e329-584e-9c65-df6725c7ce91/samples/menswear-bottomwear.jpg', 0);
 
 -- 14. Kidswear: Little Loom Kids (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -2546,7 +2546,7 @@ Key details
 • Made in: Kolkata, India', 290, '₹', '200', 'packs', (select c.id from public.categories c where c.parent_id is null and c.name = 'Kidswear'),
   'live', 'Kolkata', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Organic cotton', '160', 'Pastels', 'Kids', 'Regular', array['0-3M', '3-6M', '6-12M']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Round Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('9bfdb148-fbae-5a48-95d3-dd869286a554', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-babywear-onesies.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('9bfdb148-fbae-5a48-95d3-dd869286a554', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-babywear-onesies.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('079fbbea-10f1-5f5c-9b90-61e22dee9aa9', '56cc226c-e9e8-51b1-b2b6-2babb81151e9', 'Girls'' cotton frock', 'Girls'' cotton frock. Puff sleeves and a back button closure.
@@ -2564,7 +2564,7 @@ Key details
 • Made in: Kolkata, India', 260, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Kidswear'),
   'live', 'Kolkata', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton', '110', 'Floral', 'Kids', 'A-line', array['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'V-Neck', 'Puff Sleeve', null, null, array['Knee Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('079fbbea-10f1-5f5c-9b90-61e22dee9aa9', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-frocks-dresses.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('079fbbea-10f1-5f5c-9b90-61e22dee9aa9', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-frocks-dresses.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('cc349cb8-fbbb-5ef6-855b-c4a266b905f2', '56cc226c-e9e8-51b1-b2b6-2babb81151e9', 'Boys'' graphic T-shirt', 'Boys'' graphic T-shirt. Soft jersey with fun prints.
@@ -2582,7 +2582,7 @@ Key details
 • Made in: Kolkata, India', 110, '₹', '300', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Kidswear'),
   'live', 'Kolkata', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton', '160', 'Assorted', 'Kids', 'Regular', array['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y']::text[], 'India', array['Printed']::text[], array['Casual']::text[], 'Round Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('cc349cb8-fbbb-5ef6-855b-c4a266b905f2', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-t-shirts-vests-tops.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('cc349cb8-fbbb-5ef6-855b-c4a266b905f2', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-t-shirts-vests-tops.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('f04178d6-6555-5e6a-8879-20ed91ea714c', '56cc226c-e9e8-51b1-b2b6-2babb81151e9', 'Kids'' jogger pants', 'Kids'' jogger pants. Elastic waist and cuffs.
@@ -2600,7 +2600,7 @@ Key details
 • Made in: Kolkata, India', 190, '₹', '300', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Kidswear'),
   'live', 'Kolkata', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton fleece', '240', 'Grey, navy', 'Kids', 'Regular', array['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y']::text[], 'India', array['Solid']::text[], array['Sports', 'Gym Wear']::text[], null, null, null, null, array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('f04178d6-6555-5e6a-8879-20ed91ea714c', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-bottomwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('f04178d6-6555-5e6a-8879-20ed91ea714c', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-bottomwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('08783c33-1c2c-50db-9c2e-b74ebb9547f4', '56cc226c-e9e8-51b1-b2b6-2babb81151e9', 'Kids'' co-ord set', 'Kids'' co-ord set. Matching top and shorts.
@@ -2618,7 +2618,7 @@ Key details
 • Made in: Kolkata, India', 330, '₹', '200', 'sets', (select c.id from public.categories c where c.parent_id is null and c.name = 'Kidswear'),
   'live', 'Kolkata', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton', '180', 'Mint, peach', 'Kids', 'Regular', array['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Round Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('08783c33-1c2c-50db-9c2e-b74ebb9547f4', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-co-ords-sets.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('08783c33-1c2c-50db-9c2e-b74ebb9547f4', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-co-ords-sets.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('a101cdd3-5676-50ce-bf4c-19164bb28486', '56cc226c-e9e8-51b1-b2b6-2babb81151e9', 'Kids'' hooded puffer jacket', 'Kids'' hooded puffer jacket. Water-resistant shell, warm fill.
@@ -2636,7 +2636,7 @@ Key details
 • Made in: Kolkata, India', 620, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Kidswear'),
   'live', 'Kolkata', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Nylon with poly fill', null, 'Red, navy', 'Kids', 'Regular', array['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Hood', 'Puff Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('a101cdd3-5676-50ce-bf4c-19164bb28486', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-winterwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('a101cdd3-5676-50ce-bf4c-19164bb28486', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-winterwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('5786f542-04a6-5050-a845-6639064b2525', '56cc226c-e9e8-51b1-b2b6-2babb81151e9', 'Girls'' lehenga choli', 'Girls'' lehenga choli. Festive set with dupatta.
@@ -2656,7 +2656,7 @@ Key details
 Photo: Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Tamilisches_Stra%C3%9Fenfest_Dortmund_2024-WUS06392.jpg); resized.', 540, '₹', '100', 'sets', (select c.id from public.categories c where c.parent_id is null and c.name = 'Kidswear'),
   'live', 'Kolkata', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Art silk', '110', 'Pink', 'Kids', 'Flared', array['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y']::text[], 'India', array['Solid']::text[], array['Festive', 'Party']::text[], 'V-Neck', 'Half Sleeve', null, null, array['Knee Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('5786f542-04a6-5050-a845-6639064b2525', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/listing-07.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('5786f542-04a6-5050-a845-6639064b2525', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/listing-07.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('edd2ca07-a2d9-58d2-98ee-1fcc5f573b2e', '56cc226c-e9e8-51b1-b2b6-2babb81151e9', 'Kids'' cotton vests, pack of 5', 'Kids'' cotton vests, pack of 5. Everyday sleeveless vests.
@@ -2674,7 +2674,7 @@ Key details
 • Made in: Kolkata, India', 160, '₹', '300', 'packs', (select c.id from public.categories c where c.parent_id is null and c.name = 'Kidswear'),
   'live', 'Kolkata', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton rib', '150', 'White', 'Kids', 'Regular', array['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Round Neck', 'Sleeveless', null, null, null);
-insert into public.product_images (product_id, url, position) values ('edd2ca07-a2d9-58d2-98ee-1fcc5f573b2e', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-t-shirts-vests-tops.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('edd2ca07-a2d9-58d2-98ee-1fcc5f573b2e', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-t-shirts-vests-tops.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('1899e69c-26ac-5278-8ee7-5762ea00da44', '56cc226c-e9e8-51b1-b2b6-2babb81151e9', 'Girls'' denim pinafore dress', 'Girls'' denim pinafore dress. Adjustable straps and front pocket.
@@ -2692,7 +2692,7 @@ Key details
 • Made in: Kolkata, India', 340, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Kidswear'),
   'live', 'Kolkata', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton denim', '8 oz', 'Blue', 'Kids', 'A-line', array['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'V-Neck', 'Half Sleeve', null, null, array['Knee Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('1899e69c-26ac-5278-8ee7-5762ea00da44', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-frocks-dresses.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('1899e69c-26ac-5278-8ee7-5762ea00da44', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/kidswear-frocks-dresses.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('90c2710a-1109-505a-85e4-63caeba3600b', '56cc226c-e9e8-51b1-b2b6-2babb81151e9', 'Kids'' knitted sweater', 'Kids'' knitted sweater. Cable knit with ribbed cuffs.
@@ -2712,7 +2712,7 @@ Key details
 Photo: Anna.Massini, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Maglioni_fatti_a_mano_ai_ferri.jpg); resized.', 360, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Kidswear'),
   'live', 'Kolkata', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Acrylic wool', null, 'Mustard, navy', 'Kids', 'Regular', array['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y']::text[], 'India', array['Self Textured']::text[], array['Casual']::text[], 'High Neck', 'Full Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('90c2710a-1109-505a-85e4-63caeba3600b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('90c2710a-1109-505a-85e4-63caeba3600b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/56cc226c-e9e8-51b1-b2b6-2babb81151e9/samples/listing-10.jpg', 0);
 
 -- 15. Labels & Tags: Tagline Labels (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -2744,7 +2744,7 @@ Key details
 • Made in: Tiruppur, India', 1.6, '₹', '2000', 'pieces', (select c.id from public.categories c where c.name = 'Woven Labels' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Labels & Tags')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "weaveType": "Damask", "foldType": "End Fold", "size": "50 × 15 mm; custom sizes on request", "backing": "Iron-on", "maxColors": "6"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('e6086b31-34f1-5064-a857-18a613cecdc0', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e6086b31-34f1-5064-a857-18a613cecdc0', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('c6f17e02-cb62-5465-bfb3-19e45f0a14a6', 'a137d525-a734-5770-a31b-1cb322c5ff0e', 'Satin printed labels', 'Satin printed labels. Soft satin with crisp printing.
@@ -2759,7 +2759,7 @@ Key details
 • Made in: Tiruppur, India', 0.9, '₹', '3000', 'pieces', (select c.id from public.categories c where c.name = 'Printed Labels' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Labels & Tags')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "material": "Satin", "printMethod": "Screen Print", "foldType": "End Fold", "size": "50 × 15 mm; custom sizes on request"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('c6f17e02-cb62-5465-bfb3-19e45f0a14a6', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('c6f17e02-cb62-5465-bfb3-19e45f0a14a6', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('faa60dde-6781-546d-b8ed-5e53bf5c22e0', 'a137d525-a734-5770-a31b-1cb322c5ff0e', 'Wash care labels with symbols', 'Wash care labels with symbols. Nylon taffeta care labels.
@@ -2776,7 +2776,7 @@ Key details
 Photo: Yosomono from Fukuoka, Japan, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Tokyo_IMG_0873_(6224658901).jpg); resized.', 0.6, '₹', '5000', 'pieces', (select c.id from public.categories c where c.name = 'Care Labels' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Labels & Tags')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "material": "Nylon", "content": ["Care Symbols"], "foldType": "End Fold"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('faa60dde-6781-546d-b8ed-5e53bf5c22e0', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/listing-03.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('faa60dde-6781-546d-b8ed-5e53bf5c22e0', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/listing-03.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('34022c5f-33ba-5e4f-9b93-6c0e0bd3c465', 'a137d525-a734-5770-a31b-1cb322c5ff0e', 'Kraft paper hang tags', 'Kraft paper hang tags. 350 GSM kraft with your logo printed.
@@ -2791,7 +2791,7 @@ Key details
 • Made in: Tiruppur, India', 2.2, '₹', '2000', 'pieces', (select c.id from public.categories c where c.name = 'Hang Tags' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Labels & Tags')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "material": "Kraft Paper", "finish": ["Matte"], "size": "50 × 90 mm; custom sizes on request", "hole": "Round"}'::jsonb, true,
   null, '350', null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('34022c5f-33ba-5e4f-9b93-6c0e0bd3c465', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('34022c5f-33ba-5e4f-9b93-6c0e0bd3c465', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('7bcdfc5d-c0eb-5b9e-9f75-24bf1e7c0a8f', 'a137d525-a734-5770-a31b-1cb322c5ff0e', 'Woven size tags', 'Woven size tags. Sizes XS to XXXL.
@@ -2806,7 +2806,7 @@ Key details
 • Made in: Tiruppur, India', 0.5, '₹', '5000', 'pieces', (select c.id from public.categories c where c.name = 'Size Tags' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Labels & Tags')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "material": "Woven", "shape": "Rectangular", "sizeRange": "XS to XXXL"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('7bcdfc5d-c0eb-5b9e-9f75-24bf1e7c0a8f', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('7bcdfc5d-c0eb-5b9e-9f75-24bf1e7c0a8f', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('05f829e6-4244-53b6-bb20-ab031bd623d8', 'a137d525-a734-5770-a31b-1cb322c5ff0e', 'Fibre content labels', 'Fibre content labels. Composition and country of origin.
@@ -2821,7 +2821,7 @@ Key details
 • Made in: Tiruppur, India', 0.6, '₹', '5000', 'pieces', (select c.id from public.categories c where c.name = 'Content Labels' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Labels & Tags')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "material": "Satin", "languages": ["English"]}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('05f829e6-4244-53b6-bb20-ab031bd623d8', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('05f829e6-4244-53b6-bb20-ab031bd623d8', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('8d799592-59b4-5c52-b519-356fd5540754', 'a137d525-a734-5770-a31b-1cb322c5ff0e', 'QR code hang tags', 'QR code hang tags. Unique QR per piece for traceability.
@@ -2836,7 +2836,7 @@ Key details
 • Made in: Tiruppur, India', 3.5, '₹', '1000', 'pieces', (select c.id from public.categories c where c.name = 'RFID / QR Code Labels' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Labels & Tags')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "technology": "QR Code", "form": "Hang Tag", "readRange": "Any phone camera, up to 30 cm"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('8d799592-59b4-5c52-b519-356fd5540754', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('8d799592-59b4-5c52-b519-356fd5540754', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('54a86fdc-dd9a-55e5-9c80-254c2f2043a3', 'a137d525-a734-5770-a31b-1cb322c5ff0e', 'Foil-stamped premium hang tags', 'Foil-stamped premium hang tags. Gold or silver foil on textured board.
@@ -2851,7 +2851,7 @@ Key details
 • Made in: Tiruppur, India', 4.8, '₹', '1000', 'pieces', (select c.id from public.categories c where c.name = 'Hang Tags' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Labels & Tags')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "material": "Art Card", "finish": ["Foil Stamping"], "size": "50 × 90 mm; custom sizes on request", "hole": "Round"}'::jsonb, true,
   null, '350', null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('54a86fdc-dd9a-55e5-9c80-254c2f2043a3', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('54a86fdc-dd9a-55e5-9c80-254c2f2043a3', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('8d6689aa-f053-5535-bcf9-30acd1bd6d6d', 'a137d525-a734-5770-a31b-1cb322c5ff0e', 'Woven patches for jeans', 'Woven patches for jeans. Leatherette-look woven patches.
@@ -2866,7 +2866,7 @@ Key details
 • Made in: Tiruppur, India', 3.2, '₹', '1000', 'pieces', (select c.id from public.categories c where c.name = 'Woven Labels' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Labels & Tags')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "weaveType": "Damask", "foldType": "End Fold", "size": "60 × 40 mm; custom sizes on request", "backing": "Plain", "maxColors": "6"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('8d6689aa-f053-5535-bcf9-30acd1bd6d6d', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('8d6689aa-f053-5535-bcf9-30acd1bd6d6d', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('edbde743-2649-51d0-beb1-5f8c3f9231b0', 'a137d525-a734-5770-a31b-1cb322c5ff0e', 'Heat-transfer neck labels', 'Heat-transfer neck labels. Tagless printed labels for T-shirts.
@@ -2881,7 +2881,7 @@ Key details
 • Made in: Tiruppur, India', 1.1, '₹', '3000', 'pieces', (select c.id from public.categories c where c.name = 'Printed Labels' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Labels & Tags')),
   'live', 'Tiruppur', '{"leadTime": "15-30 days", "material": "Polyester", "printMethod": "Heat Transfer", "foldType": "End Fold", "size": "50 × 90 mm; custom sizes on request"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('edbde743-2649-51d0-beb1-5f8c3f9231b0', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('edbde743-2649-51d0-beb1-5f8c3f9231b0', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a137d525-a734-5770-a31b-1cb322c5ff0e/samples/raw-materials-labels-tags.jpg', 0);
 
 -- 16. Logistics & Supply Chain: Bharat Freight Links (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -2913,7 +2913,7 @@ Key details
 • Based in: Mumbai, India', 9, '₹', '100', 'kg', (select c.id from public.categories c where c.name = 'Logistics & Transportation' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Logistics & Supply Chain')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-3 days", "priceModel": "Fixed Price", "services": ["Road Transport"], "coverage": ["PAN India"], "vehicleTypes": ["Tempo", "Mini Truck"], "specialHandling": ["Fragile"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('193f8496-2cb6-5de3-86c7-cceb665ca482', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/services-logistics-transportation.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('193f8496-2cb6-5de3-86c7-cceb665ca482', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/services-logistics-transportation.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('6556b08d-52c4-5529-a445-33aada9cc8da', '890ee646-6006-5ed0-971c-069a0a852272', 'Express B2B courier for samples', 'Express B2B courier for samples. Two-to-four-day delivery for sample parcels.
@@ -2930,7 +2930,7 @@ Key details
 Photo: Paul Downey from Berkhamsted, UK, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Ebaying_(3152137).jpg); resized.', 120, '₹', '1', 'parcel', (select c.id from public.categories c where c.name = 'Logistics & Transportation' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Logistics & Supply Chain')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-3 days", "priceModel": "Fixed Price", "services": ["Express Delivery"], "coverage": ["PAN India"], "vehicleTypes": ["Bike", "Tempo"], "specialHandling": ["Fragile"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('6556b08d-52c4-5529-a445-33aada9cc8da', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('6556b08d-52c4-5529-a445-33aada9cc8da', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('7897e8be-6c43-58c1-85ec-9d8343d9b937', '890ee646-6006-5ed0-971c-069a0a852272', 'Garment warehousing with pick and pack', 'Garment warehousing with pick and pack. Racked storage, order picking and dispatch.
@@ -2947,7 +2947,7 @@ Key details
 Photo: Shixart1985, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Warehouse_filled_with_stacked_pallets_showcasing_efficient_space_usage_during_daytime_operations.jpg); resized.', 22, '₹', '100', 'sq ft / month', (select c.id from public.categories c where c.name = 'Warehousing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Logistics & Supply Chain')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Fixed Price", "services": ["Pick & Pack", "Storage"], "warehouseSize": "40,000 sq ft", "locations": "Mumbai", "features": ["24/7 Security", "CCTV", "Fire Safety"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('7897e8be-6c43-58c1-85ec-9d8343d9b937', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-03.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('7897e8be-6c43-58c1-85ec-9d8343d9b937', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-03.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('261ea05b-241b-58dd-a6a2-e21e53b72c5f', '890ee646-6006-5ed0-971c-069a0a852272', 'Returns processing for ecommerce', 'Returns processing for ecommerce. Quality check, refold and restock.
@@ -2964,7 +2964,7 @@ Key details
 Photo: HireAHelper, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Small_Cardboard_Moving_Box_Taped_Closed_(47303024341).jpg); resized.', 18, '₹', '200', 'units', (select c.id from public.categories c where c.name = 'Warehousing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Logistics & Supply Chain')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-3 days", "priceModel": "Fixed Price", "services": ["Returns Processing"], "warehouseSize": "40,000 sq ft", "locations": "Mumbai", "features": ["24/7 Security", "CCTV", "Fire Safety"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('261ea05b-241b-58dd-a6a2-e21e53b72c5f', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('261ea05b-241b-58dd-a6a2-e21e53b72c5f', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('41c8ee04-31d4-5d7c-b215-f69c39ab2ad3', '890ee646-6006-5ed0-971c-069a0a852272', 'Export customs clearance', 'Export customs clearance. Shipping bill filing and port clearance.
@@ -2981,7 +2981,7 @@ Key details
 Photo: Peter Jeffery, CC BY-SA 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Landguard_Fort_-_geograph.org.uk_-_6226892.jpg); resized.', 4500, '₹', '1', 'shipment', (select c.id from public.categories c where c.name = 'Import / Export Handling' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Logistics & Supply Chain')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Fixed Price", "services": ["Custom Clearance"], "tradeLanes": ["Middle East", "EU", "USA"], "shipmentTypes": ["FCL", "LCL", "Air Cargo"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('41c8ee04-31d4-5d7c-b215-f69c39ab2ad3', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-05.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('41c8ee04-31d4-5d7c-b215-f69c39ab2ad3', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-05.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('2b7f0673-a5d8-5493-b896-e000fa26095f', '890ee646-6006-5ed0-971c-069a0a852272', 'Sea freight FCL booking', 'Sea freight FCL booking. 20-foot container booking from Nhava Sheva.
@@ -2996,7 +2996,7 @@ Key details
 • Based in: Mumbai, India', 65000, '₹', '1', 'container', (select c.id from public.categories c where c.name = 'Import / Export Handling' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Logistics & Supply Chain')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Fixed Price", "services": ["Freight Forwarding"], "tradeLanes": ["Middle East", "EU", "USA"], "shipmentTypes": ["FCL"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('2b7f0673-a5d8-5493-b896-e000fa26095f', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/services-import-export-handling.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('2b7f0673-a5d8-5493-b896-e000fa26095f', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/services-import-export-handling.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('6d582917-9327-5207-b5e5-6e1a07f504dd', '890ee646-6006-5ed0-971c-069a0a852272', 'Full-truck load booking', 'Full-truck load booking. Dedicated 32-foot truck, intercity.
@@ -3013,7 +3013,7 @@ Key details
 Photo: Sulthan Naufal, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Mitsubishi_Fuso_The_Great_(B_9896_BY).jpg); resized.', 28000, '₹', '1', 'trip', (select c.id from public.categories c where c.name = 'Logistics & Transportation' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Logistics & Supply Chain')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Fixed Price", "services": ["Road Transport"], "coverage": ["PAN India"], "vehicleTypes": ["Container", "Trailer"], "specialHandling": ["Fragile"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('6d582917-9327-5207-b5e5-6e1a07f504dd', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-07.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('6d582917-9327-5207-b5e5-6e1a07f504dd', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-07.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('c0dbbf91-cd8a-561f-97bc-375f4ffe3e9e', '890ee646-6006-5ed0-971c-069a0a852272', 'Air freight for export orders', 'Air freight for export orders. Consolidated air freight with documentation.
@@ -3028,7 +3028,7 @@ Key details
 • Based in: Mumbai, India', 160, '₹', '100', 'kg', (select c.id from public.categories c where c.name = 'Import / Export Handling' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Logistics & Supply Chain')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-3 days", "priceModel": "Fixed Price", "services": ["Freight Forwarding", "Documentation"], "tradeLanes": ["Middle East", "EU", "USA"], "shipmentTypes": ["Air Cargo"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('c0dbbf91-cd8a-561f-97bc-375f4ffe3e9e', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/services-import-export-handling.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('c0dbbf91-cd8a-561f-97bc-375f4ffe3e9e', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/services-import-export-handling.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('d271e99b-51da-5bef-9fce-7ff974b8ebe9', '890ee646-6006-5ed0-971c-069a0a852272', 'Bonded warehouse storage', 'Bonded warehouse storage. Duty-deferred storage for imports.
@@ -3045,7 +3045,7 @@ Key details
 Photo: Bukit angkasa makmur, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Sir20.jpg); resized.', 30, '₹', '100', 'sq ft / month', (select c.id from public.categories c where c.name = 'Warehousing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Logistics & Supply Chain')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Fixed Price", "services": ["Storage"], "warehouseSize": "40,000 sq ft", "locations": "Mumbai", "features": ["24/7 Security", "CCTV", "Fire Safety"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('d271e99b-51da-5bef-9fce-7ff974b8ebe9', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-09.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('d271e99b-51da-5bef-9fce-7ff974b8ebe9', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-09.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('15d1ac96-7c42-5fc1-82a3-a8c6b74d192f', '890ee646-6006-5ed0-971c-069a0a852272', 'Ecommerce last-mile delivery', 'Ecommerce last-mile delivery. COD and prepaid delivery across pincodes.
@@ -3062,7 +3062,7 @@ Key details
 Photo: college.library, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Last_pizza_delivery_of_the_night_(21301214092).jpg); resized.', 45, '₹', '100', 'parcels', (select c.id from public.categories c where c.name = 'Logistics & Transportation' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Logistics & Supply Chain')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-3 days", "priceModel": "Fixed Price", "services": ["Last Mile"], "coverage": ["PAN India"], "vehicleTypes": ["Bike"], "specialHandling": ["Fragile"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('15d1ac96-7c42-5fc1-82a3-a8c6b74d192f', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('15d1ac96-7c42-5fc1-82a3-a8c6b74d192f', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/890ee646-6006-5ed0-971c-069a0a852272/samples/listing-10.jpg', 0);
 
 -- 17. Machinery & Equipment: Coimbatore Machine Tools (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -3096,7 +3096,7 @@ Key details
 Photo: Eunostos, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Atelier_de_confection_textile_avec_machines_%C3%A0_coudre_Singer_-_Mus%C3%A9e_de_la_chemiserie.jpg); resized.', 16500, '₹', '1', 'unit', (select c.id from public.categories c where c.name = 'Sewing Machines' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Machinery & Equipment')),
   'live', 'Coimbatore', '{"leadTime": "15-30 days", "machineType": "Single Needle Lockstitch", "brand": "Other", "model": "Sample model (illustrative)", "speed": "5000", "drive": "Servo Motor", "condition": "New", "warranty": "1 year on parts", "power": "750", "voltage": "220V Single Phase"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('042eaeae-6b7b-5435-9db5-4eafeeb58731', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('042eaeae-6b7b-5435-9db5-4eafeeb58731', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('8e96315c-aab5-5c69-85b0-77c38807386a', 'c2f74b97-49e1-5cf1-85f9-ce1638e961dc', 'Four-thread overlock machine', 'Four-thread overlock machine. High-speed overlock for knits and wovens.
@@ -3113,7 +3113,7 @@ Key details
 Photo: Victuallers, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Singer_overlocker.jpg); resized.', 21000, '₹', '1', 'unit', (select c.id from public.categories c where c.name = 'Sewing Machines' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Machinery & Equipment')),
   'live', 'Coimbatore', '{"leadTime": "15-30 days", "machineType": "Overlock", "brand": "Other", "model": "Sample model (illustrative)", "speed": "5000", "drive": "Direct Drive", "condition": "New", "warranty": "1 year on parts", "power": "750", "voltage": "220V Single Phase"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('8e96315c-aab5-5c69-85b0-77c38807386a', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('8e96315c-aab5-5c69-85b0-77c38807386a', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('c8b9cc63-7590-5a6c-9b56-ab2166c7dd51', 'c2f74b97-49e1-5cf1-85f9-ce1638e961dc', 'Straight-knife cutting machine, 8 inch', 'Straight-knife cutting machine, 8 inch. Cuts up to 6 inches of layered fabric.
@@ -3128,7 +3128,7 @@ Key details
 • Based in: Coimbatore, India', 14500, '₹', '1', 'unit', (select c.id from public.categories c where c.name = 'Cutting Machines' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Machinery & Equipment')),
   'live', 'Coimbatore', '{"leadTime": "15-30 days", "machineType": "Straight Knife", "brand": "Unbranded", "cuttingHeight": "6", "bladeSize": "8 inch", "condition": "New", "power": "1.5 kW"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('c8b9cc63-7590-5a6c-9b56-ab2166c7dd51', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/services-cutting-machines.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('c8b9cc63-7590-5a6c-9b56-ab2166c7dd51', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/services-cutting-machines.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('9a0c4147-cc0f-5db8-b16d-af5f031a2820', 'c2f74b97-49e1-5cf1-85f9-ce1638e961dc', 'Single-head computerised embroidery machine', 'Single-head computerised embroidery machine. 15 needles with a 400 × 500 mm field.
@@ -3145,7 +3145,7 @@ Key details
 Photo: Xofc, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Toyota.Embroidery_machine.510SP.1986.jpg); resized.', 385000, '₹', '1', 'unit', (select c.id from public.categories c where c.name = 'Embroidery Machines' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Machinery & Equipment')),
   'live', 'Coimbatore', '{"leadTime": "7-15 days", "machineType": "Single Head", "brand": "Other", "heads": "1", "needles": "15", "maxSpeed": "1200", "embroideryArea": "400 × 500 mm", "condition": "New"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('9a0c4147-cc0f-5db8-b16d-af5f031a2820', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('9a0c4147-cc0f-5db8-b16d-af5f031a2820', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('7c466b41-462c-5a3a-bb63-441c5ac73153', 'c2f74b97-49e1-5cf1-85f9-ce1638e961dc', 'Steam iron with vacuum table', 'Steam iron with vacuum table. Industrial steam iron and suction table.
@@ -3160,7 +3160,7 @@ Key details
 • Based in: Coimbatore, India', 42000, '₹', '1', 'set', (select c.id from public.categories c where c.name = 'Pressing & Finishing Machines' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Machinery & Equipment')),
   'live', 'Coimbatore', '{"leadTime": "15-30 days", "machineType": "Steam Iron", "brand": "Unbranded", "steamCapacity": "5", "tableDimensions": "1200 × 600 mm", "condition": "New", "power": "1.5 kW"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('7c466b41-462c-5a3a-bb63-441c5ac73153', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/services-pressing-finishing.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('7c466b41-462c-5a3a-bb63-441c5ac73153', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/services-pressing-finishing.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('52b4efe0-9fa7-5c74-a4fc-b6a82bded5db', 'c2f74b97-49e1-5cf1-85f9-ce1638e961dc', 'DTF printer, 60 cm', 'DTF printer, 60 cm. Direct-to-film printer with powder shaker.
@@ -3176,7 +3176,7 @@ Key details
 • Based in: Coimbatore, India', 520000, '₹', '1', 'unit', (select c.id from public.categories c where c.name = 'Printing Machines' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Machinery & Equipment')),
   'live', 'Coimbatore', '{"leadTime": "15-30 days", "printType": "DTF", "brand": "Unbranded", "printArea": "60 cm wide roll", "speed": "8", "condition": "New"}'::jsonb, false,
   null, null, '6', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('52b4efe0-9fa7-5c74-a4fc-b6a82bded5db', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/services-printing-machines.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('52b4efe0-9fa7-5c74-a4fc-b6a82bded5db', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/services-printing-machines.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('9ec5bcf6-7135-521e-b698-0c7005982a5f', 'c2f74b97-49e1-5cf1-85f9-ce1638e961dc', 'Industrial garment washer, 50 kg', 'Industrial garment washer, 50 kg. Front-load washer for garment processing.
@@ -3193,7 +3193,7 @@ Key details
 Photo: Amakuha, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Domus_washing_machine.jpg); resized.', 640000, '₹', '1', 'unit', (select c.id from public.categories c where c.name = 'Washing & Finishing Machines' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Machinery & Equipment')),
   'live', 'Coimbatore', '{"leadTime": "15-30 days", "machineType": "Industrial Washer", "capacity": "50", "brand": "Unbranded", "condition": "New"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('9ec5bcf6-7135-521e-b698-0c7005982a5f', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-07.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('9ec5bcf6-7135-521e-b698-0c7005982a5f', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-07.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('f28a4789-cfa7-59bc-b741-e1da41ed41ee', 'c2f74b97-49e1-5cf1-85f9-ce1638e961dc', 'GSM cutter and digital balance', 'GSM cutter and digital balance. 100 cm² round cutter with 0.01 g balance.
@@ -3210,7 +3210,7 @@ Key details
 Photo: Srini297, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Weighing_Balance.jpg); resized.', 9800, '₹', '1', 'set', (select c.id from public.categories c where c.name = 'Testing & QC Equipment' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Machinery & Equipment')),
   'live', 'Coimbatore', '{"leadTime": "15-30 days", "equipmentType": "GSM Cutter", "brand": "Unbranded", "condition": "New", "calibration": "Calibrated"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('f28a4789-cfa7-59bc-b741-e1da41ed41ee', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-08.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('f28a4789-cfa7-59bc-b741-e1da41ed41ee', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-08.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('0758a6da-c5f6-5ece-8579-a3a8141414c2', 'c2f74b97-49e1-5cf1-85f9-ce1638e961dc', 'Full-body fibreglass mannequin', 'Full-body fibreglass mannequin. Detachable arms with a glass base.
@@ -3228,7 +3228,7 @@ Key details
 Photo: Matti Blume, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Minerva,_VELO_2025,_Berlin_(P1047050).jpg); resized.', 4800, '₹', '5', 'pieces', (select c.id from public.categories c where c.name = 'Mannequins & Display' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Machinery & Equipment')),
   'live', 'Coimbatore', '{"leadTime": "15-30 days", "type": "Full Body", "material": "Fiberglass", "finish": "Matte", "baseType": "Glass Base"}'::jsonb, true,
   null, null, 'White, black', 'Female', null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('0758a6da-c5f6-5ece-8579-a3a8141414c2', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-09.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('0758a6da-c5f6-5ece-8579-a3a8141414c2', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-09.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('096961ff-1454-515b-9c0b-9c8ae7b4a587', 'c2f74b97-49e1-5cf1-85f9-ce1638e961dc', 'Garment folding and polybag sealer', 'Garment folding and polybag sealer. Foot-pedal sealer for polybags.
@@ -3245,7 +3245,7 @@ Key details
 Photo: ОператороФФ (operatoroff.ru), CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:%D0%93-%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%BD%D1%8B%D0%B9_%D0%B7%D0%B0%D0%BF%D0%B0%D0%B9%D1%89%D0%B8%D0%BA_%D1%82%D0%B5%D1%80%D0%BC%D0%BE%D1%83%D1%81%D0%B0%D0%B4%D0%BE%D1%87%D0%BD%D0%BE%D0%B9_%D0%BF%D0%BB%D1%91%D0%BD%D0%BA%D0%B8,_%D1%83%D0%BF%D0%B0%D0%BA%D0%BE%D0%B2%D0%BA%D0%B0_%D0%BA%D0%BE%D1%80%D0%BE%D0%B1%D0%BA%D0%B8.jpg); resized.', 26000, '₹', '1', 'unit', (select c.id from public.categories c where c.name = 'Packaging Machinery' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Machinery & Equipment')),
   'live', 'Coimbatore', '{"leadTime": "15-30 days", "machineType": "Folding Machine", "speed": "20", "brand": "Unbranded", "condition": "New"}'::jsonb, false,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('096961ff-1454-515b-9c0b-9c8ae7b4a587', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('096961ff-1454-515b-9c0b-9c8ae7b4a587', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c2f74b97-49e1-5cf1-85f9-ce1638e961dc/samples/listing-10.jpg', 0);
 
 -- 18. Marketing, PR & Photography: Frame & Feed Media (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -3279,7 +3279,7 @@ Key details
 Photo: Journyes, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Minimalist_fashion_editorial_of_a_girl.jpg); resized.', 45000, '₹', '1', 'day', (select c.id from public.categories c where c.name = 'Photography & Videography' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Marketing, PR & Photography')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Fixed Price", "portfolio": "Sample store: no portfolio", "clientBrands": "None (sample store)", "photoServices": ["Lookbook"], "videoServices": ["Product Videos", "Reels"], "studio": "Own Studio", "equipment": "Full-frame cameras, strobes, backdrops"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('a72e0f8f-81e5-5f75-8b57-1ed697d8670a', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('a72e0f8f-81e5-5f75-8b57-1ed697d8670a', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('932858b6-1480-50dd-993a-8cd8c368f484', '15189033-0bf6-5c52-abc9-4b859325ace5', 'Instagram management for fashion brands', 'Instagram management for fashion brands. Twelve posts, 8 reels and community management.
@@ -3294,7 +3294,7 @@ Key details
 • Based in: Mumbai, India', 25000, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'Social Media Marketing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Marketing, PR & Photography')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "portfolio": "Sample store: no portfolio", "clientBrands": "None (sample store)", "platforms": ["Instagram"], "services": ["Community Management"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('932858b6-1480-50dd-993a-8cd8c368f484', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/services-social-media-marketing.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('932858b6-1480-50dd-993a-8cd8c368f484', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/services-social-media-marketing.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('5e0afc8b-4574-59b2-a788-d1962f30c548', '15189033-0bf6-5c52-abc9-4b859325ace5', 'Meta and Google ads management', 'Meta and Google ads management. Campaign setup, creatives and weekly reports.
@@ -3309,7 +3309,7 @@ Key details
 • Based in: Mumbai, India', 20000, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'Performance Marketing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Marketing, PR & Photography')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "portfolio": "Sample store: no portfolio", "clientBrands": "None (sample store)", "platforms": ["Google Ads", "Facebook Ads", "Instagram Ads"], "services": ["Campaign Setup", "Creative"], "budgetRange": "<1 Lakh/month"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('5e0afc8b-4574-59b2-a788-d1962f30c548', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/services-performance-marketing.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('5e0afc8b-4574-59b2-a788-d1962f30c548', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/services-performance-marketing.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('1f941d5f-0c1e-523a-96fc-89aee8e3e537', '15189033-0bf6-5c52-abc9-4b859325ace5', 'Influencer barter campaign', 'Influencer barter campaign. Ten micro-creators with content rights.
@@ -3324,7 +3324,7 @@ Key details
 • Based in: Mumbai, India', 15000, '₹', '1', 'campaign', (select c.id from public.categories c where c.name = 'Influencer Collaborations' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Marketing, PR & Photography')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Per Project", "portfolio": "Sample store: no portfolio", "clientBrands": "None (sample store)", "services": ["Influencer Discovery"], "influencerTypes": ["Micro"], "platforms": ["Instagram", "YouTube"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('1f941d5f-0c1e-523a-96fc-89aee8e3e537', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/freelancers-influencer-marketing.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('1f941d5f-0c1e-523a-96fc-89aee8e3e537', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/freelancers-influencer-marketing.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('1e47a97d-117e-5a56-91e8-3bc37e2692d0', '15189033-0bf6-5c52-abc9-4b859325ace5', 'Fashion PR launch campaign', 'Fashion PR launch campaign. Press release and media outreach.
@@ -3339,7 +3339,7 @@ Key details
 • Based in: Mumbai, India', 60000, '₹', '1', 'campaign', (select c.id from public.categories c where c.name = 'Public Relations (PR)' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Marketing, PR & Photography')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Per Project", "portfolio": "Sample store: no portfolio", "clientBrands": "None (sample store)", "services": ["Media Relations", "Press Releases"], "mediaTypes": ["Digital", "Print"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('1e47a97d-117e-5a56-91e8-3bc37e2692d0', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/services-public-relations.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('1e47a97d-117e-5a56-91e8-3bc37e2692d0', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/services-public-relations.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('0c66acaf-0add-5932-a42f-3b42bc368289', '15189033-0bf6-5c52-abc9-4b859325ace5', 'Marketplace onboarding and catalogue upload', 'Marketplace onboarding and catalogue upload. Account setup and the first 50 listings.
@@ -3354,7 +3354,7 @@ Key details
 • Based in: Mumbai, India', 8000, '₹', '1', 'marketplace', (select c.id from public.categories c where c.name = 'Catalogue & Listing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Marketing, PR & Photography')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Fixed Price", "portfolio": "Sample store: no portfolio", "clientBrands": "None (sample store)", "services": ["Listing Upload", "Catalog Design"], "platforms": ["Amazon", "Flipkart", "Myntra"], "volume": "100-500"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('0c66acaf-0add-5932-a42f-3b42bc368289', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/freelancers-cataloging.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('0c66acaf-0add-5932-a42f-3b42bc368289', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/freelancers-cataloging.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('d29c49f9-47c6-5383-b447-84b1c9a40829', '15189033-0bf6-5c52-abc9-4b859325ace5', 'SEO blog package', 'SEO blog package. Four optimised articles a month.
@@ -3369,7 +3369,7 @@ Key details
 • Based in: Mumbai, India', 12000, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'SEO & Blogging' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Marketing, PR & Photography')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "portfolio": "Sample store: no portfolio", "clientBrands": "None (sample store)", "services": ["On-page SEO"], "industries": ["Fashion", "Textile"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('d29c49f9-47c6-5383-b447-84b1c9a40829', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/services-marketing.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('d29c49f9-47c6-5383-b447-84b1c9a40829', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/services-marketing.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('e44a2e18-1118-5957-ae14-a612309bf45f', '15189033-0bf6-5c52-abc9-4b859325ace5', 'Email newsletter campaigns', 'Email newsletter campaigns. Design, copy and four sends.
@@ -3384,7 +3384,7 @@ Key details
 • Based in: Mumbai, India', 9000, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'Email Marketing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Marketing, PR & Photography')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "portfolio": "Sample store: no portfolio", "clientBrands": "None (sample store)", "services": ["Copywriting"], "platforms": ["Mailchimp", "Klaviyo"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('e44a2e18-1118-5957-ae14-a612309bf45f', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/services-marketing.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e44a2e18-1118-5957-ae14-a612309bf45f', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/services-marketing.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('aa2451f5-4ab9-5c22-8736-adf52b521d20', '15189033-0bf6-5c52-abc9-4b859325ace5', 'WhatsApp broadcast campaigns', 'WhatsApp broadcast campaigns. Template approval and opt-in lists.
@@ -3399,7 +3399,7 @@ Key details
 • Based in: Mumbai, India', 7000, '₹', '1', 'month', (select c.id from public.categories c where c.name = 'SMS / WhatsApp Campaigns' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Marketing, PR & Photography')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Retainer", "portfolio": "Sample store: no portfolio", "clientBrands": "None (sample store)", "services": ["WhatsApp Business", "Campaign Management"], "platforms": ["WhatsApp Business API"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('aa2451f5-4ab9-5c22-8736-adf52b521d20', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/services-marketing.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('aa2451f5-4ab9-5c22-8736-adf52b521d20', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/services-marketing.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('36e315e2-fad5-54ad-aec1-89a4bba74327', '15189033-0bf6-5c52-abc9-4b859325ace5', 'Brand identity design', 'Brand identity design. Logo, colour palette and brand guide.
@@ -3414,7 +3414,7 @@ Key details
 • Based in: Mumbai, India', 35000, '₹', '1', 'project', (select c.id from public.categories c where c.name = 'Brand Consulting' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Marketing, PR & Photography')),
   'live', 'Mumbai', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Per Project", "portfolio": "Sample store: no portfolio", "clientBrands": "None (sample store)", "services": ["Brand Identity", "Brand Guidelines"], "industries": ["Fashion", "Textile"], "deliverables": ["Logo Design"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('36e315e2-fad5-54ad-aec1-89a4bba74327', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/services-brand-consulting.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('36e315e2-fad5-54ad-aec1-89a4bba74327', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/15189033-0bf6-5c52-abc9-4b859325ace5/samples/services-brand-consulting.jpg', 0);
 
 -- 19. Others (Custom): Surat Custom Makers (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -3451,7 +3451,7 @@ Key details
 Photo: Marcus Quigmire from Florida, USA, CC BY-SA 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Dress_Shirts_(3168545260).jpg); resized.', 380, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Others (Custom)'),
   'live', 'Surat', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Poly cotton', '120', 'As required', 'Unisex', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('0abd7833-dfc2-5428-8af6-484e1bb7efad', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('0abd7833-dfc2-5428-8af6-484e1bb7efad', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('9ccd782e-2ec9-5b82-9a40-69b2b56378f9', '885fc36b-cbe8-5359-a830-28b248f2d1f9', 'Industrial workwear coverall', 'Industrial workwear coverall. Reflective tape and multiple pockets.
@@ -3469,7 +3469,7 @@ Key details
 • Made in: Surat, India', 690, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Others (Custom)'),
   'live', 'Surat', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton drill', '260', 'Navy, grey', 'Unisex', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('9ccd782e-2ec9-5b82-9a40-69b2b56378f9', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/trims-home-industrial-uniform.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('9ccd782e-2ec9-5b82-9a40-69b2b56378f9', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/trims-home-industrial-uniform.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('3defbf94-bdbf-5f49-8b97-78daf76114c5', '885fc36b-cbe8-5359-a830-28b248f2d1f9', 'Custom printed table runners', 'Custom printed table runners. Digital print to your design.
@@ -3488,7 +3488,7 @@ Key details
 Photo: Jeangagnon, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Chemin_de_table_autrichien.jpg); resized.', 220, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Others (Custom)'),
   'live', 'Surat', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton', null, 'As required', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('3defbf94-bdbf-5f49-8b97-78daf76114c5', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-03.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('3defbf94-bdbf-5f49-8b97-78daf76114c5', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-03.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('2fbaf9fb-b76f-524c-bda8-ea47e2572737', '885fc36b-cbe8-5359-a830-28b248f2d1f9', 'Custom cushion covers', 'Custom cushion covers. Printed or embroidered, 40 × 40 cm.
@@ -3507,7 +3507,7 @@ Key details
 Photo: 丘崈, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:%E9%87%91%E7%93%9C%E7%9F%B3%E5%9B%9B%E9%80%A3%E6%A3%9F%E5%B1%85%E9%96%93.jpg); resized.', 140, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Others (Custom)'),
   'live', 'Surat', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton canvas', null, 'As required', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('2fbaf9fb-b76f-524c-bda8-ea47e2572737', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('2fbaf9fb-b76f-524c-bda8-ea47e2572737', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('6e8bd0c5-bab8-5955-be2d-f86575d4e1f8', '885fc36b-cbe8-5359-a830-28b248f2d1f9', 'Made-to-measure curtains', 'Made-to-measure curtains. Eyelet or pleated, any size.
@@ -3526,7 +3526,7 @@ Key details
 Photo: Zohasheikh, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Traditional_Indian_Red_Curtains.jpg); resized.', 320, '₹', '50', 'panels', (select c.id from public.categories c where c.parent_id is null and c.name = 'Others (Custom)'),
   'live', 'Surat', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Polyester blackout', null, 'As required', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('6e8bd0c5-bab8-5955-be2d-f86575d4e1f8', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-05.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('6e8bd0c5-bab8-5955-be2d-f86575d4e1f8', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-05.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('ae124cbd-35c6-54ed-b9c6-4c7bcdfa9abb', '885fc36b-cbe8-5359-a830-28b248f2d1f9', 'Custom logo towels', 'Custom logo towels. Jacquard or embroidered logo, 500 GSM.
@@ -3545,7 +3545,7 @@ Key details
 Photo: 泉佐野市観光協会, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Senshu_taoru.jpg); resized.', 210, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Others (Custom)'),
   'live', 'Surat', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton terry', null, 'As required', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('ae124cbd-35c6-54ed-b9c6-4c7bcdfa9abb', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('ae124cbd-35c6-54ed-b9c6-4c7bcdfa9abb', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('7b7fcc18-8197-5c09-a9c6-94e538e0ee21', '885fc36b-cbe8-5359-a830-28b248f2d1f9', 'Custom aprons', 'Custom aprons. Adjustable neck strap and pocket.
@@ -3562,7 +3562,7 @@ Key details
 • Made in: Surat, India', 160, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Others (Custom)'),
   'live', 'Surat', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton twill', null, 'As required', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('7b7fcc18-8197-5c09-a9c6-94e538e0ee21', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/trims-home-kitchen-textiles.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('7b7fcc18-8197-5c09-a9c6-94e538e0ee21', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/trims-home-kitchen-textiles.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('10589223-f562-56a0-bfb8-81a8f47b38d0', '885fc36b-cbe8-5359-a830-28b248f2d1f9', 'Custom fabric laptop sleeves', 'Custom fabric laptop sleeves. Padded sleeves with your print.
@@ -3580,7 +3580,7 @@ Key details
 Photo: Handicraft Villa, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:LEATHER_LAPTOP_BAG_-_HANDICRAFT_VILLA.png); resized.', 230, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Others (Custom)'),
   'live', 'Surat', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'As required', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('10589223-f562-56a0-bfb8-81a8f47b38d0', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-08.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('10589223-f562-56a0-bfb8-81a8f47b38d0', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-08.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('dd7789c6-7540-53aa-ac38-bbaad0e3aa7f', '885fc36b-cbe8-5359-a830-28b248f2d1f9', 'Upholstery fabric to order', 'Upholstery fabric to order. Rub-tested for 50,000 cycles.
@@ -3599,7 +3599,7 @@ Key details
 Photo: Eugenepik, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Leather_chair_upholstery_by_Eugene_Pik_(2022)_02.jpg); resized.', 260, '₹', '100', 'metres', (select c.id from public.categories c where c.parent_id is null and c.name = 'Others (Custom)'),
   'live', 'Surat', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Polyester velvet', null, 'As required', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('dd7789c6-7540-53aa-ac38-bbaad0e3aa7f', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-09.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('dd7789c6-7540-53aa-ac38-bbaad0e3aa7f', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-09.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('a5facab8-ab01-5b53-bce9-206733515195', '885fc36b-cbe8-5359-a830-28b248f2d1f9', 'Custom tote bags for events', 'Custom tote bags for events. Screen-printed totes for brands and events.
@@ -3618,7 +3618,7 @@ Key details
 Photo: Maarten Heerlien from Voorschoten, The Netherlands, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Tokyo_2013_105_3_(9412154018).jpg); resized.', 95, '₹', '300', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Others (Custom)'),
   'live', 'Surat', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton canvas', null, 'As required', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('a5facab8-ab01-5b53-bce9-206733515195', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('a5facab8-ab01-5b53-bce9-206733515195', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/885fc36b-cbe8-5359-a830-28b248f2d1f9/samples/listing-10.jpg', 0);
 
 -- 20. Packaging: PackRight Solutions (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -3652,7 +3652,7 @@ Key details
 Photo: Rdrg109, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Harina_en_bolsa_de_pl%C3%A1stico.jpg); resized.', 1.2, '₹', '5000', 'pieces', (select c.id from public.categories c where c.name = 'Polybags' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Packaging')),
   'live', 'Noida', '{"leadTime": "15-30 days", "customization": ["Logo Print", "Custom Size"], "material": "LDPE", "micron": "40", "size": "Custom sizes on request", "type": "Self-seal"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('0383af92-34c5-5074-8ff5-5e3c55699205', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('0383af92-34c5-5074-8ff5-5e3c55699205', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('ad1e3d9a-7efb-56b6-a0df-b4a5c99088f8', 'fcdf5a63-00f5-5397-a779-5b9587421ed5', '3-ply corrugated shipping boxes', '3-ply corrugated shipping boxes. Custom sizes with your print.
@@ -3669,7 +3669,7 @@ Key details
 Photo: HireAHelper, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Small_Cardboard_Moving_Box_Taped_Closed_(47303024341).jpg); resized.', 14, '₹', '1000', 'pieces', (select c.id from public.categories c where c.name = 'Corrugated Boxes' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Packaging')),
   'live', 'Noida', '{"leadTime": "15-30 days", "customization": ["Logo Print", "Custom Size"], "flute": "B Flute", "ply": "3 Ply", "burstStrength": "12", "size": "Custom sizes on request"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('ad1e3d9a-7efb-56b6-a0df-b4a5c99088f8', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('ad1e3d9a-7efb-56b6-a0df-b4a5c99088f8', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('bc01cacc-fecd-5160-84b5-a8d8eeb9add1', 'fcdf5a63-00f5-5397-a779-5b9587421ed5', 'Rigid gift boxes for apparel', 'Rigid gift boxes for apparel. Magnetic-closure boxes with tissue.
@@ -3686,7 +3686,7 @@ Key details
 Photo: Olugold, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Valentine%27s_day_gift_box.jpg); resized.', 42, '₹', '500', 'pieces', (select c.id from public.categories c where c.name = 'Garment Boxes' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Packaging')),
   'live', 'Noida', '{"leadTime": "15-30 days", "customization": ["Logo Print", "Custom Size"], "material": "Rigid Board", "style": "Magnetic Closure", "finish": ["Matte Lamination", "Foil"]}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('bc01cacc-fecd-5160-84b5-a8d8eeb9add1', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-03.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('bc01cacc-fecd-5160-84b5-a8d8eeb9add1', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-03.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('f2f99309-f2bc-5f8e-b4f4-6bb216396d28', 'fcdf5a63-00f5-5397-a779-5b9587421ed5', 'Kraft paper shopping bags', 'Kraft paper shopping bags. Twisted paper handles and custom print.
@@ -3703,7 +3703,7 @@ Key details
 Photo: YannBernat, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Pr%C3%A9paration_Kit_Delivr%27aide.jpg); resized.', 11, '₹', '1000', 'pieces', (select c.id from public.categories c where c.name = 'Paper Bags' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Packaging')),
   'live', 'Noida', '{"leadTime": "15-30 days", "customization": ["Logo Print", "Custom Size"], "paperType": "Kraft", "handle": "Twisted Paper", "size": "Custom sizes on request"}'::jsonb, true,
   null, '120', null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('f2f99309-f2bc-5f8e-b4f4-6bb216396d28', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('f2f99309-f2bc-5f8e-b4f4-6bb216396d28', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('2d0029da-41e2-5454-b9be-8e8ba1c16ba7', 'fcdf5a63-00f5-5397-a779-5b9587421ed5', 'Frosted ziplock bags', 'Frosted ziplock bags. Matte frosted finish with a slider.
@@ -3718,7 +3718,7 @@ Key details
 • Made in: Noida, India', 4.5, '₹', '2000', 'pieces', (select c.id from public.categories c where c.name = 'Ziplock Bags' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Packaging')),
   'live', 'Noida', '{"leadTime": "15-30 days", "customization": ["Logo Print", "Custom Size"], "material": "LDPE", "size": "Custom sizes on request", "features": ["Slider", "Frosted"]}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('2d0029da-41e2-5454-b9be-8e8ba1c16ba7', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/packaging-ziplock-bags.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('2d0029da-41e2-5454-b9be-8e8ba1c16ba7', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/packaging-ziplock-bags.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('2f5e9ffe-70f2-585e-9dbd-b4ddf360d398', 'fcdf5a63-00f5-5397-a779-5b9587421ed5', 'Courier mailers with POD jacket', 'Courier mailers with POD jacket. Tamper-evident seal.
@@ -3735,7 +3735,7 @@ Key details
 Photo: WebjokerNL, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Belastingdienst_Belastingbrief_brieven_via_CasinoNieuws.nl_LINK_VEREIST_06.jpg); resized.', 3.2, '₹', '2000', 'pieces', (select c.id from public.categories c where c.name = 'Envelope Packaging' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Packaging')),
   'live', 'Noida', '{"leadTime": "15-30 days", "customization": ["Logo Print", "Custom Size"], "material": "Poly Mailer", "size": "Custom sizes on request", "closure": "Peel & Seal"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('2f5e9ffe-70f2-585e-9dbd-b4ddf360d398', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('2f5e9ffe-70f2-585e-9dbd-b4ddf360d398', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('a5d31e87-3f3d-5c24-a3c7-2d4207f784e8', 'fcdf5a63-00f5-5397-a779-5b9587421ed5', 'Printed tissue paper', 'Printed tissue paper. 17 GSM acid-free tissue with your logo.
@@ -3750,7 +3750,7 @@ Key details
 • Made in: Noida, India', 2.4, '₹', '2000', 'sheets', (select c.id from public.categories c where c.name = 'Tissue Paper' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Packaging')),
   'live', 'Noida', '{"leadTime": "15-30 days", "customization": ["Logo Print", "Custom Size"], "size": "Custom sizes on request", "type": "Acid-free"}'::jsonb, true,
   null, '17', null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('a5d31e87-3f3d-5c24-a3c7-2d4207f784e8', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/packaging-garment-boxes.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('a5d31e87-3f3d-5c24-a3c7-2d4207f784e8', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/packaging-garment-boxes.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('390105c8-adc9-5981-844f-53d3ecbe2495', 'fcdf5a63-00f5-5397-a779-5b9587421ed5', 'Custom seal stickers', 'Custom seal stickers. Round stickers in gloss or matte.
@@ -3765,7 +3765,7 @@ Key details
 • Made in: Noida, India', 0.8, '₹', '5000', 'pieces', (select c.id from public.categories c where c.name = 'Stickers & Labels' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Packaging')),
   'live', 'Noida', '{"leadTime": "15-30 days", "customization": ["Logo Print", "Custom Size"], "material": "Paper", "adhesive": "Permanent", "finish": "Matte"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('390105c8-adc9-5981-844f-53d3ecbe2495', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/raw-materials-labels-tags.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('390105c8-adc9-5981-844f-53d3ecbe2495', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/raw-materials-labels-tags.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('92cc2b32-863d-5d0f-8427-63b94b4c8724', 'fcdf5a63-00f5-5397-a779-5b9587421ed5', 'Hang tag strings with plastic seals', 'Hang tag strings with plastic seals. Cotton string with a branded seal.
@@ -3780,7 +3780,7 @@ Key details
 • Made in: Noida, India', 0.7, '₹', '5000', 'pieces', (select c.id from public.categories c where c.name = 'Hang Tag String & Seal' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Packaging')),
   'live', 'Noida', '{"leadTime": "15-30 days", "customization": ["Logo Print", "Custom Size"], "stringType": "Cotton", "sealType": "Plastic", "length": "15 cm"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('92cc2b32-863d-5d0f-8427-63b94b4c8724', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/raw-materials-labels-tags.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('92cc2b32-863d-5d0f-8427-63b94b4c8724', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/raw-materials-labels-tags.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('abd95e84-a2ad-589d-b54e-f54336f0c1e0', 'fcdf5a63-00f5-5397-a779-5b9587421ed5', 'Thank-you cards and inserts', 'Thank-you cards and inserts. Printed cards for unboxing.
@@ -3795,7 +3795,7 @@ Key details
 • Made in: Noida, India', 2.8, '₹', '2000', 'pieces', (select c.id from public.categories c where c.name = 'Packaging Inserts & Accessories' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Packaging')),
   'live', 'Noida', '{"leadTime": "15-30 days", "customization": ["Logo Print", "Custom Size"], "type": "Thank You Card", "material": "350 GSM art card"}'::jsonb, true,
   null, null, null, null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('abd95e84-a2ad-589d-b54e-f54336f0c1e0', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/packaging-garment-boxes.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('abd95e84-a2ad-589d-b54e-f54336f0c1e0', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/fcdf5a63-00f5-5397-a779-5b9587421ed5/samples/packaging-garment-boxes.jpg', 0);
 
 -- 21. Printing & Manufacturing Services: Jetpur Print & Process (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -3829,7 +3829,7 @@ Key details
 Photo: Unknown author, CC BY-SA 2.5, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Screenprinting-example-obin.jpg); resized.', 18, '₹', '200', 'pieces', (select c.id from public.categories c where c.name = 'Printing Services' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Printing & Manufacturing Services')),
   'live', 'Jetpur', '{"experience": "6", "turnaround": "1-3 days", "priceModel": "Fixed Price", "minOrder": "200 pieces", "samplePolicy": "Paid Samples", "printTypes": ["Screen Print", "Water Base", "Plastisol"], "maxColors": "5-8", "maxPrintSize": "14 × 16 inches", "garmentTypes": ["T-Shirts", "Hoodies", "Cut Pieces"], "dailyCapacity": "2,000 pieces a day"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('0f49cf42-eae3-5a0f-b02a-a8eb9437e7f2', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('0f49cf42-eae3-5a0f-b02a-a8eb9437e7f2', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('6da1caaf-f59e-53a2-a724-fb7ce61b2dd9', 'c297569b-b3f1-515f-9b75-dba60d9ee63f', 'Digital printing on fabric', 'Digital printing on fabric. Reactive or pigment digital print.
@@ -3846,7 +3846,7 @@ Key details
 Photo: Popolon, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Beijing.China_printing_museum.Han_dynasty.pattern_printing.jpg); resized.', 95, '₹', '100', 'metres', (select c.id from public.categories c where c.name = 'Printing Services' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Printing & Manufacturing Services')),
   'live', 'Jetpur', '{"experience": "6", "turnaround": "1-3 days", "priceModel": "Fixed Price", "minOrder": "100 metres", "samplePolicy": "Paid Samples", "maxColors": "Unlimited (Digital)", "maxPrintSize": "14 × 16 inches", "garmentTypes": ["Yardage"], "dailyCapacity": "2,000 pieces a day"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('6da1caaf-f59e-53a2-a724-fb7ce61b2dd9', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('6da1caaf-f59e-53a2-a724-fb7ce61b2dd9', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('2f1a86a8-0712-57ac-a0e3-71139262a02b', 'c297569b-b3f1-515f-9b75-dba60d9ee63f', 'DTF printing for garments', 'DTF printing for garments. Full-colour transfers on any fabric.
@@ -3863,7 +3863,7 @@ Key details
 Photo: Scrud123, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Heat_press_for_fabirc_screen_printing.jpg); resized.', 35, '₹', '100', 'prints', (select c.id from public.categories c where c.name = 'Printing Services' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Printing & Manufacturing Services')),
   'live', 'Jetpur', '{"experience": "6", "turnaround": "1-3 days", "priceModel": "Fixed Price", "minOrder": "100 prints", "samplePolicy": "Paid Samples", "printTypes": ["DTF"], "maxColors": "Unlimited (Digital)", "maxPrintSize": "14 × 16 inches", "garmentTypes": ["T-Shirts", "Hoodies", "Bags", "Caps"], "dailyCapacity": "2,000 pieces a day"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('2f1a86a8-0712-57ac-a0e3-71139262a02b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-03.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('2f1a86a8-0712-57ac-a0e3-71139262a02b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-03.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('58faf0be-3a26-52f5-9eb7-aef213d76859', 'c297569b-b3f1-515f-9b75-dba60d9ee63f', 'Logo embroidery on garments', 'Logo embroidery on garments. Up to 8,000 stitches per piece.
@@ -3880,7 +3880,7 @@ Key details
 Photo: Breaker222, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:2024-09-21_07_kulturnacht_jugend_hackt_-_rl-cam.jpg); resized.', 22, '₹', '100', 'pieces', (select c.id from public.categories c where c.name = 'Embroidery Services' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Printing & Manufacturing Services')),
   'live', 'Jetpur', '{"experience": "6", "turnaround": "1-3 days", "priceModel": "Fixed Price", "minOrder": "100 pieces", "samplePolicy": "Paid Samples", "machineHeads": "12", "maxColors": "6", "maxArea": "400 × 500 mm", "stitchTypes": ["Flat", "3D Puff"], "digitizing": "In-house", "dailyCapacity": "2,000 pieces a day"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('58faf0be-3a26-52f5-9eb7-aef213d76859', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('58faf0be-3a26-52f5-9eb7-aef213d76859', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('c3a34eee-dbe6-5bdd-9ad7-f4467a064db4', 'c297569b-b3f1-515f-9b75-dba60d9ee63f', 'Sequin and multi-head embroidery', 'Sequin and multi-head embroidery. Fabric embroidery by the metre.
@@ -3895,7 +3895,7 @@ Key details
 • Based in: Jetpur, India', 140, '₹', '50', 'metres', (select c.id from public.categories c where c.name = 'Embroidery Services' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Printing & Manufacturing Services')),
   'live', 'Jetpur', '{"experience": "6", "turnaround": "1-3 days", "priceModel": "Fixed Price", "minOrder": "50 metres", "samplePolicy": "Paid Samples", "machineHeads": "12", "maxColors": "6", "maxArea": "400 × 500 mm", "stitchTypes": ["Sequin"], "digitizing": "In-house", "dailyCapacity": "2,000 pieces a day"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('c3a34eee-dbe6-5bdd-9ad7-f4467a064db4', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/services-embroidery.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('c3a34eee-dbe6-5bdd-9ad7-f4467a064db4', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/services-embroidery.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('edd66412-12b5-5181-9876-eb91cb7ca99b', 'c297569b-b3f1-515f-9b75-dba60d9ee63f', 'Garment dyeing', 'Garment dyeing. Pigment or reactive garment dyeing.
@@ -3912,7 +3912,7 @@ Key details
 Photo: Tn.kuvat, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:20251008_dyeing.jpg); resized.', 45, '₹', '200', 'pieces', (select c.id from public.categories c where c.name = 'Fabric Dyeing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Printing & Manufacturing Services')),
   'live', 'Jetpur', '{"experience": "6", "turnaround": "3-7 days", "priceModel": "Fixed Price", "minOrder": "200 pieces", "samplePolicy": "Paid Samples", "dyeTypes": ["Reactive", "Pigment"], "fabricTypes": ["Cotton", "Blends"], "processes": ["Garment Dye"], "dailyCapacity": "2000"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('edd66412-12b5-5181-9876-eb91cb7ca99b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('edd66412-12b5-5181-9876-eb91cb7ca99b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('424cddca-0c2e-5549-bc66-e274b28d5db0', 'c297569b-b3f1-515f-9b75-dba60d9ee63f', 'Yarn-dyeing job work', 'Yarn-dyeing job work. Cone dyeing for cotton yarns.
@@ -3929,7 +3929,7 @@ Key details
 Photo: THE GOKUL, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Yarn_in_weaving_machine.jpg); resized.', 120, '₹', '100', 'kg', (select c.id from public.categories c where c.name = 'Fabric Dyeing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Printing & Manufacturing Services')),
   'live', 'Jetpur', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Fixed Price", "minOrder": "100 kg", "samplePolicy": "Paid Samples", "dyeTypes": ["Reactive", "Vat"], "fabricTypes": ["Cotton", "Blends"], "processes": ["Yarn Dye"], "dailyCapacity": "2000"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('424cddca-0c2e-5549-bc66-e274b28d5db0', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-07.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('424cddca-0c2e-5549-bc66-e274b28d5db0', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-07.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('4a4fc750-4023-560f-9290-3f2e058243a2', 'c297569b-b3f1-515f-9b75-dba60d9ee63f', 'Fabric finishing, softener and stenter', 'Fabric finishing, softener and stenter. Softening, heat-setting and width control.
@@ -3944,7 +3944,7 @@ Key details
 • Based in: Jetpur, India', 12, '₹', '500', 'metres', (select c.id from public.categories c where c.name = 'Processing & Finishing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Printing & Manufacturing Services')),
   'live', 'Jetpur', '{"experience": "6", "turnaround": "3-7 days", "priceModel": "Fixed Price", "minOrder": "500 metres", "samplePolicy": "Paid Samples", "processes": ["Washing", "Sanforizing", "Calendering"], "specialFinishes": ["Wrinkle Free", "Anti-microbial"], "fabricTypes": ["Woven", "Knits"], "dailyCapacity": "2,000 pieces a day"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('4a4fc750-4023-560f-9290-3f2e058243a2', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/services-processing-finishing.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('4a4fc750-4023-560f-9290-3f2e058243a2', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/services-processing-finishing.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('35b9f10d-1c4c-5908-846f-e5fc2040dfed', 'c297569b-b3f1-515f-9b75-dba60d9ee63f', 'Enzyme and stone wash for garments', 'Enzyme and stone wash for garments. Vintage washes for denim and cotton.
@@ -3959,7 +3959,7 @@ Key details
 • Based in: Jetpur, India', 38, '₹', '200', 'pieces', (select c.id from public.categories c where c.name = 'Processing & Finishing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Printing & Manufacturing Services')),
   'live', 'Jetpur', '{"experience": "6", "turnaround": "3-7 days", "priceModel": "Fixed Price", "minOrder": "200 pieces", "samplePolicy": "Paid Samples", "processes": ["Enzyme Wash", "Stone Wash", "Washing"], "specialFinishes": ["Wrinkle Free", "Anti-microbial"], "fabricTypes": ["Denim"], "dailyCapacity": "2,000 pieces a day"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('35b9f10d-1c4c-5908-846f-e5fc2040dfed', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/services-processing-finishing.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('35b9f10d-1c4c-5908-846f-e5fc2040dfed', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/services-processing-finishing.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('ade9a5bd-46a6-5796-8b64-416a55eedca4', 'c297569b-b3f1-515f-9b75-dba60d9ee63f', 'Block printing by hand', 'Block printing by hand. Traditional hand block print with natural dyes.
@@ -3976,7 +3976,7 @@ Key details
 Photo: Journyes, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Master_artist_carves_a_woodblock_for_textile_printing.jpg); resized.', 160, '₹', '50', 'metres', (select c.id from public.categories c where c.name = 'Printing Services' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Printing & Manufacturing Services')),
   'live', 'Jetpur', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Fixed Price", "minOrder": "50 metres", "samplePolicy": "Paid Samples", "maxColors": "1-4", "maxPrintSize": "14 × 16 inches", "garmentTypes": ["Yardage"], "dailyCapacity": "2,000 pieces a day"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('ade9a5bd-46a6-5796-8b64-416a55eedca4', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('ade9a5bd-46a6-5796-8b64-416a55eedca4', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/c297569b-b3f1-515f-9b75-dba60d9ee63f/samples/listing-10.jpg', 0);
 
 -- 22. Raw Materials – Fabrics & Inputs: Bhilwara Fabric Mills (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -4012,7 +4012,7 @@ Key details
 Photo: MadrasFabricPreppy, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Madras_Plaid_Fabric_20191027_144819.jpg); resized.', 78, '₹', '500', 'metres', (select c.id from public.categories c where c.name = 'Woven Fabrics' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Raw Materials – Fabrics & Inputs')),
   'live', 'Bhilwara', '{"leadTime": "15-30 days", "weaveType": "Poplin", "composition": "100% cotton", "threadCount": "132", "weight": "140", "width": "58", "construction": "40s × 40s, 132 × 72", "finish": ["Normal", "Sanforized"]}'::jsonb, true,
   '100% cotton', '110', 'White, dyeable', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('e64fd938-ad04-5d9f-88b6-8f84799c833b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e64fd938-ad04-5d9f-88b6-8f84799c833b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('6b60dbc1-3ca3-548e-84e6-ed422b8cfa8e', 'b153023f-556d-54af-b488-e4508a732f72', 'Linen-cotton blend fabric', 'Linen-cotton blend fabric. Slubby texture for shirts and dresses.
@@ -4031,7 +4031,7 @@ Key details
 Photo: Tess Mattew, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:2026.02.28_Bundle_of_flax,_Comb_for_flax,_Flax_fiber,_Flax_break.jpg); resized.', 210, '₹', '300', 'metres', (select c.id from public.categories c where c.name = 'Woven Fabrics' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Raw Materials – Fabrics & Inputs')),
   'live', 'Bhilwara', '{"leadTime": "15-30 days", "weaveType": "Plain", "composition": "Linen cotton", "threadCount": "132", "weight": "140", "width": "58", "construction": "40s × 40s, 132 × 72", "finish": ["Normal", "Sanforized"]}'::jsonb, true,
   'Linen cotton', '150', 'Natural, dyed', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('6b60dbc1-3ca3-548e-84e6-ed422b8cfa8e', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('6b60dbc1-3ca3-548e-84e6-ed422b8cfa8e', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('f7f3d319-9b7e-52ea-9ac1-944637235075', 'b153023f-556d-54af-b488-e4508a732f72', 'Single jersey cotton knit', 'Single jersey cotton knit. Bio-washed and compacted.
@@ -4048,7 +4048,7 @@ Key details
 • Made in: Bhilwara, India', 360, '₹', '200', 'kg', (select c.id from public.categories c where c.name = 'Knitted Fabrics' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Raw Materials – Fabrics & Inputs')),
   'live', 'Bhilwara', '{"leadTime": "15-30 days", "knitType": "Single Jersey", "composition": "Combed cotton", "width": "58", "finish": ["Normal"], "dyeType": "Piece Dyed", "shrinkage": "Under 5% after wash"}'::jsonb, true,
   'Combed cotton', '180', 'Any shade', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('f7f3d319-9b7e-52ea-9ac1-944637235075', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/raw-materials-fabrics.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('f7f3d319-9b7e-52ea-9ac1-944637235075', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/raw-materials-fabrics.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('e8f298f6-0948-5927-bc4d-f1a7c64cbfe3', 'b153023f-556d-54af-b488-e4508a732f72', 'Stretch denim fabric', 'Stretch denim fabric. Two-way stretch for jeans.
@@ -4065,7 +4065,7 @@ Key details
 • Made in: Bhilwara, India', 165, '₹', '500', 'metres', (select c.id from public.categories c where c.name = 'Denim' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Raw Materials – Fabrics & Inputs')),
   'live', 'Bhilwara', '{"leadTime": "15-30 days", "denimType": "Stretch", "oz": "10", "composition": "Cotton lycra denim", "stretch": "25", "width": "58", "wash": ["Raw", "Rinse"]}'::jsonb, true,
   'Cotton lycra denim', '10 oz', 'Indigo', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('e8f298f6-0948-5927-bc4d-f1a7c64cbfe3', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/raw-materials-fabrics.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e8f298f6-0948-5927-bc4d-f1a7c64cbfe3', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/raw-materials-fabrics.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('2ce6c236-7d5b-5249-bbaa-567f9d249b3b', 'b153023f-556d-54af-b488-e4508a732f72', 'Organic cotton fabric, certified', 'Organic cotton fabric, certified. Certificates shared with each lot.
@@ -4084,7 +4084,7 @@ Key details
 Photo: MadrasFabricPreppy, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Madras_Plaid_Fabric_20191027_144610.jpg); resized.', 145, '₹', '500', 'metres', (select c.id from public.categories c where c.name = 'Sustainable Fabrics' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Raw Materials – Fabrics & Inputs')),
   'live', 'Bhilwara', '{"leadTime": "15-30 days", "materialType": "Organic Cotton", "composition": "Organic cotton"}'::jsonb, true,
   'Organic cotton', '140', 'Natural', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('2ce6c236-7d5b-5249-bbaa-567f9d249b3b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-05.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('2ce6c236-7d5b-5249-bbaa-567f9d249b3b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-05.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('46bc08d1-445f-5814-9e70-7db7065e295b', 'b153023f-556d-54af-b488-e4508a732f72', 'Cotton combed yarn, 30s', 'Cotton combed yarn, 30s. Ring-spun combed yarn on cones.
@@ -4103,7 +4103,7 @@ Key details
 Photo: Pschemp, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Yarn_skeins.JPG); resized.', 290, '₹', '100', 'kg', (select c.id from public.categories c where c.name = 'Yarns' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Raw Materials – Fabrics & Inputs')),
   'live', 'Bhilwara', '{"leadTime": "15-30 days", "yarnType": "Ring Spun", "count": "30s Ne", "ply": "Single", "composition": "Cotton", "twist": "Z Twist"}'::jsonb, true,
   'Cotton', null, 'Raw white', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('46bc08d1-445f-5814-9e70-7db7065e295b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('46bc08d1-445f-5814-9e70-7db7065e295b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('d28b047d-5656-57a0-82ca-31ae36589c4f', 'b153023f-556d-54af-b488-e4508a732f72', 'Polyester sewing thread, 5000 m', 'Polyester sewing thread, 5000 m. Spun polyester, tex 27.
@@ -4121,7 +4121,7 @@ Key details
 Photo: Cbuske46, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Sewing-big-small.jpg); resized.', 72, '₹', '200', 'cones', (select c.id from public.categories c where c.name = 'Threads' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Raw Materials – Fabrics & Inputs')),
   'live', 'Bhilwara', '{"leadTime": "15-30 days", "threadType": "Spun Polyester", "ticketNo": "120", "cones": "5000"}'::jsonb, true,
   null, null, '600 shades', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('d28b047d-5656-57a0-82ca-31ae36589c4f', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-07.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('d28b047d-5656-57a0-82ca-31ae36589c4f', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-07.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('98f772e7-f2e2-50aa-805d-116270f835a4', 'b153023f-556d-54af-b488-e4508a732f72', 'Knitted elastic tape, 25 mm', 'Knitted elastic tape, 25 mm. Soft knitted elastic for waistbands.
@@ -4139,7 +4139,7 @@ Key details
 Photo: Revensburger, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Gummilitze_8fadig.jpg); resized.', 6, '₹', '1000', 'metres', (select c.id from public.categories c where c.name = 'Elastics' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Raw Materials – Fabrics & Inputs')),
   'live', 'Bhilwara', '{"leadTime": "15-30 days", "elasticType": "Knitted", "width": "25", "stretch": "Up to 120%"}'::jsonb, true,
   null, null, 'White, black', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('98f772e7-f2e2-50aa-805d-116270f835a4', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-08.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('98f772e7-f2e2-50aa-805d-116270f835a4', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-08.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('2ef16e02-853e-5311-9a90-547b97a2068b', 'b153023f-556d-54af-b488-e4508a732f72', 'Cotton crochet lace', 'Cotton crochet lace. 2-inch scalloped lace.
@@ -4157,7 +4157,7 @@ Key details
 Photo: Blanka Luppová, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Lu%C4%8Denec_-_h%C3%A1%C4%8Dkovan%C3%BD_obr%C3%BAsok_-_01.jpg); resized.', 14, '₹', '500', 'metres', (select c.id from public.categories c where c.name = 'Laces & Nets' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Raw Materials – Fabrics & Inputs')),
   'live', 'Bhilwara', '{"leadTime": "15-30 days", "type": "Cotton Lace", "width": "2 inches"}'::jsonb, true,
   null, null, 'White, ivory', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('2ef16e02-853e-5311-9a90-547b97a2068b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-09.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('2ef16e02-853e-5311-9a90-547b97a2068b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/listing-09.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('609241ae-4fb6-5407-a693-da63828322d0', 'b153023f-556d-54af-b488-e4508a732f72', 'Fusible interlining', 'Fusible interlining. Non-woven fusible for collars.
@@ -4173,7 +4173,7 @@ Key details
 • Made in: Bhilwara, India', 28, '₹', '500', 'metres', (select c.id from public.categories c where c.name = 'Linings & Interlinings' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Raw Materials – Fabrics & Inputs')),
   'live', 'Bhilwara', '{"leadTime": "15-30 days", "type": "Fusible", "weight": "40"}'::jsonb, true,
   null, null, 'White, black', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('609241ae-4fb6-5407-a693-da63828322d0', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/raw-materials-lining-interlining.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('609241ae-4fb6-5407-a693-da63828322d0', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b153023f-556d-54af-b488-e4508a732f72/samples/raw-materials-lining-interlining.jpg', 0);
 
 -- 23. Service Providers (Manufacturing & Fashion Ops): Noida Garment Ops (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -4205,7 +4205,7 @@ Key details
 • Based in: Noida, India', 32, '₹', '500', 'pieces', (select c.id from public.categories c where c.name = 'Stitching / Garmenting' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Service Providers (Manufacturing & Fashion Ops)')),
   'live', 'Noida', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Fixed Price", "garmentTypes": ["T-Shirts"], "monthlyCapacity": "30,000 pieces a month", "machines": "60"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('5926f2c6-8ab5-5247-943a-6758b7e6d963', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/services-stitching-garmenting.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('5926f2c6-8ab5-5247-943a-6758b7e6d963', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/services-stitching-garmenting.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('990c1efd-9659-58e3-9295-cd179cb1b707', '228ac0df-492e-5d22-97ca-62dc16befce5', 'CMT stitching for shirts and kurtas', 'CMT stitching for shirts and kurtas. Collars, placket and buttonholes included.
@@ -4222,7 +4222,7 @@ Key details
 Photo: Gurdeepdali, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Bhura_Singh,_Tailor_from_Rampura_Jawaharwala,_Punjab,_India_01.jpg); resized.', 85, '₹', '300', 'pieces', (select c.id from public.categories c where c.name = 'Stitching / Garmenting' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Service Providers (Manufacturing & Fashion Ops)')),
   'live', 'Noida', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Fixed Price", "garmentTypes": ["Shirts", "Ethnic Wear"], "monthlyCapacity": "30,000 pieces a month", "machines": "60", "specialOperations": ["Piping", "Pintucks"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('990c1efd-9659-58e3-9295-cd179cb1b707', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('990c1efd-9659-58e3-9295-cd179cb1b707', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('31b76f88-2584-584f-8cc5-0426864c10b0', '228ac0df-492e-5d22-97ca-62dc16befce5', 'Fabric cutting job work', 'Fabric cutting job work. Straight-knife cutting with lay planning.
@@ -4237,7 +4237,7 @@ Key details
 • Based in: Noida, India', 4, '₹', '1000', 'pieces', (select c.id from public.categories c where c.name = 'Cutting' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Service Providers (Manufacturing & Fashion Ops)')),
   'live', 'Noida', '{"experience": "6", "turnaround": "1-3 days", "priceModel": "Fixed Price", "cuttingMethods": ["Straight Knife"], "layHeight": "6", "dailyCapacity": "1,500 pieces a day", "cadSoftware": "Gerber"}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('31b76f88-2584-584f-8cc5-0426864c10b0', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/services-cutting.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('31b76f88-2584-584f-8cc5-0426864c10b0', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/services-cutting.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('e4cdd454-76b1-5fbd-88fc-fdb033fa038e', '228ac0df-492e-5d22-97ca-62dc16befce5', 'Pattern making and grading on CAD', 'Pattern making and grading on CAD. Digital patterns, grading and markers.
@@ -4254,7 +4254,7 @@ Key details
 Photo: Журнал «Живописное обозрѣнiе странъ свѣта» (1872—1900,1902—1905), Public domain, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D0%B2%D0%BE%D0%BF%D0%B8%D1%81%D0%BD%D0%BE%D0%B5_%D0%BE%D0%B1%D0%BE%D0%B7%D1%80%D0%B5%D0%BD%D0%B8%D0%B5_1892,_%E2%84%96_35-45_Page_229.jpg); resized.', 1200, '₹', '1', 'style', (select c.id from public.categories c where c.name = 'Pattern Making / CAD' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Service Providers (Manufacturing & Fashion Ops)')),
   'live', 'Noida', '{"experience": "6", "turnaround": "1-3 days", "priceModel": "Fixed Price", "services": ["CAD Pattern", "Manual Pattern", "Marker Making"], "software": ["Gerber", "CLO 3D"], "garmentTypes": ["Woven Tops", "Knits", "Dresses"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('e4cdd454-76b1-5fbd-88fc-fdb033fa038e', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e4cdd454-76b1-5fbd-88fc-fdb033fa038e', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('94625cb6-e95b-547e-9aa8-c8a02b5bfae7', '228ac0df-492e-5d22-97ca-62dc16befce5', 'Third-party inline and final inspection', 'Third-party inline and final inspection. AQL inspection with a photo report.
@@ -4269,7 +4269,7 @@ Key details
 • Based in: Noida, India', 3500, '₹', '1', 'day', (select c.id from public.categories c where c.name = 'Quality Check (QC)' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Service Providers (Manufacturing & Fashion Ops)')),
   'live', 'Noida', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Fixed Price", "qcTypes": ["Inline QC"], "standards": ["AQL 1.5"], "equipment": ["GSM Cutter", "Light Box"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('94625cb6-e95b-547e-9aa8-c8a02b5bfae7', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/services-quality-check-qc.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('94625cb6-e95b-547e-9aa8-c8a02b5bfae7', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/services-quality-check-qc.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('004db540-1db7-5197-b542-806442b80f91', '228ac0df-492e-5d22-97ca-62dc16befce5', 'Fabric sourcing agent', 'Fabric sourcing agent. Mill sourcing, sampling and follow-up.
@@ -4285,7 +4285,7 @@ Key details
 Photo: Dosseman, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Damascus_Private_house_and_brocade_shop_8252.jpg); resized.', 5, '₹', '1', '% of order value', (select c.id from public.categories c where c.name = 'Fabric Sourcing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Service Providers (Manufacturing & Fashion Ops)')),
   'live', 'Noida', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Custom Quote", "fabricTypes": ["Knits", "Wovens", "Denim"], "sourcingRegions": ["India"], "services": ["Mill Sourcing", "Sampling"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('004db540-1db7-5197-b542-806442b80f91', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('004db540-1db7-5197-b542-806442b80f91', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('0a83ad0d-d6d9-5d29-a47f-5b4e3c0770b3', '228ac0df-492e-5d22-97ca-62dc16befce5', 'Trims sourcing', 'Trims sourcing. Buttons, zips, labels and packaging.
@@ -4301,7 +4301,7 @@ Key details
 Photo: GearsDatapacks, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Djellaba_buttons.jpg); resized.', 4, '₹', '1', '% of order value', (select c.id from public.categories c where c.name = 'Trims & Accessories Sourcing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Service Providers (Manufacturing & Fashion Ops)')),
   'live', 'Noida', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Custom Quote", "trimTypes": ["Buttons", "Labels"], "sourcingRegions": ["India", "China"], "services": ["Sampling", "Quality Check"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('0a83ad0d-d6d9-5d29-a47f-5b4e3c0770b3', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-07.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('0a83ad0d-d6d9-5d29-a47f-5b4e3c0770b3', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/listing-07.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('8801d382-4789-5370-ae88-0b3ce55c88a1', '228ac0df-492e-5d22-97ca-62dc16befce5', 'Tech pack development', 'Tech pack development. Flats, specs and construction notes.
@@ -4316,7 +4316,7 @@ Key details
 • Based in: Noida, India', 1500, '₹', '1', 'style', (select c.id from public.categories c where c.name = 'Tech Pack Development' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Service Providers (Manufacturing & Fashion Ops)')),
   'live', 'Noida', '{"experience": "6", "turnaround": "1-3 days", "priceModel": "Fixed Price", "software": ["Techpacker"], "includes": ["Packaging Specs"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('8801d382-4789-5370-ae88-0b3ce55c88a1', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/services-tech-pack-development.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('8801d382-4789-5370-ae88-0b3ce55c88a1', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/services-tech-pack-development.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('7c672a70-675c-5416-81f2-cf3ba256673d', '228ac0df-492e-5d22-97ca-62dc16befce5', 'Finishing, ironing and packing', 'Finishing, ironing and packing. Thread cutting, pressing and polybag packing.
@@ -4331,7 +4331,7 @@ Key details
 • Based in: Noida, India', 6, '₹', '500', 'pieces', (select c.id from public.categories c where c.name = 'Packaging' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Service Providers (Manufacturing & Fashion Ops)')),
   'live', 'Noida', '{"experience": "6", "turnaround": "1-3 days", "priceModel": "Fixed Price", "services": ["Poly Packing"], "dailyCapacity": "1,500 pieces a day", "packingTypes": ["Individual Pack", "Assorted Pack", "Solid Pack"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('7c672a70-675c-5416-81f2-cf3ba256673d', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/services-final-packaging.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('7c672a70-675c-5416-81f2-cf3ba256673d', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/services-final-packaging.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('e4c84878-ae8e-5c8e-ac35-c1be51ffc85a', '228ac0df-492e-5d22-97ca-62dc16befce5', 'Private label design support', 'Private label design support. Range planning and design for private labels.
@@ -4346,7 +4346,7 @@ Key details
 • Based in: Noida, India', 15000, '₹', '1', 'collection', (select c.id from public.categories c where c.name = 'Fashion Designing' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Service Providers (Manufacturing & Fashion Ops)')),
   'live', 'Noida', '{"experience": "6", "turnaround": "1-2 weeks", "priceModel": "Per Project", "services": ["Collection Design", "Print Design", "Embroidery Design"], "categories": ["Womenswear", "Menswear"], "software": ["Adobe Illustrator", "CLO 3D"]}'::jsonb, true,
   null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('e4c84878-ae8e-5c8e-ac35-c1be51ffc85a', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/services-fashion-designing.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e4c84878-ae8e-5c8e-ac35-c1be51ffc85a', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/228ac0df-492e-5d22-97ca-62dc16befce5/samples/services-fashion-designing.jpg', 0);
 
 -- 24. Shirt: Bangalore Shirt Co. (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -4381,7 +4381,7 @@ Key details
 • Made in: Bengaluru, India', 420, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Shirt'),
   'live', 'Bengaluru', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton oxford', '130', 'White, sky blue', 'Men', 'Slim', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual', 'Work']::text[], null, 'Full Sleeve', 'Button-Down Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('f2ffb6e3-24de-51f1-93d4-cafc4a52e680', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/menswear-shirts.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('f2ffb6e3-24de-51f1-93d4-cafc4a52e680', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/menswear-shirts.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('643c70c0-78e4-5d09-87ac-a793cf1b297d', 'b4853311-bcb2-572c-ab8b-1cd88e3dea82', 'Men''s linen casual shirt', 'Men''s linen casual shirt. Pre-washed linen with a mandarin option.
@@ -4401,7 +4401,7 @@ Key details
 Photo: Crew Clothing, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:MEB001_MZB001_MEB002_MZB002_SMP_40240.jpg); resized.', 560, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Shirt'),
   'live', 'Bengaluru', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Pure linen', '140', 'Beige, olive', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual', 'Work']::text[], null, 'Full Sleeve', 'Mandarin Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('643c70c0-78e4-5d09-87ac-a793cf1b297d', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('643c70c0-78e4-5d09-87ac-a793cf1b297d', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('7f8ebf96-a37d-5e3b-b028-b6c1b2cbac57', 'b4853311-bcb2-572c-ab8b-1cd88e3dea82', 'Men''s formal poplin shirt', 'Men''s formal poplin shirt. Cutaway collar with a two-button cuff.
@@ -4421,7 +4421,7 @@ Key details
 Photo: Unknown author, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Arrow_USA_1851_displaysC.jpg); resized.', 390, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Shirt'),
   'live', 'Bengaluru', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton poplin', '110', 'White, pink', 'Men', 'Slim', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Formal', 'Work']::text[], null, 'Full Sleeve', 'Cutaway Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('7f8ebf96-a37d-5e3b-b028-b6c1b2cbac57', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-03.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('7f8ebf96-a37d-5e3b-b028-b6c1b2cbac57', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-03.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('7c9bb626-66db-5c85-8eb9-db21628775fa', 'b4853311-bcb2-572c-ab8b-1cd88e3dea82', 'Men''s checked flannel shirt', 'Men''s checked flannel shirt. Soft brushed flannel.
@@ -4441,7 +4441,7 @@ Key details
 Photo: Kgbo, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Flannel_shirts_in_Longreach,_Queensland,_2024,_01.jpg); resized.', 460, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Shirt'),
   'live', 'Bengaluru', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Brushed cotton', '160', 'Red check, green check', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Checked']::text[], array['Casual', 'Work']::text[], null, 'Full Sleeve', 'Spread Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('7c9bb626-66db-5c85-8eb9-db21628775fa', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('7c9bb626-66db-5c85-8eb9-db21628775fa', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('11f008ff-b07a-5f84-a6e1-89c673d19b60', 'b4853311-bcb2-572c-ab8b-1cd88e3dea82', 'Men''s denim shirt', 'Men''s denim shirt. Snap buttons with twin pockets.
@@ -4459,7 +4459,7 @@ Key details
 • Made in: Bengaluru, India', 480, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Shirt'),
   'live', 'Bengaluru', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton denim', '6 oz', 'Light blue', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual', 'Work']::text[], null, 'Full Sleeve', 'Spread Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('11f008ff-b07a-5f84-a6e1-89c673d19b60', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/menswear-shirts.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('11f008ff-b07a-5f84-a6e1-89c673d19b60', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/menswear-shirts.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('eb8e5706-0390-5cc5-8ee2-593f3046aba7', 'b4853311-bcb2-572c-ab8b-1cd88e3dea82', 'Women''s satin shirt', 'Women''s satin shirt. Fluid satin with a concealed placket.
@@ -4477,7 +4477,7 @@ Key details
 • Made in: Bengaluru, India', 410, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Shirt'),
   'live', 'Bengaluru', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Poly satin', '90', 'Emerald, black', 'Women', 'Relaxed', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual', 'Work']::text[], null, 'Full Sleeve', 'Spread Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('eb8e5706-0390-5cc5-8ee2-593f3046aba7', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/womenswear-tops-blouses-shirts.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('eb8e5706-0390-5cc5-8ee2-593f3046aba7', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/womenswear-tops-blouses-shirts.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('834ab2df-d719-5baa-820a-c7fdbc2c6c76', 'b4853311-bcb2-572c-ab8b-1cd88e3dea82', 'Women''s oversized cotton shirt', 'Women''s oversized cotton shirt. Dropped shoulders and a curved hem.
@@ -4497,7 +4497,7 @@ Key details
 Photo: Crew Clothing, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:MEB001_MZB001_MEB002_MZB002_SMP_40240.jpg); resized.', 380, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Shirt'),
   'live', 'Bengaluru', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton', '120', 'White, stripes', 'Women', 'Oversized', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual', 'Work']::text[], null, 'Full Sleeve', 'Spread Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('834ab2df-d719-5baa-820a-c7fdbc2c6c76', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-07.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('834ab2df-d719-5baa-820a-c7fdbc2c6c76', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-07.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('8c380e85-2e35-5c39-9a1e-10fe8d34a552', 'b4853311-bcb2-572c-ab8b-1cd88e3dea82', 'Men''s printed resort shirt', 'Men''s printed resort shirt. Camp collar with a short sleeve.
@@ -4517,7 +4517,7 @@ Key details
 Photo: Peachyeung316, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Pink_Coral_Aloha_Shirt_from_HM.jpg); resized.', 430, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Shirt'),
   'live', 'Bengaluru', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Rayon', '110', 'Tropical print', 'Men', 'Relaxed', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Printed']::text[], array['Casual', 'Work']::text[], null, 'Half Sleeve', 'Camp Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('8c380e85-2e35-5c39-9a1e-10fe8d34a552', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-08.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('8c380e85-2e35-5c39-9a1e-10fe8d34a552', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/listing-08.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('68141ae7-ded6-5d41-a9f9-3c1a4cae449c', 'b4853311-bcb2-572c-ab8b-1cd88e3dea82', 'Men''s corduroy overshirt', 'Men''s corduroy overshirt. Utility pockets with snap buttons.
@@ -4535,7 +4535,7 @@ Key details
 • Made in: Bengaluru, India', 590, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Shirt'),
   'live', 'Bengaluru', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton corduroy', '260', 'Brown, navy', 'Men', 'Relaxed', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Self Textured']::text[], array['Casual', 'Work']::text[], null, 'Full Sleeve', 'Spread Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('68141ae7-ded6-5d41-a9f9-3c1a4cae449c', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/menswear-shirts.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('68141ae7-ded6-5d41-a9f9-3c1a4cae449c', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/menswear-shirts.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('83838e95-58b9-50aa-b4b2-ccf1174962a8', 'b4853311-bcb2-572c-ab8b-1cd88e3dea82', 'Boys'' cotton shirt', 'Boys'' cotton shirt. Smart casual shirt for boys.
@@ -4553,7 +4553,7 @@ Key details
 • Made in: Bengaluru, India', 240, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Shirt'),
   'live', 'Bengaluru', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton', '110', 'Checks', 'Kids', 'Regular', array['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, 'Full Sleeve', 'Spread Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('83838e95-58b9-50aa-b4b2-ccf1174962a8', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/kidswear-t-shirts-vests-tops.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('83838e95-58b9-50aa-b4b2-ccf1174962a8', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/b4853311-bcb2-572c-ab8b-1cd88e3dea82/samples/kidswear-t-shirts-vests-tops.jpg', 0);
 
 -- 25. T-shirts/Tops: Tees & Tops Tiruppur (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -4590,7 +4590,7 @@ Key details
 Photo: Ensahequ, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Assortimento_di_polo_in_vari_colori.jpg); resized.', 230, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'T-shirts/Tops'),
   'live', 'Tiruppur', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton pique', '220', 'Navy, white, maroon', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Self Textured']::text[], array['Casual']::text[], null, 'Half Sleeve', 'Polo Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('5a0ea691-0a55-5824-a4e4-9e5e7ddb2ca3', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('5a0ea691-0a55-5824-a4e4-9e5e7ddb2ca3', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('3a1e6f1a-1652-53ab-b308-c3388d27ca2d', '7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb', 'Men''s henley T-shirt', 'Men''s henley T-shirt. Three-button henley in slub jersey.
@@ -4610,7 +4610,7 @@ Key details
 Photo: Tradlands, CC BY 2.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Sawyer_Henley_shirt.jpg); resized.', 190, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'T-shirts/Tops'),
   'live', 'Tiruppur', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton slub', '170', 'Olive, grey', 'Men', 'Slim', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Self Textured']::text[], array['Casual']::text[], 'Henley', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('3a1e6f1a-1652-53ab-b308-c3388d27ca2d', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('3a1e6f1a-1652-53ab-b308-c3388d27ca2d', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('5eccb36d-1cbd-5d2c-abfc-309b1062bcbc', '7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb', 'Women''s crop T-shirt', 'Women''s crop T-shirt. Cropped length with a ribbed neck.
@@ -4628,7 +4628,7 @@ Key details
 • Made in: Tiruppur, India', 140, '₹', '300', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'T-shirts/Tops'),
   'live', 'Tiruppur', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton spandex', '190', 'Black, white', 'Women', 'Slim', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Self Textured']::text[], array['Casual']::text[], 'Round Neck', 'Sleeveless', null, null, null);
-insert into public.product_images (product_id, url, position) values ('5eccb36d-1cbd-5d2c-abfc-309b1062bcbc', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/womenswear-t-shirts.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('5eccb36d-1cbd-5d2c-abfc-309b1062bcbc', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/womenswear-t-shirts.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('f1f9462f-6f53-551b-86a4-be67043f52bc', '7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb', 'Women''s ruffle-sleeve top', 'Women''s ruffle-sleeve top. Lined top with flutter sleeves.
@@ -4646,7 +4646,7 @@ Key details
 • Made in: Tiruppur, India', 220, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'T-shirts/Tops'),
   'live', 'Tiruppur', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Georgette', '80', 'Lilac, white', 'Women', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Round Neck', 'Puff Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('f1f9462f-6f53-551b-86a4-be67043f52bc', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/womenswear-tops-blouses-shirts.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('f1f9462f-6f53-551b-86a4-be67043f52bc', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/womenswear-tops-blouses-shirts.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('a2eca2a5-d291-57d7-a588-f74f50a6f6bd', '7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb', 'Men''s acid-wash T-shirt', 'Men''s acid-wash T-shirt. Vintage acid wash.
@@ -4664,7 +4664,7 @@ Key details
 • Made in: Tiruppur, India', 210, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'T-shirts/Tops'),
   'live', 'Tiruppur', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton', '200', 'Charcoal', 'Men', 'Oversized', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Round Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('a2eca2a5-d291-57d7-a588-f74f50a6f6bd', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/menswear-t-shirts.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('a2eca2a5-d291-57d7-a588-f74f50a6f6bd', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/menswear-t-shirts.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('c7f67176-e0f9-5a9d-8f32-fc95b3f4bca4', '7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb', 'Women''s V-neck T-shirt', 'Women''s V-neck T-shirt. Soft modal blend.
@@ -4682,7 +4682,7 @@ Key details
 • Made in: Tiruppur, India', 130, '₹', '300', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'T-shirts/Tops'),
   'live', 'Tiruppur', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton modal', '160', 'Assorted', 'Women', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'V-Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('c7f67176-e0f9-5a9d-8f32-fc95b3f4bca4', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/womenswear-t-shirts.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('c7f67176-e0f9-5a9d-8f32-fc95b3f4bca4', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/womenswear-t-shirts.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('c679c5fc-0d82-5557-bb86-75bfcebe3f29', '7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb', 'Women''s peasant blouse', 'Women''s peasant blouse. Smocked neckline with balloon sleeves.
@@ -4700,7 +4700,7 @@ Key details
 • Made in: Tiruppur, India', 240, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'T-shirts/Tops'),
   'live', 'Tiruppur', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton voile', '80', 'White, sky', 'Women', 'Relaxed', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual', 'Work']::text[], null, 'Puff Sleeve', 'Spread Collar', null, null);
-insert into public.product_images (product_id, url, position) values ('c679c5fc-0d82-5557-bb86-75bfcebe3f29', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/womenswear-tops-blouses-shirts.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('c679c5fc-0d82-5557-bb86-75bfcebe3f29', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/womenswear-tops-blouses-shirts.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('c803c347-3559-5e57-a4d0-c2eaeea6b7b7', '7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb', 'Men''s long-sleeve T-shirt', 'Men''s long-sleeve T-shirt. Ribbed cuffs and crew neck.
@@ -4718,7 +4718,7 @@ Key details
 • Made in: Tiruppur, India', 180, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'T-shirts/Tops'),
   'live', 'Tiruppur', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton', '180', 'Black, white', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Self Textured']::text[], array['Casual']::text[], 'Round Neck', 'Full Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('c803c347-3559-5e57-a4d0-c2eaeea6b7b7', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/menswear-t-shirts.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('c803c347-3559-5e57-a4d0-c2eaeea6b7b7', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/menswear-t-shirts.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('e7dd5abd-5baa-50ce-9817-3a9b9072d17a', '7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb', 'Women''s knit tank top', 'Women''s knit tank top. Square neck tank.
@@ -4736,7 +4736,7 @@ Key details
 • Made in: Tiruppur, India', 120, '₹', '300', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'T-shirts/Tops'),
   'live', 'Tiruppur', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Rib knit', '200', 'Assorted', 'Women', 'Slim', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Round Neck', 'Sleeveless', null, null, null);
-insert into public.product_images (product_id, url, position) values ('e7dd5abd-5baa-50ce-9817-3a9b9072d17a', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/womenswear-tops-blouses-shirts.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e7dd5abd-5baa-50ce-9817-3a9b9072d17a', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/womenswear-tops-blouses-shirts.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('46d40343-c698-57ea-b916-17c1db011aeb', '7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb', 'Men''s sublimation printed T-shirt', 'Men''s sublimation printed T-shirt. Full sublimation print to your artwork.
@@ -4754,7 +4754,7 @@ Key details
 • Made in: Tiruppur, India', 160, '₹', '300', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'T-shirts/Tops'),
   'live', 'Tiruppur', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Polyester', '160', 'All-over print', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Printed']::text[], array['Casual']::text[], 'Round Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('46d40343-c698-57ea-b916-17c1db011aeb', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/menswear-t-shirts.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('46d40343-c698-57ea-b916-17c1db011aeb', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/7bce9e94-5c7f-578e-ba0b-b3e2b31f38eb/samples/menswear-t-shirts.jpg', 0);
 
 -- 26. Trims & Accessories: Trimline Exports (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -4787,7 +4787,7 @@ Key details
 • Based in: Delhi, India', 0.35, '₹', '10000', 'pieces', (select c.id from public.categories c where c.name = 'Buttons' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Trims & Accessories')),
   'live', 'Delhi', '{"leadTime": "15-30 days", "buttonType": "4-hole", "material": "Polyester", "size": "Standard sizes; custom sizes on request", "finish": "Polished"}'::jsonb, true,
   null, null, 'Any shade', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('cc420198-2850-5305-a240-aaffa5d45626', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/trims-home-buttons.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('cc420198-2850-5305-a240-aaffa5d45626', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/trims-home-buttons.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('e75f1dae-ad52-5c62-b0fd-b0fe18cd8ee1', '0538cb41-a6ab-5152-8d92-c5f02cc11367', 'Metal jeans zippers, YKK-style', 'Metal jeans zippers, YKK-style. No. 4.5 metal teeth.
@@ -4805,7 +4805,7 @@ Key details
 Photo: Woodbine9, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Novelty_Zippers.jpg); resized.', 4.5, '₹', '2000', 'pieces', (select c.id from public.categories c where c.name = 'Zippers' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Trims & Accessories')),
   'live', 'Delhi', '{"leadTime": "15-30 days", "zipperType": "Metal", "size": "#5", "length": "7 inch", "endType": "Closed End", "sliderType": "Auto Lock"}'::jsonb, true,
   null, null, 'Antique brass, silver', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('e75f1dae-ad52-5c62-b0fd-b0fe18cd8ee1', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e75f1dae-ad52-5c62-b0fd-b0fe18cd8ee1', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('612e9b3c-7735-5eca-bbc0-cde5029f5d40', '0538cb41-a6ab-5152-8d92-c5f02cc11367', 'Copper rivets for denim', 'Copper rivets for denim. Burr and cap sets.
@@ -4823,7 +4823,7 @@ Key details
 Photo: Grzegorz W. Tężycki, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Rivets03.jpg); resized.', 0.9, '₹', '5000', 'sets', (select c.id from public.categories c where c.name = 'Rivets & Studs' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Trims & Accessories')),
   'live', 'Delhi', '{"leadTime": "15-30 days", "type": "Cap Rivet", "size": "8", "finish": "Copper"}'::jsonb, true,
   null, null, 'Copper, gunmetal', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('612e9b3c-7735-5eca-bbc0-cde5029f5d40', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-03.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('612e9b3c-7735-5eca-bbc0-cde5029f5d40', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-03.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('6abd694c-0e3c-5e05-8d7a-13879dce97c3', '0538cb41-a6ab-5152-8d92-c5f02cc11367', 'Brass eyelets for hoodies', 'Brass eyelets for hoodies. Washer included.
@@ -4841,7 +4841,7 @@ Key details
 Photo: PlastpotOfficial, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Comparison_of_rubber_and_silicone_grommet_plugs_for_drainag.jpg); resized.', 0.7, '₹', '5000', 'pieces', (select c.id from public.categories c where c.name = 'Eyelets & Grommets' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Trims & Accessories')),
   'live', 'Delhi', '{"leadTime": "15-30 days", "size": "16", "material": "Brass", "finish": "Black"}'::jsonb, true,
   null, null, 'Gold, black', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('6abd694c-0e3c-5e05-8d7a-13879dce97c3', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-04.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('6abd694c-0e3c-5e05-8d7a-13879dce97c3', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-04.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('bfa4d5b8-3dc1-5454-90e4-47709331d9cd', '0538cb41-a6ab-5152-8d92-c5f02cc11367', 'Flat cotton drawcords with tips', 'Flat cotton drawcords with tips. Metal or silicone aglets.
@@ -4857,7 +4857,7 @@ Key details
 • Based in: Delhi, India', 3.2, '₹', '2000', 'pieces', (select c.id from public.categories c where c.name = 'Drawcords & Toggles' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Trims & Accessories')),
   'live', 'Delhi', '{"leadTime": "15-30 days", "cordType": "Flat", "toggleType": "Metal Tip", "material": "Cotton"}'::jsonb, true,
   null, null, 'Any shade', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('bfa4d5b8-3dc1-5454-90e4-47709331d9cd', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/trims-home-drawcords-toggles.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('bfa4d5b8-3dc1-5454-90e4-47709331d9cd', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/trims-home-drawcords-toggles.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('0bb67581-d5eb-576a-91e2-c75c391dc5ca', '0538cb41-a6ab-5152-8d92-c5f02cc11367', 'Spring cord locks', 'Spring cord locks. Single-hole stoppers.
@@ -4875,7 +4875,7 @@ Key details
 Photo: MichaelFrey, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Cord_lock-425.jpg); resized.', 1.1, '₹', '5000', 'pieces', (select c.id from public.categories c where c.name = 'Cord Locks & Stoppers' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Trims & Accessories')),
   'live', 'Delhi', '{"leadTime": "15-30 days", "type": "Single Hole", "material": "Plastic"}'::jsonb, true,
   null, null, 'Black, white', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('0bb67581-d5eb-576a-91e2-c75c391dc5ca', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('0bb67581-d5eb-576a-91e2-c75c391dc5ca', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('7ecd5beb-7853-50f6-a30e-c0128c7f713e', '0538cb41-a6ab-5152-8d92-c5f02cc11367', 'Hook and loop tape, 25 mm', 'Hook and loop tape, 25 mm. Sew-on nylon tape.
@@ -4891,7 +4891,7 @@ Key details
 • Based in: Delhi, India', 7, '₹', '500', 'metres', (select c.id from public.categories c where c.name = 'Velcro Tape' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Trims & Accessories')),
   'live', 'Delhi', '{"leadTime": "15-30 days", "type": "Sew-on", "width": "25", "strength": "Standard"}'::jsonb, true,
   null, null, 'Black, white', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('7ecd5beb-7853-50f6-a30e-c0128c7f713e', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/trims-home-velcro-tape.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('7ecd5beb-7853-50f6-a30e-c0128c7f713e', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/trims-home-velcro-tape.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('48415fd1-f8f4-54a2-a34a-b9b38a33c7c4', '0538cb41-a6ab-5152-8d92-c5f02cc11367', 'Embroidered iron-on patches', 'Embroidered iron-on patches. Merrowed edge with heat-seal backing.
@@ -4907,7 +4907,7 @@ Key details
 • Based in: Delhi, India', 9, '₹', '500', 'pieces', (select c.id from public.categories c where c.name = 'Patches' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Trims & Accessories')),
   'live', 'Delhi', '{"leadTime": "15-30 days", "type": "Embroidered", "backing": "Iron-on", "shape": "Round"}'::jsonb, true,
   null, null, 'Custom', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('48415fd1-f8f4-54a2-a34a-b9b38a33c7c4', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/trims-home-patches.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('48415fd1-f8f4-54a2-a34a-b9b38a33c7c4', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/trims-home-patches.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('fcd96da4-ea18-5d27-8daa-c1320ad77d93', '0538cb41-a6ab-5152-8d92-c5f02cc11367', 'Trouser hook and bar', 'Trouser hook and bar. Four-part hook and eye.
@@ -4923,7 +4923,7 @@ Key details
 • Based in: Delhi, India', 1.4, '₹', '5000', 'sets', (select c.id from public.categories c where c.name = 'Hook & Eye' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Trims & Accessories')),
   'live', 'Delhi', '{"leadTime": "15-30 days", "size": "2", "material": "Steel", "finish": "Nickel"}'::jsonb, true,
   null, null, 'Silver', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('fcd96da4-ea18-5d27-8daa-c1320ad77d93', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/trims-home-hook-eye.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('fcd96da4-ea18-5d27-8daa-c1320ad77d93', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/trims-home-hook-eye.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('540e0cc3-dc8f-5251-b6d9-11175fbe3317', '0538cb41-a6ab-5152-8d92-c5f02cc11367', 'Silk tassels for ethnic wear', 'Silk tassels for ethnic wear. Hand-made tassels with beads.
@@ -4941,7 +4941,7 @@ Key details
 Photo: Thomas Wolf / Gotha, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Quaste2.jpg); resized.', 3.8, '₹', '1000', 'pieces', (select c.id from public.categories c where c.name = 'Tassels & Fringes' and c.parent_id = (select c.id from public.categories c where c.parent_id is null and c.name = 'Trims & Accessories')),
   'live', 'Delhi', '{"leadTime": "15-30 days", "type": "Thread Tassel", "length": "3 inch"}'::jsonb, true,
   null, null, 'Assorted', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('540e0cc3-dc8f-5251-b6d9-11175fbe3317', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('540e0cc3-dc8f-5251-b6d9-11175fbe3317', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/0538cb41-a6ab-5152-8d92-c5f02cc11367/samples/listing-10.jpg', 0);
 
 -- 27. Trousers: Indore Tailored Bottoms (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -4976,7 +4976,7 @@ Key details
 • Made in: Indore, India', 520, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Trousers'),
   'live', 'Indore', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton twill stretch', '230', 'Khaki, navy, olive', 'Men', 'Slim', array['28', '30', '32', '34', '36']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, array['28', '30', '32', '34', '36']::text[], array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('e32b950a-f89d-5b88-88eb-588f1b70cace', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/menswear-bottomwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('e32b950a-f89d-5b88-88eb-588f1b70cace', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/menswear-bottomwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('7fd2cbb1-c5b6-5931-9def-46e7025108a2', 'a91d8fdf-0baa-53ed-a73b-08305fb40d13', 'Men''s formal trousers', 'Men''s formal trousers. Flat front with a creased finish.
@@ -4996,7 +4996,7 @@ Key details
 Photo: Unknown author, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Cal%C3%A7a,_Acervo_do_Museu_Paulista_da_USP_(11).jpg); resized.', 560, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Trousers'),
   'live', 'Indore', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Poly viscose', '220', 'Charcoal, black', 'Men', 'Slim', array['28', '30', '32', '34', '36']::text[], 'India', array['Solid']::text[], array['Formal', 'Work']::text[], null, null, null, array['28', '30', '32', '34', '36']::text[], array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('7fd2cbb1-c5b6-5931-9def-46e7025108a2', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('7fd2cbb1-c5b6-5931-9def-46e7025108a2', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('811a830a-362c-5255-b611-8d6cf8101368', 'a91d8fdf-0baa-53ed-a73b-08305fb40d13', 'Women''s high-waist trousers', 'Women''s high-waist trousers. Pleated front and side pockets.
@@ -5016,7 +5016,7 @@ Key details
 Photo: Keenpublications, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Sansabelt_Exclusive_2_1-2%22_Webbed_Rubber_Inner_Waistband.jpg); resized.', 480, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Trousers'),
   'live', 'Indore', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Crepe', '180', 'Beige, black', 'Women', 'Straight', array['26', '28', '30', '32', '34']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, array['26', '28', '30', '32', '34']::text[], array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('811a830a-362c-5255-b611-8d6cf8101368', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/listing-03.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('811a830a-362c-5255-b611-8d6cf8101368', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/listing-03.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('b91ad110-b177-5687-8f43-32f0d974b18d', 'a91d8fdf-0baa-53ed-a73b-08305fb40d13', 'Women''s palazzo pants', 'Women''s palazzo pants. Elastic waist and flowy fall.
@@ -5034,7 +5034,7 @@ Key details
 • Made in: Indore, India', 290, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Trousers'),
   'live', 'Indore', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Rayon', '130', 'Solids and prints', 'Women', 'Wide leg', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, null, array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('b91ad110-b177-5687-8f43-32f0d974b18d', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/womenswear-bottomwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('b91ad110-b177-5687-8f43-32f0d974b18d', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/womenswear-bottomwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('d645df40-1d42-5bfe-a67c-ed9993073f6e', 'a91d8fdf-0baa-53ed-a73b-08305fb40d13', 'Men''s cargo trousers', 'Men''s cargo trousers. Six pockets with drawcord hem.
@@ -5052,7 +5052,7 @@ Key details
 • Made in: Indore, India', 590, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Trousers'),
   'live', 'Indore', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton twill', '260', 'Olive, sand', 'Men', 'Relaxed', array['28', '30', '32', '34', '36']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, array['28', '30', '32', '34', '36']::text[], array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('d645df40-1d42-5bfe-a67c-ed9993073f6e', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/menswear-bottomwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('d645df40-1d42-5bfe-a67c-ed9993073f6e', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/menswear-bottomwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('6a5d79d2-74be-5678-9a03-ecba7c4dec5d', 'a91d8fdf-0baa-53ed-a73b-08305fb40d13', 'Women''s cigarette pants', 'Women''s cigarette pants. Ankle length with a side zip.
@@ -5070,7 +5070,7 @@ Key details
 • Made in: Indore, India', 360, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Trousers'),
   'live', 'Indore', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton lycra', '220', 'Black, navy', 'Women', 'Slim', array['26', '28', '30', '32', '34']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, array['26', '28', '30', '32', '34']::text[], array['Cropped']::text[]);
-insert into public.product_images (product_id, url, position) values ('6a5d79d2-74be-5678-9a03-ecba7c4dec5d', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/womenswear-bottomwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('6a5d79d2-74be-5678-9a03-ecba7c4dec5d', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/womenswear-bottomwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('ac0ee4f5-02db-56e8-bb15-6170f5d01144', 'a91d8fdf-0baa-53ed-a73b-08305fb40d13', 'Men''s linen drawstring trousers', 'Men''s linen drawstring trousers. Breathable summer trousers.
@@ -5088,7 +5088,7 @@ Key details
 • Made in: Indore, India', 540, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Trousers'),
   'live', 'Indore', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Linen blend', '160', 'Natural, white', 'Men', 'Relaxed', array['28', '30', '32', '34', '36']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, array['28', '30', '32', '34', '36']::text[], array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('ac0ee4f5-02db-56e8-bb15-6170f5d01144', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/menswear-bottomwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('ac0ee4f5-02db-56e8-bb15-6170f5d01144', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/menswear-bottomwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('81ba3ed0-4663-5d25-8ff6-9e9081c9d62c', 'a91d8fdf-0baa-53ed-a73b-08305fb40d13', 'Women''s linen culottes', 'Women''s linen culottes. Cropped wide-leg culottes.
@@ -5106,7 +5106,7 @@ Key details
 • Made in: Indore, India', 420, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Trousers'),
   'live', 'Indore', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Linen blend', '150', 'Olive, rust', 'Women', 'Wide leg', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, 'Sleeveless', null, null, array['Cropped']::text[]);
-insert into public.product_images (product_id, url, position) values ('81ba3ed0-4663-5d25-8ff6-9e9081c9d62c', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/womenswear-bottomwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('81ba3ed0-4663-5d25-8ff6-9e9081c9d62c', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/womenswear-bottomwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('5b15c974-8839-5a91-b19f-2d508fb9d5ae', 'a91d8fdf-0baa-53ed-a73b-08305fb40d13', 'Men''s corduroy trousers', 'Men''s corduroy trousers. Eight-wale cord with pleats.
@@ -5126,7 +5126,7 @@ Key details
 Photo: Rocknrollmancer, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Corduroy_comparison_wider_angle.jpg); resized.', 620, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Trousers'),
   'live', 'Indore', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton corduroy', '300', 'Brown, tan', 'Men', 'Straight', array['28', '30', '32', '34', '36']::text[], 'India', array['Self Textured']::text[], array['Casual']::text[], null, null, null, array['28', '30', '32', '34', '36']::text[], array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('5b15c974-8839-5a91-b19f-2d508fb9d5ae', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/listing-09.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('5b15c974-8839-5a91-b19f-2d508fb9d5ae', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/listing-09.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('1cbb9c55-f998-5108-b86a-1161cd6e7c13', 'a91d8fdf-0baa-53ed-a73b-08305fb40d13', 'Kids'' chino pants', 'Kids'' chino pants. Adjustable inner waist.
@@ -5144,7 +5144,7 @@ Key details
 • Made in: Indore, India', 260, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Trousers'),
   'live', 'Indore', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton twill', '200', 'Khaki, navy', 'Kids', 'Regular', array['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y']::text[], 'India', array['Solid']::text[], array['Casual']::text[], null, null, null, null, array['Full Length']::text[]);
-insert into public.product_images (product_id, url, position) values ('1cbb9c55-f998-5108-b86a-1161cd6e7c13', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/kidswear-bottomwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('1cbb9c55-f998-5108-b86a-1161cd6e7c13', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/a91d8fdf-0baa-53ed-a73b-08305fb40d13/samples/kidswear-bottomwear.jpg', 0);
 
 -- 28. Winter Wear: Ludhiana Woollens (Sample)
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -5181,7 +5181,7 @@ Key details
 Photo: Anna.Massini, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Maglioni_fatti_a_mano_ai_ferri.jpg); resized.', 390, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Winter Wear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Acrylic wool', null, 'Navy, grey, maroon', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Self Textured']::text[], array['Casual']::text[], 'V-Neck', 'Full Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('04ca219e-a7c1-5089-ad9a-caa3716484a5', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-01.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('04ca219e-a7c1-5089-ad9a-caa3716484a5', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-01.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('ef563942-616c-5614-9c57-91d34c91f098', '6f8ac993-6e25-5b80-847e-8db09cb45a88', 'Women''s longline cardigan', 'Women''s longline cardigan. Open front with patch pockets.
@@ -5201,7 +5201,7 @@ Key details
 Photo: Hallands kulturhistoriska museum, CC BY 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Example_of_binge_knitting.jpg); resized.', 460, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Winter Wear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Acrylic blend', null, 'Camel, black', 'Women', 'Relaxed', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'High Neck', 'Full Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('ef563942-616c-5614-9c57-91d34c91f098', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-02.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('ef563942-616c-5614-9c57-91d34c91f098', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-02.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('46713dc9-51fa-5743-8104-754c78b5a6ab', '6f8ac993-6e25-5b80-847e-8db09cb45a88', 'Men''s quilted puffer jacket', 'Men''s quilted puffer jacket. Water-resistant with a detachable hood.
@@ -5221,7 +5221,7 @@ Key details
 Photo: Mr.ちゅらさん, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Nisikawa%C3%97Nano_Universe_Down_Jacket_at_Lalaport_Kadoma.jpg); resized.', 980, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Winter Wear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Nylon with poly fill', null, 'Black, olive', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Hood', 'Puff Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('46713dc9-51fa-5743-8104-754c78b5a6ab', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-03.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('46713dc9-51fa-5743-8104-754c78b5a6ab', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-03.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('7c933434-406c-55f6-a018-c533790872ce', '6f8ac993-6e25-5b80-847e-8db09cb45a88', 'Women''s wool-blend overcoat', 'Women''s wool-blend overcoat. Notch lapel, fully lined.
@@ -5239,7 +5239,7 @@ Key details
 • Made in: Ludhiana, India', 1450, '₹', '50', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Winter Wear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Wool blend', null, 'Camel, grey', 'Women', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'High Neck', 'Full Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('7c933434-406c-55f6-a018-c533790872ce', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/womenswear-winterwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('7c933434-406c-55f6-a018-c533790872ce', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/womenswear-winterwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('bfb45155-7b10-5e79-b40e-2430dcde1619', '6f8ac993-6e25-5b80-847e-8db09cb45a88', 'Men''s fleece hoodie', 'Men''s fleece hoodie. Brushed fleece with a kangaroo pocket.
@@ -5259,7 +5259,7 @@ Key details
 Photo: Siarhei Besarab, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Hoodie_with_a_DIP-8_integrated_circuit_design.jpg); resized.', 420, '₹', '150', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Winter Wear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Cotton fleece', '320', 'Grey melange, black', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Hood', 'Full Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('bfb45155-7b10-5e79-b40e-2430dcde1619', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-05.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('bfb45155-7b10-5e79-b40e-2430dcde1619', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-05.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('23db7ebc-7bf9-5750-a177-6af0f8bf65a5', '6f8ac993-6e25-5b80-847e-8db09cb45a88', 'Women''s thermal top', 'Women''s thermal top. Warm inner thermal.
@@ -5279,7 +5279,7 @@ Key details
 Photo: Bevaringstenestene, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Pedek_wool_underwear_(sweater).jpg); resized.', 190, '₹', '200', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Winter Wear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Thermal knit', '220', 'Black, skin', 'Women', 'Slim', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'Round Neck', 'Half Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('23db7ebc-7bf9-5750-a177-6af0f8bf65a5', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-06.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('23db7ebc-7bf9-5750-a177-6af0f8bf65a5', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-06.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('22acb4d4-779a-5546-a2cf-673b6938f30c', '6f8ac993-6e25-5b80-847e-8db09cb45a88', 'Men''s thermal set', 'Men''s thermal set. Top and bottom thermal set.
@@ -5299,7 +5299,7 @@ Key details
 Photo: Hanne Dale, Tekstilindustrimuseet, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:NTMT.00027_1.jpg); resized.', 340, '₹', '200', 'sets', (select c.id from public.categories c where c.parent_id is null and c.name = 'Winter Wear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Thermal knit', '240', 'Grey, black', 'Men', 'Slim', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Solid']::text[], array['Casual']::text[], 'High Neck', 'Full Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('22acb4d4-779a-5546-a2cf-673b6938f30c', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-07.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('22acb4d4-779a-5546-a2cf-673b6938f30c', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-07.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('8a51aef9-d9cc-5be6-8990-86707e5b2a6b', '6f8ac993-6e25-5b80-847e-8db09cb45a88', 'Pashmina-blend shawl', 'Pashmina-blend shawl. Soft wool-blend shawl with paisley border.
@@ -5318,7 +5318,7 @@ Key details
 Photo: The art of hand, CC BY-SA 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:These_two_pieces_of_pashmina_shawls_with_work_(92856).jpg); resized.', 520, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Winter Wear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Wool blend', null, 'Assorted', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('8a51aef9-d9cc-5be6-8990-86707e5b2a6b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-08.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('8a51aef9-d9cc-5be6-8990-86707e5b2a6b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-08.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('7979287b-8946-5e3e-a363-924c8887c40b', '6f8ac993-6e25-5b80-847e-8db09cb45a88', 'Men''s bomber jacket', 'Men''s bomber jacket. Ribbed collar and cuffs, quilted lining.
@@ -5336,7 +5336,7 @@ Key details
 • Made in: Ludhiana, India', 860, '₹', '100', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Winter Wear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   'Polyester', null, 'Olive, black', 'Men', 'Regular', array['S', 'M', 'L', 'XL', 'XXL']::text[], 'India', array['Self Textured']::text[], array['Casual']::text[], 'High Neck', 'Full Sleeve', null, null, null);
-insert into public.product_images (product_id, url, position) values ('7979287b-8946-5e3e-a363-924c8887c40b', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/menswear-winterwear.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('7979287b-8946-5e3e-a363-924c8887c40b', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/menswear-winterwear.jpg', 0);
 insert into public.products (id, vendor_id, name, description, price_value, currency, moq, unit, category_id,
   status, location, attributes, customization_available, fabric, gsm, colour, gender, fit_type, sizes, country_of_origin, pattern, occasion, neck_type, sleeve_type, collar_type, waist_sizes, lengths)
 values ('66904f7c-20a4-5707-b785-1e0a4722991a', '6f8ac993-6e25-5b80-847e-8db09cb45a88', 'Knitted beanie cap', 'Knitted beanie cap. Ribbed acrylic beanie with fold-up cuff.
@@ -5354,7 +5354,7 @@ Key details
 Photo: Squideewiki, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Skate-Beanie.jpg); resized.', 85, '₹', '500', 'pieces', (select c.id from public.categories c where c.parent_id is null and c.name = 'Winter Wear'),
   'live', 'Ludhiana', '{"leadTime": "15-30 days"}'::jsonb, true,
   null, null, 'Black, navy, grey', null, null, null, 'India', null, null, null, null, null, null, null);
-insert into public.product_images (product_id, url, position) values ('66904f7c-20a4-5707-b785-1e0a4722991a', 'https://vxdhhgdfubqedfpwfyrb.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-10.jpg', 0);
+insert into public.product_images (product_id, url, position) values ('66904f7c-20a4-5707-b785-1e0a4722991a', 'https://fjvwzcvaycjbzazcfpkj.supabase.co/storage/v1/object/public/product-images/6f8ac993-6e25-5b80-847e-8db09cb45a88/samples/listing-10.jpg', 0);
 
 -- Self-check: every listing has a category and a photo, every seller is registered as a sample.
 do $check$

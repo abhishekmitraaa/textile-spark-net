@@ -17,7 +17,7 @@
 
 [CmdletBinding()]
 param(
-  [string]$ProjectRef = 'vxdhhgdfubqedfpwfyrb',
+  [string]$ProjectRef = 'fjvwzcvaycjbzazcfpkj',
   [string]$KeyId      = 'rzp_live_TF1gnuDb2l6AQW',
   [switch]$SkipSecrets,
   [switch]$SkipDeploy

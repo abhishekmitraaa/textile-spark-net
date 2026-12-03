@@ -10,7 +10,7 @@ select count(*) filter (where admin.queue_product_thumb_url(i.product_id, i.url)
     select i.product_id, i.url
       from public.product_images i
       join public.products p on p.id = i.product_id and p.status = 'live'
-     where i.url ~ '^https://vxdhhgdfubqedfpwfyrb\.supabase\.co/storage/v1/object/public/product-images/[^?#]+\.(jpe?g|png)$'
+     where i.url ~ '^https://fjvwzcvaycjbzazcfpkj\.supabase\.co/storage/v1/object/public/product-images/[^?#]+\.(jpe?g|png)$'
        and not exists (
          select 1 from storage.objects o
           where o.bucket_id = 'product-thumbs'
@@ -22,6 +22,6 @@ select count(*) filter (where admin.queue_product_thumb_url(i.product_id, i.url)
 select count(*) as still_without_thumbnail
   from public.product_images i
   join public.products p on p.id = i.product_id and p.status = 'live'
- where i.url ~ '^https://vxdhhgdfubqedfpwfyrb\.supabase\.co/storage/v1/object/public/product-images/[^?#]+\.(jpe?g|png)$'
+ where i.url ~ '^https://fjvwzcvaycjbzazcfpkj\.supabase\.co/storage/v1/object/public/product-images/[^?#]+\.(jpe?g|png)$'
    and not exists (select 1 from storage.objects o
                     where o.bucket_id = 'product-thumbs' and o.name = substring(i.url from '/product-images/(.+)$') || '.jpg');

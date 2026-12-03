@@ -159,7 +159,7 @@ test("Cosora-Admin names the lifecycle switch and shows paused listings without 
   await expect(page.getByTestId(`flag-${FLAG}`)).toContainText("Reminders, grace days and paused listings");
 
   await page.goto(`${ADMIN_URL}/products`);
-  await page.getByRole("button", { name: "Paused (plan limit)" }).click();
+  await page.getByRole("tab", { name: /^Paused \(plan limit\)/ }).click();
   const card = page.locator("div.transition-shadow").filter({ has: page.getByRole("heading", { name: "P4 Listing D" }) }).first();
   await expect(card).toContainText("Paused by the vendor's plan limit.");
   await expect(card.getByRole("button", { name: "Approve" })).toHaveCount(0);

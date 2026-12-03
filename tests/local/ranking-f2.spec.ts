@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 import { BUYER_URL, contextWithSession, freshAccount, sql } from "./stack";
 
 test.describe("F2: one state picker", () => {
-  test("a vendor can't save contact details without a state, and Odisha saves as OR", async ({ browser }) => {
+  test("an unchanged contact sheet saves nothing, and Odisha saves as OR", async ({ browser }) => {
     test.setTimeout(120_000);
     const who = await freshAccount("f2-state", { seller: true });
     const ctx = await contextWithSession(browser, who.session, { width: 1280, height: 1000 });
@@ -15,8 +15,8 @@ test.describe("F2: one state picker", () => {
     try {
       await page.goto(`${BUYER_URL}/business-profile`);
       await page.locator("#contact-details").getByRole("button", { name: /Edit profile/ }).click();
-      await page.getByRole("button", { name: "Save", exact: true }).click();
-      await expect(page.getByText("Pick the state your business is in")).toBeVisible();
+      // Nothing changed, nothing to save: only changed fields are judged and sent (SH-041, 2026-11-17).
+      await expect(page.getByRole("button", { name: "No changes" })).toBeDisabled();
       expect(sql(`select coalesce(state, '-') from public.vendor_profiles where id = '${who.id}'`)).toBe("-");
 
       await page.getByLabel("State").selectOption({ label: "Odisha" });

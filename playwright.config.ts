@@ -17,11 +17,25 @@ import { defineConfig, devices } from "@playwright/test";
  * from documentation/test.md — evidence has to be a file someone can open, not
  * a description of a file.
  */
+/**
+ * Specs that create accounts, change rows or upload files in the database they are pointed at. CI points at the live
+ * one and runs on every push and pull request, so CI leaves these out (2026-12-03, when the test sign-ins were first
+ * given to it). Run them by hand, or set E2E_ALLOW_WRITES=1. A new spec that writes belongs here.
+ */
+const WRITES_TO_THE_DATABASE = [
+  "admin-chat-moderation", "admin-log", "admins-manager", "chat-pipeline", "display-currency", "faqs-admin-editable",
+  "faqs-snapshot", "faqs-support-write", "language-follows-account", "mp12-sourcing-loop", "mp4-phase1-register",
+  "mp5-phase4-confirmation-link", "mp8-kyc-reupload", "mp8-product-detail-controls", "profile-contact-privacy",
+  "profile-data-export", "profile-edit-routes", "profile-regional-honesty", "profile-save-diff", "reviews-pipeline",
+  "video-closeups-bunny",
+].map((name) => `**/${name}.spec.ts`);
+const leaveOutWrites = Boolean(process.env.CI) && process.env.E2E_ALLOW_WRITES !== "1";
+
 export default defineConfig({
   testDir: "./tests",
   // tests/local/ runs against the Docker copy of the database (playwright.local.config.ts), never here: CI picked
   // them up and failed on their local-only setup (2026-11-27).
-  testIgnore: ["local/**"],
+  testIgnore: ["local/**", ...(leaveOutWrites ? WRITES_TO_THE_DATABASE : [])],
   // The chat specs drive two browser contexts against one shared database and
   // flip moderation state on fixture rows. Running them in parallel would have
   // one spec's suspension land in the middle of another's assertion.

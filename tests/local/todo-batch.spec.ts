@@ -96,7 +96,7 @@ test("a buyer reports a review; support removes it; the author is told; the visi
   expect(sql(`select count(*) from public.notifications
               where profile_id in ('${reporter.id}', '${seller.id}') and kind = 'review_removed'`)).toBe("0");
 
-  await admin.getByRole("button", { name: "Removed", exact: true }).click();
+  await admin.getByRole("tab", { name: /^Removed( ?\d+)?$/ }).click();
   await expect(admin.locator(`[data-review-report="${reviewId}"]`)).toContainText("Not a real customer of this seller.");
   expect(adminErrors).toEqual([]);
   await supportCtx.close();
@@ -109,7 +109,7 @@ test("a buyer reports a review; support removes it; the author is told; the visi
   const log = await superCtx.newPage();
   const logErrors = watchErrors(log);
   await log.goto(`${ADMIN_URL}/admin-log`);
-  await log.getByRole("button", { name: "Activity", exact: true }).click();
+  await log.getByRole("tab", { name: /^Activity( ?\d+)?$/ }).click();
   await expect(log.getByRole("columnheader", { name: "Pages opened" })).toBeVisible();
   await log.getByLabel("Kind").selectOption("page");
   await expect(log.getByRole("link", { name: "/review-reports" }).first()).toBeVisible();

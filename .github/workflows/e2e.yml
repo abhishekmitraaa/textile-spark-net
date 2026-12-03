@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ main ]
 
+# The signed-in specs share the same few test accounts on the live database: one run at a time.
+concurrency:
+  group: e2e-live-database
+
 jobs:
   e2e:
     name: E2E (Playwright)
@@ -46,7 +50,8 @@ jobs:
       - name: Run Playwright tests
         run: npx playwright test --reporter=github
         # Test logins come from repository secrets (Master Prompt 8, Phase 1);
-        # specs that need an unset one skip instead of failing to sign in.
+        # specs that need an unset one skip instead of failing to sign in. Specs that
+        # write to the database are left out here (playwright.config.ts).
         env:
           DEMO_BUYER_PASSWORD: ${{ secrets.DEMO_BUYER_PASSWORD }}
           DEMO_VENDOR_PASSWORD: ${{ secrets.DEMO_VENDOR_PASSWORD }}

@@ -7,7 +7,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { ADMIN_URL, BUYER_URL, allowFeature, contextWithSession, disallowFeature, freshAccount, signedInContext, sql, stack, watchErrors } from "./stack";
+import { ADMIN_URL, BUYER_URL, allowFeature, contextWithSession, disallowFeature, freshAccount, service, signedInContext, sql, stack, watchErrors } from "./stack";
 import { PDF, PNG, pdf, png, register } from "./registrationForm";
 
 const GATE = "seller_registration_required";
@@ -48,7 +48,7 @@ test("a pending overseas seller sees the waiting screen", async ({ browser }) =>
   const page = await ctx.newPage();
   await page.goto(`${BUYER_URL}/onboarding`);
   await expect(page.getByRole("heading", { name: /waiting for Cosora's approval/i })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole("button", { name: "Edit details", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Start registration", exact: true })).toHaveCount(0);
   await ctx.close();
 });
 
@@ -200,7 +200,7 @@ test("location: an unknown state stays unpicked and blocks the address; a typed 
     body: JSON.stringify({ city: "Surat", locality: "Athwa", principalSubdivision: "Gujarat State", postcode: "395001" }),
   }));
   await page.goto(`${BUYER_URL}/onboarding`);
-  await page.getByRole("button", { name: "Edit details", exact: true }).click();
+  await page.getByRole("button", { name: "Start registration", exact: true }).click();
   await page.getByPlaceholder("Business name").fill("Geo Mills");
   await page.locator("#mobile").fill("9123456780");
   await page.getByRole("button", { name: "Next", exact: true }).click();
@@ -222,7 +222,7 @@ test("steps 5 and 6 can't be skipped, and the owner email must be real", async (
   const ctx = await contextWithSession(browser, who.session);
   const page = await ctx.newPage();
   await page.goto(`${BUYER_URL}/onboarding`);
-  await page.getByRole("button", { name: "Edit details", exact: true }).click();
+  await page.getByRole("button", { name: "Start registration", exact: true }).click();
   await page.getByPlaceholder("Business name").fill("Skip Mills");
   await page.locator("#mobile").fill("9123456780");
   await page.getByRole("button", { name: "Next", exact: true }).click();
@@ -276,7 +276,7 @@ test("a rejected overseas seller sees the reason and the details they gave", asy
     const page = await ctx.newPage();
     await page.goto(`${BUYER_URL}/onboarding`);
     await expect(page.getByText("Licence is expired")).toBeVisible({ timeout: 15_000 });
-    await page.getByRole("button", { name: "Edit details", exact: true }).click();
+    await page.getByRole("button", { name: "Start registration", exact: true }).click();
     await expect(page.getByPlaceholder("Business name")).toHaveValue("Rejected Trading");
     await expect(page.locator("#registered-country")).toHaveValue("AE");
     await ctx.close();
@@ -492,11 +492,17 @@ test("a moderator approves and rejects premises photos from the queue", async ({
   const who = await freshAccount("rf-queue", { seller: true });
   const good = photoUrl(who.id, "good");
   const dark = photoUrl(who.id, "dark");
-  // Their files exist (approval checks), and they're the oldest in the queue, so they're on its first page.
-  sql(`insert into storage.objects (bucket_id, name, metadata) values
-         ('product-images', '${who.id}/office/good.png', '{}'), ('product-images', '${who.id}/office/dark.png', '{}');`);
-  sql(`insert into public.vendor_premises_photos (vendor_id, url, position, created_at) values
-         ('${who.id}', '${good}', 0, '2020-01-01'), ('${who.id}', '${dark}', 1, '2020-01-02');`);
+  // Real files (approval checks they exist, and the admin panel swaps a picture that won't load for a placeholder),
+  // and the oldest in the queue, so they're on its first page: older than anything already waiting. A fixed date
+  // wasn't enough once earlier runs had left 50 photos of the same age behind.
+  for (const name of ["good", "dark"]) {
+    const { error } = await service().storage.from("product-images").upload(`${who.id}/office/${name}.png`, PNG, { contentType: "image/png" });
+    expect(error).toBeNull();
+  }
+  sql(`with oldest as (select coalesce(min(created_at), now()) as at from public.vendor_premises_photos)
+       insert into public.vendor_premises_photos (vendor_id, url, position, created_at)
+       select '${who.id}', p.url, p.position, oldest.at - p.age from oldest,
+              (values ('${good}', 0, interval '2 days'), ('${dark}', 1, interval '1 day')) as p(url, position, age);`);
   const ctx = await signedInContext(browser, "moderator", { width: 1440, height: 1000 });
   const page = await ctx.newPage();
   await page.goto(`${ADMIN_URL}/premises-photos`);
@@ -514,7 +520,7 @@ test("a moderator approves and rejects premises photos from the queue", async ({
   expect(sql(`select array_to_string(office_photos, ',') from public.vendor_profiles where id = '${who.id}';`)).toBe(good);
 
   // An approved photo can be pulled down later, with a reason; it leaves the store.
-  await page.getByRole("button", { name: "Approved" }).click();
+  await page.getByRole("tab", { name: "Approved" }).click();
   await expect(cards).toHaveCount(1, { timeout: 15_000 });
   await cards.getByRole("button", { name: "Pull down" }).click();
   await page.getByPlaceholder(/photo is blurred/).fill("Shows another company's signboard.");

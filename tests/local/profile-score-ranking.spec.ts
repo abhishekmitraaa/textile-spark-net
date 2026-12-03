@@ -116,8 +116,10 @@ test("2 Recommended Premium Brands: paid plan first, then profile score, then ra
   const { data, error } = await buyer.rpc("top_vendors", { p_limit: 12 });
   expect(error).toBeNull();
   const order = (data as { id: string }[]).map((r) => r.id);
-  const at = (v: string) => order.indexOf(v);
-  expect(at(paid.id)).toBeGreaterThanOrEqual(0);
+  // The rail holds 12 at most; a seller it leaves out ranks below every one it shows.
+  const at = (v: string) => { const i = order.indexOf(v); return i < 0 ? Number.POSITIVE_INFINITY : i; };
+  expect(order).toContain(paid.id);
+  expect(order).toContain(full.id);
   expect(at(paid.id)).toBeLessThan(at(full.id));
   expect(at(full.id)).toBeLessThan(at(rated.id));
 });

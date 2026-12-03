@@ -27,7 +27,7 @@ test.describe("Sign-up, then back", () => {
       await page.goto(`${BUYER_URL}/auth/sub-role`);
       await expect(page).toHaveURL(/\/auth\/sub-role$/);
       await page.goto(`${BUYER_URL}/auth/terms`);
-      await page.getByRole("checkbox").check();
+      await page.locator("#terms-agree").check();
       await page.getByRole("button", { name: "Continue" }).click();
       await passWelcome(page);
       await expect(page).toHaveURL(/\/home\/new-arrivals$/);

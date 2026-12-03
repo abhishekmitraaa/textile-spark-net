@@ -12,7 +12,7 @@ test.describe("R1: signed-out visitors", () => {
     await page.goto(`${BUYER_URL}/leads`);
     await expect(page.getByText("Sign in to see buyer requirements")).toBeVisible();
     await expect(page.getByText("No open buyer requirements right now")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /Sign in/ })).toHaveAttribute("href", "/login");
+    await expect(page.getByRole("main").getByRole("link", { name: /Sign in/ })).toHaveAttribute("href", "/login");
     expect(errors).toEqual([]);
   });
 
@@ -20,7 +20,7 @@ test.describe("R1: signed-out visitors", () => {
     await page.goto(`${BUYER_URL}/seller-home`);
     // Since the Seller Home fixes (2026-11-16) the whole home is the signed-out state, not just the leads card.
     await expect(page.getByText("Sign in to see your business")).toBeVisible();
-    await expect(page.getByRole("link", { name: /Sign in/ })).toHaveAttribute("href", "/login");
+    await expect(page.getByRole("main").getByRole("link", { name: /Sign in/ })).toHaveAttribute("href", "/login");
     await expect(page.getByText("No open buyer requirements right now. Check back soon.")).toHaveCount(0);
   });
 
