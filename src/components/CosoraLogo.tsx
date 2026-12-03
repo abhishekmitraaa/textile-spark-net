@@ -1,8 +1,8 @@
-import logo from "@/assets/Buyer/logos/cosora-wordmark.webp";
+import logo from "@/assets/Buyer/logos/cosora-logo.svg";
 import { cn } from "@/lib/utils";
 
-// The wordmark alone, cropped from the 500×500 source PNG (src/assets/Buyer/logos/Cosoralogo.png) in one flat red with
-// the source's own edges: 5 KB instead of 65 KB on nearly every page (phone speed, 2026-12-01).
+// The wordmark as vector paths (traced from the old artwork, 2026-12-03). The seller lockup is
+// public/cosora-seller-logo.svg.
 const W = 420, H = 86;
 
 interface CosoraLogoProps {

@@ -1128,7 +1128,7 @@ export default function Onboarding() {
         <header className="border-b border-brand-border">
           <div className="mx-auto flex max-w-2xl items-center px-4 py-3">
             <Link to="/" className="block">
-              <img src="/cosoravendorlogo.png" alt="Cosora For Sellers" className="block h-9 w-auto object-contain sm:h-10" draggable={false} />
+              <img src="/cosora-seller-logo.svg" alt="Cosora For Sellers" className="block h-9 w-auto object-contain sm:h-10" draggable={false} />
             </Link>
           </div>
         </header>
@@ -1208,7 +1208,7 @@ export default function Onboarding() {
             <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
               <Link to="/" className="block" onClick={leaveTo("/")}>
                 <img
-                  src="/cosoravendorlogo.png"
+                  src="/cosora-seller-logo.svg"
                   alt="Cosora For Sellers"
                   className="block h-9 w-auto object-contain sm:h-10"
                   draggable={false}
@@ -1329,7 +1329,7 @@ export default function Onboarding() {
           <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
             <Link to="/" className="block" onClick={leaveTo("/")}>
               <img
-                src="/cosoravendorlogo.png"
+                src="/cosora-seller-logo.svg"
                 alt="Cosora For Sellers"
                 className="block h-9 w-auto object-contain sm:h-10"
                 draggable={false}
@@ -1633,7 +1633,7 @@ export default function Onboarding() {
           <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
             <Link to="/" className="block" onClick={leaveTo("/")}>
               <img
-                src="/cosoravendorlogo.png"
+                src="/cosora-seller-logo.svg"
                 alt="Cosora For Sellers"
                 className="block h-9 w-auto object-contain sm:h-10"
                 draggable={false}
@@ -2214,7 +2214,7 @@ export default function Onboarding() {
                 <div className="flex items-start gap-3">
                   <div className="w-4" />
                   <div className="text-center flex-1">
-                    <img src="/cosoravendorlogo.png" alt="Cosora For Sellers" className="mx-auto h-10 w-auto object-contain" draggable={false} />
+                    <img src="/cosora-seller-logo.svg" alt="Cosora For Sellers" className="mx-auto h-10 w-auto object-contain" draggable={false} />
                     <p className="text-xs text-brand-ink/70">For Sellers</p>
                   </div>
                   <div className="w-4" />
@@ -2326,7 +2326,7 @@ export default function Onboarding() {
                 <div className="flex items-start gap-3">
                   <div className="w-4" />
                   <div className="text-center flex-1">
-                    <img src="/cosoravendorlogo.png" alt="Cosora For Sellers" className="mx-auto h-10 w-auto object-contain" draggable={false} />
+                    <img src="/cosora-seller-logo.svg" alt="Cosora For Sellers" className="mx-auto h-10 w-auto object-contain" draggable={false} />
                     <p className="text-xs text-brand-ink/70">For Sellers</p>
                   </div>
                   <div className="w-4" />

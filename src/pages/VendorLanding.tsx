@@ -119,7 +119,7 @@ const VendorLanding = () => {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link to="/" className="block">
             <img
-              src="/cosoravendorlogo.png"
+              src="/cosora-seller-logo.svg"
               alt="Cosora For Sellers"
               className="block h-12 w-auto object-contain sm:h-14"
               draggable={false}

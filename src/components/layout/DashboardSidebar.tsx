@@ -209,7 +209,7 @@ export const DashboardSidebar = ({ isOpen, onClose }: DashboardSidebarProps) => 
               className="inline-flex items-center rounded-md transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <img
-                src="/cosoravendorlogo.png"
+                src="/cosora-seller-logo.svg"
                 alt="Cosora For Sellers"
                 className="block h-8 w-auto object-contain lg:h-9"
                 draggable={false}

@@ -1,3 +1,9 @@
+- 2026-12-03 (no migration; branch `feat/logo-svg-2026-12-03`, not released) **The logos are SVG** (Mitra: "change the
+  logo to svg of cosora and cosora seller from everywhere", "you convert into svg"). Traced from the old artwork: the
+  wordmark (`src/assets/Buyer/logos/cosora-logo.svg`), the seller lockup (`public/cosora-seller-logo.svg`, "For
+  Sellers" redrawn in Arial, side lines level, the PNG's stray dots gone) and the tab icon (`public/favicon.svg`).
+  The same change is on the Journal and Cosora-Admin (where the "C" tile became the wordmark). The old PNG / WebP
+  logos are deleted. Still raster, because those services need it: `favicon.ico`, the phone icons, link-preview images.
 - 2026-12-03 (no migration; **LIVE 2026-12-03**, Mitra: "commit and release it"; main 30ae105; Vercel, Checks and E2E
   green; signed out at 390 px on cosora.in, a sample listing and its store show the prompt, no form opens, Sign in goes
   to `/login` with the page remembered, no page errors; signing in on the live site wasn't tried) **Write a Review asks a signed-out visitor to sign in** (Mitra: "only

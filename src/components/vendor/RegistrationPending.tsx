@@ -10,7 +10,7 @@ export function RegistrationPending() {
   return (
     <div className="vendor-shell flex min-h-screen items-center justify-center bg-background px-6 py-10">
       <div className="w-full max-w-md space-y-5 text-center">
-        <img src="/cosoravendorlogo.png" alt="Cosora For Sellers" className="mx-auto h-10 w-auto object-contain" draggable={false} />
+        <img src="/cosora-seller-logo.svg" alt="Cosora For Sellers" className="mx-auto h-10 w-auto object-contain" draggable={false} />
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-vendor/10">
           <Clock className="h-8 w-8 text-brand-vendor" />
         </span>
