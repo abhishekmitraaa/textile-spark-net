@@ -1,4 +1,4 @@
-# Cosora-Admin review 2026-12-04: the four Medium fixes (plan, 2026-12-05)
+# Cosora-Admin review 2026-12-04: the four Medium fixes (plan, 2026-12-05; LIVE 2026-12-05)
 
 Mitra, 2026-12-05: "yes, fix the medium ones too"; AR2-M4 answered "Honest wording + overdue alert". The items are
 AR2-M1 … AR2-M4 in `ToDo.md`. Branches `fix/admin-review2-medium-2026-12-05` in both repos. Nothing goes to production

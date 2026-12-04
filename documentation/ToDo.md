@@ -6,7 +6,7 @@ with no need to dictate format, context, or reference each time.
 
 ## Open
 
-### Cosora-Admin review 2026-12-04, second pass: 2 High, 4 Medium, 7 Low — added 2026-12-05
+### Cosora-Admin review 2026-12-04, second pass: 2 High, 4 Medium, 7 Low (1 High and 7 Low left) — added 2026-12-05
 - Task: fix every item below; remove each line once its fix is live. High first (Mitra, 2026-12-05: "add them to
   todo.md and start fixing the high ones").
 - Context: senior QA + code + database review of Cosora-Admin (admin main `e143a91`, buyer main `582ea13`), done inline.
@@ -17,29 +17,14 @@ with no need to dictate format, context, or reference each time.
   reproduced; DB = read on production; no tag = read in code.
 - Reference: 2026-12-04 admin review session (SESSION-CONTEXT.md).
 - Status: Open. AR2-H1 LIVE 2026-12-05 (`20261205100000`): remove its line once the first runs (03:53 / 04:23 UTC on
-  2026-12-05) are checked. AR2-H2 LIVE 2026-12-05 (`20261205110000`, main `9f7be08`; Mitra: 90 days + daily totals) and
-  removed from this list. AR2-M1 … M4 built and tested locally on branches `fix/admin-review2-medium-2026-12-05`
-  (both repos; migrations `20261205120000`, `20261205130000`; plan
-  `documentation/admin-review2-medium-fixes-plan-2026-12-05.md`), not applied or released.
+  2026-12-05) are checked. AR2-H2 and AR2-M1 … M4 LIVE 2026-12-05 (buyer main `9f7be08` / `e68f765`, Cosora-Admin
+  `9bace75`; migrations `20261205110000` … `130000` with the CLI) and removed from this list.
 
 **High**
 - AR2-H1 The daily `registration-uploads-sweep` job failed every run since 2026-12-01 (4 of 4, DB): its check reads a
   column named `found`, which PL/pgSQL also uses as a variable, and the error cancels the `net.http_post` before it is
   sent, so unused registration uploads (PAN, Aadhaar, business documents) are never removed after 30 days and nobody
   is alerted. Nothing was due on 2026-12-05, so no file has outstayed it yet.
-
-**Medium**
-- AR2-M1 Cosora-Admin has no error boundary (verified): a page file that fails to load, or any page that throws while
-  drawing, empties the whole app (no sidebar, no message; Back doesn't bring it back). The buyer app has
-  `RouteErrorBoundary`.
-- AR2-M2 Chat review can't block either side when neither or both people have a `vendor_profiles` row
-  (`src/lib/chat.ts`): 4 of 7 chats on production (DB). The code calls it data "we shouldn't see". Decide the sides from
-  the conversation (who started it, the requirement or quote it belongs to), or offer "Block this person" for each.
-- AR2-M3 Ads › Monitoring downloads every campaign and every paid ad order into the browser to add them up
-  (`components/AdsMonitoring.tsx`, `readAllPages`). Move the totals into one database function.
-- AR2-M4 Requirement review is all by hand, but buyers are told it "usually takes 3–5 minutes"; nothing tells staff a
-  requirement is waiting beyond the page's badge. At scale the promise won't hold: an alert, a rota or an automatic
-  approval for clean requirements.
 
 **Low**
 - AR2-L1 After leaving a page with unsaved edits by a link (and confirming), Back needs two presses

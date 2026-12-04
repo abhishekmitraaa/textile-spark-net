@@ -1,3 +1,18 @@
+- 2026-12-05 (migrations `20261205120000`, `20261205130000`; **LIVE 2026-12-05**, Mitra: "fix the medium ones too",
+  "Honest wording + overdue alert", "Apply and release all"; buyer main e68f765, Cosora-Admin 9bace75; both applied to
+  Mumbai with the CLI, not in the ledger) **Cosora-Admin review 2026-12-04, second pass: the four Medium items**
+  (`documentation/admin-review2-medium-fixes-plan-2026-12-05.md`).
+  - AR2-M1: Cosora-Admin keeps its shell when a page crashes or its file won't load (`RouteErrorBoundary`); it used to
+    empty the whole app.
+  - AR2-M2: chat review can block either person when both or neither have a seller profile (4 of 7 chats); the
+    reviewer says which role the person played.
+  - AR2-M3: Ads › Monitoring reads `admin_ads_monitoring()` instead of downloading every campaign and paid order.
+  - AR2-M4: buyers are told requirement review "usually takes a few hours on working days" (was 3–5 minutes);
+    `admin_rfq_review_status()` drives an alert on every Cosora-Admin page while a requirement has waited over 4 hours.
+  - Tested on the local stack (each fix in the browser; all 44 admin routes clean; buyer tsc, i18n and full build;
+    admin tsc and build). Live: both Vercel deploys green; the live bundles carry the four changes; production's
+    `admin_ads_monitoring()` equals the raw table (4,993 impressions, 140 clicks, 7 sellers, 3 flagged) and
+    `admin_rfq_review_status()` reports 2 overdue (waiting since 2026-11-16).
 - 2026-12-05 (migrations `20261205100000`, `20261205110000`; **LIVE 2026-12-05**, Mitra: "start fixing the high ones",
   "90 days + daily totals", "Apply and release"; main 9f7be08; both applied to Mumbai with the CLI, not in the ledger)
   **Cosora-Admin review 2026-12-04, second pass: the two High items** (`documentation/admin-review2-high-fixes-plan-2026-12-05.md`;
