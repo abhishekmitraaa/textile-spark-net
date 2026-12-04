@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { markConversationRead, chatUnreadKey } from "@/lib/queries/chatUnread";
 import { useHubEvent } from "@/lib/realtimeHub";
+import { chatTime } from "@/lib/chatDays";
 import { shrinkImage } from "@/lib/shrinkImage";
 import { errorMessage } from "@/lib/errorMessage";
 
@@ -54,7 +55,8 @@ function mergeMessages(prev: ThreadMessage[], incoming: ThreadMessage[]): Thread
     (a.createdAt ?? "").localeCompare(b.createdAt ?? "") || a.id.localeCompare(b.id));
 }
 
-const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+// India time, like every time on Cosora (2026-12-04: it was the browser's own zone).
+const fmtTime = chatTime;
 
 interface RawMessage {
   id: string; sender_id: string; body: string | null; kind: string; created_at: string;
@@ -226,6 +228,18 @@ export function useChatThread(otherId: string | undefined) {
   // Star / archive / delete-for-me, and blocks (2026-10-18). Both are the signed-in person's own view.
   const [memberState, setMemberState] = useState<ChatMemberState>(NO_MEMBER_STATE);
   const [block, setBlock] = useState<ChatBlockState>(NO_BLOCK);
+  // A block set or lifted reaches this chat at once (2026-12-04, migration 20261204100000): the hub's "block" event,
+  // and its catch-up on joining, re-read the state. Before, the other person's composer stayed open until a refused send
+  // or a reload.
+  const blockOther = useRef(otherId);
+  blockOther.current = otherId;
+  useHubEvent("block", () => {
+    const other = blockOther.current;
+    if (!other || !CHAT_UUID_RE.test(other)) return;
+    void supabase.rpc("chat_block_state", { p_other: other }).then(({ data, error }) => {
+      if (!error && blockOther.current === other) setBlock(toBlockState(data));
+    });
+  });
   // Older pages (2026-10-19): whether there is more history above, and the cursor's inputs for the callback.
   const [hasOlder, setHasOlder] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);

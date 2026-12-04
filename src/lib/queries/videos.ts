@@ -46,7 +46,8 @@ export function onThumbError(e: { currentTarget: HTMLImageElement }): void {
 // Reels pulled for the buyer feed in one page. The viewer windows its slides,
 // so this is about bytes over the wire, not what renders: an unbounded select
 // on a growing table is a slow query and a large payload on every feed visit.
-const FEED_LIMIT = 30;
+/** A page of the reel. A full page means there may be more. */
+export const FEED_LIMIT = 30;
 
 interface RawVideo {
   id: string;
@@ -102,11 +103,19 @@ function toCloseUp(v: RawVideo): VideoCloseUp {
 }
 
 async function fetchVideoCloseUps(): Promise<VideoCloseUp[]> {
+  return fetchVideoCloseUpsPage(0);
+}
+
+/** One page of the reel, `FEED_LIMIT` videos from `offset` (2026-12-04: the reel ended after its first 30). The first
+ *  page keeps the one-argument call, so its cached answer and early read are unchanged. */
+export async function fetchVideoCloseUpsPage(offset: number): Promise<VideoCloseUp[]> {
   // The order is the database's (review M-22): the tagged listing's recent demand and the video's own age, on the
   // recent-demand scale (video_closeups_feed, documentation/ranking.md 4.7). It used to be the most viewed ever, so
   // a new video never showed. The rows are then read by id under product_videos' own read rules, with the brand
   // name embedded through product_videos_vendor_profile_fkey.
-  const { data: order, error: orderError } = await supabase.rpc("video_closeups_feed", { p_limit: FEED_LIMIT });
+  const { data: order, error: orderError } = offset > 0
+    ? await supabase.rpc("video_closeups_feed", { p_limit: FEED_LIMIT, p_offset: offset })
+    : await supabase.rpc("video_closeups_feed", { p_limit: FEED_LIMIT });
   if (orderError) throw orderError;
   const ids = ((order ?? []) as { video_id: string }[]).map((r) => r.video_id);
   if (!ids.length) return [];

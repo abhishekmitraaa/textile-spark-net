@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ArrowLeft, Clapperboard, Loader2 } from "lucide-react";
 import VideoCloseUpsViewer from "@/components/buyer/VideoCloseUpsViewer";
 import { devOnlyVideoCloseUps, rankVideoCloseUps } from "@/data/videoCloseUps";
-import { useVideoCloseUp, useVideoCloseUps } from "@/lib/queries/videos";
+import { FEED_LIMIT, fetchVideoCloseUpsPage, useVideoCloseUp, useVideoCloseUps } from "@/lib/queries/videos";
 import { usePreferences } from "@/lib/preferencesStore";
 import { usePreferredVideoCategoryNames } from "@/lib/queries/forYou";
 import { useStepBack } from "@/hooks/useStepBack";
@@ -38,7 +38,9 @@ export default function VideoCloseUpsPage() {
   const catalogue = usingDevFallback ? devOnlyVideoCloseUps() : dbVideos;
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const sharedId = searchParams.get("v");
+  // The video a link opened (`?v=` on arrival). Only that one: the reel writes `?v=` as it moves, and a later page's
+  // video read as a "shared link" unmounted the reel while it was fetched, which reopened it at the top (2026-12-04).
+  const [sharedId] = useState(() => searchParams.get("v"));
   const sharedInFeed = sharedId ? catalogue.find((v) => v.id === sharedId) ?? null : null;
   const sharedQuery = useVideoCloseUp(!isPending && sharedId && !sharedInFeed ? sharedId : null);
   const shared = sharedInFeed ?? sharedQuery.data ?? null;
@@ -97,6 +99,30 @@ export default function VideoCloseUpsPage() {
       setSnapshotFromDev(usingDevFallback);
     }
   }, [isOpen, openList.length, rankedVideoCloseUps, snapshotFromDev, usingDevFallback, waitingForShared]);
+
+  // The next page (2026-12-04: the reel ended after its first 30). Read when the video on screen is within five of the
+  // end, and added AFTER everything held, so nothing on screen moves. A full first page means there may be more; a
+  // short page means the end. A failed read is tried again on a later swipe, at most every 10 s.
+  const pages = useRef({ next: FEED_LIMIT, loading: false, done: false, failedAt: 0 });
+  const loadMore = () => {
+    const s = pages.current;
+    if (usingDevFallback || s.loading || s.done || Date.now() - s.failedAt < 10_000) return;
+    if ((dbVideos?.length ?? 0) < FEED_LIMIT) { s.done = true; return; }
+    s.loading = true;
+    fetchVideoCloseUpsPage(s.next)
+      .then((page) => {
+        s.next += FEED_LIMIT;
+        if (page.length < FEED_LIMIT) s.done = true;
+        setOpenList((held) => {
+          const base = held.length ? held : rankedVideoCloseUps;
+          const have = new Set(base.map((v) => v.id));
+          const fresh = page.filter((v) => !have.has(v.id));
+          return fresh.length ? [...base, ...fresh] : base;
+        });
+      })
+      .catch(() => { s.failedAt = Date.now(); })
+      .finally(() => { s.loading = false; });
+  };
 
   // `window.history.length` counts other sites' entries too, so opened from a shared link it went back off Cosora
   // (2026-11-18 review, H-08). useStepBack asks this app's own history.
@@ -172,6 +198,9 @@ export default function VideoCloseUpsPage() {
         // a refresh, or a copied address returns to this video (2026-10-16).
         onActiveChange={(v) => {
           if (searchParams.get("v") !== v.id) setSearchParams({ v: v.id }, { replace: true, preventScrollReset: true });
+          const list = openList.length ? openList : rankedVideoCloseUps;
+          // Only on the real list: the development samples are four videos, all "near the end".
+          if (!snapshotFromDev && list.findIndex((x) => x.id === v.id) >= list.length - 5) loadMore();
         }}
       />
     </div>

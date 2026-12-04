@@ -4831,10 +4831,9 @@ export type Database = {
       }
       product_review_summary: { Args: { p_product: string }; Returns: Json }
       seller_home_chats: { Args: never; Returns: Json }
-      video_closeups_feed: {
-        Args: { p_limit?: number }
-        Returns: { video_id: string }[]
-      }
+      video_closeups_feed:
+        | { Args: { p_limit?: number }; Returns: { video_id: string }[] }
+        | { Args: { p_limit: number; p_offset: number }; Returns: { video_id: string }[] }
       ad_is_bumped: {
         Args: { a: Database["public"]["Tables"]["advertisements"]["Row"] }
         Returns: boolean

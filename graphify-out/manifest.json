@@ -2430,9 +2430,9 @@
     "semantic_hash": ""
   },
   "src/lib/database.types.ts": {
-    "mtime": 1796253829.91964,
-    "seen": 1796316380.1547952,
-    "ast_hash": "21330caf835217eea25675a5a8ee0eda",
+    "mtime": 1796333937.1659436,
+    "seen": 1796374235.5835884,
+    "ast_hash": "577a5cea7a7bb9cf2298acafb3d74d9e",
     "semantic_hash": ""
   },
   "src/lib/errorMessage.ts": {
@@ -2598,9 +2598,9 @@
     "semantic_hash": ""
   },
   "src/lib/queries/chat.ts": {
-    "mtime": 1796253829.9490705,
-    "seen": 1796316380.1547952,
-    "ast_hash": "8e568d8d0d12e5457218cc265f14937e",
+    "mtime": 1796333804.4613564,
+    "seen": 1796374235.5835884,
+    "ast_hash": "2a1de4b55af6ef342158f5ff6ed3f217",
     "semantic_hash": ""
   },
   "src/lib/queries/chatUnread.ts": {
@@ -2844,9 +2844,9 @@
     "semantic_hash": ""
   },
   "src/lib/queries/videos.ts": {
-    "mtime": 1796253829.9872415,
-    "seen": 1796316380.1547952,
-    "ast_hash": "a9bddf3864167e6abcd4af806191ec75",
+    "mtime": 1796333931.4500902,
+    "seen": 1796374235.5835884,
+    "ast_hash": "622ab2e8b46d820d20d9ff14c04112b0",
     "semantic_hash": ""
   },
   "src/lib/queries/visibility.ts": {
@@ -2874,9 +2874,9 @@
     "semantic_hash": ""
   },
   "src/lib/realtimeHub.tsx": {
-    "mtime": 1796315767.450039,
-    "seen": 1796316380.1547952,
-    "ast_hash": "a377e99e53d9be7e0c446f40cf12a3ee",
+    "mtime": 1796333797.9292667,
+    "seen": 1796374235.5835884,
+    "ast_hash": "23cc13e5ecb0ecb773fce49bd08e9719",
     "semantic_hash": ""
   },
   "src/lib/recentSearches.ts": {
@@ -3108,9 +3108,9 @@
     "semantic_hash": ""
   },
   "src/pages/ChatThread.tsx": {
-    "mtime": 1796253830.0307438,
-    "seen": 1796316380.1547952,
-    "ast_hash": "f0cd5073f3c31b9ea647fb200385acd5",
+    "mtime": 1796333778.4323008,
+    "seen": 1796374235.5835884,
+    "ast_hash": "e53c2927e684604fc9a0d489b3bcd8fb",
     "semantic_hash": ""
   },
   "src/pages/CompetitorAds.tsx": {
@@ -3438,9 +3438,9 @@
     "semantic_hash": ""
   },
   "src/pages/SearchResults.tsx": {
-    "mtime": 1796253830.0854986,
-    "seen": 1796316380.1547952,
-    "ast_hash": "98cad3c29ba993e8ff78ad26a0826a30",
+    "mtime": 1796373463.7309997,
+    "seen": 1796374235.5835884,
+    "ast_hash": "54ffa21d662ed21c93b95033093720c1",
     "semantic_hash": ""
   },
   "src/pages/SellerHome.tsx": {
@@ -3564,9 +3564,9 @@
     "semantic_hash": ""
   },
   "src/pages/VideoCloseUpsPage.tsx": {
-    "mtime": 1796253830.102626,
-    "seen": 1796316380.1547952,
-    "ast_hash": "08cbf220a0c440cbea09e9159f1061ad",
+    "mtime": 1796334455.0748084,
+    "seen": 1796374235.5835884,
+    "ast_hash": "757e514c1535b2dc50cd0379906913aa",
     "semantic_hash": ""
   },
   "src/pages/Visibility.tsx": {
@@ -6102,9 +6102,9 @@
     "semantic_hash": ""
   },
   "tests/local/subscriptions-p10.spec.ts": {
-    "mtime": 1796315767.5097625,
-    "seen": 1796316380.1567872,
-    "ast_hash": "b600f23c61ecc4d5ae96c8cde277b387",
+    "mtime": 1796373421.8825738,
+    "seen": 1796374235.5855918,
+    "ast_hash": "400dd597faf03399da1ca7123bb7faf2",
     "semantic_hash": ""
   },
   "tests/local/subscriptions-p12.spec.ts": {
@@ -6462,9 +6462,9 @@
     "semantic_hash": ""
   },
   "documentation/ToDo.md": {
-    "mtime": 1796253828.061727,
-    "seen": 1796316380.1567872,
-    "ast_hash": "fb28cc95bf1d9e0399427bbc7c3ea34a",
+    "mtime": 1796373644.8537657,
+    "seen": 1796374235.5855918,
+    "ast_hash": "808114134667af21b001ae43808b6ac6",
     "semantic_hash": ""
   },
   "documentation/admin-separation-context.md": {
@@ -6738,9 +6738,9 @@
     "semantic_hash": ""
   },
   "todo.md": {
-    "mtime": 1796321928.3472197,
-    "seen": 1796321961.7754805,
-    "ast_hash": "aad9bd69ecb496f1af3e581b2cd0aef7",
+    "mtime": 1796373644.8696048,
+    "seen": 1796374235.5855918,
+    "ast_hash": "6109d87d8ddf3d6f767a9db07737cf81",
     "semantic_hash": ""
   },
   "public/apple-touch-icon.png": {
@@ -9618,20 +9618,20 @@
     "semantic_hash": ""
   },
   "src/i18n/core-routes.json": {
-    "mtime": 1796316105.4085479,
-    "seen": 1796316380.1547952,
+    "mtime": 1796374115.720821,
+    "seen": 1796374235.5835884,
     "ast_hash": "e99cfb3e7ac0703524bb4e5a2c915aa8",
     "semantic_hash": ""
   },
   "src/i18n/gu.core.json": {
-    "mtime": 1796316105.407545,
-    "seen": 1796316380.1547952,
+    "mtime": 1796374115.720821,
+    "seen": 1796374235.5835884,
     "ast_hash": "6d48a5303d0598d2e72813a33c8fe648",
     "semantic_hash": ""
   },
   "src/i18n/hi.core.json": {
-    "mtime": 1796316105.4065473,
-    "seen": 1796316380.1547952,
+    "mtime": 1796374115.720821,
+    "seen": 1796374235.5835884,
     "ast_hash": "dfc5c08cc2c8e218997b9c0c4c62b378",
     "semantic_hash": ""
   },
@@ -10107,6 +10107,36 @@
     "mtime": 1796321928.3574252,
     "seen": 1796321961.7754805,
     "ast_hash": "b2fe1632f400fc367aebea34fff5d7ce",
+    "semantic_hash": ""
+  },
+  "src/lib/chatDays.ts": {
+    "mtime": 1796333767.625944,
+    "seen": 1796374235.5835884,
+    "ast_hash": "757561fa020330299ca7b3723113e238",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261204100000_chat_block_reaches_the_other_person.sql": {
+    "mtime": 1796333796.253507,
+    "seen": 1796374235.5845895,
+    "ast_hash": "4bc3fe252316c857a58a9ccd8cd45213",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261204110000_video_closeups_feed_pages.sql": {
+    "mtime": 1796333918.9190855,
+    "seen": 1796374235.5845895,
+    "ast_hash": "4e9de6d34c1afc77ea91e8b1ecb16fc0",
+    "semantic_hash": ""
+  },
+  "tests/local/chat-live.spec.ts": {
+    "mtime": 1796333663.258752,
+    "seen": 1796374235.5845895,
+    "ast_hash": "c93b03875f6c28b90284912126e43bcc",
+    "semantic_hash": ""
+  },
+  "tests/local/video-feed-pages.spec.ts": {
+    "mtime": 1796334456.679096,
+    "seen": 1796374235.5855918,
+    "ast_hash": "66a5bdb1c4905554c3549fbf5044a726",
     "semantic_hash": ""
   },
   "package-lock.json": {

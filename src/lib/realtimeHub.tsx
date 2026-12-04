@@ -8,7 +8,8 @@ import { useFeatureFlags } from "@/lib/queries/featureFlags";
 // LIVE-UPDATE HUB (seller home fixes T9; SH-030, SH-031, SH-036; migration 20261116100400_live_updates_hub.sql).
 //
 // One private Broadcast channel per signed-in account, `user:<id>`, opened once above the router and kept across page
-// changes. Database triggers send it "notifications" or "chat" when that account's notifications or chats change, at
+// changes. Database triggers send it "notifications" or "chat" when that account's notifications or chats change, and
+// "block" when a block between it and someone is set or lifted (2026-12-04), at
 // most one event per statement, with no content: listeners re-read what they show. Bursts are folded into one call
 // per event 300 ms after the last one, so "Read all" is one re-read, not one per row.
 //
@@ -16,7 +17,7 @@ import { useFeatureFlags } from "@/lib/queries/featureFlags";
 // their own postgres_changes subscriptions, as before.
 // ─────────────────────────────────────────────────────────────
 
-export type HubEvent = "notifications" | "chat";
+export type HubEvent = "notifications" | "chat" | "block";
 /**
  * Why a listener is called: "change" when the database said something changed, "join" for the one catch-up read when
  * the channel joins (nothing may have changed). A burst holding a change is a change. (2026-12-03: Seller Home re-read
@@ -105,6 +106,8 @@ export function RealtimeHubProvider({ children }: { children: ReactNode }) {
         .channel(`user:${userId}`, { config: { private: true } })
         .on("broadcast", { event: "notifications" }, () => fire("notifications", "change"))
         .on("broadcast", { event: "chat" }, () => fire("chat", "change"))
+        // A block set or lifted between this account and someone else (2026-12-04): an open chat re-reads its state.
+        .on("broadcast", { event: "block" }, () => fire("block", "change"))
         .subscribe((status) => {
           if (cancelled) return;
           if (status === "SUBSCRIBED") {
@@ -112,6 +115,7 @@ export function RealtimeHubProvider({ children }: { children: ReactNode }) {
             // Anything that changed between the first reads and the channel joining.
             fire("notifications", "join");
             fire("chat", "join");
+            fire("block", "join");
           } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
             // Back to the per-hook subscriptions until it joins again.
             setLive(false);

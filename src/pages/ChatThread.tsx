@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { chatDayKey, chatDayLabel } from "@/lib/chatDays";
 import { BuyerCard } from "@/components/chat/BuyerCard";
 import { useNavigate, useParams } from "react-router-dom";
 import { supportChatHref } from "@/lib/supportContact";
@@ -374,13 +375,21 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
                 {loadingOlder && <Loader2 className="h-3.5 w-3.5 animate-spin" />} {loadingOlder ? "Loading…" : "Load earlier messages"}
               </button>
             </div>
-          ) : (
-            <div className="text-center mb-4"><span className="rounded-full bg-gray-200/70 px-3 py-0.5 text-[11px] font-medium text-gray-500">Today</span></div>
-          )}
+          ) : null}
 
           <div className="space-y-2.5">
             {messages.map((m, i) => (
-              <motion.div key={m.id} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: Math.min(i * 0.02, 0.2) }}
+              <Fragment key={m.id}>
+              {/* Each day's messages under their own label, India time (2026-12-04; one "Today" pill used to top
+                  chats weeks old). */}
+              {(i === 0 || chatDayKey(m.createdAt) !== chatDayKey(messages[i - 1].createdAt)) && (
+                <div className="flex justify-center pt-1.5">
+                  <span data-testid="chat-day" className="rounded-full bg-gray-200/70 px-3 py-0.5 text-[11px] font-medium text-gray-500">
+                    {chatDayLabel(m.createdAt)}
+                  </span>
+                </div>
+              )}
+              <motion.div initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: Math.min(i * 0.02, 0.2) }}
                 className={cn("flex", m.sender === "user" ? "justify-end" : "justify-start")}>
                 <div className={cn("max-w-[78%] lg:max-w-[68%] rounded-2xl px-3.5 py-2 shadow-sm",
                   m.sender === "user" ? "bg-brand-buyer text-white rounded-br-md" : "bg-white text-gray-900 rounded-bl-md border border-gray-100")}>
@@ -437,6 +446,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
                   </div>
                 </div>
               </motion.div>
+              </Fragment>
             ))}
             <div ref={endRef} />
           </div>

@@ -726,9 +726,15 @@ const SearchResults = () => {
 
   // A category page: opened from a category (?category=, no typed q), or browsing with a category picked.
   // A tile of several categories has no one category for Featured places (before L-25 its label resolved to none).
-  const categoryName = (!hasQuery && !(tileCategories && tileCategories.length > 1) ? selections.category?.[0] : null) || null;
-  const categoryBrowse = Boolean(categoryName);
+  const browsedName = (!hasQuery && !(tileCategories && tileCategories.length > 1) ? selections.category?.[0] : null) || null;
+  // A sub-category link from the Categories page (?category=<name>, nothing typed, not a tile) is a text search for the
+  // name since L-25, and showed no featured places (2026-12-04). It is that category's page too when the name is a real
+  // category: its featured places go on top of the search's results. Only then: with no category the spotlight would be
+  // the whole site's.
+  const namedCategory = !browsedName && !typedQ && !tileCategories ? rawCategory : null;
+  const categoryName = browsedName ?? namedCategory;
   const { data: browseCategoryId = null } = useResolvedCategoryId([categoryName]);
+  const categoryBrowse = Boolean(browsedName) || Boolean(namedCategory && browseCategoryId);
   const { data: featuredPlaces = [] } = useFeaturedListings(categoryBrowse && tiersOn ? browseCategoryId : null);
   const featuredSlot = useMemo(() => new Map(featuredPlaces.map((f) => [f.productId, f.slot])), [featuredPlaces]);
   // The featured products themselves, in case the page's own results (a search for the

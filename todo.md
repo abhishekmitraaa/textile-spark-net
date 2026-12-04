@@ -16,8 +16,6 @@ short list of things someone has to *decide*.
   The signed-out live checks passed. Still to do:
   - Mitra, on a real phone, signed in: Save and Share on a product page, pinching, Chat on a listing, the bell, and
     writing a review (open to any buyer since 2026-12-03).
-  - About 2026-12-04: `admin.notify_failures` should still be empty (the buyer notices were switched on at release), and
-    the 18:00 digest and hourly closing reminder should have run without errors.
   - Buyers can now chat with the sample sellers and nobody answers, until the samples are removed (below).
 
 - **Remove all 280 sample listings before Cosora opens to customers (added 2026-11-24, Mitra).** 28 invented sellers
@@ -125,12 +123,6 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
   carry a commit hook. Choose between running it by hand after each release (code is free; changed docs cost tokens),
   a commit hook in each of the three repos that runs it at the workspace root, or a scheduled run. Also decide whether
   the 295 screenshots go in: each needs its own subagent, roughly 300 runs, so they were left out.
-
-- **Two skill folders are broken links** (found 2026-11-05). `cosora lovable/.claude/skills/design-taste-frontend` and
-  this repo's `.claude/skills/emil-design-eng` still point at `Desktop/cosora lovable/...`, where the project lived
-  before it moved into `cosora testing`; git prints "could not open directory" on every `git status` and graphify
-  can't read them. Both skills are still there in the `.agents/skills/` folders the links meant. Repoint the links
-  (one `mklink /D` each) or delete them.
 
 - **WhatsApp Business Cloud API.** Requires a Meta Business account and a BSP
   relationship, neither of which exists. Current state: click-to-chat

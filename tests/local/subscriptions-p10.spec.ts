@@ -115,3 +115,38 @@ test("a VIP seller reads Visibility from the menu; a seller with no plan is sent
   await expect(page.getByText("Visibility comes with a paid plan")).toBeVisible();
   await ctx.close();
 });
+
+test("a sub-category link (?category=<name>) shows featured places too; a name that isn't a category shows none", async ({ browser }) => {
+  // 2026-12-04: since L-25 a bare ?category= is a text search for the name, and the page never counted as a category
+  // page, so the Categories page's sub-category links showed no featured places. The results stay the text search's;
+  // the category's featured places go on top when the name is a real category.
+  test.setTimeout(150_000);
+  const name = `P10 Sub Knits ${Date.now().toString(36)}`;
+  const cat = category(name);
+  await seller("p10s-vip", "vip", cat, "P10 sub VIP polo");
+  await seller("p10s-gold", "gold", cat, "P10 sub Gold polo");
+  await seller("p10s-free", null, cat, "P10 sub Free polo");
+  const buyer = await freshAccount("p10s-buyer");
+  made.accounts.push(buyer.id);
+  allowFeature(FLAG, buyer.id);
+
+  const ctx = await contextWithSession(browser, buyer.session, { width: 1280, height: 1000 });
+  const page = await ctx.newPage();
+  const errors = watchErrors(page);
+  await page.goto(`${BUYER_URL}/search/results?category=${encodeURIComponent(name)}`);
+  const cards = page.locator("div.rounded-xl.border", { has: page.getByTestId("featured-tag") });
+  await expect(page.getByTestId("featured-tag")).toHaveCount(2);
+  await expect(cards.nth(0)).toContainText("P10 sub VIP polo");
+  await expect(cards.nth(1)).toContainText("P10 sub Gold polo");
+  await expect(page.getByTestId("spotlight-rail")).toContainText("P10 sub VIP polo");
+
+  // Not a category: a plain text search, with no featured places and no spotlight (with no category the spotlight
+  // would be the whole site's).
+  await page.goto(`${BUYER_URL}/search/results?category=${encodeURIComponent(`no such category ${Date.now().toString(36)}`)}`);
+  await expect(page.getByRole("heading").first()).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId("featured-tag")).toHaveCount(0);
+  await expect(page.getByTestId("spotlight-rail")).toHaveCount(0);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
