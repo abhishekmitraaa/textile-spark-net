@@ -255,13 +255,13 @@ begin
   insert into _r (label, want, got) values ('reviews: the reports table is closed to browsers', '42501', got);
 
   perform pg_temp.act(buyer2);
-  begin select count(*)::text into got from public.admin_review_reports_list();
+  begin select count(*)::text into got from public.admin_review_reports_list('open', null, null, 200);
   exception when others then got := sqlstate; end;
   reset role;
   insert into _r (label, want, got) values ('reviews: a user can''t read the queue', '42501', got);
 
   perform pg_temp.act(modr);
-  begin select count(*)::text into got from public.admin_review_reports_list();
+  begin select count(*)::text into got from public.admin_review_reports_list('open', null, null, 200);
   exception when others then got := sqlstate; end;
   reset role;
   insert into _r (label, want, got) values ('reviews: a product moderator can''t read the queue', '42501', got);
@@ -269,26 +269,26 @@ begin
   perform pg_temp.act(support);
   begin
     select count(*) || '|' || bool_and(review_exists)::text || '|' || bool_and(reporter_name is not null)::text into got
-      from public.admin_review_reports_list() where review_id = rv;
+      from public.admin_review_reports_list('open', null, null, 200) where review_id = rv;
   exception when others then got := sqlstate || ' ' || sqlerrm; end;
   reset role;
   insert into _r (label, want, got) values ('reviews: support reads both reports, with who reported', '2|true|true', got);
 
   perform pg_temp.act(support);
-  begin perform public.admin_review_report_decide('store', rv, 'remove', '   '); got := 'removed';
+  begin perform public.admin_review_report_decide('store', rv, 'remove', '   ', (select array_agg(x.id) from public.admin_review_reports_list('open', null, null, 200) x where x.review_id = rv)); got := 'removed';
   exception when others then got := sqlstate; end;
   reset role;
   insert into _r (label, want, got) values ('reviews: removing needs a reason', '22023', got);
 
   perform pg_temp.act(modr);
-  begin perform public.admin_review_report_decide('store', rv, 'dismiss'); got := 'dismissed';
+  begin perform public.admin_review_report_decide('store', rv, 'dismiss', null, (select array_agg(x.id) from public.admin_review_reports_list('open', null, null, 200) x where x.review_id = rv)); got := 'dismissed';
   exception when others then got := sqlstate; end;
   reset role;
   insert into _r (label, want, got) values ('reviews: a product moderator can''t decide', '42501', got);
 
   select reviews_count into n from public.vendor_profiles where id = vendor;
   perform pg_temp.act(support);
-  begin got := public.admin_review_report_decide('store', rv, 'remove', 'Not a real customer')::text;
+  begin got := public.admin_review_report_decide('store', rv, 'remove', 'Not a real customer', (select array_agg(x.id) from public.admin_review_reports_list('open', null, null, 200) x where x.review_id = rv))::text;
   exception when others then got := sqlstate || ' ' || sqlerrm; end;
   reset role;
   select got || '|' || (select count(*) from public.reviews where id = rv)
@@ -310,17 +310,19 @@ begin
   insert into _r (label, want, got) values ('reviews: the decision and its reason reach the Admin Log', '2', got);
 
   perform pg_temp.act(support);
-  begin perform public.admin_review_report_decide('store', rv, 'dismiss'); got := 'dismissed';
+  begin perform public.admin_review_report_decide('store', rv, 'dismiss', null, (select array_agg(x.id) from public.admin_review_reports_list('open', null, null, 200) x where x.review_id = rv)); got := 'dismissed';
   exception when others then got := sqlstate; end;
   reset role;
-  insert into _r (label, want, got) values ('reviews: nothing open to decide a second time', 'P0002', got);
+  -- Since the stale check (AR-H10 era), a second decision is answered "someone else decided these reports" (P0001),
+  -- which is what Cosora-Admin shows; the old 4-argument call answered P0002 (AR2-L2, 2026-12-05).
+  insert into _r (label, want, got) values ('reviews: nothing open to decide a second time', 'P0001', got);
 
   -- Dismiss leaves the review up.
   perform pg_temp.act(buyer);
   got := public.report_review('store', rv2, 'spam');
   reset role;
   perform pg_temp.act(super);
-  begin got := public.admin_review_report_decide('store', rv2, 'dismiss')::text;
+  begin got := public.admin_review_report_decide('store', rv2, 'dismiss', null, (select array_agg(x.id) from public.admin_review_reports_list('open', null, null, 200) x where x.review_id = rv2))::text;
   exception when others then got := sqlstate || ' ' || sqlerrm; end;
   reset role;
   select got || '|' || (select count(*) from public.reviews where id = rv2)
@@ -336,7 +338,7 @@ begin
     exception when others then got := sqlstate || ' ' || sqlerrm; end;
     reset role;
     perform pg_temp.act(support);
-    begin got := got || '|' || public.admin_review_report_decide('product', prv, 'remove', 'Advertising')::text;
+    begin got := got || '|' || public.admin_review_report_decide('product', prv, 'remove', 'Advertising', (select array_agg(x.id) from public.admin_review_reports_list('open', null, null, 200) x where x.review_id = prv))::text;
     exception when others then got := got || '|' || sqlstate || ' ' || sqlerrm; end;
     reset role;
     select got || '|' || count(*) into got from public.product_reviews where id = prv;
@@ -383,7 +385,7 @@ begin
   insert into _r (label, want, got) values ('delivery: the delivery team reads certificate orders', 'read', got);
 
   perform pg_temp.act(modr);
-  begin select count(*)::text into got from public.admin_review_reports_list();
+  begin select count(*)::text into got from public.admin_review_reports_list('open', null, null, 200);
   exception when others then got := sqlstate; end;
   reset role;
   insert into _r (label, want, got) values ('delivery: the delivery team reads nothing of the review queue', '42501', got);

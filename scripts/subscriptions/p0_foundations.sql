@@ -164,20 +164,20 @@ begin
         want := 'subscription_checkout=true other=false';
       elsif i = 12 then
         begin
-          perform public.admin_feature_flag_set('subscription_checkout', true, '{}', 'manager try');
+          perform public.admin_feature_flag_set('subscription_checkout', true, '{}', 'manager try', (select x.updated_at from public.admin_feature_flags() x where x.key = 'subscription_checkout'));
           got := 'changed';
         exception when insufficient_privilege then got := 'refused';
         end;
         want := 'refused';
       elsif i = 13 then
         begin
-          perform public.admin_feature_flag_set('subscription_checkout', true, '{}', '  ');
+          perform public.admin_feature_flag_set('subscription_checkout', true, '{}', '  ', (select x.updated_at from public.admin_feature_flags() x where x.key = 'subscription_checkout'));
           got := 'changed';
         exception when sqlstate '22023' then got := 'needs a reason';
         end;
         want := 'needs a reason';
       elsif i = 14 then
-        perform public.admin_feature_flag_set('subscription_checkout', false, array[vendor], 'P0 harness: test account');
+        perform public.admin_feature_flag_set('subscription_checkout', false, array[vendor], 'P0 harness: test account', (select x.updated_at from public.admin_feature_flags() x where x.key = 'subscription_checkout'));
         reset role;
         select count(*) into n from admin.audit_log
          where target_table = 'public.feature_flags' and reason = 'P0 harness: test account' and actor_id = sadmin;

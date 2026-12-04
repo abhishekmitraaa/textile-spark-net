@@ -141,7 +141,7 @@ begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_sup, 'role', 'authenticated')::text, true);
   select count(*) into v_n from public.admin_support_list('awaiting') l where l.id = v_tid;
   r := r || case when v_n = 1 then 'ok T4 the chat is waiting in the inbox' else 'FAIL T4' end;
-  j := public.admin_support_claim(v_tid);
+  j := public.admin_support_claim(v_tid, false);
   j := public.admin_support_reply(v_tid, 'Happy to help. Which request is it?', false);
   j := public.admin_support_reply(v_tid, 'INTERNAL-NOTE-MARKER buyer has two RFQs', true);
   select count(*) into v_n from public.admin_support_list('awaiting') l where l.id = v_tid;
@@ -185,7 +185,7 @@ begin
     r := r || case when sqlstate = '42501' then 'ok T6b manager cannot reply' else 'FAIL T6b ' || sqlerrm end;
   end;
   begin
-    perform public.admin_support_claim(v_tid);
+    perform public.admin_support_claim(v_tid, false);
     r := array_append(r, 'FAIL T6c manager claimed'::text);
   exception when others then
     r := r || case when sqlstate = '42501' then 'ok T6c manager cannot claim' else 'FAIL T6c ' || sqlerrm end;

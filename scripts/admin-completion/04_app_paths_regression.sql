@@ -71,7 +71,7 @@ begin
       elsif i = 4  then perform public.increment_product_view(t_prod_live);
       elsif i = 5  then t := public.approve_ad_campaign(t_ad_pending, null);
       elsif i = 6  then perform public.suspend_ad_campaign(t_ad_active, 'fraud_review', 'H04 probe');
-      elsif i = 7  then perform public.set_vendor_document_verified(t_doc, true, null);
+      elsif i = 7  then perform public.set_vendor_document_verified(t_doc, true, null, null);
       elsif i = 8  then insert into public.buyer_profiles (id, company) values (who, 'H04 Co')
                          on conflict (id) do update set company = excluded.company;
       elsif i = 9  then insert into public.rfqs (buyer_id, title, product_name, quantity) values (who, 'H04 probe', 'Cotton poplin', 500);

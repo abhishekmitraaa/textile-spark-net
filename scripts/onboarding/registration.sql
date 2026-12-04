@@ -622,16 +622,16 @@ begin
   perform pg_temp.ok('seller cannot add a photo from another account''s folder', r like '22023:invalid_file%', r);
 
   mod := pg_temp.as_admin('support');
-  r := pg_temp.as_seller_msg(mod, format('select public.admin_premises_photo_review(%L, true, null)', pid));
+  r := pg_temp.as_seller_msg(mod, format('select public.admin_premises_photo_review(%L, true, null, (select status::text from public.vendor_premises_photos where id = %L))', pid, pid));
   perform pg_temp.ok('support cannot review photos (42501)', r like '42501%', r);
 
   mod := pg_temp.as_admin('product_moderator');
-  r := pg_temp.as_seller_msg(mod, format('select public.admin_premises_photo_review(%L, false, null)', pid));
+  r := pg_temp.as_seller_msg(mod, format('select public.admin_premises_photo_review(%L, false, null, (select status::text from public.vendor_premises_photos where id = %L))', pid, pid));
   perform pg_temp.ok('reject without reason → 22023', r like '22023%', r);
-  r := pg_temp.as_seller_msg(mod, format('select public.admin_premises_photo_review(%L, true, null)', pid));
+  r := pg_temp.as_seller_msg(mod, format('select public.admin_premises_photo_review(%L, true, null, (select status::text from public.vendor_premises_photos where id = %L))', pid, pid));
   perform pg_temp.ok('moderator approves → in office_photos',
     r = 'ok' and (select office_photos from public.vendor_profiles where id = u) = array[pg_temp.pub(u || '/office/front.jpg')], r);
-  r := pg_temp.as_seller_msg(mod, format('select public.admin_premises_photo_review(%L, false, %L)', pid, 'Shutter is closed'));
+  r := pg_temp.as_seller_msg(mod, format('select public.admin_premises_photo_review(%L, false, %L, (select status::text from public.vendor_premises_photos where id = %L))', pid, 'Shutter is closed', pid));
   select count(*) into n from public.notifications where profile_id = u and kind = 'premises_photo_rejected';
   perform pg_temp.ok('reject → notification row, photo leaves office_photos',
     r = 'ok' and n = 1 and (select cardinality(office_photos) from public.vendor_profiles where id = u) = 0, r || ' n=' || n);
@@ -770,7 +770,7 @@ begin
   insert into public.vendor_premises_photos (vendor_id, url, position)
   values (u, 'https://evil.example/storage/v1/object/public/product-images/' || u || '/office/x.jpg', 5) returning id into ph;
   adm := pg_temp.as_admin('product_moderator');
-  r := pg_temp.as_seller_msg(adm, format('select public.admin_premises_photo_review(%L, true, null)', ph));
+  r := pg_temp.as_seller_msg(adm, format('select public.admin_premises_photo_review(%L, true, null, (select status::text from public.vendor_premises_photos where id = %L))', ph, ph));
   perform pg_temp.ok('#1 staff can''t approve a photo stored elsewhere', r like '22023%', r);
 end $c$;
 rollback to savepoint c;

@@ -257,21 +257,21 @@ begin
         set local role authenticated;
         if i = 21 then
           begin
-            perform public.admin_billing_incidents(true);
+            perform public.admin_billing_incidents(true, null, null, 1000);
             got := 'moderator read';
           exception when insufficient_privilege then got := 'moderator refused';
           end;
           perform set_config('request.jwt.claims', json_build_object('sub', finance, 'role', 'authenticated')::text, true);
-          select count(*) into n from public.admin_billing_incidents(true) where order_ref = 'order_p1_live';
+          select count(*) into n from public.admin_billing_incidents(true, null, null, 1000) where order_ref = 'order_p1_live';
           got := got || ', finance sees ' || n;
           want := 'moderator refused, finance sees 1';
         else
           begin
-            perform public.admin_billing_incident_resolve((select id from public.admin_billing_incidents(true) where order_ref = 'order_p1_live' limit 1), ' ');
+            perform public.admin_billing_incident_resolve((select id from public.admin_billing_incidents(true, null, null, 1000) where order_ref = 'order_p1_live' limit 1), ' ');
             got := 'resolved without reason';
           exception when sqlstate '22023' then got := 'needs a reason';
           end;
-          perform public.admin_billing_incident_resolve((select id from public.admin_billing_incidents(true) where order_ref = 'order_p1_live' limit 1),
+          perform public.admin_billing_incident_resolve((select id from public.admin_billing_incidents(true, null, null, 1000) where order_ref = 'order_p1_live' limit 1),
                                                         'P1 harness: tax invoice issued by hand');
           reset role;
           got := got || ', log=' || (select count(*) from admin.audit_log where target_table = 'admin.billing_incidents'
