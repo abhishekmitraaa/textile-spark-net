@@ -1406,6 +1406,17 @@ undocumented. Deep technical rationale for each lives in
   visitors used it, never the seller or Cosora staff (`20261117110100`, after the push security review: a guest is a
   session id a script can invent). Browser roles can't read `engagement_events.viewer_id`, `session_id` or
   `query_text` (`20261117100300`).
+- **Raw visits and clicks are kept 90 days; older days are daily totals** (Mitra, 2026-12-05, "90 days + daily totals";
+  review AR2-H2; migration `20261205110000`). `engagement_events` grows by every view, search impression and click, so
+  the job `engagement-retention` (03:15 India time) rolls each finished India day into `admin.engagement_daily` /
+  `engagement_daily_reach` and then deletes raw rows before the window (`admin.engagement_raw_days()`), only days
+  already rolled up.
+  - Seller Analytics reads `vendor_engagement_summary(p_days)`, counted in the database; never download event rows to
+    count them in a browser (the API returns at most 1,000 rows). Past 90 days its visitors add up each day's visitors
+    (`visitors_include_daily_totals`, and the card says so), and a search term is kept for a day only when 3 different
+    signed-in visitors used it that day.
+  - A new reader of `engagement_events` looks back at most 90 days, or reads the daily totals. A new figure that the
+    totals can't give needs a new totals column before older days can show it.
 - **Upload's steps are history entries, and a new listing's typed answers are kept in the tab** (2026-11-17, SH-054–061).
   Each step's starred answers are required before Continue (`missingRequired`, `src/lib/uploadForm.ts`); photos are JPEG,
   PNG or WebP, shrunk to 1600 px and uploaded before the listing row (removed again on failure); a blank MOQ stays blank

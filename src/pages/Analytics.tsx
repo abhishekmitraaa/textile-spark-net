@@ -19,7 +19,7 @@ import { useAdPerformance, campaignEconomics, REVENUE_PER_LEAD_LABEL } from "@/l
 import { useBuyerGeography, coverageSentence, coveragePct } from "@/lib/queries/buyerGeography";
 import {
   useEngagementWindow, dailySeries, trafficSources, visitorCounts,
-  queryPerformance, adAttribution, ctaPerformance, logEngagement,
+  queryPerformance, adAttribution, ctaPerformance, logEngagement, ENGAGEMENT_RAW_DAYS,
 } from "@/lib/queries/engagement";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -633,9 +633,11 @@ const Analytics = () => {
                 <p className="text-xs text-muted-foreground">Unique visitors</p>
                 <p className="mt-0.5 text-xl font-bold text-foreground tabular-nums">{visitors.uniqueVisitors}</p>
                 <p className="mt-0.5 text-[10px] leading-tight text-muted-foreground">
-                  {visitors.signedOutViews > 0
-                    ? "a lower bound — signed-out visitors are deduped per session only"
-                    : "distinct signed-in buyers"}
+                  {visitors.includesDailyTotals
+                    ? "beyond the last 90 days, each day's visitors are added up"
+                    : visitors.signedOutViews > 0
+                      ? "a lower bound — signed-out visitors are deduped per session only"
+                      : "distinct signed-in buyers"}
                 </p>
               </div>
             </div>
@@ -863,7 +865,12 @@ const Analytics = () => {
             </Card>
 
             {/* 3.8 Where your buyers are */}
-            <BuyerGeographyCard vendorId={user?.id} days={days} rangeLabel={activeTime} />
+            {/* Raw visits are kept 90 days (AR2-H2), so the map covers at most the last 90. */}
+            <BuyerGeographyCard
+              vendorId={user?.id}
+              days={Math.min(days, ENGAGEMENT_RAW_DAYS)}
+              rangeLabel={days > ENGAGEMENT_RAW_DAYS ? "90 days" : activeTime}
+            />
 
             {/* 2.7 Profile-score gap nudge — same weights as the dashboard ring */}
             {scoreGaps.length > 0 && (

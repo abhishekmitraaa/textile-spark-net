@@ -174,7 +174,7 @@ test("seller Analytics: no account ids, and a term two people searched is hidden
        insert into public.engagement_events (event_type, vendor_id, session_id, source, query_text)
          select 'search_impression', '${who.id}', 'md-s-' || g, 'organic_search', 'zz rare' from generate_series(1, 3) g;`);
   const page = await open(browser, who.session, "/analytics", true);
-  const answer = await page.waitForResponse((r) => /rpc\/vendor_engagement_events/.test(r.url()));
+  const answer = await page.waitForResponse((r) => /rpc\/vendor_engagement_summary/.test(r.url()));
   const body = await answer.text();
   expect(body).not.toContain(buyer.id);
   expect(body).toContain("cotton knit");

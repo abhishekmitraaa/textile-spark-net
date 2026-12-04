@@ -203,66 +203,77 @@ if (typeof document !== "undefined") {
 
 // ── Reading ──────────────────────────────────────────────────────────────────
 
-export interface EngagementRow {
-  eventType: EngagementEventType;
-  productId: string | null;
-  adId: string | null;
-  /** One visitor within this answer, never an account id (vendor_engagement_events salts it per call, SH-077). */
-  visitorKey: string;
-  signedIn: boolean;
-  source: EngagementSource | null;
-  queryText: string | null;
-  ctaName: string | null;
-  createdAt: string;
+/**
+ * A seller's figures over one window, counted by the database (vendor_engagement_summary, 2026-12-05, review AR2-H2).
+ * Raw events are kept 90 days; older India days come from daily totals. The seller's browser used to download the raw
+ * rows (newest 10,000, of which the API hands back at most 1,000) and count them here, so a busy seller's figures
+ * stopped growing at 1,000 events without saying so. Nothing in the answer names a visitor (SH-077), and a search term
+ * appears only once 3 different signed-in visitors used it.
+ */
+export interface EngagementSummary {
+  days: number;
+  /** First India day in the window (YYYY-MM-DD). */
+  since: string;
+  /** First day read from raw events; days before it come from daily totals. */
+  rawFrom: string;
+  /** True when part of the window is older than the 90 raw days: visitors there add up each day's visitors. */
+  visitorsIncludeDailyTotals: boolean;
+  daily: { date: string; views: number; adClicks: number }[];
+  sources: { source: EngagementSource | null; count: number }[];
+  productViews: number;
+  signedOutViews: number;
+  visitors: number;
+  queries: { term: string | null; impressions: number; clicks: number }[];
+  ad: { profileViews: number; productViews: number };
+  ctas: { name: string; count: number }[];
 }
 
 export interface EngagementWindow {
-  /** False when the table does not exist yet — NOT the same as "no events". */
+  /** False when the function does not exist yet — NOT the same as "no events". */
   installed: boolean;
-  rows: EngagementRow[];
-  /** True when the row cap was hit and the figures below are a lower bound. */
-  truncated: boolean;
+  summary: EngagementSummary | null;
 }
 
-/**
- * A vendor's events over one window, in one round trip. Everything downstream
- * tallies client-side, matching how `fetchMySubmittedQuotes` counts competing
- * quotes — PostgREST has no GROUP BY, and one scan over a
- * (vendor_id, created_at) index beats a request per panel.
- */
-const ROW_CAP = 10_000;
+/** How many days of raw events the database keeps (admin.engagement_raw_days()). */
+export const ENGAGEMENT_RAW_DAYS = 90;
 
-// Read through vendor_engagement_events() (SH-077, 2026-11-17): the seller's own events with nothing that names a
-// visitor. The table used to hand sellers each viewer's account id (joinable to a name) and every word they searched;
-// now a visitor is a per-answer key, and a search term comes back only once 3 different visitors used it.
 async function fetchEngagementWindow(vendorId: string, days: number): Promise<EngagementWindow> {
   void vendorId; // the function reads the caller from the session
-  const { data, error } = await supabase.rpc("vendor_engagement_events", { p_days: days });
+  const { data, error } = await supabase.rpc("vendor_engagement_summary" as never, { p_days: days } as never);
 
   if (error) {
     // PGRST202 = function absent from the schema cache, i.e. the migration has not been applied.
     // Anything else is a genuine failure and must surface.
-    if (error.code === "PGRST202") return { installed: false, rows: [], truncated: false };
+    if (error.code === "PGRST202") return { installed: false, summary: null };
     throw error;
   }
 
-  const rows = ((data ?? []) as {
-    event_type: string; product_id: string | null; ad_id: string | null; visitor_key: string;
-    signed_in: boolean; source: string | null; query_text: string | null;
-    cta_name: string | null; created_at: string;
-  }[]).map((r) => ({
-    eventType: r.event_type as EngagementEventType,
-    productId: r.product_id,
-    adId: r.ad_id,
-    visitorKey: r.visitor_key,
-    signedIn: r.signed_in,
-    source: r.source as EngagementSource | null,
-    queryText: r.query_text,
-    ctaName: r.cta_name,
-    createdAt: r.created_at,
-  }));
-
-  return { installed: true, rows, truncated: rows.length >= ROW_CAP };
+  const j = (data ?? {}) as {
+    days?: number; since?: string; raw_from?: string; visitors_include_daily_totals?: boolean;
+    daily?: { date: string; views: number; ad_clicks: number }[];
+    sources?: { source: string | null; count: number }[];
+    product_views?: number; signed_out_views?: number; visitors?: number;
+    queries?: { term: string | null; impressions: number; clicks: number }[];
+    ad?: { profile_views?: number; product_views?: number };
+    ctas?: { name: string; count: number }[];
+  };
+  return {
+    installed: true,
+    summary: {
+      days: Number(j.days ?? days),
+      since: j.since ?? "",
+      rawFrom: j.raw_from ?? "",
+      visitorsIncludeDailyTotals: Boolean(j.visitors_include_daily_totals),
+      daily: (j.daily ?? []).map((d) => ({ date: d.date, views: Number(d.views), adClicks: Number(d.ad_clicks) })),
+      sources: (j.sources ?? []).map((s) => ({ source: s.source as EngagementSource | null, count: Number(s.count) })),
+      productViews: Number(j.product_views ?? 0),
+      signedOutViews: Number(j.signed_out_views ?? 0),
+      visitors: Number(j.visitors ?? 0),
+      queries: (j.queries ?? []).map((q) => ({ term: q.term, impressions: Number(q.impressions), clicks: Number(q.clicks) })),
+      ad: { profileViews: Number(j.ad?.profile_views ?? 0), productViews: Number(j.ad?.product_views ?? 0) },
+      ctas: (j.ctas ?? []).map((c) => ({ name: c.name, count: Number(c.count) })),
+    },
+  };
 }
 
 export function useEngagementWindow(vendorId: string | undefined, days: number) {
@@ -303,12 +314,12 @@ export function dailySeries(win: EngagementWindow | undefined, days: number): Da
     buckets.set(key, { date: key, name: d.toLocaleDateString("en-IN", labelFmt), views: 0, adClicks: 0 });
   }
 
-  for (const r of win?.rows ?? []) {
-    const key = localDateKey(new Date(r.createdAt));
-    const b = buckets.get(key);
+  // The database answers in India days (YYYY-MM-DD), the same keys as the buckets for India time.
+  for (const d of win?.summary?.daily ?? []) {
+    const b = buckets.get(d.date);
     if (!b) continue;
-    if (r.eventType === "product_view" || r.eventType === "profile_view") b.views += 1;
-    if (r.eventType === "ad_click") b.adClicks += 1;
+    b.views += d.views;
+    b.adClicks += d.adClicks;
   }
 
   return Array.from(buckets.values());
@@ -331,13 +342,13 @@ export interface SourceBucket { source: EngagementSource; label: string; count: 
 
 /** Real Traffic Sources — the card removed in Phase 1.3, now backed by data. */
 export function trafficSources(win: EngagementWindow | undefined): SourceBucket[] {
-  const views = (win?.rows ?? []).filter((r) => r.eventType === "product_view" || r.eventType === "profile_view");
   const counts = new Map<EngagementSource, number>();
-  for (const r of views) {
+  let total = 0;
+  for (const r of win?.summary?.sources ?? []) {
     const s = r.source ?? "direct";
-    counts.set(s, (counts.get(s) ?? 0) + 1);
+    counts.set(s, (counts.get(s) ?? 0) + r.count);
+    total += r.count;
   }
-  const total = views.length;
   return Array.from(counts, ([source, count]) => ({
     source,
     label: SOURCE_LABELS[source] ?? source,
@@ -351,6 +362,9 @@ export interface VisitorCounts {
   uniqueVisitors: number;
   /** Views that came from a signed-out session (deduped by session_id). */
   signedOutViews: number;
+  /** Part of the range is older than the raw window: there, each day's visitors are added up (a visitor who came on
+   *  two days counts twice). The page says so. */
+  includesDailyTotals: boolean;
 }
 
 /**
@@ -361,15 +375,14 @@ export interface VisitorCounts {
  * bound on reach, not a headcount.
  */
 export function visitorCounts(win: EngagementWindow | undefined): VisitorCounts {
-  const views = (win?.rows ?? []).filter((r) => r.eventType === "product_view");
-  const ids = new Set<string>();
-  let signedOut = 0;
-  for (const r of views) {
-    // The database keys a visitor by account, else session, else the event itself (never merged into one).
-    ids.add(r.visitorKey);
-    if (!r.signedIn) signedOut += 1;
-  }
-  return { totalViews: views.length, uniqueVisitors: ids.size, signedOutViews: signedOut };
+  // The database keys a visitor by account, else session, else the event itself (never merged into one).
+  const s = win?.summary;
+  return {
+    totalViews: s?.productViews ?? 0,
+    uniqueVisitors: s?.visitors ?? 0,
+    signedOutViews: s?.signedOutViews ?? 0,
+    includesDailyTotals: s?.visitorsIncludeDailyTotals ?? false,
+  };
 }
 
 export interface QueryPerformanceRow {
@@ -391,12 +404,11 @@ export const OTHER_SEARCHES = "Other searches";
 
 export function queryPerformance(win: EngagementWindow | undefined): QueryPerformanceRow[] {
   const agg = new Map<string, { impressions: number; clicks: number }>();
-  for (const r of win?.rows ?? []) {
-    if (r.eventType !== "search_impression" && r.eventType !== "search_click") continue;
-    const term = (r.queryText ?? "").trim().toLowerCase() || OTHER_SEARCHES;
+  for (const r of win?.summary?.queries ?? []) {
+    const term = (r.term ?? "").trim().toLowerCase() || OTHER_SEARCHES;
     const cur = agg.get(term) ?? { impressions: 0, clicks: 0 };
-    if (r.eventType === "search_impression") cur.impressions += 1;
-    else cur.clicks += 1;
+    cur.impressions += r.impressions;
+    cur.clicks += r.clicks;
     agg.set(term, cur);
   }
   return Array.from(agg, ([term, v]) => ({
@@ -423,10 +435,9 @@ export interface AdAttribution {
  * "Visit your profile" needs to see whether that is what they got.
  */
 export function adAttribution(win: EngagementWindow | undefined): AdAttribution {
-  const rows = (win?.rows ?? []).filter((r) => r.source === "ad");
   return {
-    profileViews: rows.filter((r) => r.eventType === "profile_view").length,
-    productViews: rows.filter((r) => r.eventType === "product_view").length,
+    profileViews: win?.summary?.ad.profileViews ?? 0,
+    productViews: win?.summary?.ad.productViews ?? 0,
   };
 }
 
@@ -440,9 +451,9 @@ export interface CtaRow { name: string; label: string; count: number }
  */
 export function ctaPerformance(win: EngagementWindow | undefined, callCount: number): CtaRow[] {
   const counts = new Map<string, number>();
-  for (const r of win?.rows ?? []) {
-    if (r.eventType !== "cta_click" || !r.ctaName) continue;
-    counts.set(r.ctaName, (counts.get(r.ctaName) ?? 0) + 1);
+  for (const r of win?.summary?.ctas ?? []) {
+    if (!r.name) continue;
+    counts.set(r.name, (counts.get(r.name) ?? 0) + r.count);
   }
   const rows: CtaRow[] = Array.from(counts, ([name, count]) => ({
     name,

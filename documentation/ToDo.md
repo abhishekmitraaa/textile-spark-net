@@ -16,8 +16,10 @@ with no need to dictate format, context, or reference each time.
   keeps list filters and doesn't reopen a signed-out session. Evidence tags as in the 2026-11-22 list: verified =
   reproduced; DB = read on production; no tag = read in code.
 - Reference: 2026-12-04 admin review session (SESSION-CONTEXT.md).
-- Status: Open. AR2-H1 fix built (`20261205100000_registration_uploads_sweep_runs.sql`, branch
-  `fix/admin-review2-high-2026-12-05`), tested locally, not applied. AR2-H2 waits for Mitra's retention choice.
+- Status: Open. AR2-H1 LIVE on the database 2026-12-05 (`20261205100000_registration_uploads_sweep_runs.sql`, applied
+  with the CLI, not in the ledger): remove its line once the first runs (03:53 / 04:23 UTC) are checked. AR2-H2 built on
+  branch `fix/admin-review2-high-2026-12-05` (Mitra: 90 days + daily totals; `20261205110000_engagement_daily_totals.sql`
+  and Seller Analytics reading `vendor_engagement_summary`), tested locally, not applied or released.
 
 **High**
 - AR2-H1 The daily `registration-uploads-sweep` job failed every run since 2026-12-01 (4 of 4, DB): its check reads a
