@@ -293,7 +293,7 @@ const MyQuotes = () => {
                           </span>
                           <h3 data-no-translate className="mt-1.5 text-sm font-bold text-gray-900 leading-snug line-clamp-1">{sub.title}</h3>
                           {sub.state === "pending" ? (
-                            <p className="mt-0.5 text-xs text-gray-500">Cosora is checking it before sellers see it. This usually takes 3–5 minutes.</p>
+                            <p className="mt-0.5 text-xs text-gray-500">Cosora is checking it before sellers see it. This usually takes a few hours on working days.</p>
                           ) : (
                             <p className="mt-1 text-xs text-red-600">
                               <span className="font-semibold">Reason:</span>{" "}

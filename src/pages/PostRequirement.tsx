@@ -539,7 +539,7 @@ const PostRequirement = () => {
         {/* Every open requirement is checked before sellers see it (2026-10-17). */}
         <p className="text-white text-lg font-semibold max-w-xs" data-testid="rfq-sent-for-review">Sent for review</p>
         <p className="mt-2 text-white/90 text-sm max-w-xs">
-          Cosora checks every requirement before sellers see it. This usually takes 3–5 minutes, and we'll notify you.
+          Cosora checks every requirement before sellers see it. This usually takes a few hours on working days, and we'll notify you.
         </p>
         <button onClick={() => navigate("/requirement/my-quotes", { replace: true })} className="mt-8 text-white/80 text-sm underline underline-offset-4">
           See it in My Quotes

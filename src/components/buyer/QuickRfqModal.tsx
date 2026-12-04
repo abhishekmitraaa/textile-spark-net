@@ -120,7 +120,7 @@ export default function QuickRfqModal({ isOpen, onClose }: QuickRfqModalProps) {
       return;
     }
     setSubmitting(false);
-    toast.success("Sent for review", { description: "Cosora checks every requirement before sellers see it. This usually takes 3–5 minutes, and we'll notify you." });
+    toast.success("Sent for review", { description: "Cosora checks every requirement before sellers see it. This usually takes a few hours on working days, and we'll notify you." });
     reset();
     goTo("/requirement/my-quotes");
   };

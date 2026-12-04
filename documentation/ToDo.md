@@ -18,7 +18,9 @@ with no need to dictate format, context, or reference each time.
 - Reference: 2026-12-04 admin review session (SESSION-CONTEXT.md).
 - Status: Open. AR2-H1 LIVE 2026-12-05 (`20261205100000`): remove its line once the first runs (03:53 / 04:23 UTC on
   2026-12-05) are checked. AR2-H2 LIVE 2026-12-05 (`20261205110000`, main `9f7be08`; Mitra: 90 days + daily totals) and
-  removed from this list.
+  removed from this list. AR2-M1 … M4 built and tested locally on branches `fix/admin-review2-medium-2026-12-05`
+  (both repos; migrations `20261205120000`, `20261205130000`; plan
+  `documentation/admin-review2-medium-fixes-plan-2026-12-05.md`), not applied or released.
 
 **High**
 - AR2-H1 The daily `registration-uploads-sweep` job failed every run since 2026-12-01 (4 of 4, DB): its check reads a
