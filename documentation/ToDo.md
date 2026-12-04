@@ -6,6 +6,59 @@ with no need to dictate format, context, or reference each time.
 
 ## Open
 
+### Cosora-Admin review 2026-12-04, second pass: 2 High, 4 Medium, 7 Low — added 2026-12-05
+- Task: fix every item below; remove each line once its fix is live. High first (Mitra, 2026-12-05: "add them to
+  todo.md and start fixing the high ones").
+- Context: senior QA + code + database review of Cosora-Admin (admin main `e143a91`, buyer main `582ea13`), done inline.
+  Production was read only (SELECTs); every feature was used once on the local stack, whose admin functions match
+  production's. Verified there: all 44 routes as super admin, support, manager and product moderator with no errors;
+  all 198 functions the admin calls exist; the 2026-11-29 narrowed staff reads match `roles.ts`; Back closes dialogs,
+  keeps list filters and doesn't reopen a signed-out session. Evidence tags as in the 2026-11-22 list: verified =
+  reproduced; DB = read on production; no tag = read in code.
+- Reference: 2026-12-04 admin review session (SESSION-CONTEXT.md).
+- Status: Open. AR2-H1 fix built (`20261205100000_registration_uploads_sweep_runs.sql`, branch
+  `fix/admin-review2-high-2026-12-05`), tested locally, not applied. AR2-H2 waits for Mitra's retention choice.
+
+**High**
+- AR2-H1 The daily `registration-uploads-sweep` job failed every run since 2026-12-01 (4 of 4, DB): its check reads a
+  column named `found`, which PL/pgSQL also uses as a variable, and the error cancels the `net.http_post` before it is
+  sent, so unused registration uploads (PAN, Aadhaar, business documents) are never removed after 30 days and nobody
+  is alerted. Nothing was due on 2026-12-05, so no file has outstayed it yet.
+- AR2-H2 `engagement_events` has no retention (DB): 5,520 rows take 2.8 MB (about 520 bytes a row with 8 indexes).
+  At the 10,000-concurrent-user target it would fill the Free plan's 500 MB database within hours, and Live Activity
+  re-reads up to 24 hours of it every 30 seconds while open. Seller Analytics reads up to a year
+  (`vendor_engagement_events`, 365 days), so how long raw events are kept is a product decision.
+
+**Medium**
+- AR2-M1 Cosora-Admin has no error boundary (verified): a page file that fails to load, or any page that throws while
+  drawing, empties the whole app (no sidebar, no message; Back doesn't bring it back). The buyer app has
+  `RouteErrorBoundary`.
+- AR2-M2 Chat review can't block either side when neither or both people have a `vendor_profiles` row
+  (`src/lib/chat.ts`): 4 of 7 chats on production (DB). The code calls it data "we shouldn't see". Decide the sides from
+  the conversation (who started it, the requirement or quote it belongs to), or offer "Block this person" for each.
+- AR2-M3 Ads › Monitoring downloads every campaign and every paid ad order into the browser to add them up
+  (`components/AdsMonitoring.tsx`, `readAllPages`). Move the totals into one database function.
+- AR2-M4 Requirement review is all by hand, but buyers are told it "usually takes 3–5 minutes"; nothing tells staff a
+  requirement is waiting beyond the page's badge. At scale the promise won't hold: an alert, a rota or an automatic
+  approval for clean requirements.
+
+**Low**
+- AR2-L1 After leaving a page with unsaved edits by a link (and confirming), Back needs two presses
+  (verified: Admin Log → Billing details → Billing details → Reports): `useUnsavedChanges` leaves its guard entry.
+- AR2-L2 Seven older versions of admin functions are still callable: `admin_premises_photo_review(3)`,
+  `set_vendor_document_verified(3)`, `admin_review_report_decide(4)`, `admin_support_claim(1)` skip the "changed since
+  you loaded it" check; `admin_feature_flag_set(4)` has no concurrency check; `admin_billing_incidents(1)` and
+  `admin_review_reports_list(1)` return every row. Cosora-Admin calls only the newer ones: drop the old ones.
+- AR2-L3 `public.csp_violations` (anyone can add reports through `csp_report_ingest`) is never pruned (DB).
+  (`admin.demo_*_offline` are AR-L49 above.)
+- AR2-L4 Ads review shows long waits in hours ("oldest waiting 1331.2h"): show days past 48 hours.
+- AR2-L5 Approving a Trusted Seal campaign that starts tomorrow set `vendor_profiles.ad_verified_until` at once
+  (verified locally): the badge shows before the paid period starts.
+- AR2-L6 Approve is one click with no confirmation, and approved a listing with no price and an unrelated category.
+- AR2-L7 Housekeeping: `admin.followed_digest_log.vendor_id` and `admin.product_first_live.vendor_id` have no index;
+  `admin.buyer_contact_reveals` and `admin.support_purge_log` have no primary key; `src/lib/database.types.ts` is out of
+  date, so 23 calls are cast `as never`.
+
 ### Cosora-Admin review 2026-11-22: the full bug list (18 High, 46 Medium, 52 Low) — added 2026-11-22
 - Task: fix every item below; remove each line here once its fix is live. High first, in batches of 20 (Mitra,
   2026-11-22). Plan for the High batch: `documentation/admin-review-high-fixes-plan-2026-11-22.md`.
