@@ -50,9 +50,8 @@ short list of things someone has to *decide*.
   migration (`20261009170000` can't be applied as written: it says Free allows 2 listings) and rerun
   `scripts/subscriptions/p13_truth_pass.sql`.
 
-- **Two small things noticed on 2026-12-03.** The demo certificate order `CERT-2609-003` has no address, so it can't
-  be dispatched (certificates now need one before they are sold). Featured places show only on category pages reached
-  through a tile: a `?category=` that isn't a tile is a text search since L-25.
+- **The demo certificate order `CERT-2609-003` has no address (noticed 2026-12-03)**, so it can't be dispatched
+  (certificates now need one before they are sold). Give it one or close it.
 
 ## Seller Home audit (2026-11-15) — what is still open
 

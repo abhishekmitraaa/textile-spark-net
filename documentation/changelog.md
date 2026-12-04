@@ -1,3 +1,23 @@
+- 2026-12-04 (migrations `20261204100000`, `20261204110000`; **LIVE 2026-12-04**, Mitra: "release"; main 84de853; both
+  applied to Mumbai with the CLI after checking production's `video_closeups_feed` and `hub_flush` bodies equal the local
+  ones) **Four todo items** (Mitra: "do the technical tasks you can work on right now").
+  - Chat: each day's messages sit under their own label ("Today", "Yesterday", a date) on India time; one "Today" pill
+    used to top chats weeks old. Message times are India time too (they were the browser's zone).
+  - A block set or lifted reaches the other person's open chat at once (a "block" event on the live-update hub); the
+    composer used to stay open until a refused send or a reload.
+  - Video Closeups read the next page as the viewer nears the end (`video_closeups_feed(p_limit, p_offset)`); the reel
+    ended after 30. A video from a later page in the address no longer reopens the reel at the top.
+  - A Categories page sub-category link (`?category=<name>`) shows that category's featured places when the name is a
+    real category.
+  - Also: production's database receives `cf-connecting-ip` (rate-limit keys checked read-only), so signed-out visitors
+    count against the 10,000 per-seller ceiling as meant; two broken local skill links repointed.
+  - Tests that failed first: `chat-live.spec.ts`, `video-feed-pages.spec.ts`, a new `subscriptions-p10` test; 13 related
+    local files 71/0; tsc, i18n, rls and the full build clean.
+  - Release: Vercel and Checks green; E2E 36 passed / 0 failed / 17 skipped on a rerun (the first run's one failure,
+    `/kyc reads vendor_documents` not finding the PAN row, a page this release didn't touch, didn't repeat). Live:
+    demo-buyer's chat shows "Sat, 5 Sept", "Wed, 16 Sept", "Wed, 14 Oct" where one "Today" stood; a sub-category
+    link loads without errors. The like, block and reel paging couldn't be seen live: no live videos, and no block was
+    set on production.
 - 2026-12-03 (migrations `20261203150000`, `20261203160000`, `20261203170000`; **LIVE 2026-12-03**, Mitra: "Release it,
   use 20261203160000, add the secrets"; main 056fd41, admin e143a91, Journal c65e674; migrations applied to Mumbai with
   the CLI, `razorpay-create-order` and `razorpay-verify-payment` redeployed, GitHub secrets `DEMO_BUYER_PASSWORD`,

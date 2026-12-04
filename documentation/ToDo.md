@@ -69,29 +69,6 @@ with no need to dictate format, context, or reference each time.
   `onboarding/registration-fixes`.
 - Status: Open
 
-### Show a block to the other person straight away — added 2026-11-01
-- Task: add `chat_blocks` (or a per-conversation signal) to realtime so the other side's composer locks the moment
-  they are blocked, not on their next send or reload.
-- Context: blocks are enforced by the database either way (`guard_message_insert`, `chat_blocked_between`); this is
-  only what the other person sees. Noted as not done in technicalimplementation.md (chat files section).
-- Reference: 2026-10-18 "fix first" chat menu work.
-- Status: Open
-
-### Date the chat thread's day labels — added 2026-11-01
-- Task: replace the fixed "Today" pill at the top of a chat (`src/pages/ChatThread.tsx`) with real day separators
-  ("Today", "Yesterday", a date) between messages.
-- Context: since paging (2026-10-19) older pages load above it, and the label says "Today" on chats weeks old.
-- Reference: 2026-10-19 paged chat history.
-- Status: Open
-
-### Page the Video Closeups feed — added 2026-11-01
-- Task: page the Video Closeups feed: `video_closeups_feed()` returns at most 60, and the page asks for 30.
-- Context: found in the 2026-10-18 audit (item 23). Since then the "-fill" clone cards are gone, and the order is the
-  tagged listing's recent demand with the video's own age (2026-11-20, review M-22; `ranking.md` 4.7), so new videos
-  show. Production had no live videos on 2026-11-20.
-- Reference: 2026-10-18 buyer audit.
-- Status: Open
-
 ### Review the phone-number lengths chosen per country — added 2026-11-01
 - Task: Mitra to confirm the lengths the sign-in phone field takes: India, Japan, US, Canada, UK, Argentina 10;
   China 11; Taiwan, Australia, Vietnam, Thailand 9; Hong Kong 8 (`src/lib/auth/phone.ts`). Argentina's mobiles are
