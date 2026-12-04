@@ -29,8 +29,8 @@ Branch `fix/admin-review2-high-2026-12-05` (buyer repo). Nothing is applied to p
 - Size: 2.8 MB for 5,520 rows (about 520 bytes a row with 8 indexes). Measured on production over 14 days: about one
   product view per visit and about 21 search-result impressions per searcher per day. At 10,000 concurrent users that
   is millions of rows an hour, so raw rows can't be kept for a year on the Free plan (500 MB) or the Pro plan (8 GB).
-- Proposed: keep raw events for a short window, and keep a daily total per seller, listing and event type (events and
-  distinct visitors that day) for a year, written by a nightly job before the trim. Seller Analytics reads raw rows
+- Proposed: keep raw events for a short window, and keep a daily total per seller, event type, source, button and search term
+  (events, signed-out events, and the day's distinct visitors) for a year, written by a nightly job before the trim. Seller Analytics reads raw rows
   inside the window and the daily totals beyond it; past the window "visitors" becomes the sum of each day's visitors,
   and the card says so. Every other reader stays inside the raw window.
 - Decided: 90 days (Mitra, 2026-12-05). Built: `20261205110000_engagement_daily_totals.sql` (daily totals, the nightly
