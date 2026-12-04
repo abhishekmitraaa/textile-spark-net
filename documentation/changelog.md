@@ -1,3 +1,20 @@
+- 2026-12-05 (migrations `20261205100000`, `20261205110000`; **LIVE 2026-12-05**, Mitra: "start fixing the high ones",
+  "90 days + daily totals", "Apply and release"; main 9f7be08; both applied to Mumbai with the CLI, not in the ledger)
+  **Cosora-Admin review 2026-12-04, second pass: the two High items** (`documentation/admin-review2-high-fixes-plan-2026-12-05.md`;
+  the full list is in ToDo.md as AR2-H1 … AR2-L7).
+  - AR2-H1: the daily `registration-uploads-sweep` job had failed every run since 2026-12-01 (`found` was ambiguous in
+    its check, and the error cancelled the request to the sweep function). The job now only posts, to the project's own
+    address; `registration-uploads-sweep-alarm` (04:23 UTC) fails when no run was recorded or the last one was braked,
+    error or partial. Nothing was due for deletion on 2026-12-05.
+  - AR2-H2: `engagement_events` keeps 90 days. The nightly `engagement-retention` job (03:15 India time) rolls each
+    finished India day into `admin.engagement_daily` / `engagement_daily_reach`, then deletes older raw rows; Seller
+    Analytics reads `vendor_engagement_summary()` (counted in the database; it used to download raw rows, which the API
+    caps at 1,000). Past 90 days visitors are a day-by-day sum and the card says so; the buyer-geography card covers at
+    most 90 days. Production: 87 days rolled up, nothing deleted (the oldest event is 2026-09-09).
+  - Tested on the local stack: both self-checks; the alarm's four cases; raw and totals paths agree on every figure but
+    visitors (625 exact against 765 day-by-day); trimming leaves the 1-year summary identical; the Analytics page at
+    30 days and 1 year. tsc, eslint and i18n:check clean. Live: Vercel green; the live `engagement` chunk calls
+    `vendor_engagement_summary`; the busiest production seller's summary equals its raw count (70 views).
 - 2026-12-04 (migrations `20261204100000`, `20261204110000`; **LIVE 2026-12-04**, Mitra: "release"; main 84de853; both
   applied to Mumbai with the CLI after checking production's `video_closeups_feed` and `hub_flush` bodies equal the local
   ones) **Four todo items** (Mitra: "do the technical tasks you can work on right now").

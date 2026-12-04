@@ -21,7 +21,7 @@ Branch `fix/admin-review2-high-2026-12-05` (buyer repo). Nothing is applied to p
   then check `cron.job` and, after 04:23 UTC, `cron.job_run_details` for both jobs and a new row in
   `admin.registration_upload_sweeps`.
 
-## AR2-H2 — engagement_events is never trimmed (Mitra 2026-12-05: 90 days + daily totals; built, tested locally)
+## AR2-H2 — engagement_events is never trimmed (Mitra 2026-12-05: 90 days + daily totals; LIVE 2026-12-05, main 9f7be08)
 
 - Readers and how far back they look: Live Activity (24 hours), trending searches (30 days), seller buyer-geography
   (30 days by default), ad invalid-traffic queue (7 days by default), Seller Analytics `vendor_engagement_events`
