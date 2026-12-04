@@ -1,4 +1,4 @@
-# Cosora-Admin review 2026-12-04: the seven Low fixes (plan, 2026-12-05)
+# Cosora-Admin review 2026-12-04: the seven Low fixes (plan, 2026-12-05; LIVE 2026-12-05)
 
 Mitra, 2026-12-05: "continue to the lows". The items are AR2-L1 … AR2-L7 in `ToDo.md`. Branches
 `fix/admin-review2-low-2026-12-05` in both repos. Nothing goes to production without asking first.

@@ -1,3 +1,17 @@
+- 2026-12-05 (migration `20261205140000`; **LIVE 2026-12-05**, Mitra: "continue to the lows", "Apply and release all";
+  buyer main e276f55, Cosora-Admin ffab9e9; applied to Mumbai with the CLI after checking `approve_ad_campaign` and
+  `sweep_ad_schedules` still matched the text it patches; not in the ledger) **Cosora-Admin review 2026-12-04, second
+  pass: the seven Low items** (`documentation/admin-review2-low-fixes-plan-2026-12-05.md`).
+  - AR2-L2: seven superseded admin function versions can't be called by browsers any more (kept for the database's
+    own calls: `admin_feature_flag_set`'s newer version calls the older one). Six old SQL harnesses call current forms.
+  - AR2-L3: `csp-violations-prune` (03:33 UTC) deletes CSP reports not seen for 90 days.
+  - AR2-L5: a seal or certificate campaign approved before its start date gets its badge when it starts.
+  - AR2-L7: two foreign-key indexes, primary keys on `admin.buyer_contact_reveals` and `admin.support_purge_log`.
+  - Cosora-Admin (its changelog has the detail): Back after leaving an edited page in one press (L1), waits in days
+    (L4), Approve asks for a listing with no photo, price or category (L6), regenerated types with 41 casts removed (L7).
+  - Tested on the local stack (self-check, badge timing both ways, prune, six harnesses unchanged from before, browser
+    checks, 44 admin routes). Live: Vercel green both; production checked (old versions closed to browsers, newer open,
+    job, patches, keys, indexes); the feature-switch save through the newer function proven on the local copy.
 - 2026-12-05 (migrations `20261205120000`, `20261205130000`; **LIVE 2026-12-05**, Mitra: "fix the medium ones too",
   "Honest wording + overdue alert", "Apply and release all"; buyer main e68f765, Cosora-Admin 9bace75; both applied to
   Mumbai with the CLI, not in the ledger) **Cosora-Admin review 2026-12-04, second pass: the four Medium items**

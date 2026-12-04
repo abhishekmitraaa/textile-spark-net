@@ -6,7 +6,7 @@ with no need to dictate format, context, or reference each time.
 
 ## Open
 
-### Cosora-Admin review 2026-12-04, second pass: 2 High, 4 Medium, 7 Low (1 High and 7 Low left) — added 2026-12-05
+### Cosora-Admin review 2026-12-04, second pass: 2 High, 4 Medium, 7 Low (only AR2-H1's run check left) — added 2026-12-05
 - Task: fix every item below; remove each line once its fix is live. High first (Mitra, 2026-12-05: "add them to
   todo.md and start fixing the high ones").
 - Context: senior QA + code + database review of Cosora-Admin (admin main `e143a91`, buyer main `582ea13`), done inline.
@@ -16,34 +16,16 @@ with no need to dictate format, context, or reference each time.
   keeps list filters and doesn't reopen a signed-out session. Evidence tags as in the 2026-11-22 list: verified =
   reproduced; DB = read on production; no tag = read in code.
 - Reference: 2026-12-04 admin review session (SESSION-CONTEXT.md).
-- Status: Open. AR2-H1 LIVE 2026-12-05 (`20261205100000`): remove its line once the first runs (03:53 / 04:23 UTC on
-  2026-12-05) are checked. AR2-H2 and AR2-M1 … M4 LIVE 2026-12-05 (buyer main `9f7be08` / `e68f765`, Cosora-Admin
-  `9bace75`; migrations `20261205110000` … `130000` with the CLI) and removed from this list. AR2-L1 … L7 built and tested
-  locally on branches `fix/admin-review2-low-2026-12-05` (both repos; migration `20261205140000`; plan
-  `documentation/admin-review2-low-fixes-plan-2026-12-05.md`), not applied or released.
+- Status: Open for AR2-H1 only: LIVE 2026-12-05 (`20261205100000`); remove this section once its first runs (03:53 /
+  04:23 UTC on 2026-12-05) are checked. Everything else is LIVE 2026-12-05 and removed from the list: AR2-H2 and
+  AR2-M1 … M4 (buyer main `9f7be08` / `e68f765`, Cosora-Admin `9bace75`), AR2-L1 … L7 (buyer `e276f55`, Cosora-Admin
+  `ffab9e9`); migrations `20261205110000` … `140000` with the CLI, not in the ledger.
 
 **High**
 - AR2-H1 The daily `registration-uploads-sweep` job failed every run since 2026-12-01 (4 of 4, DB): its check reads a
   column named `found`, which PL/pgSQL also uses as a variable, and the error cancels the `net.http_post` before it is
   sent, so unused registration uploads (PAN, Aadhaar, business documents) are never removed after 30 days and nobody
   is alerted. Nothing was due on 2026-12-05, so no file has outstayed it yet.
-
-**Low**
-- AR2-L1 After leaving a page with unsaved edits by a link (and confirming), Back needs two presses
-  (verified: Admin Log → Billing details → Billing details → Reports): `useUnsavedChanges` leaves its guard entry.
-- AR2-L2 Seven older versions of admin functions are still callable: `admin_premises_photo_review(3)`,
-  `set_vendor_document_verified(3)`, `admin_review_report_decide(4)`, `admin_support_claim(1)` skip the "changed since
-  you loaded it" check; `admin_feature_flag_set(4)` has no concurrency check; `admin_billing_incidents(1)` and
-  `admin_review_reports_list(1)` return every row. Cosora-Admin calls only the newer ones: drop the old ones.
-- AR2-L3 `public.csp_violations` (anyone can add reports through `csp_report_ingest`) is never pruned (DB).
-  (`admin.demo_*_offline` are AR-L49 above.)
-- AR2-L4 Ads review shows long waits in hours ("oldest waiting 1331.2h"): show days past 48 hours.
-- AR2-L5 Approving a Trusted Seal campaign that starts tomorrow set `vendor_profiles.ad_verified_until` at once
-  (verified locally): the badge shows before the paid period starts.
-- AR2-L6 Approve is one click with no confirmation, and approved a listing with no price and an unrelated category.
-- AR2-L7 Housekeeping: `admin.followed_digest_log.vendor_id` and `admin.product_first_live.vendor_id` have no index;
-  `admin.buyer_contact_reveals` and `admin.support_purge_log` have no primary key; `src/lib/database.types.ts` is out of
-  date, so 23 calls are cast `as never`.
 
 ### Cosora-Admin review 2026-11-22: the full bug list (18 High, 46 Medium, 52 Low) — added 2026-11-22
 - Task: fix every item below; remove each line here once its fix is live. High first, in batches of 20 (Mitra,
