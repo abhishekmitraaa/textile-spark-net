@@ -14,7 +14,11 @@
     every product category tile and 15 typed searches on the live catalogue: no clothing filters on accessories,
     beauty, packaging, footwear or trims, except where the results themselves are clothing. A search for earrings
     was offered Fabric, GSM, Fit and Pattern; "T-Shirt Type", "Material", "Wash" and the rest narrowed by a hash of the
-    product id and are gone. A listing with no gender is no longer "Men". `node scripts/search-facets-check.mjs` (38).
+    product id and are gone. A listing with no gender is no longer "Men". `node scripts/search-facets-check.mjs` (65).
+  - From the per-article-type analysis (`documentation/search-filters-analysis-2026-12-05.md`): apparel listings' gender
+    (`apparelGender`, a multi-choice kept in attributes) is read by the Gender filter and saved to the column by Upload
+    (`src/lib/apparelGender.ts`), so form-made T-shirts no longer drop out of "mens t-shirt"; MOQ is filtered in each
+    listing's own unit (one filter per unit, it said "pcs" for metres and kg) and the price range names its unit.
 
 - 2026-12-05 (migration `20261205170000`; **LIVE 2026-12-05**, Mitra: "fix/resolve/build the tasks which are left",
   "Keep it dormant", "180 days / 1 year", "Drop them all", "Release"; buyer main 0f2f0eb, Cosora-Admin 7df6ede; applied

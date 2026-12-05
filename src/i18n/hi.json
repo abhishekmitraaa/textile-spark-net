@@ -9387,5 +9387,19 @@
  "If money left your account, contact Cosora Support with the time you paid. You won't be charged twice.": "अगर आपके खाते से पैसे कटे हैं, तो भुगतान का समय बताकर Cosora सपोर्ट से संपर्क करें। आपसे दो बार पैसे नहीं लिए जाएंगे।",
  "Nothing was charged. Please try again in a minute, or contact Cosora Support.": "कोई पैसा नहीं कटा। कृपया एक मिनट बाद फिर से कोशिश करें, या Cosora सपोर्ट से संपर्क करें।",
  "Save {0}%": "{0}% बचाएं",
- "Save up to {0}%": "{0}% तक बचाएं"
+ "Save up to {0}%": "{0}% तक बचाएं",
+ "Up to 50": "50 तक",
+ "50 – 100": "50 – 100",
+ "100 – 500": "100 – 500",
+ "500+": "500+",
+ "Per each listing's own unit": "हर लिस्टिंग की अपनी इकाई में",
+ "₹ per {0}": "₹ प्रति {0}",
+ "metres": "मीटर",
+ "kg": "किलो",
+ "dozens": "दर्जन",
+ "yards": "गज",
+ "rolls": "रोल",
+ "cones": "कोन",
+ "packs": "पैक",
+ "bottles": "बोतलें"
 }

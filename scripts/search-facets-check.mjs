@@ -17,12 +17,12 @@ const dir = mkdtempSync(path.join(tmpdir(), "cosora-facets-"));
 const outfile = path.join(dir, "searchFacets.mjs");
 await build({
   stdin: {
-    contents: `export * from "@/lib/searchFacets"; export { codeVocabulary } from "@/data/sellerCategories";`,
+    contents: `export * from "@/lib/searchFacets"; export { codeVocabulary } from "@/data/sellerCategories"; export { genderFromApparel } from "@/lib/apparelGender";`,
     resolveDir: path.resolve("."), loader: "ts",
   },
   outfile, format: "esm", platform: "node", bundle: true, logLevel: "silent", alias: { "@": path.resolve("src") },
 });
-const { buildResultFacets, matchFacet, colourTokens, focusRows, codeVocabulary: vocab } = await import(pathToFileURL(outfile).href);
+const { buildResultFacets, matchFacet, colourTokens, focusRows, genderFromApparel, codeVocabulary: vocab } = await import(pathToFileURL(outfile).href);
 rmSync(dir, { recursive: true, force: true });
 
 let failed = 0;
@@ -39,7 +39,7 @@ const row = (over) => ({
   id: `p${++seq}`, priceValue: 100, gender: "", fabric: "—", fit: "", gsm: "", colour: "", moqValue: null, rating: 0,
   verified: false, vendorCountryCode: null, pattern: [], occasion: [], sizes: [], neckType: "", sleeveType: "",
   collarType: "", countryOfOrigin: "", waistSizes: [], lengths: [], categoryName: "", parentCategoryName: "",
-  attributes: null, ...over,
+  attributes: null, unit: null, ...over,
 });
 
 // ── Earrings: jewellery first, loosely related trims after ──
@@ -141,6 +141,34 @@ ok("Fabrics: products, not the fabric-sourcing service", (() => {
   const got = focusRows(r, { ranked: true, query: "Fabrics", vocab })?.map((p) => p.categoryName);
   return JSON.stringify(got) === JSON.stringify(["Woven Fabrics", "Knitted Fabrics"]);
 })());
+
+// ── Gender from the apparel form's multi-choice (analysis F6) ──
+for (const [answers, want] of [
+  [["Men"], "Men"], [["Women"], "Women"], [["Men", "Women"], "Unisex"], [["Unisex"], "Unisex"],
+  [["Boys", "Girls"], "Kids"], [["Baby"], "Kids"], [["Men", "Boys"], "Men"], [[], null], [undefined, null],
+]) ok(`genderFromApparel(${JSON.stringify(answers)}) = ${want}`, genderFromApparel(answers) === want, String(genderFromApparel(answers)));
+const formTee = (apparelGender) => row({ categoryName: "Men's T-Shirts", parentCategoryName: "Apparel & Home Categories", gender: "", attributes: { apparelGender } });
+const tees2 = [formTee(["Men"]), formTee(["Men", "Women"]), formTee(["Women"]), row({ categoryName: "Men's T-Shirts", gender: "Men" })];
+f = buildResultFacets({ rows: tees2, selections: { gender: ["Men"] }, vocab, ranked: true, impliedGender: true, query: "mens t-shirt" });
+const g = facet(f, "gender");
+ok("gender: a form tee answered Men is found by Men", matchFacet(tees2[0], g, ["Men"]));
+ok("gender: a tee answered Men and Women is found by Men and by Women", matchFacet(tees2[1], g, ["Men"]) && matchFacet(tees2[1], g, ["Women"]));
+ok("gender: a women's tee isn't found by Men", !matchFacet(tees2[2], g, ["Men"]));
+ok("gender: no second Gender filter from the attribute", !ids(f).includes("attr.apparelGender"), ids(f).join(","));
+
+// ── MOQ counted in each listing's own unit; price says its unit (analysis F4) ──
+const fab = (moq, unit, price) => row({ categoryName: "Woven Fabrics", parentCategoryName: "Raw Materials – Fabrics & Inputs", moqValue: moq, unit, priceValue: price });
+const mixed = [fab(40, "metres", 120), fab(300, "Meters", 90), fab(1000, "metres", 60), fab(20, "pieces", 15), fab(800, "pcs", 4)];
+f = buildResultFacets({ rows: mixed, selections: { category: ["Woven Fabrics"] }, vocab, ranked: false });
+ok("MOQ: one filter per unit", ids(f).includes("moq.metre") && ids(f).includes("moq.piece"), ids(f).join(","));
+ok("MOQ: the unit under the name", facet(f, "moq.metre")?.hint === "metres" && facet(f, "moq.piece")?.hint === "pieces");
+ok("MOQ: ranges without a unit word", JSON.stringify(facet(f, "moq.metre")?.options) === JSON.stringify(["Up to 50", "100 – 500", "500+"]),
+  JSON.stringify(facet(f, "moq.metre")?.options));
+ok("MOQ: a metre pick leaves out piece listings", !matchFacet(mixed[3], facet(f, "moq.metre"), ["Up to 50"]) && matchFacet(mixed[0], facet(f, "moq.metre"), ["Up to 50"]));
+ok("price: mixed units say so", facet(f, "price")?.hint === "Per each listing's own unit", facet(f, "price")?.hint);
+f = buildResultFacets({ rows: mixed.slice(0, 3), selections: { category: ["Woven Fabrics"] }, vocab, ranked: false });
+ok("price: one unit is named", facet(f, "price")?.hint === "₹ per metre", facet(f, "price")?.hint);
+ok("MOQ: one unit, one filter", ids(f).filter((i) => i.startsWith("moq")).length === 1);
 
 // ── Nothing loaded ──
 f = buildResultFacets({ rows: [], selections: {}, vocab, ranked: true });

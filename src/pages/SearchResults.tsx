@@ -126,6 +126,8 @@ interface RProduct {
   categoryName?: string; parentCategoryName?: string;
   /** The listing's other category answers (products.attributes): the filters' category questions. */
   attributes?: Record<string, unknown> | null;
+  /** The unit its price and MOQ are in. */
+  unit?: string | null;
   // Subscriptions P10: the seller's seal variant, plan boost and location (for "nearby buyers").
   sealTier?: SealTier | null; boost?: number; vendorStateCode?: string | null; vendorServedStates?: string[];
   /** The registered seller's country (2026-11-13): the Supplier location facet and the International label. */

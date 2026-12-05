@@ -69,12 +69,14 @@ would want as a filter:
 | Material | Packaging Inserts (text; a choice everywhere else) | a choice |
 | Brand | Machinery | could be offered as typed (short, repeats across listings) |
 
-### F4. MOQ and price are compared across units
+### F4. MOQ and price are compared across units — **fixed on the branch 2026-12-05**
 
 The MOQ filter's buckets say "pcs" ("Up to 50 pcs", "500+ pcs") but MOQ is in the listing's own unit: fabric in metres,
 chemicals in kg, thread in cones. A search that mixes types (a "Fabrics" search with trims in it) also puts per-metre
 and per-piece prices on one price slider. *Fix:* bucket MOQ within each unit and label it ("Up to 50 metres"), and show
 the unit beside the price range when the results share one, or hide the slider when they don't.
+*Done:* one MOQ filter per unit in focus (the two most common), ranges without a unit word and the unit under the name
+("Up to 50" · metres); the price range says "₹ per metre" for one unit, or "Per each listing's own unit".
 
 ### F5. One question id, different meanings in different article types
 
@@ -84,7 +86,7 @@ chemical's is a finish effect). Inside one article type this is fine. When a buy
 Labels and Hang Tags) or a search spans several, their answers merge under one filter name. *Fix:* when the types in
 focus ask the same id with different option lists, show one filter per type ("Finish — Hang Tags").
 
-### F6. Bug: seven apparel types save gender where the Gender filter doesn't look
+### F6. Bug: seven apparel types save gender where the Gender filter doesn't look — **fixed on the branch 2026-12-05**
 
 Men's T-Shirts, Men's Shirts, Men's Pants, Men's Jeans, Women's Tops, Women's Dresses and Women's Ethnic Wear ask gender
 as a multi-choice `apparelGender` (Men, Women, Unisex, Boys, Girls, Kids, Baby), stored in the listing's `attributes`
@@ -93,6 +95,10 @@ on purpose (`sellerCategories.ts`: `products.gender` is one value). The Gender f
 the filter: **it disappears from "mens t-shirt"**, and the panel shows a second "Gender" filter from the attribute. The
 samples don't show it because they were seeded with the column filled. *Fix:* the Gender filter reads both, mapping
 Boys/Girls/Baby to Kids, and the attribute isn't offered as its own filter. A few lines in `searchFacets.ts`.
+*Done:* the search filter reads both (a tee answered Men and Women is found by either), no second Gender filter, and
+Upload saves the column from the answers (`src/lib/apparelGender.ts`), so the Following feed's server-side gender
+filter sees new and edited listings too. The 3 live listings that answer it already had the column filled, so nothing
+in the database needed changing.
 
 ### F7. Good B2B filters that already work
 

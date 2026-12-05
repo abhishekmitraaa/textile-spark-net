@@ -61,6 +61,7 @@ import { createProductVideo, validateVideoFile, type VideoProbe } from "@/lib/qu
 import { checkPdf, fileSizeLabel, uploadProductDocuments, MAX_PDFS } from "@/lib/queries/productDocuments";
 import { Progress } from "@/components/ui/progress";
 import { cdnUrl } from "@/lib/imageCdn";
+import { genderFromApparel } from "@/lib/apparelGender";
 
 // Shown on the Pricing step only for a garment whose Details fields have no size field of their own. Since
 // 2026-10-17 every garment sub-category has its own set (data/sizeCharts.ts), so this is a safety net; it is no
@@ -567,7 +568,15 @@ const Upload = () => {
       const fabric = (formValues["fabric"] as string) || null;
       const gsm = (formValues["gsm"] as string) || null;
       const fitType = (formValues["fit"] as string) || (formValues["fit_type"] as string) || null;
-      const gender = (formValues["gender"] as string) || null;
+      // The apparel types ask Gender as a multi-choice kept in attributes (apparelGender); the column, which the
+      // Gender filters read, gets the one value it means (lib/apparelGender.ts; it stayed empty before 2026-12-05).
+      const apparelGender = formValues["apparelGender"];
+      // Where this form asks it (and not its own single Gender), it decides, so an edit that changes or clears it
+      // moves the column too.
+      const asksApparelGender = [...dynamicFields, ...optionalFields].some((f) => f.id === "apparelGender");
+      const gender = asksApparelGender
+        ? genderFromApparel(Array.isArray(apparelGender) ? apparelGender : [])
+        : (formValues["gender"] as string) || null;
       // Empty selection persists as NULL rather than {}, so "no value specified"
       // and "value explicitly cleared" read the same downstream.
       //

@@ -12,6 +12,25 @@ const UNIT_SINGULAR: Record<string, string> = {
 };
 const COUNTABLE = new Set(["piece", "set", "metre", "dozen", "yard", "roll", "pair", "project", "hour", "day", "month"]);
 
+/**
+ * A listing's unit as one key for the search filters ("Pcs", "pieces" → "piece"; "Meters" → "metre"; "cones" → "cone"),
+ * or null. Separate from moqWithUnit() on purpose: that one must stay equal to the database's `moq_text()`.
+ */
+export function unitKey(unit: string | null | undefined): string | null {
+  const raw = unit?.trim().toLowerCase() || null;
+  if (!raw) return null;
+  if (UNIT_SINGULAR[raw]) return UNIT_SINGULAR[raw];
+  return /^[a-z]{3,}s$/.test(raw) && !raw.endsWith("ss") ? raw.slice(0, -1) : raw;
+}
+
+/** Units that read the same for one and many ("50 kg", "50 sq ft / month"). */
+const SAME_PLURAL = new Set(["kg", "g", "gm", "gsm", "ml", "l", "lb", "oz", "mm", "cm", "m", "ft", "inch"]);
+
+/** "piece" → "pieces", "cone" → "cones", "kg" → "kg": the unit as a count of more than one is written. */
+export function unitPlural(key: string): string {
+  return /^[a-z]+$/.test(key) && !SAME_PLURAL.has(key) ? `${key}s` : key;
+}
+
 export function moqWithUnit(moq: string | null | undefined, unit: string | null | undefined): string | null {
   const m = moq?.trim() || null;
   const raw = unit?.trim().toLowerCase() || null;

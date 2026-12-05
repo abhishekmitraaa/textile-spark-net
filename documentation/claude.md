@@ -1486,7 +1486,9 @@ undocumented. Deep technical rationale for each lives in
   never a filter that can't narrow. A category's own questions come from `products.attributes`, labelled and ordered by
   the listing form (`useVocabulary()`), for the categories picked, else the category the search names, else the exact category the ranked results lean to
   (products before services). Never
-  a facet without a value behind it (the old `hashPick` facets narrowed by a hash of the id). A new filterable column
+  a facet without a value behind it (the old `hashPick` facets narrowed by a hash of the id). Gender is the column plus
+  the apparel form's `apparelGender` answers (Upload fills the column from them, `src/lib/apparelGender.ts`); MOQ is
+  filtered per unit (`unitKey()` in `src/lib/moq.ts`), never across pieces, metres and kg. A new filterable column
   gets its line in `COLUMN_FACETS` and `facetValues()`; run `node scripts/search-facets-check.mjs`.
 - **A page's filters live in its address** (2026-11-19, review M-30): `useUrlState()` / `useUrlFlag()`
   (`src/hooks/useUrlState.ts`) replace the entry, never push one, so Back to the page brings the filters back and Back

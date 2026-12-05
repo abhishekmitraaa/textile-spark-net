@@ -34,6 +34,7 @@ export interface Facet {
   multi?: boolean;      // default true; single-select facets set false
   field?: MatchField;   // how a product is tested; omitted → derived (hashPick)
   attrKey?: string;     // field "attribute": the key in products.attributes
+  moqUnit?: string;     // field "moq": the unit (lib/moq.ts unitKey) this MOQ filter counts in
   hint?: string;        // small helper under the facet label
   kind?: "chips" | "range";
   min?: number;         // range facets: slider lower bound

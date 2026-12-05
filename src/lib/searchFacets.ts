@@ -16,9 +16,11 @@
 // JSX-free and without a Supabase import, so `node scripts/search-facets-check.mjs` can run it.
 import type { FormField, Vocabulary } from "@/data/sellerCategories";
 import { PRODUCT_COLUMN_FIELDS } from "@/lib/formAttributes";
+import { genderFromApparel } from "@/lib/apparelGender";
+import { unitKey, unitPlural } from "@/lib/moq";
 import {
-  GSM_BUCKETS, MOQ_BUCKETS, RATING_OPTIONS, SUPPLIER_INDIA, SUPPLIER_INTERNATIONAL,
-  gsmBucket, moqBucket, ratingThreshold, type Facet,
+  GSM_BUCKETS, RATING_OPTIONS, SUPPLIER_INDIA, SUPPLIER_INTERNATIONAL,
+  gsmBucket, ratingThreshold, type Facet,
 } from "@/lib/searchFilters";
 
 /** What a result needs for the facets: a catalogue row (lib/queries/products.ts CatalogueRow) has all of it. */
@@ -46,6 +48,8 @@ export interface FacetRow {
   categoryName?: string | null;
   parentCategoryName?: string | null;
   attributes?: Record<string, unknown> | null;
+  /** The unit its price and MOQ are in (products.unit). */
+  unit?: string | null;
 }
 
 export const VERIFIED_OPTION = "TrustedSEAL Verified";
@@ -73,17 +77,43 @@ export function attributeValues(v: unknown): string[] {
   return [];
 }
 
+/**
+ * MOQ ranges, counted in the listing's own unit (2026-12-05, analysis F4): they said "pcs" for fabric sold by the metre
+ * and chemicals by the kg. Each unit in focus gets its own MOQ filter, its unit under the name.
+ */
+// A link saved before (?f={"moq":["Up to 50 pcs"]}) names a filter that no longer exists, so its pick is let go.
+export const MOQ_RANGES = ["Up to 50", "50 – 100", "100 – 500", "500+"];
+export const moqRange = (n: number) => (n <= 50 ? MOQ_RANGES[0] : n <= 100 ? MOQ_RANGES[1] : n <= 500 ? MOQ_RANGES[2] : MOQ_RANGES[3]);
+
 const isInternational = (code: string | null | undefined) => !!code && code !== "IN";
+
+/**
+ * A listing's genders: the column, and every answer to the apparel form's multi-choice Gender (`apparelGender`, kept in
+ * attributes), in the column's words. A tee ticked Men and Women is found by a Men pick and a Women pick
+ * (lib/apparelGender.ts; analysis F6, 2026-12-05).
+ */
+function genders(p: FacetRow): string[] {
+  const out = new Set(one(p.gender));
+  const answers = attributeValues(p.attributes?.apparelGender);
+  for (const a of answers) {
+    const g = genderFromApparel([a]);
+    if (g) out.add(g);
+  }
+  return [...out];
+}
 
 /** The values a result has for a chip facet. A pick matches a result that has any of the picked values. */
 export function facetValues(p: FacetRow, f: Facet): string[] {
   switch (f.field) {
-    case "gender": return one(p.gender);
+    case "gender": return genders(p);
     case "fabric": return one(p.fabric);
     case "fit": return one(p.fit);
     case "gsm": return known(p.gsm) && (parseInt(p.gsm, 10) || 0) > 0 ? [gsmBucket(p.gsm)] : [];
     case "colour": return colourTokens(p.colour);
-    case "moq": return p.moqValue != null ? [moqBucket(p.moqValue)] : [];
+    case "moq":
+      if (p.moqValue == null) return [];
+      if (f.moqUnit !== undefined && (unitKey(p.unit) ?? "") !== f.moqUnit) return [];
+      return [moqRange(p.moqValue)];
     case "rating": return RATING_OPTIONS.filter((o) => (p.rating ?? 0) >= ratingThreshold(o));
     case "verified": return p.verified ? [VERIFIED_OPTION] : [];
     case "supplier": return [isInternational(p.vendorCountryCode) ? SUPPLIER_INTERNATIONAL : SUPPLIER_INDIA];
@@ -165,7 +195,8 @@ function choiceFieldsById(vocab: Vocabulary): FormField[] {
   return [...byId.values()];
 }
 /** Kept in attributes but not something to filter by. */
-const NOT_A_FILTER = new Set([...PRODUCT_COLUMN_FIELDS, "sku", "colours", "location"]);
+// `apparelGender` is read into the Gender filter (genders()), not offered as a second "Gender".
+const NOT_A_FILTER = new Set([...PRODUCT_COLUMN_FIELDS, "sku", "colours", "location", "apparelGender"]);
 
 // ── Which results the questions come from ────────────────────
 
@@ -293,7 +324,11 @@ export function buildResultFacets({ rows, selections, vocab, ranked, impliedGend
   const step = span <= 20 ? 0.5 : span <= 200 ? 5 : span <= 2000 ? 10 : 50;
   const min = Math.floor(lo / step) * step;
   const max = Math.max(min + step, Math.ceil(hi / step) * step);
-  const price: Facet = { id: "price", label: "Price", field: "price", kind: "range", min, max, step, options: [] };
+  // Prices are per each listing's own unit: say which, or that they differ (analysis F4).
+  const priceUnits = new Set(core.filter((p) => p.priceValue > 0).map((p) => unitKey(p.unit) ?? ""));
+  const priceHint = priceUnits.size === 1 ? ([...priceUnits][0] ? `₹ per ${[...priceUnits][0]}` : undefined)
+    : priceUnits.size > 1 ? "Per each listing's own unit" : undefined;
+  const price: Facet = { id: "price", label: "Price", field: "price", kind: "range", min, max, step, options: [], hint: priceHint };
 
   // The category's own questions, from the listings' attributes.
   const attrFacets: Facet[] = [];
@@ -340,7 +375,13 @@ export function buildResultFacets({ rows, selections, vocab, ranked, impliedGend
     id: "gender", label: "Gender / Age", field: "gender", options: ["Men", "Women", "Kids", "Unisex"], hidden: impliedGender,
   };
   const category: Facet = { id: "category", label: "Category", field: "category", options: [] };
-  const moq: Facet = { id: "moq", label: "Minimum Order (MOQ)", field: "moq", options: MOQ_BUCKETS };
+  // One MOQ filter per unit the listings in focus count in, the two most common.
+  const moqUnitCount = new Map<string, number>();
+  for (const p of core) if (p.moqValue != null) moqUnitCount.set(unitKey(p.unit) ?? "", (moqUnitCount.get(unitKey(p.unit) ?? "") ?? 0) + 1);
+  const moqFacets: Facet[] = [...moqUnitCount].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([u]) => ({
+    id: u ? `moq.${u}` : "moq", label: "Minimum Order (MOQ)", field: "moq", moqUnit: u, options: MOQ_RANGES,
+    hint: u ? unitPlural(u) : undefined,
+  }));
   const origin: Facet = {
     id: "origin", label: "Country of Origin", field: "countryOfOrigin",
     options: [...formOptionOrder("originCountry", vocab).keys()],
@@ -353,7 +394,7 @@ export function buildResultFacets({ rows, selections, vocab, ranked, impliedGend
   };
 
   const all: Facet[] = [
-    gender, category, ...attrFacets, ...columnFacets, price, moq, ...baseAttrFacets, origin, rating, verified, supplier,
+    gender, category, ...attrFacets, ...columnFacets, price, ...moqFacets, ...baseAttrFacets, origin, rating, verified, supplier,
   ];
 
   // Counts: each facet against the results every other facet's picks leave.

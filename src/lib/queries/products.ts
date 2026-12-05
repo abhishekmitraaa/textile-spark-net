@@ -234,6 +234,8 @@ export interface CatalogueRow {
   categoryId: string | null; categoryName: string; parentCategoryName: string;
   /** The listing's other category answers (products.attributes): the search filters' category questions (2026-12-05). */
   attributes: Record<string, unknown> | null;
+  /** The unit its price and MOQ are in (products.unit, as typed): the MOQ filter groups by it (2026-12-05). */
+  unit: string | null;
 }
 
 // Shared by the full-catalogue read and the search-result hydration, so a
@@ -360,6 +362,7 @@ export async function mapCatalogueRows(rows: RawCatalogueRow[]): Promise<Catalog
       categoryName: p.categories?.name ?? "",
       parentCategoryName: parentName(p.categories?.parent_id),
       attributes: p.attributes && typeof p.attributes === "object" ? p.attributes : null,
+      unit: p.unit ?? null,
     };
   });
 }

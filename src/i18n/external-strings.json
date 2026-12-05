@@ -600,7 +600,7 @@
   "description is up to 4,000 characters",
   "Product limit reached: your {0} plan allows {1} listed product(s); you already have {2}. Upgrade your plan or remove a listing."
  ],
- "computed_source": "Text the code builds into a variable or a constant before rendering it, which the extractor (display positions only) can't see: the plan buttons on /subscription (Subscription.tsx) and the missed-calls note on Advertisements (lib/queries/callAnalytics.ts). Also Profile.tsx's placeholders, CompetitorAds.tsx's \"Category average\", BusinessProfile.tsx's \"Your brand\" and Analytics.tsx's activity notes. Found by the subscriptions sweep in Hindi, 2026-10-09. Also the Interest Preference count (InterestPreference.tsx, 2026-10-11). Add such text here. Since 2026-10-13 also the GSTIN and PAN messages on /onboarding (Onboarding.tsx, gstinProblem) and the ones trg_vendor_profiles_tax_ids raises (migration 20261013100000). Since 2026-10-18 also \"Guest\", the search greeting for a visitor who is not signed in (Search.tsx, greetName). Since 2026-11-14 also the messages trg_buyer_profiles_field_checks and trg_profiles_field_checks raise (migration 20261114100100). Also the buyer roles of Sub-role and Edit Profile (src/data/buyerRoles.ts, 2026-11-14).",
+ "computed_source": "Text the code builds into a variable or a constant before rendering it, which the extractor (display positions only) can't see: the plan buttons on /subscription (Subscription.tsx) and the missed-calls note on Advertisements (lib/queries/callAnalytics.ts). Also Profile.tsx's placeholders, CompetitorAds.tsx's \"Category average\", BusinessProfile.tsx's \"Your brand\" and Analytics.tsx's activity notes. Found by the subscriptions sweep in Hindi, 2026-10-09. Also the Interest Preference count (InterestPreference.tsx, 2026-10-11). Add such text here. Since 2026-10-13 also the GSTIN and PAN messages on /onboarding (Onboarding.tsx, gstinProblem) and the ones trg_vendor_profiles_tax_ids raises (migration 20261013100000). Since 2026-10-18 also \"Guest\", the search greeting for a visitor who is not signed in (Search.tsx, greetName). Since 2026-11-14 also the messages trg_buyer_profiles_field_checks and trg_profiles_field_checks raise (migration 20261114100100). Also the buyer roles of Sub-role and Edit Profile (src/data/buyerRoles.ts, 2026-11-14). Since 2026-12-05 also the search filters' MOQ ranges, price unit note and unit names (lib/searchFacets.ts).",
  "computed": [
   "Your plan reaches up to {0} state{1}. Remove one to add another.",
   "Paid and waiting for Cosora to review it, since {0}. Your paid time ({1} day{2}) starts when it is approved.",
@@ -665,7 +665,21 @@
   "This is a sample listing, shown to illustrate Cosora. Its seller can't be contacted or reviewed.",
   "You have 3 video uploads waiting to finish. Finish them, or try again in a few hours.",
   "You can start 10 video uploads a day. Try again tomorrow.",
-  "Could not reserve an upload; nothing was created."
+  "Could not reserve an upload; nothing was created.",
+  "Up to 50",
+  "50 – 100",
+  "100 – 500",
+  "500+",
+  "Per each listing's own unit",
+  "₹ per {0}",
+  "metres",
+  "kg",
+  "dozens",
+  "yards",
+  "rolls",
+  "cones",
+  "packs",
+  "bottles"
  ],
  "product_moderation_source": "Product moderation (2026-10-07, migration 20261118190000_product_moderation): the notification titles admin_product_remove / _flag / _reinstate pass to notify(), and the messages of the eight seeded admin.product_moderation_reasons, which a vendor reads on My Products and in a notice. A reason added or reworded in Cosora-Admin shows in English until it is added here and translated, as with banners.",
  "product_moderation": [
