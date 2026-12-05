@@ -12,7 +12,7 @@ import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import ToTopButton from "@/components/buyer/ToTopButton";
 import { openSaveModal, useSaved } from "@/lib/savedStore";
 import BrandResults, { BrandResultsSkeleton, type BrandResult } from "@/components/buyer/search/BrandResultCard";
-import { fetchCatalogueByIds, isInternationalSupplier } from "@/lib/queries/products";
+import { fetchCatalogueByIds } from "@/lib/queries/products";
 import { useBrowseCatalogue, useCategoryIdsByName, type FeedSort } from "@/lib/queries/feed";
 import { useQuery } from "@tanstack/react-query";
 import { useProductSearch } from "@/lib/queries/search";
@@ -29,17 +29,16 @@ import type { VideoCloseUp } from "@/components/buyer/VideoCloseUpsViewer";
 import { devOnlyVideoCloseUps } from "@/data/videoCloseUps";
 import { useVideoCloseUps } from "@/lib/queries/videos";
 import { useDragScroll } from "@/hooks/useDragScroll";
-import CosoraLogo from "@/components/CosoraLogo";
+import BuyerTopBar from "@/components/buyer/BuyerTopBar";
+import { usePublishedHeight } from "@/hooks/usePublishedHeight";
 import { cn } from "@/lib/utils";
 import {
   ArrowLeft, Search as SearchIcon, X, Bookmark, BookmarkCheck, ChevronDown, Check,
   Filter, ArrowUpDown, Grid2X2, Grid3X3, Star, MapPin, Phone, ChevronRight, Play, Users,
 } from "lucide-react";
 import trustedSeal from "@/assets/Trustedseal.png";
-import {
-  resolveFilterSchema, defaultSelections, gsmBucket, ratingThreshold, hashPick, moqBucket, supplierFromLabel,
-  type Facet,
-} from "@/lib/searchFilters";
+import { resolveFilterSchema, defaultSelections, detectGender, supplierFromLabel, type Facet } from "@/lib/searchFilters";
+import { buildResultFacets, matchFacet } from "@/lib/searchFacets";
 import InternationalSupplierTag from "@/components/buyer/InternationalSupplierTag";
 import { useVocabulary } from "@/lib/queries/attributeDefinitions";
 import { whenIdleOrTouched } from "@/lib/whenReady";
@@ -76,8 +75,7 @@ function countActive(selections: Record<string, string[]>, facets: Facet[]): num
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 
 // ── Filters / sort options (per reference) ──
-const GENDERS = ["Men", "Boys", "Girls", "Women"] as const;
-type Gender = (typeof GENDERS)[number];
+const GENDERS = ["Men", "Women", "Kids", "Unisex"] as const;
 
 const SORTS = [
   { key: "new", label: "What's new" },
@@ -116,7 +114,8 @@ interface RProduct {
   id: string; vendorId: string; name: string; manufacturer: string; location: string;
   priceValue: number; moq: string; views: string | null; enquiries: string; rating: number;
   popularity: number; discount: number; fabric: string; gsm: string; fit: string;
-  gender: Gender; colour: string; image: string; secondaryImage: string; verified: boolean;
+  /** Blank when the listing states none. */
+  gender: string; colour: string; image: string; secondaryImage: string; verified: boolean;
   // Real vendor-entered attributes, carried through from CatalogueRow. Optional
   // because a product with no value for a field simply doesn't match a filter
   // on it, which is the honest answer rather than a hash-derived one.
@@ -125,6 +124,8 @@ interface RProduct {
   neckType?: string; sleeveType?: string; collarType?: string; countryOfOrigin?: string;
   waistSizes?: string[]; lengths?: string[];
   categoryName?: string; parentCategoryName?: string;
+  /** The listing's other category answers (products.attributes): the filters' category questions. */
+  attributes?: Record<string, unknown> | null;
   // Subscriptions P10: the seller's seal variant, plan boost and location (for "nearby buyers").
   sealTier?: SealTier | null; boost?: number; vendorStateCode?: string | null; vendorServedStates?: string[];
   /** The registered seller's country (2026-11-13): the Supplier location facet and the International label. */
@@ -136,14 +137,13 @@ interface RProduct {
 const VIDEO_RAIL_MAX = 12;
 // Results rendered per step (speed plan 3.5): a multiple of every column count (2, 3, 4, 6) and of both ad intervals.
 const RENDER_STEP = 24;
+/** Chips a long filter list shows before "Show more". */
+const CHIPS_SHOWN = 10;
+/** The page's width: the header's rows, the results and the filters line up on it. */
+const WIDTH = "max-w-2xl lg:max-w-6xl xl:max-w-7xl";
 /** Drawn first on the page Cosora was opened on: what a phone or a laptop shows before scrolling. */
 const FIRST_SCREEN_CARDS = 8;
 
-// Price-slider bounds are ALWAYS derived from the rows actually on screen (see
-// priceBounds below). This is only the degenerate fallback for when there are
-// no rows yet or none carry a price — a slider still needs a min and a max to
-// render. It is not a claim about the catalogue.
-const PRICE_BOUNDS = { min: 0, max: 2000 };
 
 // ── Brand tab ───────────────────────────────────────────────
 // Derived from the ranked product results, not from a fixture. Grouping the
@@ -269,65 +269,9 @@ function FilterPanel({ children }: { children: React.ReactNode }) {
       className="absolute inset-x-0 top-full z-30 bg-white border-b border-gray-200 shadow-lg"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="max-w-2xl lg:max-w-6xl mx-auto px-4 lg:px-6 py-3">{children}</div>
+      <div className={cn(WIDTH, "mx-auto px-4 lg:px-6 py-3")}><div className="lg:max-w-xs">{children}</div></div>
     </motion.div>
   );
-}
-
-// ─────────────────────────────────────────────────────────────
-// Facet matcher — tests a product against one context-aware facet
-// ─────────────────────────────────────────────────────────────
-// A text[] column matches when the product carries any of the chosen values.
-const anyOf = (col: string[] | undefined, values: string[]) =>
-  !!col && col.some((v) => values.includes(v));
-
-function matchFacet(p: RProduct, f: Facet, values?: string[]): boolean {
-  if (!values || values.length === 0) return true;
-  switch (f.field) {
-    case "gender": return values.includes(p.gender);
-    case "fabric": return values.includes(p.fabric);
-    case "fit": return values.includes(p.fit);
-    case "price": {
-      // Range facet: values are [min, max]. Keep products whose price falls
-      // inside the buyer's chosen band.
-      const min = Number(values[0]);
-      const max = Number(values[1]);
-      return p.priceValue >= min && p.priceValue <= max;
-    }
-    case "gsm": return values.includes(gsmBucket(p.gsm));
-    case "colour": return values.includes(p.colour);
-    // moq has had a real column all along; it was hashPicked by oversight.
-    case "moq": return p.moqValue != null && values.includes(moqBucket(p.moqValue));
-    case "rating": return p.rating >= Math.min(...values.map(ratingThreshold));
-    case "verified": return p.verified;
-    case "supplier": {
-      const where = supplierFromLabel(values);
-      if (where === "international") return isInternationalSupplier(p.vendorCountryCode);
-      if (where === "india") return !isInternationalSupplier(p.vendorCountryCode);
-      return true;
-    }
-
-    // ── Real vendor-entered attributes ──
-    // Array columns match if the product carries ANY of the selected values.
-    case "pattern": return anyOf(p.pattern, values);
-    case "occasion": return anyOf(p.occasion, values);
-    case "sizes": return anyOf(p.sizes, values);
-    case "waist": return anyOf(p.waistSizes, values);
-    case "lengths": return anyOf(p.lengths, values);
-    case "neckType": return !!p.neckType && values.includes(p.neckType);
-    case "sleeveType": return !!p.sleeveType && values.includes(p.sleeveType);
-    case "collarType": return !!p.collarType && values.includes(p.collarType);
-    case "countryOfOrigin": return !!p.countryOfOrigin && values.includes(p.countryOfOrigin);
-    // Selecting a parent taxonomy row keeps everything beneath it, so
-    // "Apparel & Home Categories" matches a product filed under Men's T-Shirts.
-    case "category":
-      return (!!p.categoryName && values.includes(p.categoryName))
-        || (!!p.parentCategoryName && values.includes(p.parentCategoryName));
-
-    // Facets with no backing column derive a stable pseudo-value per product.
-    // See the KNOWN GAPS note at the bottom of searchFilters.ts.
-    default: return values.includes(hashPick(p.id + "|" + f.id, f.options));
-  }
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -376,10 +320,16 @@ function FacetControls({
   onToggle: (facet: Facet, value: string) => void;
   onRange: (facet: Facet, v: [number, number]) => void;
 }) {
+  const t = useT();
+  // A long list (typed fabrics, sizes) shows its first CHIPS_SHOWN and anything picked, until "Show more".
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   return (
     <>
       {facets.filter((f) => !f.hidden).map((f) => {
         const sel = selections[f.id] || [];
+        const long = f.options.length > CHIPS_SHOWN + 2;
+        const open = !long || expanded[f.id];
+        const shownOptions = open ? f.options : f.options.filter((o, i) => i < CHIPS_SHOWN || sel.includes(o));
         return (
           <div key={f.id}>
             <div className="flex items-baseline gap-2 mb-2">
@@ -388,7 +338,7 @@ function FacetControls({
             </div>
             {f.kind === "range" ? (
               <PriceRangeControl facet={f} value={sel} onChange={(v) => onRange(f, v)} />
-            ) : f.id === "colour" ? (
+            ) : f.id === "colour" && f.options.every((o) => o in COLOUR_HEX) ? (
               <div className="flex flex-wrap gap-x-3 gap-y-3">
                 {f.options.map((opt) => {
                   const on = sel.includes(opt);
@@ -412,12 +362,12 @@ function FacetControls({
               </div>
             ) : (
               <div className="flex flex-wrap gap-2">
-                {f.options.map((opt) => {
+                {shownOptions.map((opt) => {
                   const on = sel.includes(opt);
-                  // Real product count, only present on catalogue-derived facets.
+                  // How many results picking it would leave (lib/searchFacets.ts).
                   const count = f.optionCounts?.[opt];
                   return (
-                    <button key={opt} onClick={() => onToggle(f, opt)}
+                    <button key={opt} onClick={() => onToggle(f, opt)} aria-pressed={on}
                       className={cn(
                         "px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors",
                         on ? "bg-brand-buyer text-white border-brand-buyer" : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
@@ -431,6 +381,12 @@ function FacetControls({
                     </button>
                   );
                 })}
+                {long && (
+                  <button onClick={() => setExpanded((e) => ({ ...e, [f.id]: !open }))} aria-expanded={open}
+                    className="px-2 py-1.5 text-xs font-bold text-brand-buyer hover:underline">
+                    {open ? t("Show less") : `${t("Show more")} (${f.options.length - shownOptions.length})`}
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -614,69 +570,31 @@ const SearchResults = () => {
   // False when the query had no cached embedding, so results were keyword-only.
   const semanticActive = hasQuery ? (searchData?.embeddingUsed ?? false) : false;
 
-  // Price-slider bounds derived from the live catalogue (fallback to the static
-  // sample bounds while it loads or if the catalogue is empty).
-  const priceBounds = useMemo(() => {
-    const vals = (catalogue ?? []).map((p) => p.priceValue).filter((n) => n > 0);
-    if (vals.length === 0) return PRICE_BOUNDS;
-    return { min: Math.floor(Math.min(...vals) / 100) * 100, max: Math.ceil(Math.max(...vals) / 100) * 100 };
-  }, [catalogue]);
-
-  // Context-aware filters resolved from the search query. The price range's
-  // bounds are overridden with the catalogue's actual min/max so the slider
-  // always fits the real data instead of the schema's static fallback.
-  // Facet options from the questions super admins edit (Ranking F3), or the code list until they load.
+  // The filters are the questions these results answer (lib/searchFacets.ts, 2026-12-05): a facet only when a result
+  // carries a value for it, an option only when a result has it, with how many it would leave. The category's own
+  // questions (Jewellery's type and material, a fabric's knit…) come from the listings' attributes, labelled as the
+  // listing form asks them. They used to be chosen from the words typed, so "earrings" was offered Fabric and GSM.
+  // The labels and order come from the questions super admins edit (Ranking F3), or the code list until they load.
   // They are 58 KB, and competed with the first photos: asked for once the page is idle or touched (2026-12-01).
   const [vocabularyOn, setVocabularyOn] = useState(false);
   useEffect(() => whenIdleOrTouched(() => setVocabularyOn(true)), []);
   const { vocabulary } = useVocabulary({ enabled: vocabularyOn });
-  const baseSchema = useMemo(() => {
-    const s = resolveFilterSchema(query, vocabulary);
-    return {
-      ...s,
-      facets: s.facets.map((f) =>
-        f.kind === "range" && f.id === "price" ? { ...f, min: priceBounds.min, max: priceBounds.max } : f
-      ),
-    };
-  }, [query, priceBounds, vocabulary]);
+  // What the panel says it is refining: the category page's name, a known kind of item, or the words typed.
+  const domainLabel = useMemo(() => {
+    const known = resolveFilterSchema(query).domainLabel;
+    return categoryParam ?? (known === "All Products" && query.trim() ? query.trim() : known);
+  }, [query, categoryParam]);
+  const impliedGender = useMemo(() => Boolean(detectGender(query.toLowerCase())), [query]);
+  const schema = useMemo(() => ({
+    domainLabel,
+    facets: buildResultFacets({
+      rows: (catalogue ?? []) as unknown as RProduct[], selections, vocab: vocabulary, ranked: hasQuery, impliedGender,
+    }),
+  }), [catalogue, selections, vocabulary, hasQuery, impliedGender, domainLabel]);
 
   // Back closes the filter sheet and the gender / sort menus (review M-29).
   const [filterOpen, setFilterOpen] = useOverlayState();
   useBackCloses(menu !== null, () => setMenu(null));
-
-  // The Category facet is the one facet whose options can't be written ahead of
-  // time — they're the taxonomy rows that actually have matching products. Both
-  // the options and their counts come from the live catalogue, counted against
-  // every OTHER active facet (not the category selection itself), so a number
-  // says what picking that category would actually return.
-  //
-  // Declared after `selections` because it reads it — a const is in its temporal
-  // dead zone until initialised, so hoisting this above the useState throws
-  // "Cannot access 'selections' before initialization" and blanks the page.
-  const categoryOptions = useMemo(() => {
-    if (!catalogue) return { names: [] as string[], counts: {} as Record<string, number> };
-    const scoped = (catalogue as unknown as RProduct[]).filter((p) =>
-      baseSchema.facets.every((f) => f.field === "category" || matchFacet(p, f, selections[f.id])));
-    const counts: Record<string, number> = {};
-    for (const p of scoped) {
-      // A product counts towards its own subcategory and its parent, so picking
-      // either narrows sensibly.
-      for (const n of [p.parentCategoryName, p.categoryName]) {
-        if (n) counts[n] = (counts[n] ?? 0) + 1;
-      }
-    }
-    const names = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || (a < b ? -1 : a > b ? 1 : 0)).slice(0, 12);
-    return { names, counts };
-  }, [catalogue, baseSchema, selections]);
-
-  const schema = useMemo(() => ({
-    ...baseSchema,
-    facets: baseSchema.facets.map((f) =>
-      f.field === "category"
-        ? { ...f, options: categoryOptions.names, optionCounts: categoryOptions.counts }
-        : f),
-  }), [baseSchema, categoryOptions]);
-
 
   // Gender is surfaced as its own bar dropdown (GENDER | SORT | FILTER), so it's
   // pulled out of the filter sheet — the sheet + its active-count only cover the
@@ -696,6 +614,11 @@ const SearchResults = () => {
     () => countActive(selections, sheetFacets),
     [selections, sheetFacets]
   );
+
+  const clearFilters = () => setSelections(defaultSelections(query));
+  // The header's height, so the laptop's filter column sticks just under it.
+  const headerRef = useRef<HTMLDivElement>(null);
+  usePublishedHeight(headerRef, "--sr-header-h");
 
   const setRange = (facet: Facet, [lo, hi]: [number, number]) => {
     setSelections((prev) => {
@@ -848,8 +771,11 @@ const SearchResults = () => {
       const hay = `${v.category} ${v.brandLine} ${v.brandName}`.toLowerCase();
       return tokens.reduce((s, tk) => s + (hay.includes(tk) ? 1 : 0), 0);
     };
+    // Only the ones that match (2026-12-05): with none, the rail isn't shown. It used to fall back to every reel, so a
+    // search for earrings opened on jeans and shirts.
     return base
       .map((v, i) => ({ v, i, s: score(v) }))
+      .filter((x) => x.s > 0)
       .sort((a, b) => b.s - a.s || a.i - b.i)
       .map((x) => x.v);
   }, [dbVideos, query]);
@@ -881,16 +807,17 @@ const SearchResults = () => {
 
   // Product feed with a "Submit Requirement" card interleaved every 5 rows —
   // same per-breakpoint cadence as New Arrivals. A row is `cols` cards on mobile
-  // and `cols*2` on desktop, so cards land at multiples of the desktop interval
+  // and `cols+1` on desktop, so cards land at multiples of the desktop interval
   // (shown on both breakpoints, `col-span-full`) plus the in-between mobile
   // multiples (`lg:hidden`, so they collapse out of the desktop grid, no gap).
-  const desktopCols = cols * 2;             // 4 (2-col) or 6 (3-col)
+  // Beside the filters a laptop row is one more than the phone's (2026-12-05; it was twice, at full width).
+  const desktopCols = cols + 1;             // 3 (2-col) or 4 (3-col)
   const mobileInterval = cols * 5;          // 10 or 15
-  const desktopInterval = desktopCols * 5;  // 20 or 30
+  const desktopInterval = desktopCols * 5;  // 15 or 20
   // Sponsored blocks recur on their own, tighter cadence. A multiple of BOTH
   // column counts, so a rail always lands on a row boundary at either
   // breakpoint instead of splitting a row in half.
-  const adInterval = desktopCols * 2;       // 8 or 12
+  const adInterval = 12;                    // lcm of 2 & 3, and of 3 & 4
   // Render the results a screenful at a time (speed plan 3.5, 2026-11-27): all 200 at once built ~5,600 elements and
   // held a phone's main thread for 3-4 s. The rest render as the visitor nears the end of what is shown.
   const resetKey = `${query}|${sort}|${JSON.stringify(selections)}`;
@@ -965,33 +892,28 @@ const SearchResults = () => {
   return (
     <div className="min-h-screen bg-white">
       {/* ── Header ── */}
-      <div className="sticky top-0 z-40 bg-white border-b border-gray-100">
-        <div className="max-w-2xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 lg:px-6 pt-3">
-          <button onClick={() => navigate("/home/new-arrivals")} className="block mb-2">
-            <CosoraLogo height={22} />
-          </button>
-
-          <div className="flex items-center gap-2 pb-2">
-            <button onClick={goBack} aria-label="Go back" className="shrink-0 p-1 -ml-1"><ArrowLeft className="w-5 h-5 text-gray-700" /></button>
-            <button onClick={() => navigate("/search")} className="flex-1 lg:max-w-2xl flex items-center gap-2 bg-gray-100 rounded-full px-3.5 py-2 lg:py-2.5 text-left">
-              <span className={cn("flex-1 truncate text-sm", query ? "text-gray-900" : "text-gray-400")}>{query || "Search for items or brands"}</span>
-              {query && <span onClick={(e) => { e.stopPropagation(); navigate("/search"); }} aria-label="Clear"><X className="w-4 h-4 text-gray-400" /></span>}
-            </button>
-          </div>
-          {/* A category page names its category (review L-25: it used to be the search box's text). */}
-          {categoryParam && <h1 className="pb-2 text-base lg:text-lg font-bold text-gray-900">{categoryParam}</h1>}
+      {/* The buyer top bar every buyer page has (logo, search, notices, chats, saved, the menu), then this page's
+          own rows (2026-12-05: it had its own logo-and-search header without the menu). One sticky block. */}
+      <div ref={headerRef} className="sticky top-0 z-40 bg-white border-b border-gray-100">
+        <BuyerTopBar embedded searchText={query} onClearSearch={() => navigate("/search")} innerClassName={WIDTH} />
+        <div className={cn(WIDTH, "mx-auto px-4 lg:px-6")}>
+          <div className="flex items-center gap-3 lg:gap-5 min-w-0">
+            <button onClick={goBack} aria-label={t("Go back")} className="shrink-0 p-1 -ml-1 rounded-full hover:bg-gray-100"><ArrowLeft className="w-5 h-5 text-gray-700" /></button>
+            {/* A category page names its category (review L-25: it used to be the search box's text). */}
+            {categoryParam && <h1 className="min-w-0 truncate text-base lg:text-lg font-bold text-gray-900">{categoryParam}</h1>}
 
           {/* Tabs */}
-          <div className="flex gap-6">
+          <div className="flex gap-6 shrink-0">
             {/* Both counts are real. "Product" was a hardcoded `9,999+` sitting
                 next to a genuine brand count — it now reports the filtered
                 result set, so it moves as the buyer narrows the facets. */}
             {([["product", `Product ${products.length}`], ["brand", `Brands ${brandResults.length}`]] as const).map(([key, label]) => (
-              <button key={key} onClick={() => { setTab(key); setMenu(null); }} className="relative pb-2.5">
+              <button key={key} onClick={() => { setTab(key); setMenu(null); }} className="relative py-2.5">
                 <span className={cn("text-sm font-bold", tab === key ? "text-gray-900" : "text-gray-400")}>{label}</span>
                 {tab === key && <motion.span layoutId="sr-tab" className="absolute inset-x-0 -bottom-px h-0.5 bg-gray-900 rounded-full" />}
               </button>
             ))}
+          </div>
           </div>
         </div>
 
@@ -1003,7 +925,7 @@ const SearchResults = () => {
                 toolbar cluster (GENDER · SORT · FILTER) with the density toggle
                 pushed to the right, instead of stretching edge-to-edge. */}
             <div className={cn(
-              "max-w-2xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 lg:px-6 grid lg:flex items-center",
+              WIDTH, "mx-auto px-4 lg:px-6 grid lg:flex items-center",
               genderFacet ? "grid-cols-[1fr_1fr_1fr_auto]" : "grid-cols-[1fr_1fr_auto]"
             )}>
               {genderFacet && (
@@ -1016,13 +938,17 @@ const SearchResults = () => {
                 <ArrowUpDown className="w-3.5 h-3.5" /> {t(sortLabel)}
                 <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", menu === "sort" && "rotate-180")} />
               </button>
-              <button onClick={() => setFilterOpen(true)} className={cn("flex items-center justify-center gap-1.5 py-2.5 lg:px-5 text-xs lg:text-sm font-semibold", activeCount > 0 ? "text-brand-buyer" : "text-gray-700")}>
+              {/* A laptop has the filters beside the results instead. */}
+              <button onClick={() => setFilterOpen(true)} className={cn("flex items-center justify-center gap-1.5 py-2.5 lg:hidden text-xs font-semibold", activeCount > 0 ? "text-brand-buyer" : "text-gray-700")}>
                 <Filter className="w-3.5 h-3.5" /> {t("FILTER")}
                 {activeCount > 0 && (
                   <span className="inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-brand-buyer text-white text-[10px] font-bold">{activeCount}</span>
                 )}
               </button>
               <div className="flex items-center gap-1 pl-3 lg:pl-5 lg:ml-auto border-l border-gray-100 lg:border-l-0">
+                {activeCount > 0 && (
+                  <span className="hidden lg:inline mr-3 text-sm text-gray-500">{products.length} {products.length === 1 ? t("result") : t("results")}</span>
+                )}
                 <button onClick={() => setCols(2)} aria-label="2 columns" className={cn("p-1.5 rounded-md", cols === 2 ? "bg-brand-buyer text-white" : "text-gray-400 hover:text-gray-600")}><Grid2X2 className="w-3.5 h-3.5 lg:w-4 lg:h-4" /></button>
                 <button onClick={() => setCols(3)} aria-label="3 columns" className={cn("p-1.5 rounded-md", cols === 3 ? "bg-brand-buyer text-white" : "text-gray-400 hover:text-gray-600")}><Grid3X3 className="w-3.5 h-3.5 lg:w-4 lg:h-4" /></button>
               </div>
@@ -1068,7 +994,7 @@ const SearchResults = () => {
       </AnimatePresence>
 
       {/* ── Content ── */}
-      <div className="max-w-2xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 lg:px-6 pb-24 lg:pb-12 pt-4">
+      <div className={cn(WIDTH, "mx-auto px-4 lg:px-6 pb-24 lg:pb-12 pt-4")}>
         {tab === "brand" ? (
           brandResults.length === 0 && (isLoading || browseFilling) ? (
             <BrandResultsSkeleton />
@@ -1091,7 +1017,39 @@ const SearchResults = () => {
             </>
           )
         ) : (
-          <>
+          <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-8">
+            {/* A laptop's filters: always beside the results, under the header as the page scrolls (2026-12-05). The
+                phone keeps the sheet. Same controls, same picks. */}
+            <aside className="hidden lg:block" aria-label={t("Filters")}>
+              <div className="sticky top-[calc(var(--sr-header-h,9rem)_+_1rem)] max-h-[calc(100vh_-_var(--sr-header-h,9rem)_-_2rem)] overflow-y-auto overscroll-contain pr-2 pb-6 [scrollbar-width:thin]">
+                <div className="flex items-baseline justify-between gap-2 pb-3 mb-4 border-b border-gray-100">
+                  <div className="min-w-0">
+                    <h2 className="text-base font-bold text-gray-900">{t("Filters")}</h2>
+                    <p className="text-xs text-gray-400 truncate">{t("Refining")} <span className="font-semibold text-brand-buyer" data-no-translate>{schema.domainLabel}</span></p>
+                  </div>
+                  {activeCount > 0 && (
+                    <button onClick={clearFilters} className="shrink-0 text-xs font-bold text-brand-buyer hover:underline">
+                      {t("Clear")} ({activeCount})
+                    </button>
+                  )}
+                </div>
+                {isLoading ? (
+                  <div className="space-y-5" aria-hidden="true">
+                    {[0, 1, 2].map((i) => (
+                      <div key={i} className="space-y-2">
+                        <div className="h-3 w-24 rounded bg-gray-100 animate-pulse" />
+                        <div className="flex gap-2"><div className="h-7 w-16 rounded-full bg-gray-100 animate-pulse" /><div className="h-7 w-20 rounded-full bg-gray-100 animate-pulse" /></div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    <FacetControls facets={sheetFacets} selections={selections} onToggle={toggleFacet} onRange={setRange} />
+                  </div>
+                )}
+              </div>
+            </aside>
+          <div className="min-w-0">
             {/* The "Brand Picks — sponsored" rail that used to sit here was six
                 hardcoded listings in USD with a Call Now button wired to
                 nothing, labelled sponsored despite no ad ever having been sold
@@ -1148,7 +1106,7 @@ const SearchResults = () => {
                   project rule. A spinner is not an empty catalogue, and an
                   empty catalogue is not a failure. */}
               {isLoading ? (
-                <div className={cn("grid gap-3 lg:gap-4", cols === 2 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-3 lg:grid-cols-6")}>
+                <div className={cn("grid gap-3 lg:gap-4", cols === 2 ? "grid-cols-2 lg:grid-cols-3" : "grid-cols-3 lg:grid-cols-4")}>
                   {Array.from({ length: cols * 4 }).map((_, i) => (
                     <div key={i} className="rounded-xl border border-gray-100 overflow-hidden">
                       <div className="aspect-[4/5] bg-gray-100 animate-pulse" />
@@ -1186,7 +1144,7 @@ const SearchResults = () => {
                   {/* The grid fades in as one when a filter or the sort changes, not on a first visit. Each card used to
                       carry its own fade from see-through, which held the first photos back (phone speed, 2026-12-01). */}
                   <div key={`${JSON.stringify(selections)}-${sort}`}
-                    className={cn("grid gap-3 lg:gap-4", cols === 2 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-3 lg:grid-cols-6",
+                    className={cn("grid gap-3 lg:gap-4", cols === 2 ? "grid-cols-2 lg:grid-cols-3" : "grid-cols-3 lg:grid-cols-4",
                       entrancesOn() && "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300")}>
                     {feedNodes}
                   </div>
@@ -1198,7 +1156,8 @@ const SearchResults = () => {
                   </div>
                 </>
               )}
-          </>
+          </div>
+          </div>
         )}
       </div>
 
@@ -1211,7 +1170,7 @@ const SearchResults = () => {
         selections={selections}
         onToggle={toggleFacet}
         onRange={setRange}
-        onClear={() => setSelections(defaultSelections(query))}
+        onClear={clearFilters}
         resultCount={products.length}
       />
 

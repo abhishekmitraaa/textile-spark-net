@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { BuyerMenuDrawer } from "@/components/buyer/LazyModals";
-import { Search, Bookmark, MoreVertical, Bell, MessageCircle } from "lucide-react";
+import { Search, Bookmark, MoreVertical, Bell, MessageCircle, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUnreadCount } from "@/lib/queries/notifications";
 import CosoraLogo from "@/components/CosoraLogo";
@@ -11,7 +12,21 @@ import { ConvertedPriceNote } from "@/components/buyer/ConvertedPriceNote";
 import { useOverlayState } from "@/hooks/useBackCloses";
 import { badgeLabel, useChatUnread } from "@/lib/queries/chatUnread";
 
-export default function BuyerTopBar() {
+interface BuyerTopBarProps {
+  /**
+   * Drawn inside a page's own sticky header (Search Results, 2026-12-05), so the page keeps one sticky block: no
+   * sticky or border of its own, and no converted-price note (the page shows its own).
+   */
+  embedded?: boolean;
+  /** What the search box shows instead of the placeholder: the search the page is showing. */
+  searchText?: string;
+  /** With searchText: the box's X, which clears the search. */
+  onClearSearch?: () => void;
+  /** The page's own width (Search Results is wider on a large screen). */
+  innerClassName?: string;
+}
+
+export default function BuyerTopBar({ embedded = false, searchText, onClearSearch, innerClassName }: BuyerTopBarProps = {}) {
   const navigate = useNavigate();
   const { user } = useAuth();
   // Mounted only where the phone's bottom bar is hidden: a second useChatUnread opens a second live channel (code
@@ -23,8 +38,8 @@ export default function BuyerTopBar() {
 
   return (
     <>
-      <div className="sticky top-0 z-30 bg-white border-b border-gray-100 px-4 lg:px-6">
-        <div className="flex items-center gap-3 py-3 max-w-2xl lg:max-w-6xl mx-auto">
+      <div className={cn("bg-white px-4 lg:px-6", !embedded && "sticky top-0 z-30 border-b border-gray-100")}>
+        <div className={cn("flex items-center gap-3 py-3 mx-auto", innerClassName ?? "max-w-2xl lg:max-w-6xl")}>
           {/* Logo */}
           <button onClick={() => navigate("/home/new-arrivals")} className="shrink-0" aria-label={t("Cosora home")}>
             <CosoraLogo height={20} />
@@ -34,13 +49,26 @@ export default function BuyerTopBar() {
               instead of just growing flex-1 and stopping at max-w-md, which
               left a large dead gap on the right on wide desktop viewports
               and made the whole header read as left-pinned. */}
-          <button
-            onClick={() => navigate("/search")}
-            className="flex-1 min-w-0 flex items-center gap-2 bg-gray-100 rounded-full px-3.5 lg:px-4 py-2 lg:py-2.5 text-left max-w-md mx-auto"
-          >
-            <Search className="w-4 h-4 text-gray-400 shrink-0" />
-            <span className="text-sm text-gray-400 truncate">{t("Search for items or brands")}</span>
-          </button>
+          <div className="relative flex-1 min-w-0 max-w-md mx-auto">
+            <button
+              onClick={() => navigate("/search")}
+              className={cn("w-full flex items-center gap-2 bg-gray-100 rounded-full px-3.5 lg:px-4 py-2 lg:py-2.5 text-left", searchText && onClearSearch && "pr-9")}
+            >
+              <Search className="w-4 h-4 text-gray-400 shrink-0" />
+              {searchText
+                ? <span className="min-w-0 text-sm text-gray-900 truncate" data-no-translate>{searchText}</span>
+                : <span className="text-sm text-gray-400 truncate">{t("Search for items or brands")}</span>}
+            </button>
+            {/* Beside the box, not inside it: a button can't hold another. */}
+            {searchText && onClearSearch && (
+              <button
+                onClick={onClearSearch} aria-label={t("Clear")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-gray-200"
+              >
+                <X className="w-4 h-4 text-gray-400" />
+              </button>
+            )}
+          </div>
 
           {/* Notifications, for a signed-in buyer (2026-10-17: a requirement's review is told here). */}
           {user && <BuyerBell onOpen={() => navigate("/notifications")} />}
@@ -61,7 +89,7 @@ export default function BuyerTopBar() {
         </div>
       </div>
       {/* Only while prices are converted (MPF-11): nothing renders for INR. */}
-      {converting && (
+      {converting && !embedded && (
         <div className="px-4 lg:px-6 pt-2">
           <ConvertedPriceNote className="max-w-2xl lg:max-w-6xl mx-auto" />
         </div>

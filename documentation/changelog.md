@@ -1,3 +1,18 @@
+- 2026-12-05 (app only; **not live**, branch `fix/buyer-nav-filters-2026-12-05`) **Buyer: Categories in the menu, the
+  Browse Products page's frame, filters from the results** (Mitra: three buyer issues).
+  - The ⋮ menu lists Categories: a laptop had no way to `/categories` (the phone has it in the bottom bar).
+  - Search Results (Browse Products) has the buyer top bar every buyer page has (logo, search, notices, chats, saved,
+    ⋮ menu), with Back and the Product / Brands tabs under it; it had its own logo-and-search header and no menu. On a
+    laptop the filters sit in a column beside the results, under the header as the page scrolls (they were a phone
+    sheet floating mid-screen); the phone keeps the sheet. Long lists show 10 and "Show more". Video Close-Ups on a
+    search shows only reels that match it (a search for earrings opened on jeans and shirts).
+  - The filters come from the results (`src/lib/searchFacets.ts`): a facet only when a result answers it, an option only
+    when a result has it, each with the number it would leave; one option is no choice and isn't shown. The category's
+    own questions come from the listings' `attributes` (`CATALOGUE_SELECT` now reads them), labelled as the listing form
+    asks them; which category's: the ones picked, else the one the best-ranked results are in. A search for earrings
+    was offered Fabric, GSM, Fit and Pattern; "T-Shirt Type", "Material", "Wash" and the rest narrowed by a hash of the
+    product id and are gone. A listing with no gender is no longer "Men". `node scripts/search-facets-check.mjs` (38).
+
 - 2026-12-05 (migration `20261205170000`; **LIVE 2026-12-05**, Mitra: "fix/resolve/build the tasks which are left",
   "Keep it dormant", "180 days / 1 year", "Drop them all", "Release"; buyer main 0f2f0eb, Cosora-Admin 7df6ede; applied
   to Mumbai with the CLI after re-checking the one body it patches and that the two columns were empty, not in the

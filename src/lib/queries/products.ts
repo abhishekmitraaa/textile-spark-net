@@ -232,13 +232,15 @@ export interface CatalogueRow {
   neckType: string; sleeveType: string; collarType: string; countryOfOrigin: string;
   waistSizes: string[]; lengths: string[];
   categoryId: string | null; categoryName: string; parentCategoryName: string;
+  /** The listing's other category answers (products.attributes): the search filters' category questions (2026-12-05). */
+  attributes: Record<string, unknown> | null;
 }
 
 // Shared by the full-catalogue read and the search-result hydration, so a
 // server-ranked result set is mapped through exactly the same code path as the
 // browse feed — one definition of what a catalogue row is.
 export const CATALOGUE_SELECT =
-  "id, vendor_id, name, price_value, currency, moq, unit, fabric, gsm, fit_type, gender, colour, location, rating_avg, views_count, enquiries_count, sizes, pattern, occasion, neck_type, sleeve_type, collar_type, country_of_origin, waist_sizes, lengths, category_id, categories ( name, parent_id ), product_images ( url, position ), product_trend ( log2_score )";
+  "id, vendor_id, name, price_value, currency, moq, unit, fabric, gsm, fit_type, gender, colour, location, rating_avg, views_count, enquiries_count, sizes, pattern, occasion, neck_type, sleeve_type, collar_type, country_of_origin, waist_sizes, lengths, attributes, category_id, categories ( name, parent_id ), product_images ( url, position ), product_trend ( log2_score )";
 
 type RawCatalogueRow = RawProduct & {
   gender: string | null; colour: string | null; sizes: string[] | null;
@@ -246,6 +248,7 @@ type RawCatalogueRow = RawProduct & {
   neck_type: string | null; sleeve_type: string | null; collar_type: string | null;
   country_of_origin: string | null; waist_sizes: string[] | null; lengths: string[] | null;
   category_id: string | null; categories: { name: string; parent_id: string | null } | null;
+  attributes: Record<string, unknown> | null;
   /** Recent demand (log2 of the decayed sum; 20261017190000). Null: none yet. */
   product_trend: { log2_score: number } | null;
 };
@@ -327,7 +330,8 @@ export async function mapCatalogueRows(rows: RawCatalogueRow[]): Promise<Catalog
       fabric: p.fabric ?? "—",
       gsm: p.gsm ?? "",
       fit: p.fit_type ?? "", // not "Regular": a listing that states no fit has none (review L-30)
-      gender: p.gender ?? "Men",
+      // Blank when the listing states none (2026-12-05): it was "Men", so the Gender filter offered Men for earrings.
+      gender: p.gender ?? "",
       colour: p.colour ?? "",
       image: imgs[0] ?? PLACEHOLDER,
       secondaryImage: imgs[1] ?? imgs[0] ?? PLACEHOLDER,
@@ -355,6 +359,7 @@ export async function mapCatalogueRows(rows: RawCatalogueRow[]): Promise<Catalog
       categoryId: p.category_id ?? null,
       categoryName: p.categories?.name ?? "",
       parentCategoryName: parentName(p.categories?.parent_id),
+      attributes: p.attributes && typeof p.attributes === "object" ? p.attributes : null,
     };
   });
 }

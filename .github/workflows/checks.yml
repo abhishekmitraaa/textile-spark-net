@@ -49,3 +49,6 @@ jobs:
 
       - name: Notification sending (edge function, offline)
         run: node scripts/subscriptions/notification-dispatch-check.mjs
+
+      - name: Search filters come from the results (offline)
+        run: node scripts/search-facets-check.mjs

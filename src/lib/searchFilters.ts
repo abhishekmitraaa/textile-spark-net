@@ -2,6 +2,11 @@ import { codeVocabulary, vendorOptions, withFacetVocabulary, type Vocabulary } f
 
 // Context-aware search filters.
 //
+// Since 2026-12-05 Search Results builds its filter panel from the results (lib/searchFacets.ts). From this file it
+// uses only the label of what is being refined (resolveFilterSchema().domainLabel), the gender a query implies
+// (detectGender, defaultSelections) and the shared bucket helpers; the keyword groups below no longer decide which
+// facets are shown, and no page filters by hashPick any more.
+//
 // The Search Results filter panel adapts tightly to WHAT the buyer searched:
 //   "mens t-shirt"  → T-Shirt Type / Sleeve / Fit / Fabric / Pattern / GSM …
 //   "womens jeans"  → Jeans Style / Wash / Waist / Length …
@@ -18,7 +23,9 @@ export type MatchField =
   | "pattern" | "occasion" | "neckType" | "sleeveType" | "collarType"
   | "countryOfOrigin" | "sizes" | "waist" | "lengths" | "category"
   // Where the seller is registered (2026-11-13): India, or a registered seller outside it.
-  | "supplier";
+  | "supplier"
+  // A listing's own category answer, products.attributes[attrKey] (lib/searchFacets.ts, 2026-12-05).
+  | "attribute";
 
 export interface Facet {
   id: string;
@@ -26,6 +33,7 @@ export interface Facet {
   options: string[];
   multi?: boolean;      // default true; single-select facets set false
   field?: MatchField;   // how a product is tested; omitted → derived (hashPick)
+  attrKey?: string;     // field "attribute": the key in products.attributes
   hint?: string;        // small helper under the facet label
   kind?: "chips" | "range";
   min?: number;         // range facets: slider lower bound
@@ -405,7 +413,7 @@ const GENDER_TOKENS: [RegExp, string][] = [
   [/\b(women|woman|womens|female|ladies)\b/, "Women"],
   [/\b(kid|kids|child|children|baby|boys?|girls?)\b/, "Kids"],
 ];
-function detectGender(q: string): string | null {
+export function detectGender(q: string): string | null {
   for (const [re, g] of GENDER_TOKENS) if (re.test(q)) return g;
   return null;
 }

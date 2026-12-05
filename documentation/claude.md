@@ -1481,6 +1481,12 @@ undocumented. Deep technical rationale for each lives in
   "online" dot, Save, Chat or Call (Call dialled a generated real-format number). `<SampleProfilesNotice>` and
   `<SampleTag>` say so on every list and profile, and the pages stay out of the search-engine sitemap. A real provider is
   an account with a store page, not a row in those files.
+- **Search Results' filters are the questions its results answer** (2026-12-05; `src/lib/searchFacets.ts`). A facet
+  shows only when a result carries a value for it, an option only when a result has it (with the count it leaves), and
+  never a filter that can't narrow. A category's own questions come from `products.attributes`, labelled and ordered by
+  the listing form (`useVocabulary()`), for the categories picked or else the one the best-ranked results are in. Never
+  a facet without a value behind it (the old `hashPick` facets narrowed by a hash of the id). A new filterable column
+  gets its line in `COLUMN_FACETS` and `facetValues()`; run `node scripts/search-facets-check.mjs`.
 - **A page's filters live in its address** (2026-11-19, review M-30): `useUrlState()` / `useUrlFlag()`
   (`src/hooks/useUrlState.ts`) replace the entry, never push one, so Back to the page brings the filters back and Back
   still leaves it. Following, Sale, Search Results (tab, sort, facet picks as `?f=`, written 300 ms after the last

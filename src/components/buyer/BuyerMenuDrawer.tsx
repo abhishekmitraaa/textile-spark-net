@@ -23,6 +23,8 @@ export default function BuyerMenuDrawer({ isOpen, onClose }: { isOpen: boolean; 
 
   const menuItems: { label: string; href: string; external?: boolean }[] = [
     { label: "Home",              href: "/home/new-arrivals" },
+    // The phone reaches Categories from its bottom bar; a laptop, which has none, from here (2026-12-05).
+    { label: "Categories",        href: "/categories" },
     { label: "Post Requirement",  href: "/requirement/post-requirement" },
     { label: "Browse Products",   href: "/search/results" },
     { label: "Video Close-Ups",   href: "/video-closeups" },
