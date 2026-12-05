@@ -1,4 +1,6 @@
-- 2026-12-05 (migration `20261205180000`; **built, not live**; Mitra: "go ahead and fix the 2nd and the 3rd") **Search
+- 2026-12-05 (migration `20261205180000`; **LIVE 2026-12-05**; Mitra: "go ahead and fix the 2nd and the 3rd", "release";
+  applied to Mumbai with the CLI, not in the ledger: 37 questions, 38 live listings' choices filled in; buyer main 73db32d;
+  Vercel, Checks and E2E green) **Search
   filters: choices for typed questions, one filter per type** (`documentation/search-filters-analysis-2026-12-05.md`,
   F3 and F5).
   - 37 new choice questions in 31 article types beside the typed ones they go with (Fibres beside Composition, Label /

@@ -2,7 +2,7 @@
 
 Mitra asked (2026-12-05): "do a complete analysis of per article type filters, leave the ones you have already worked on".
 Filters built from the results (`src/lib/searchFacets.ts`), LIVE 2026-12-05 (buyer main 0ace2c3) with the F4 and F6
-fixes. Open: F2, F3, F5 (decisions with Mitra).
+fixes; F3 and F5 LIVE 2026-12-05 (migration `20261205180000`, main 73db32d). Open: F2 (production data, Mitra's call).
 
 **Scope.** The listing form's product article types (`attribute_definitions`, the vocabulary super admins edit): 110
 sub-categories in 9 product categories. Left out: the 51 already tested through the Categories page tiles and the typed
@@ -54,7 +54,7 @@ Footwear Type, Upper Material, Sole Material, Garment Type, Lining and Features 
 *Fix:* map each buyer-side category to its form type (or move the listings), and fill the sample listings' category
 answers. The tile pages then get the form's filters (e.g. Jeans: Denim weight, Rise, Wash, Stretch).
 
-### F3. Questions buyers would filter on are asked as free text or numbers — **built 2026-12-05 (not live)**
+### F3. Questions buyers would filter on are asked as free text or numbers — **LIVE 2026-12-05**
 
 *Built* (Mitra, "go ahead and fix the 2nd and the 3rd"; migration `20261205180000_search_filter_choices.sql`): the form's
 rule is that a question's key and kind never change, so each typed question stays as the detail and gets a choice
@@ -87,7 +87,7 @@ the unit beside the price range when the results share one, or hide the slider w
 *Done:* one MOQ filter per unit in focus (the two most common), ranges without a unit word and the unit under the name
 ("Up to 50" · metres); the price range says "₹ per metre" for one unit, or "Per each listing's own unit".
 
-### F5. One question id, different meanings in different article types — **built 2026-12-05 (not live)**
+### F5. One question id, different meanings in different article types — **LIVE 2026-12-05**
 
 *Built:* when the categories in view ask a question differently (other options or kind), each gets its own filter,
 "Finish · Hang Tags" and "Finish · Woven Fabrics", over its own listings; a question asked the same way stays one filter,
