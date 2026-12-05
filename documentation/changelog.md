@@ -1,3 +1,13 @@
+- 2026-12-05 (app only; **LIVE 2026-12-05**, Mitra: "release and then start with the low items", "release"; buyer main
+  9bd573f) **Vendor subscriptions review 2026-12-05: the four Low items** (`documentation/subs-review-low-plan-2026-12-05.md`).
+  - VS-L1: `/subscription#plans` (TierGate, Leads, Visibility) lands on the plan cards.
+  - VS-L2: the yearly saving comes from the plans' own prices ("Save 17%" today), not Gold's typed into the page.
+  - VS-L3: a GSTIN the page refused stops Choose with "Your GSTIN isn't saved"; the order carries the saved GSTIN.
+    Invoices already carried only the saved, valid one (audit F-06); none had an invalid one.
+  - VS-L4: a refused purchase says what happened instead of the server's code.
+  - Tested on the local stack: spec `subs-review-low` 2/2, subscription page specs 16/16, build. Live: Vercel, E2E and
+    the translation and policy checks green; www.cosora.in serves the new page.
+
 - 2026-12-05 (migration `20261205160000`; **LIVE 2026-12-05**, Mitra: "release and then start with the medium items",
   "release"; buyer main a13448f; applied to Mumbai with the CLI after re-checking the three bodies it patches, not in the
   ledger) **Vendor subscriptions review 2026-12-05: the seven Medium items**

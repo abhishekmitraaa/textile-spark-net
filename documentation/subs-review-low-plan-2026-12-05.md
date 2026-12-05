@@ -1,4 +1,4 @@
-# Vendor subscriptions review 2026-12-05: the Low fixes (built, not live)
+# Vendor subscriptions review 2026-12-05: the Low fixes (LIVE 2026-12-05)
 
 Mitra, 2026-12-05: "release and then start with the low items". The list is in `ToDo.md` (VS-L1 … VS-L4). Branch
 `fix/subs-review-low-2026-12-05` (buyer repo only). App changes only: no migration, no edge function.

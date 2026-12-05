@@ -16,14 +16,7 @@ with no need to dictate format, context, or reference each time.
 - Plan: `documentation/subs-review-fixes-plan-2026-12-05.md`. Reference: SESSION-CONTEXT.md, 2026-12-05 review.
 - Status: Open. VS-H1 … H4 LIVE 2026-12-05 (buyer main de4d19e, Cosora-Admin 906c5d7; migration `20261205150000`)
   and removed from the list; VS-M1 … M7 LIVE 2026-12-05 (buyer main a13448f; migration `20261205160000`) and removed.
-  VS-L1 … L4 fixed on branch `fix/subs-review-low-2026-12-05` (plan `documentation/subs-review-low-plan-2026-12-05.md`),
-  not live: waiting for Mitra's yes. VS-L3 checked: invoices already carry only the saved, valid GSTIN.
-
-**Low**
-- VS-L1 TierGate and three links go to `/subscription#plans`; no element has id `plans`, so they land at the top.
-- VS-L2 "Save ~17%" on the yearly switch is computed from hard-coded Gold prices (`Subscription.tsx`).
-- VS-L3 A GSTIN the page refused is still sent with the checkout (the invoice uses the saved one).
-- VS-L4 Some purchase refusals show a raw code in the toast (`toast.error(…, { description: res.error })`).
+  VS-L1 … L4 LIVE 2026-12-05 (buyer main 9bd573f, app only) and removed. Left: the leftovers and scale items below.
 
 **Leftovers and scale**
 - VS-D1 Bulk import was removed (2026-10-22) but `product_import_batches`, `import_products()`,
