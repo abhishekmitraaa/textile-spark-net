@@ -35,6 +35,7 @@ import {
   type Plan, type PlanId, type PlanDisplay,
 } from "@/lib/plan";
 import { SUPPORT_EMAIL } from "@/lib/supportContact";
+import LoadFailed from "@/components/LoadFailed";
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const page = { hidden: {}, show: { transition: { staggerChildren: 0.07, delayChildren: 0.04 } } };
@@ -98,8 +99,13 @@ export default function Subscription() {
   const { user, profile } = useAuth();
 
   const { data: plans = [], isLoading: plansLoading } = useSubscriptionPlans();
-  const { data: vplan } = useVendorPlan(user?.id);
-  const { data: invoices = [] } = useVendorInvoices(user?.id);
+  const planQuery = useVendorPlan(user?.id);
+  const vplan = planQuery.data;
+  // Until the seller's plan has been read, nothing here may say "Free" or offer a purchase: a failed read used to show a
+  // Gold seller "Free Plan ₹0" and "Choose Basic" (VS-M1).
+  const planReady = planQuery.isSuccess;
+  const invoicesQuery = useVendorInvoices(user?.id);
+  const invoices = invoicesQuery.data ?? [];
 
   const [isYearly, setIsYearly] = useState(false);
   const [showAllFeatures, setShowAllFeatures] = useState(false);
@@ -185,6 +191,7 @@ export default function Subscription() {
   const buy = (plan: Plan) => {
     if (!user) { toast.error("Sign in as a vendor to subscribe"); return; }
     if (plan.id === "free") { toast.info("Free is the default plan — no purchase needed."); return; }
+    if (!planReady) return;
     if (checkoutClosed) { toast(CHECKOUT_REFUSAL_TEXT.payments_not_open.title, { description: CHECKOUT_REFUSAL_TEXT.payments_not_open.description }); return; }
     if (plan.is_invite_only) {
       toast("This plan is by invitation", { description: "Contact Cosora to ask about it." });
@@ -355,6 +362,15 @@ export default function Subscription() {
         </motion.div>
 
         {/* Current plan + live usage */}
+        {!planReady ? (
+          <motion.div variants={section}>
+            <Card className="border-brand-vendor/20" data-testid="plan-unread">
+              {planQuery.isError
+                ? <LoadFailed label="We couldn't load your plan. Your plan hasn't changed." onRetry={() => void planQuery.refetch()} className="py-10 text-center" />
+                : <div className="flex justify-center py-10" role="status" aria-label="Loading"><Loader2 className="h-6 w-6 animate-spin text-brand-vendor" /></div>}
+            </Card>
+          </motion.div>
+        ) : (
         <motion.div variants={section}>
           {/* `relative` keeps the decorative gradient inside this card. Without it the layer
               was positioned against the page once the entrance animation ended, and sat over
@@ -391,6 +407,14 @@ export default function Subscription() {
                     )}
                   </div>
                 </div>
+                {/* A plan Cosora gave has no price to show (VS-M7): the list price read as a charge. */}
+                {vplan?.complimentary ? (
+                  <div className="text-right" data-testid="plan-complimentary">
+                    <p className="text-sm text-muted-foreground">Billing</p>
+                    <p className="text-2xl font-bold text-foreground">Complimentary</p>
+                    <p className="text-xs text-muted-foreground">Given by Cosora. Nothing to pay.</p>
+                  </div>
+                ) : (
                 <div className="text-right">
                   <p className="text-sm text-muted-foreground">Current billing</p>
                   <p className="text-2xl font-bold text-foreground">
@@ -398,6 +422,7 @@ export default function Subscription() {
                     <span className="text-sm font-normal text-muted-foreground">/{vplan?.billing_cycle === "yearly" ? "year" : "month"}</span>
                   </p>
                 </div>
+                )}
               </div>
             </CardHeader>
             <CardContent className="relative">
@@ -424,6 +449,7 @@ export default function Subscription() {
             </CardContent>
           </Card>
         </motion.div>
+        )}
 
         {/* The plan's last days: about to end without autopay, or ended and in its grace days. */}
         {(inGrace || endingSoon) && (
@@ -486,7 +512,7 @@ export default function Subscription() {
           <motion.div variants={listContainer} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
             {plans.map((plan) => {
               const price = isYearly ? plan.yearly_price : plan.monthly_price;
-              const isCurrent = plan.id === currentPlanId;
+              const isCurrent = planReady && plan.id === currentPlanId;
               const style = tierStyle(plan.id);
               const popular = plan.id === "gold";
               const busy = busyPlan === plan.id;
@@ -552,7 +578,7 @@ export default function Subscription() {
                         <Button
                           variant={popular ? "default" : "outline"}
                           className={popular ? "w-full bg-brand-vendor text-white shadow-md hover:bg-brand-vendor/90" : "w-full"}
-                          disabled={busy || plan.id === "free" || renewBlocked || (isCurrent && plan.is_invite_only) || checkoutClosed}
+                          disabled={busy || !planReady || plan.id === "free" || renewBlocked || (isCurrent && plan.is_invite_only) || checkoutClosed}
                           onClick={() => buy(plan)}
                         >
                           {busy ? (
@@ -675,7 +701,11 @@ export default function Subscription() {
               <CardDescription>Your past subscription invoices</CardDescription>
             </CardHeader>
             <CardContent>
-              {invoices.length === 0 ? (
+              {invoicesQuery.isError ? (
+                <LoadFailed label="We couldn't load your invoices." onRetry={() => void invoicesQuery.refetch()} className="py-6 text-center" />
+              ) : invoicesQuery.isPending && Boolean(user) ? (
+                <div className="flex justify-center py-6" role="status" aria-label="Loading"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+              ) : invoices.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">No invoices yet. Your first invoice appears here after you subscribe.</p>
               ) : (
                 <div className="overflow-x-auto">

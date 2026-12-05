@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { keepProducts, setLiveProducts, type VendorProductRow } from "@/lib/queries/products";
 import { errorMessage } from "@/lib/errorMessage";
 import { cdnUrl } from "@/lib/imageCdn";
+import { useBackCloses } from "@/hooks/useBackCloses";
 
 const STATE_LABEL: Record<VendorProductRow["status"], string> = {
   active: "Published",
@@ -52,6 +53,8 @@ export function LiveListingsDialog({
     [products],
   );
   const [chosen, setChosen] = useState<string[]>([]);
+  // Phone Back closes the dialog, not the page (VS-M2).
+  useBackCloses(open, onClose);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 

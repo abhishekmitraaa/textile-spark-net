@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useAuth } from "@/contexts/AuthContext";
+import LoadFailed from "@/components/LoadFailed";
 import { SOURCE_LABEL, formatLeadValue, useCrmAnalytics, type CrmSource } from "@/lib/queries/crm";
 import {
   formatDelay, formatInrCompact, orderValueSince, useVendorOrderValue, useVendorResponsiveness,
@@ -36,7 +37,7 @@ export default function CrmAnalytics() {
   const reduced = useReducedMotion();
   const { user } = useAuth();
   const [days, setDays] = useState<(typeof PERIODS)[number]>(90);
-  const { data: a, isLoading } = useCrmAnalytics(user?.id, days);
+  const { data: a, isLoading, isError, refetch } = useCrmAnalytics(user?.id, days);
   const { data: responsiveness } = useVendorResponsiveness(user?.id);
   const { data: orderValue } = useVendorOrderValue(user?.id);
 
@@ -65,7 +66,9 @@ export default function CrmAnalytics() {
           </div>
         </motion.div>
 
-        {isLoading || !a ? (
+        {isError ? (
+          <LoadFailed label="We couldn't load your CRM reports." onRetry={() => void refetch()} />
+        ) : isLoading || !a ? (
           <div className="flex justify-center py-16" role="status" aria-label="Loading"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
         ) : (
           <>

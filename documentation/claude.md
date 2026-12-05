@@ -495,6 +495,12 @@ undocumented. Deep technical rationale for each lives in
 - **Lead alert places go VIP first, then sellers told as it happens, then digest-only** (Mitra, 2026-12-05, "Instant
   first"; VS-H2). `admin.lead_alert_fanout()` takes every paid seller listing in the category plus the vector-near
   ones, so a busy category can't push a VIP seller out.
+- **A complimentary plan shows no price** (VS-M7, `20261205160000`). `get_vendor_plan().complimentary` (the
+  `subscription_grants` rule) decides; a page that prints what a seller pays checks it.
+- **Featured impressions are capped per address when signed out, and kept 91 days** (VS-M5, `20261205160000`):
+  `log_featured_impressions()` uses `admin.engagement_rate_ok` (`feat:ip:` keys, 120 per 10 minutes; 2,000 shared
+  without Cloudflare's address), and `engagement_retention_run()` deletes older rows. A new signed-out counter gets a cap
+  like it.
 - **A plan order keeps its price for a day** (VS-H1, `20261205150000`). `subscription_fulfil()` values an upgrade's credit
   as of the later of the order's creation and 24 hours ago; a later payment whose credit has run down is refused
   (`price_changed`) and a billing incident opens for the refund.

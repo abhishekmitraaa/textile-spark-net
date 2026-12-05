@@ -1,7 +1,7 @@
 import { socialLinksForDisplay } from "@/lib/socialLinks";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { trustSealFromParts } from "@/lib/plan";
+import { sealTierFromParts, trustSealFromParts, type SealTier } from "@/lib/plan";
 import { mapProductRow, PRODUCT_CARD_SELECT, registeredCountry, type ProductCardData, type RawProduct, type RawVendor } from "@/lib/queries/products";
 
 // Cached plan facts by plan_id: has_international, for the "International-ready" indicator, and the plan's name, for
@@ -39,6 +39,8 @@ export interface VendorProfileData {
   international: boolean;
   /** The seller's paid plan in force ("Gold", "Cosora VIP"), else null. Public: the store page shows it. */
   planName: string | null;
+  /** Which seal variant (subscriptions P10): the store shows Gold and VIP where the switch is on (VS-M6). */
+  sealTier: SealTier | null;
   followers: number;
   ratingAvg: number;
   reviewsCount: number;
@@ -183,6 +185,7 @@ async function fetchVendorProfile(id: string): Promise<VendorProfileData | null>
     isVerified: displaySeal,
     international,
     planName,
+    sealTier: sealTierFromParts(v.is_verified, v.plan_id, v.plan_expires_at, v.ad_verified_until),
     followers: v.followers_count,
     ratingAvg: Number(v.rating_avg),
     reviewsCount: v.reviews_count,

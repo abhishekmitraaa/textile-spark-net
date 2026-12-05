@@ -6,6 +6,7 @@ import { CalendarClock, Loader2, Send, Sparkles, Star, Users } from "lucide-reac
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
+import LoadFailed from "@/components/LoadFailed";
 import { errorMessage } from "@/lib/errorMessage";
 import {
   WINDOW_LABEL, cancelCallback, markAccountManagerRead, requestCallback, sendToAccountManager, useAccountManagerRefresh,
@@ -34,8 +35,8 @@ function istDate(days = 0): string {
 export default function AccountManager() {
   const reduced = useReducedMotion();
   const { user } = useAuth();
-  const { data: me, isLoading } = useMyAccountManager(user?.id);
-  const { data: messages = [] } = useAmMessages(user?.id);
+  const { data: me, isLoading, isError: meFailed, refetch: refetchMe } = useMyAccountManager(user?.id);
+  const { data: messages = [], isError: messagesFailed, refetch: refetchMessages } = useAmMessages(user?.id);
   const vip = Boolean(me?.concierge);
   const { data: notes = [] } = useAmNotes(user?.id, vip);
   const refresh = useAccountManagerRefresh();
@@ -95,7 +96,9 @@ export default function AccountManager() {
           </div>
         </motion.div>
 
-        {isLoading ? (
+        {meFailed || messagesFailed ? (
+          <LoadFailed label="We couldn't load your account manager." onRetry={() => { void refetchMe(); void refetchMessages(); }} />
+        ) : isLoading ? (
           <div className="flex justify-center py-16" role="status" aria-label="Loading"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
         ) : (
           <motion.div variants={section}>

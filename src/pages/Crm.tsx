@@ -9,7 +9,9 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/AuthContext";
+import LoadFailed from "@/components/LoadFailed";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useBackCloses } from "@/hooks/useBackCloses";
 import { errorMessage } from "@/lib/errorMessage";
 import { useVendorEntitlements } from "@/lib/queries/entitlements";
 import {
@@ -60,6 +62,8 @@ function LeadCard({ lead, onOpen }: { lead: CrmLead; onOpen: () => void }) {
 function AddLeadDialog({ open, onOpenChange, onAdded }: { open: boolean; onOpenChange: (o: boolean) => void; onAdded: (id: string) => void }) {
   const [form, setForm] = useState({ title: "", buyerName: "", value: "" });
   const [busy, setBusy] = useState(false);
+  // Phone Back closes the dialog, not the page (VS-M2).
+  useBackCloses(open, () => onOpenChange(false));
   const submit = async () => {
     const value = form.value.trim() === "" ? null : Number(form.value.replace(/[,\s₹]/g, ""));
     if (value != null && !(value >= 0)) { toast.error("Enter the value as a number"); return; }
@@ -115,7 +119,7 @@ export default function Crm() {
   const reduced = useReducedMotion();
   const isMobile = useIsMobile();
   const { user } = useAuth();
-  const { data: leads = [], isLoading } = useCrmLeads(user?.id);
+  const { data: leads = [], isLoading, isError, refetch } = useCrmLeads(user?.id);
   const { data: entitlements } = useVendorEntitlements(user?.id);
   const refresh = useCrmRefresh();
 
@@ -184,7 +188,9 @@ export default function Crm() {
         </motion.div>
 
         <motion.div variants={section}>
-          {isLoading ? (
+          {isError ? (
+            <LoadFailed label="We couldn't load your leads." onRetry={() => void refetch()} />
+          ) : isLoading ? (
             <div className="flex justify-center py-16" role="status" aria-label="Loading"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
           ) : leads.length === 0 ? (
             <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center" data-testid="crm-empty">

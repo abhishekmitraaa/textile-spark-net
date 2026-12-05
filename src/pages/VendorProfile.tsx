@@ -51,6 +51,7 @@ import { useUrlState } from "@/hooks/useUrlState";
 import { useSavedVendors, useToggleSavedVendor } from "@/lib/queries/savedVendors";
 import { SampleListingNotice } from "@/components/buyer/SampleProfile";
 import { ThumbImg } from "@/components/buyer/CardPhotos";
+import { SealTierChip } from "@/components/buyer/SealTierChip";
 
 // === Animation constants (project convention) ===
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
@@ -436,7 +437,8 @@ const VendorProfile = () => {
                   <span data-testid="store-plan" className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur">
                     <Crown className="h-3 w-3" /> <span><span>Plan</span>: <span>{vendor.planName}</span></span>
                   </span>
-                )}                {vendor?.international && (
+                )}
+                <SealTierChip tier={vendor.sealTier} />                {vendor?.international && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur">
                     <Globe className="h-3 w-3" /> International-ready
                   </span>

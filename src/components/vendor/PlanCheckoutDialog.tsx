@@ -10,6 +10,7 @@ import { quotePlanDiscount, type PlanQuote } from "@/lib/queries/discounts";
 import { usePlanChangePreview, type BillingCycle, type ChangeKind, type PlanChangePreview } from "@/lib/queries/subscriptions";
 import { formatINR, type Plan } from "@/lib/plan";
 import { gstOn } from "@/lib/gst";
+import { useBackCloses } from "@/hooks/useBackCloses";
 import { MarketingOptIn } from "@/components/MarketingOptIn";
 import { useCheckoutOptIn } from "@/lib/marketingConsent";
 
@@ -75,6 +76,8 @@ export function PlanCheckoutDialog({
   listingsUsed?: number;
 }) {
   const [quote, setQuote] = useState<PlanQuote | null>(null);
+  // Phone Back closes the checkout, not the page (VS-M2).
+  useBackCloses(plan != null, onClose);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const [renewAuto, setRenewAuto] = useState(true);

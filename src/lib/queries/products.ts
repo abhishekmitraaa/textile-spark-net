@@ -406,7 +406,7 @@ export interface ProductDetail {
   /** The listing's other category answers (products.attributes), shown as specifications (2026-11-24). */
   attributes: Record<string, unknown> | null;
   images: string[];
-  vendor: { brandName: string | null; isVerified: boolean; city: string | null; ratingAvg: number; reviewsCount: number } | null;
+  vendor: { brandName: string | null; isVerified: boolean; sealTier: SealTier | null; city: string | null; ratingAvg: number; reviewsCount: number } | null;
 }
 
 interface RawDetail extends RawProduct {
@@ -445,7 +445,7 @@ async function fetchProductById(id: string): Promise<ProductDetail | null> {
 
   let vendor: ProductDetail["vendor"] = null;
   const v = embeddedVendor(data);
-  if (v) vendor = { brandName: v.brand_name, isVerified: trustSealFromParts(v.is_verified, v.plan_expires_at, v.ad_verified_until), city: v.city, ratingAvg: Number(v.rating_avg), reviewsCount: Number(v.reviews_count ?? 0) };
+  if (v) vendor = { brandName: v.brand_name, isVerified: trustSealFromParts(v.is_verified, v.plan_expires_at, v.ad_verified_until), sealTier: sealTierFromParts(v.is_verified, v.plan_id, v.plan_expires_at, v.ad_verified_until), city: v.city, ratingAvg: Number(v.rating_avg), reviewsCount: Number(v.reviews_count ?? 0) };
 
   return {
     id: row.id,

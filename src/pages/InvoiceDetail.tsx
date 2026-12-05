@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { ArrowLeft, Download, Loader2, Printer } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { supabase } from "@/lib/supabase";
 import { fetchInvoiceById, invoicePdfLink, type SubscriptionInvoice } from "@/lib/queries/subscriptions";
 import { fetchBillTo, type BillTo } from "@/lib/queries/vendorStore";
 import { InvoiceSheet } from "@/components/vendor/InvoiceSheet";
+import LoadFailed from "@/components/LoadFailed";
+import { useStepBack } from "@/hooks/useStepBack";
+import { errorMessage } from "@/lib/errorMessage";
 
 // ─────────────────────────────────────────────────────────────
 // A subscription invoice (/subscription/invoice/:id).
@@ -25,13 +28,28 @@ export default function InvoiceDetail() {
   const [billTo, setBillTo] = useState<BillTo | null>(null);
   const [planName, setPlanName] = useState<string>("");
   const [loading, setLoading] = useState(true);
+  // A read that failed is not "not found" (VS-M1): it says so and offers Try again.
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [downloading, setDownloading] = useState(false);
+  // Back to where the invoice was opened from, never a new entry on top of it (VS-M3).
+  const back = useStepBack("/subscription");
 
   useEffect(() => {
     let active = true;
     (async () => {
       if (!id) return;
-      const inv = await fetchInvoiceById(id).catch(() => null);
+      setLoading(true);
+      setFailed(false);
+      let inv: SubscriptionInvoice | null;
+      try {
+        inv = await fetchInvoiceById(id);
+      } catch {
+        if (!active) return;
+        setFailed(true);
+        setLoading(false);
+        return;
+      }
       if (!active) return;
       setInvoice(inv);
       if (inv) {
@@ -48,7 +66,7 @@ export default function InvoiceDetail() {
       setLoading(false);
     })();
     return () => { active = false; };
-  }, [id]);
+  }, [id, attempt]);
 
   const download = async () => {
     if (!invoice) return;
@@ -63,7 +81,7 @@ export default function InvoiceDetail() {
       a.click();
       a.remove();
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(errorMessage(e));
     } finally {
       setDownloading(false);
     }
@@ -72,11 +90,19 @@ export default function InvoiceDetail() {
   if (loading) {
     return <div className="flex min-h-screen items-center justify-center bg-muted/30"><Loader2 className="h-6 w-6 animate-spin text-[#256fef]" /></div>;
   }
+  if (failed) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-muted/30 p-6 text-center">
+        <LoadFailed label="We couldn't load this invoice." onRetry={() => setAttempt((n) => n + 1)} className="py-4 text-center" />
+        <button type="button" onClick={back} className="text-sm font-medium text-brand-vendor hover:underline">← Back to Subscription</button>
+      </div>
+    );
+  }
   if (!invoice) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-muted/30 p-6 text-center">
         <p className="text-lg font-semibold text-foreground">Invoice not found</p>
-        <Link to="/subscription" className="text-sm font-medium text-[#256fef] hover:underline">← Back to Subscription</Link>
+        <button type="button" onClick={back} className="text-sm font-medium text-brand-vendor hover:underline">← Back to Subscription</button>
       </div>
     );
   }
@@ -87,9 +113,9 @@ export default function InvoiceDetail() {
 
       {/* Controls (hidden on print) */}
       <div className="no-print mx-auto mb-4 flex max-w-2xl flex-wrap items-center justify-between gap-3">
-        <Link to="/subscription" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+        <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Back to Subscription
-        </Link>
+        </button>
         <div className="flex items-center gap-2">
           <button
             onClick={() => window.print()}

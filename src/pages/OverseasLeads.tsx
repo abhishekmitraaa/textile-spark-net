@@ -4,6 +4,7 @@ import { ArrowRight, Globe2, Loader2 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import OpenRfqLeads from "@/components/vendor/OpenRfqLeads";
 import { useAuth } from "@/contexts/AuthContext";
+import LoadFailed from "@/components/LoadFailed";
 import { useOpenRfqs } from "@/lib/queries/rfqs";
 import { useOverseasLeadCount } from "@/lib/queries/overseas";
 
@@ -20,7 +21,7 @@ const section = { hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, trans
 export default function OverseasLeads() {
   const reduced = useReducedMotion();
   const { user } = useAuth();
-  const { data: open, isLoading } = useOpenRfqs(user?.id, undefined, { overseasOnly: true });
+  const { data: open, isLoading, isError, refetch } = useOpenRfqs(user?.id, undefined, { overseasOnly: true });
   const rfqs = open?.leads ?? [];
   const { data: count } = useOverseasLeadCount(user?.id);
   const mine = rfqs.filter((r) => r.overseas);
@@ -53,7 +54,9 @@ export default function OverseasLeads() {
         </motion.div>
 
         <motion.div variants={section}>
-          {isLoading ? (
+          {isError ? (
+            <LoadFailed label="We couldn't load overseas requirements." onRetry={() => void refetch()} />
+          ) : isLoading ? (
             <div className="flex justify-center py-16" role="status" aria-label="Loading">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>

@@ -9365,5 +9365,19 @@
  "Couldn't check your address. Try again in a moment.": "आपका पता जाँचा नहीं जा सका। थोड़ी देर में फिर कोशिश करें।",
  "Website + app": "वेबसाइट + ऐप",
  "Website + app, first in line": "वेबसाइट + ऐप, सबसे पहले",
- "beyond the last 90 days, each day's visitors are added up": "पिछले 90 दिनों से पुराने दिनों में हर दिन के विज़िटर जोड़कर गिने गए हैं"
+ "beyond the last 90 days, each day's visitors are added up": "पिछले 90 दिनों से पुराने दिनों में हर दिन के विज़िटर जोड़कर गिने गए हैं",
+ "VIP trusted": "VIP भरोसेमंद",
+ "We couldn't load your lead alerts.": "हम आपके लीड अलर्ट लोड नहीं कर सके।",
+ "We couldn't load overseas requirements.": "हम विदेशी ज़रूरतें लोड नहीं कर सके।",
+ "We couldn't load your leads.": "हम आपकी लीड लोड नहीं कर सके।",
+ "We couldn't load your follow-ups.": "हम आपके फ़ॉलो-अप लोड नहीं कर सके।",
+ "We couldn't load your CRM reports.": "हम आपकी CRM रिपोर्ट लोड नहीं कर सके।",
+ "We couldn't load your account manager.": "हम आपके अकाउंट मैनेजर का पेज लोड नहीं कर सके।",
+ "We couldn't load your visibility.": "हम आपकी विज़िबिलिटी लोड नहीं कर सके।",
+ "We couldn't load your plan. Your plan hasn't changed.": "हम आपका प्लान लोड नहीं कर सके। आपका प्लान नहीं बदला है।",
+ "Billing": "बिलिंग",
+ "Complimentary": "मुफ़्त उपहार",
+ "Given by Cosora. Nothing to pay.": "Cosora की ओर से दिया गया। कुछ भी चुकाना नहीं है।",
+ "We couldn't load your invoices.": "हम आपके इनवॉइस लोड नहीं कर सके।",
+ "We couldn't load this invoice.": "हम यह इनवॉइस लोड नहीं कर सके।"
 }

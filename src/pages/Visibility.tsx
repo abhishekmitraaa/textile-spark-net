@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Eye, Loader2, Megaphone, Sparkles, Star } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useAuth } from "@/contexts/AuthContext";
+import LoadFailed from "@/components/LoadFailed";
 import { useMyVisibility, type MyVisibility } from "@/lib/queries/visibility";
 
 // Visibility (subscriptions P10; Basic and above): where the seller's plan places their
@@ -40,7 +41,7 @@ export default function Visibility() {
   const reduced = useReducedMotion();
   const { user } = useAuth();
   const [days, setDays] = useState(30);
-  const { data: v, isLoading } = useMyVisibility(user?.id, days);
+  const { data: v, isLoading, isError, refetch } = useMyVisibility(user?.id, days);
   const max = Math.max(1, ...(v?.impressions.byDay ?? []).map((d) => d.featured + d.spotlight));
 
   return (
@@ -61,7 +62,9 @@ export default function Visibility() {
           </div>
         </motion.div>
 
-        {isLoading || !v ? (
+        {isError ? (
+          <LoadFailed label="We couldn't load your visibility." onRetry={() => void refetch()} />
+        ) : isLoading || !v ? (
           <div className="flex justify-center py-16" role="status" aria-label="Loading"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
         ) : (
           <>

@@ -102,6 +102,11 @@ export interface VendorPlan {
   scheduled_plan_name?: string | null;
   scheduled_billing_cycle?: "monthly" | "yearly" | null;
   scheduled_from?: string | null;
+  /**
+   * The plan in force was given by Cosora (a subscription_grants row for this subscription, plan and end) and
+   * nothing is paid for it (VS-M7, 20261205160000). Absent before that migration.
+   */
+  complimentary?: boolean;
 }
 
 // ── Limit helpers ─────────────────────────────────────────────

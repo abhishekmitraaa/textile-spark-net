@@ -15,7 +15,8 @@ with no need to dictate format, context, or reference each time.
 - Mitra's answer (2026-12-05): lead alert places go to instant alerts first ("Instant first").
 - Plan: `documentation/subs-review-fixes-plan-2026-12-05.md`. Reference: SESSION-CONTEXT.md, 2026-12-05 review.
 - Status: Open. VS-H1 … H4 LIVE 2026-12-05 (buyer main de4d19e, Cosora-Admin 906c5d7; migration `20261205150000`)
-  and removed from the list; Medium next (Mitra: "release and then start with the medium items").
+  and removed from the list. VS-M1 … M7 fixed on branch `fix/subs-review-medium-2026-12-05` (migration
+  `20261205160000`, plan `documentation/subs-review-medium-plan-2026-12-05.md`), not live: waiting for Mitra's yes.
 
 **Medium**
 - VS-M1 A failed read shows wrong content (verified): /subscription shows a Gold seller "Free Plan ₹0" and Choose

@@ -8,6 +8,7 @@ import {
   AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { isOverOverlay, useBackCloses } from "@/hooks/useBackCloses";
 import { errorMessage } from "@/lib/errorMessage";
 import {
   CRM_STAGES, SOURCE_LABEL, STAGE_LABEL, addFollowUp, addNote, deleteFollowUp, deleteLead, setFollowUpDone, updateLead,
@@ -40,6 +41,8 @@ export default function CrmLeadSheet({ lead, onClose }: { lead: CrmLead | null; 
   const isMobile = useIsMobile();
   const refresh = useCrmRefresh();
   const { data: detail, isLoading } = useCrmLeadDetail(lead?.id ?? null);
+  // Phone Back closes the sheet, not the page (VS-M2).
+  useBackCloses(lead != null, onClose);
 
   const [form, setForm] = useState({ title: "", buyerName: "", value: "", tags: "" });
   const [busy, setBusy] = useState<string | null>(null);
@@ -131,12 +134,12 @@ export default function CrmLeadSheet({ lead, onClose }: { lead: CrmLead | null; 
             {(lead.buyerId || (lead.rfqId && !lead.closedAt)) && (
               <div className="mt-2 flex flex-wrap gap-3">
                 {lead.buyerId && (
-                  <Link to={`/chats/${lead.buyerId}`} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-vendor hover:underline">
+                  <Link to={`/chats/${lead.buyerId}`} replace={isOverOverlay()} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-vendor hover:underline">
                     <MessageCircle className="h-3.5 w-3.5" /> Chat with the buyer
                   </Link>
                 )}
                 {lead.rfqId && !lead.closedAt && (
-                  <Link to="/leads" className="inline-flex items-center gap-1 text-xs font-semibold text-brand-vendor hover:underline">
+                  <Link to="/leads" replace={isOverOverlay()} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-vendor hover:underline">
                     See it on Leads
                   </Link>
                 )}

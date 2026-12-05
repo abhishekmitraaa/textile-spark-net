@@ -46,6 +46,8 @@ import { ReportReviewButton } from "@/components/reviews/ReportReviewButton";
 import { useOverlayState } from "@/hooks/useBackCloses";
 import { useReviewSignIn } from "@/hooks/useReviewSignIn";
 import { SampleListingNotice } from "@/components/buyer/SampleProfile";
+import { SealTierChip } from "@/components/buyer/SealTierChip";
+import type { SealTier } from "@/lib/plan";
 
 // === Animation constants ===
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
@@ -96,7 +98,7 @@ interface ProductData {
   moq: string | null;
   category: string | null;
   media: MediaItem[];
-  vendor: { id: string; initials: string; name: string; location: string | null; verified: boolean };
+  vendor: { id: string; initials: string; name: string; location: string | null; verified: boolean; sealTier: SealTier | null };
   availableColors: string[];
   availableSizes: string[];
   /** The measurement chart for this garment type, or null (data/sizeCharts.ts, 2026-10-17). */
@@ -137,6 +139,7 @@ function toViewModel(row: ProductRow, vocab: Vocabulary | null): ProductData {
       location: row.location ?? row.vendor?.city ?? null,
       // trustSealFromParts() — the same seal buyers see everywhere else.
       verified: row.vendor?.isVerified ?? false,
+      sealTier: row.vendor?.sealTier ?? null,
     },
     // These drive the Request Quotation form, so only what the vendor listed.
     availableColors: row.colour ? [row.colour] : [],
@@ -663,6 +666,7 @@ const ProductDetail = () => {
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-sm font-bold text-gray-900">{product.vendor.name}</span>
                 {product.vendor.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-brand-buyer" />}
+                <SealTierChip tier={product.vendor.sealTier} />
               </div>
               <div className="mt-0.5 flex items-center gap-0.5 text-xs text-gray-500">
                 {vendorReviews === undefined ? (

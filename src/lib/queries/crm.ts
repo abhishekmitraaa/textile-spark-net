@@ -76,17 +76,38 @@ function mapLead(r: RawLead): CrmLead {
   };
 }
 
-/** How many closed (won or lost) leads the board loads; open ones all load. */
+/** How many closed (won or lost) leads the board loads; open ones all load, up to crm_config's 5,000. */
 const CLOSED_SHOWN = 100;
+const OPEN_MAX = 5000;
+/** Closed leads stay in the table; tracked requirements read past the open limit to mark them on Leads too. */
+const CLOSED_MAX_TRACKED = 5000;
+/** PostgREST returns at most 1,000 rows a request, silently (VS-M4: the board showed 1,000 of 1,102). */
+const PAGE = 1000;
+
+/** Reads up to `max` rows a page at a time; `page(from, to)` must order on a unique key so pages don't overlap. */
+async function readPaged<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+  max: number,
+): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; from < max; from += PAGE) {
+    const { data, error } = await page(from, Math.min(from + PAGE, max) - 1);
+    if (error) throw error;
+    out.push(...(data ?? []));
+    if ((data?.length ?? 0) < PAGE) break;
+  }
+  return out;
+}
 
 async function fetchLeads(): Promise<CrmLead[]> {
   const [open, closed] = await Promise.all([
-    supabase.from("vendor_lead_pipeline").select(LEAD_COLUMNS).in("stage", OPEN_STAGES).order("updated_at", { ascending: false }).limit(5000),
+    readPaged((from, to) =>
+      supabase.from("vendor_lead_pipeline").select(LEAD_COLUMNS).in("stage", OPEN_STAGES)
+        .order("updated_at", { ascending: false }).order("id").range(from, to), OPEN_MAX),
     supabase.from("vendor_lead_pipeline").select(LEAD_COLUMNS).in("stage", ["won", "lost"]).order("closed_at", { ascending: false }).limit(CLOSED_SHOWN),
   ]);
-  if (open.error) throw open.error;
   if (closed.error) throw closed.error;
-  return [...(open.data ?? []), ...(closed.data ?? [])].map((r) => mapLead(r as RawLead));
+  return [...open, ...(closed.data ?? [])].map((r) => mapLead(r as RawLead));
 }
 
 export function useCrmLeads(vendorId: string | undefined) {
@@ -99,9 +120,9 @@ export function useTrackedRfqIds(vendorId: string | undefined, enabled: boolean)
     queryKey: ["crm", "tracked", vendorId],
     enabled: Boolean(vendorId) && enabled,
     queryFn: async (): Promise<Set<string>> => {
-      const { data, error } = await supabase.from("vendor_lead_pipeline").select("rfq_id").not("rfq_id", "is", null).limit(5000);
-      if (error) throw error;
-      return new Set((data ?? []).map((r) => r.rfq_id as string));
+      const rows = await readPaged((from, to) =>
+        supabase.from("vendor_lead_pipeline").select("id, rfq_id").not("rfq_id", "is", null).order("id").range(from, to), OPEN_MAX + CLOSED_MAX_TRACKED);
+      return new Set(rows.map((r) => r.rfq_id as string));
     },
   });
 }

@@ -6,6 +6,7 @@ import { ArrowLeft, Check, Clock, Loader2 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import CrmLeadSheet from "@/components/vendor/CrmLeadSheet";
 import { useAuth } from "@/contexts/AuthContext";
+import LoadFailed from "@/components/LoadFailed";
 import { errorMessage } from "@/lib/errorMessage";
 import {
   STAGE_LABEL, moveFollowUp, setFollowUpDone, useCrmFollowUps, useCrmLeads, useCrmRefresh, type CrmOpenFollowUp,
@@ -29,7 +30,7 @@ function endOfToday(): number {
 export default function CrmFollowUps() {
   const reduced = useReducedMotion();
   const { user } = useAuth();
-  const { data: items = [], isLoading } = useCrmFollowUps(user?.id);
+  const { data: items = [], isLoading, isError, refetch } = useCrmFollowUps(user?.id);
   const { data: leads = [] } = useCrmLeads(user?.id);
   const refresh = useCrmRefresh();
   const [busy, setBusy] = useState<string | null>(null);
@@ -69,7 +70,9 @@ export default function CrmFollowUps() {
         </motion.div>
 
         <motion.div variants={section} className="space-y-5">
-          {isLoading ? (
+          {isError ? (
+            <LoadFailed label="We couldn't load your follow-ups." onRetry={() => void refetch()} />
+          ) : isLoading ? (
             <div className="flex justify-center py-16" role="status" aria-label="Loading"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
           ) : items.length === 0 ? (
             <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center" data-testid="crm-follow-ups-empty">

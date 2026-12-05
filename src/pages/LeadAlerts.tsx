@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/contexts/AuthContext";
+import LoadFailed from "@/components/LoadFailed";
 import {
   useLeadAlerts, saveLeadAlertSettings,
   type LeadAlertChannel, type LeadAlertRow, type LeadAlertSettings,
@@ -46,7 +47,7 @@ export default function LeadAlerts() {
   const reduced = useReducedMotion();
   const { user } = useAuth();
   const qc = useQueryClient();
-  const { data, isLoading } = useLeadAlerts(user?.id);
+  const { data, isLoading, isError, refetch } = useLeadAlerts(user?.id);
 
   // The vendor's choices, edited here and saved as they change.
   const [settings, setSettings] = useState<LeadAlertSettings | null>(null);
@@ -99,7 +100,9 @@ export default function LeadAlerts() {
           </p>
         </motion.div>
 
-        {isLoading || !data || !settings ? (
+        {isError ? (
+          <LoadFailed label="We couldn't load your lead alerts." onRetry={() => void refetch()} />
+        ) : isLoading || !data || !settings ? (
           <div className="flex justify-center py-16" role="status" aria-label="Loading">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
