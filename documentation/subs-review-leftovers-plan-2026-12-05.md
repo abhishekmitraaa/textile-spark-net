@@ -1,4 +1,11 @@
-# Vendor subscriptions review 2026-12-05: the leftovers (built, not live)
+# Vendor subscriptions review 2026-12-05: the leftovers (LIVE 2026-12-05)
+
+**LIVE 2026-12-05** (Mitra: "Release"): migration applied to Mumbai with the CLI after re-checking
+`engagement_retention_run`'s md5 (`4193955c…`), the two empty columns and that nothing refers to the dropped pieces; not
+in the ledger. Buyer main `0f2f0eb`, Cosora-Admin main `7df6ede`. Production after: the retention body's md5 equals the
+local stack's (`0025f7d2…`), both functions closed to anon and authenticated, `bulk_import` off, the trigger, three
+functions and two columns gone, the three date indexes there. Nothing was old enough to delete on the first run
+(126 notices, all newer than 180 days).
 
 Mitra, 2026-12-05: "fix/resolve/build the tasks which are left which were discovered from this session and then update
 the documents". Asked three questions; the answers: bulk import "Keep it dormant", retention "180 days / 1 year", unused
@@ -11,8 +18,9 @@ on production and the local stack, read 2026-12-05).
   `category_for_import()` callable signed out; the `bulk_import` switch on (all switches went on 2026-11-17).
 - Correction to the question asked: the plans page doesn't promise bulk import. Gold says "done-for-you catalogue coming
   soon", VIP "AI catalogue coming soon"; since 2026-10-22 no plan offers bulk import.
-- Done: both functions closed to every browser role, the switch off (with a reason in the Admin Log), a comment on the
-  table. Nothing deleted. The P11 harness opens the functions inside its own transaction, so the parked code stays tested.
+- Done: both functions closed to every browser role, the switch off, a comment on the table. Nothing deleted. The
+  switch change has no Admin Log row: the log records staff accounts, and a migration runs as the database owner
+  (checked on production after applying); this plan and the changelog are its record. The P11 harness opens the functions inside its own transaction, so the parked code stays tested.
 
 ## VS-D2 Unused pieces: dropped
 Read on production first: nothing references them, and both columns are empty.
@@ -50,7 +58,7 @@ Read on production first: nothing references them, and both columns are empty.
 13, P11 9, P12 13, P13 8, High 4, Medium 7, leftovers 3). Offline checks 116/49/16. Specs rfq-leads, p6 and High 11/11.
 Typecheck both apps.
 
-## Release (Mitra's yes first)
-1. Re-check `engagement_retention_run`'s md5 and the two empty columns on production; apply the migration with the CLI.
-2. Push buyer main and Cosora-Admin main (types only).
+## Release (done 2026-12-05)
+1. Re-checked `engagement_retention_run`'s md5 and the two empty columns on production; applied the migration with the CLI.
+2. Pushed buyer main and Cosora-Admin main (types only).
 3. Docs: changelog (both), ToDo section closed, this plan marked live.

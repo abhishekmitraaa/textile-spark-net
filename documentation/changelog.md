@@ -1,3 +1,22 @@
+- 2026-12-05 (migration `20261205170000`; **LIVE 2026-12-05**, Mitra: "fix/resolve/build the tasks which are left",
+  "Keep it dormant", "180 days / 1 year", "Drop them all", "Release"; buyer main 0f2f0eb, Cosora-Admin 7df6ede; applied
+  to Mumbai with the CLI after re-checking the one body it patches and that the two columns were empty, not in the
+  ledger) **Vendor subscriptions review 2026-12-05: the leftovers** (`documentation/subs-review-leftovers-plan-2026-12-05.md`).
+  - VS-D1: bulk import parked: `category_for_import()` (callable signed out) and `import_products()` closed to every
+    browser role, the `bulk_import` switch off; the table and the code stay. No Admin Log row for the switch (a
+    migration isn't a staff account).
+  - VS-D2: dropped the do-nothing lead-cap trigger on quotes with `enforce_lead_cap()` and `lead_cap_used()`,
+    `next_invoice_number()`, and `vendor_subscriptions.account_manager_id` / `real_time_alerts_enabled`; types in both
+    apps; `scripts/lead-cap-repro.mjs` removed.
+  - VS-S1: the daily `engagement-retention` job deletes read notices after 180 days, any notice after a year, lead
+    alerts and their runs after 180 days (date indexes added). `expire_subscriptions()` (4.1 s on a realistic day at
+    8,035 paid sellers) and `lead_alert_fanout` (0.44 s at 7,967 sellers in a category) measured and left.
+  - VS-T1: P0, P4, P6 and P11 harnesses and `discount-flow-check.mjs` brought up to date; new
+    `scripts/subscriptions/run-harnesses.mjs` runs every subscription harness (17/17 pass); CI's Checks job runs the
+    discount (116), autopay (49) and notification-sending (16) checks.
+  - Production after: the patched body equals the local stack's, grants and switch as intended, the dropped pieces gone;
+    nothing was old enough to delete yet.
+
 - 2026-12-05 (app only; **LIVE 2026-12-05**, Mitra: "release and then start with the low items", "release"; buyer main
   9bd573f) **Vendor subscriptions review 2026-12-05: the four Low items** (`documentation/subs-review-low-plan-2026-12-05.md`).
   - VS-L1: `/subscription#plans` (TierGate, Leads, Visibility) lands on the plan cards.
