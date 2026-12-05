@@ -12,7 +12,6 @@ not the sensitive value itself. This file may end up in version control history.
 ## Open Flags (unresolved, needs attention)
 | Date found | Title | Severity | Location | Status |
 |---|---|---|---|---|
-| 2026-12-05 | **Signed-out callers can add unlimited featured-listing impressions** by sending a new session id each call | Medium (a seller's paid "seen in Featured places" figures can be faked; a table with no retention grows against the 500 MB cap) | `public.log_featured_impressions()`, `public.featured_impressions` | Open. Local, rolled back, switch on for all as on production: 2,000 anonymous calls added 4,000 rows in about 3 s. Fix: a per-address cap for signed-out callers (as `log_engagement_event` has), and prune old rows |
 | 2026-12-04 | **Unused registration uploads (PAN, Aadhaar, business documents) are never deleted**: the daily `registration-uploads-sweep` job has failed every run since 2026-12-01 (a column named `found` is ambiguous in its check, and the error cancels the request to the sweep function), and its alarm never fired | Medium (the 30-day deletion of identity documents isn't happening; nothing was due on 2026-12-05) | `cron.job` `registration-uploads-sweep`; `20261129100000_registration_uploads_sweep.sql` | Fixed, LIVE on the database 2026-12-05: `20261205100000_registration_uploads_sweep_runs.sql` (CLI, not in the ledger; the job only posts; `registration-uploads-sweep-alarm` checks the run 30 minutes later). Close this row once the first runs are checked. ToDo.md AR2-H1 |
 | 2026-12-01 | Nothing limits how fast one account can send chat messages | Low (spam, notification and storage abuse; accounts are free while the dummy sign-in is on) | `public.messages` insert (`guard_message_insert` and the other triggers); checked on production | Open. A message body is capped at 4,000 characters and blocks work; no per-sender or per-conversation rate limit was found. Fix: a per-sender limit counted under a lock in the guard trigger |
 | 2026-12-01 | A buyer sets their own country, which marks their requirements as overseas | Low (self-declared by design) | `buyer_profiles.country_code` (browser may update it), stamped by `rfqs_overseas_stamp()` | Open, for Mitra to accept or change. A buyer who picks another country makes their requirements visible to Gold and VIP sellers only. It narrows who sees their own requirement and exposes no one else's data; nothing verifies the country |
@@ -40,6 +39,14 @@ not the sensitive value itself. This file may end up in version control history.
 Fixed and closed flags are removed from this file (pruned 2026-11-28, after checking each against `changelog.md`, the code and production). The Log below and git history keep the record.
 
 ## Log
+
+### 2026-12-05 — Vendor subscriptions review: unlimited signed-out featured impressions — Severity: Medium, fixed and LIVE
+- Found in the 2026-12-05 subscriptions review: `log_featured_impressions()` deduplicated a signed-out caller only by the
+  session id it sent, so a new id per call added rows without limit (2,000 calls, 4,000 rows in about 3 s on the local
+  stack), inflating a seller's "seen in Featured places"; nothing deleted old rows.
+- Fixed: `20261205160000_subs_review_medium.sql` (LIVE 2026-12-05): signed out, 120 calls per 10 minutes per address
+  (Cloudflare's `cf-connecting-ip`, IPv6 by /64; 2,000 shared without it), through `admin.engagement_rate_ok`; the daily
+  `engagement-retention` job deletes impressions older than 91 days. Harness `scripts/subscriptions/subs_review_medium.sql`.
 
 ### 2026-12-05 — Vendor subscriptions review: a late payment kept an old credit — Severity: High, fixed and LIVE
 - Found in the 2026-12-05 subscriptions review: an unpaid upgrade order had no expiry, and `subscription_fulfil()` valued

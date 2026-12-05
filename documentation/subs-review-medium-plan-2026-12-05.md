@@ -1,4 +1,4 @@
-# Vendor subscriptions review 2026-12-05: the Medium fixes (built, not live)
+# Vendor subscriptions review 2026-12-05: the Medium fixes (LIVE 2026-12-05)
 
 Mitra, 2026-12-05: "release and then start with the medium items". The list is in `ToDo.md` (VS-M1 … VS-M7). Branch
 `fix/subs-review-medium-2026-12-05` (buyer repo only). One migration, `20261205160000_subs_review_medium.sql`, patching

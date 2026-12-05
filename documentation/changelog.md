@@ -1,3 +1,18 @@
+- 2026-12-05 (migration `20261205160000`; **LIVE 2026-12-05**, Mitra: "release and then start with the medium items",
+  "release"; buyer main a13448f; applied to Mumbai with the CLI after re-checking the three bodies it patches, not in the
+  ledger) **Vendor subscriptions review 2026-12-05: the seven Medium items**
+  (`documentation/subs-review-medium-plan-2026-12-05.md`).
+  - VS-M1: a failed read says so with Try again on /subscription (never Free with Choose buttons), Billing History,
+    Visibility, Lead alerts, CRM, follow-ups, CRM reports, Overseas, Account manager and an invoice.
+  - VS-M2: phone Back closes the plan checkout, Add lead, the CRM lead sheet and Choose listings.
+  - VS-M3: the invoice's Back to Subscription goes back.
+  - VS-M4: the CRM reads open leads 1,000 at a time up to 5,000 (it stopped at 1,000).
+  - VS-M5: signed-out featured impressions are capped per address and kept 91 days.
+  - VS-M6: Gold and VIP seals on the store and product pages (where the featured switch is on for the viewer).
+  - VS-M7: a complimentary plan says so instead of a list price (`get_vendor_plan().complimentary`).
+  - Tested on the local stack: harness 7/7, spec `subs-review-medium` 5/5, p4/p8/p10/high specs 12/12, build. Production
+    after: the three bodies equal the local stack, grants unchanged.
+
 - 2026-12-05 (migration `20261205150000`; **LIVE 2026-12-05**, Mitra: "store the bugs in todo.md and start fixing the
   tasks with high priority", "Instant first", "release"; buyer main de4d19e, Cosora-Admin 906c5d7; applied to Mumbai with
   the CLI after re-checking the six bodies it patches, not in the ledger) **Vendor subscriptions review 2026-12-05: the

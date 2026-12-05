@@ -15,22 +15,8 @@ with no need to dictate format, context, or reference each time.
 - Mitra's answer (2026-12-05): lead alert places go to instant alerts first ("Instant first").
 - Plan: `documentation/subs-review-fixes-plan-2026-12-05.md`. Reference: SESSION-CONTEXT.md, 2026-12-05 review.
 - Status: Open. VS-H1 … H4 LIVE 2026-12-05 (buyer main de4d19e, Cosora-Admin 906c5d7; migration `20261205150000`)
-  and removed from the list. VS-M1 … M7 fixed on branch `fix/subs-review-medium-2026-12-05` (migration
-  `20261205160000`, plan `documentation/subs-review-medium-plan-2026-12-05.md`), not live: waiting for Mitra's yes.
-
-**Medium**
-- VS-M1 A failed read shows wrong content (verified): /subscription shows a Gold seller "Free Plan ₹0" and Choose
-  buttons; Visibility and Lead alerts spin for ever; CRM says it is empty; Overseas says none are open; Account
-  manager looks empty; Billing History says "No invoices yet"; an invoice that fails to load says "not found".
-- VS-M2 Phone Back with a dialog open leaves the page (verified): plan checkout, CRM "Add lead", the CRM lead sheet,
-  "Choose listings" on Products. Use `useBackCloses()` / `useOverlayState()`.
-- VS-M3 Invoice page "Back to Subscription" pushes a new entry, so phone Back returns to the invoice (verified).
-- VS-M4 The CRM board reads at most 1,000 open leads (verified 1,000 of 1,102; limit 5,000 allowed): counts and
-  open value are wrong past that. Page it or count in the database.
-- VS-M5 Signed-out callers can add unlimited featured impressions with new session ids (verified: 2,000 calls →
-  4,000 rows in 3 s); `featured_impressions` has no retention. Cap per address and prune.
-- VS-M6 Gold / VIP seal variants show only on search result cards, not on the store or product page.
-- VS-M7 A complimentary plan shows "Current billing ₹2,299/month" (verified).
+  and removed from the list; VS-M1 … M7 LIVE 2026-12-05 (buyer main a13448f; migration `20261205160000`) and removed.
+  Low next (Mitra: "release and then start with the low items").
 
 **Low**
 - VS-L1 TierGate and three links go to `/subscription#plans`; no element has id `plans`, so they land at the top.
