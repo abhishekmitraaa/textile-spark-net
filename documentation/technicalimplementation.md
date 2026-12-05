@@ -186,9 +186,10 @@ must not be undone.
 ### Plan caps — the lead cap counts what the dashboard shows, and holds under concurrency (2026-09-16, 2026-09-23)
 
 **The lead cap is off (RFQ/leads R2, Mitra 2026-10-02).** Every plan's `leads_per_month` is -1
-and `enforce_lead_cap()` returns early for a negative cap, so no quote is refused for a count.
-The trigger, `lead_cap_used()` and `get_vendor_plan()`'s `leads_used` stay as they are; nothing
-in the app shows the count. The product cap below is unchanged. Migration `20261002200900_leads_same_on_every_plan.sql`.
+and `enforce_lead_cap()` returned early for a negative cap, so no quote was refused for a count.
+**Since 2026-12-05 the trigger, `enforce_lead_cap()` and `lead_cap_used()` are dropped** (VS-D2, migration
+`20261205170000`, Mitra: "Drop them all"); `get_vendor_plan()`'s `leads_used` stays; nothing in the app shows the count.
+What follows is the record of how the cap worked, for if one returns. The product cap below is unchanged. Migration `20261002200900_leads_same_on_every_plan.sql`.
 
 `get_vendor_plan()` is the source of truth for what a vendor is shown; the four BEFORE
 triggers (`enforce_product_cap`, `enforce_lead_cap`, `enforce_catalogue_plan`,
@@ -254,7 +255,7 @@ triggers (`enforce_product_cap`, `enforce_lead_cap`, `enforce_catalogue_plan`,
 - **Re-runnable live checks,** all real HTTP as `loadtest-*` accounts, writing only
   `[LOADTEST]` rows on `[LOADTEST]` RFQs. **Since the 2026-09-23 cleanup those accounts no
   longer exist, so none of these runs until a new load-test population is created:**
-  - `scripts/lead-cap-repro.mjs`: count agreement.
+  - `scripts/lead-cap-repro.mjs`: count agreement (removed 2026-12-05 with the lead cap's functions).
   - `scripts/targeted-lead-cap-check.mjs`: the targeted exemption; its `--closed` step now
     expects "closed".
   - `scripts/quote-rfq-open-check.mjs`: closed, other-vendor and post-close revision, 6

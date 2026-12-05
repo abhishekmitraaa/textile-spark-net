@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────────────────────────────────────
--- SUBSCRIPTIONS HARNESS P11: bulk catalogue import (2026-10-09).
+-- SUBSCRIPTIONS HARNESS P11: bulk catalogue import (2026-10-09; parked since 2026-10-22, kept dormant 2026-12-05).
 -- Migration 20261009150000_subscriptions_p11_catalogue.sql (on top of P0-P10).
 --   who       Silver, Gold and VIP on the switch; not Free, Basic, or off the switch
 --   rows      good rows become products in review with their fields and images; bad rows are
@@ -45,6 +45,10 @@ begin
   end if;
   everyone := array[gold, free, basic, silver, vip];
   update public.feature_flags set enabled = false, allow_profile_ids = everyone where key = 'bulk_import';
+  -- Bulk import is parked (Mitra, 2026-10-22 "stop the CSV import"; kept dormant 2026-12-05, VS-D1): browsers can't
+  -- call either function. The harness opens them as a return would (rolled back), so the parked code stays tested.
+  grant execute on function public.import_products(jsonb, text, boolean) to authenticated;
+  grant execute on function public.category_for_import(text) to authenticated;
   update public.profiles set account_status = 'active' where id = any (everyone);
   delete from public.product_import_batches where vendor_id = any (everyone);
   update public.products set status = 'draft' where vendor_id = any (everyone) and status <> 'draft';
@@ -172,7 +176,8 @@ begin
         j := public.vendor_entitlements() -> 'features';
         reset role;
         got := got || ' vip=' || (j ->> 'catalogue') || '/' || (j ->> 'bulk_import');
-        want := 'free:Add products one by one | basic:PDF catalogue | silver:PDF + bulk import (Excel/CSV) | gold:Bulk import; done-for-you catalogue coming soon | vip:Bulk import; AI catalogue coming soon vip=bulk/true';
+        -- While import is parked the plans don't offer it (2026-10-22); the entitlement is still derived from the plan.
+        want := 'free:1 PDF catalogue; add products one by one | basic:PDF catalogue | silver:PDF catalogue | gold:PDF catalogue; done-for-you catalogue coming soon | vip:PDF catalogue; AI catalogue coming soon vip=bulk/true';
       end if;
       reset role;
       raise exception using errcode = 'P0099',

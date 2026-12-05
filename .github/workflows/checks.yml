@@ -2,8 +2,11 @@ name: Checks
 
 # Fast checks that need no secrets, no browser and no database (2026-10-13):
 #   - every string the app shows has a Hindi and a Gujarati translation;
-#   - every new RLS policy checks the caller once per query, one policy per command.
-# Both read files only, so they also run on pull requests from forks.
+#   - every new RLS policy checks the caller once per query, one policy per command;
+#   - the payment, autopay and message-sending edge functions, run in Node against stand-ins for the database,
+#     Razorpay, Resend and Meta (subscriptions review VS-T1, 2026-12-05). No network, no secrets.
+# All read files only, so they also run on pull requests from forks. The SQL harnesses need the local stack:
+# `node scripts/subscriptions/run-harnesses.mjs` (scripts/local-stack/README.md).
 
 on:
   push:
@@ -37,3 +40,12 @@ jobs:
 
       - name: RLS policies check the caller once per query
         run: node scripts/rls-policy-check.mjs
+
+      - name: Plan and ad payments with discount codes (edge functions, offline)
+        run: node scripts/discount-flow-check.mjs
+
+      - name: Autopay (edge functions, offline)
+        run: node scripts/subscriptions/autopay-flow-check.mjs
+
+      - name: Notification sending (edge function, offline)
+        run: node scripts/subscriptions/notification-dispatch-check.mjs

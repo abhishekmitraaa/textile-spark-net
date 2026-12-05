@@ -27,8 +27,7 @@ import { cdnUrl } from "@/lib/imageCdn";
 //
 // The same for every plan (RFQ/leads R2, Mitra 2026-10-02): every vendor sees
 // the ranked pool with both match badges, and nothing caps how many leads a
-// vendor quotes on. enforce_lead_cap() is still installed but every plan's
-// leads_per_month is -1, which it treats as unlimited.
+// vendor quotes on. The old lead-cap trigger (enforce_lead_cap) was dropped on 2026-12-05 (VS-D2).
 //
 // The one exception (subscriptions P7): a requirement from a buyer outside India reaches
 // only Gold and VIP vendors, VIP first. The database leaves it out for everyone else; here

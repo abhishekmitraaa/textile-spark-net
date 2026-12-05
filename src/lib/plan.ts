@@ -12,8 +12,8 @@ export type AdLocationScope = "none" | "state_1" | "state_4" | "pan_india" | "gl
 
 // Enforceable limits (subscription_plans.limits jsonb). product_cap = -1 means
 // unlimited. leads_per_month is -1 on every plan since RFQ/leads R2 (Mitra,
-// 2026-10-02): leads are the same on every plan. enforce_lead_cap() treats a
-// negative value as unlimited; nothing in the app shows it.
+// 2026-10-02): leads are the same on every plan, and nothing enforces it since the lead-cap trigger was dropped
+// (2026-12-05, VS-D2); nothing in the app shows it.
 export interface PlanLimits {
   leads_per_month: number;
   product_cap: number;

@@ -150,7 +150,8 @@ globalThis.fetch = async (input, init = {}) => {
   if (p === "/rest/v1/rpc/discount_reserve") return res(S.reserve ?? (S.check.ok ? { ...S.check, redemption_id: "red-1" } : S.check));
   if (p === "/rest/v1/rpc/discount_confirm") return res({ ok: S.confirmOk });
   if (p === "/rest/v1/rpc/discount_release") return res({ ok: true });
-  if (p === "/rest/v1/rpc/next_invoice_number") return res("INV-0001");
+  // checkAdOrder() (SH-094, _shared/adOrderChecks.ts): every ad order asks these before money moves (VS-T1).
+  if (p === "/rest/v1/rpc/seller_registered") return res(S.registered !== false);
   if (p === "/rest/v1/rpc/subscription_quote_for") return res(S.quote ?? defaultQuote(body));
   if (p === "/rest/v1/rpc/subscription_activate") {
     if (S.failSubscription) return res({ message: "boom" }, 500);
@@ -218,7 +219,16 @@ globalThis.fetch = async (input, init = {}) => {
     S.subsUpserts.push(body);
     return res([{ id: "sub-1" }], 201);
   }
+  if (p === "/rest/v1/vendor_profiles" && method === "GET") {
+    // checkAdOrder(): a certificate is posted to the seller's address.
+    return res([{ address_line: "12 Ring Road", area: "Udhna", city: "Surat", postal_code: "394210" }]);
+  }
   if (p === "/rest/v1/vendor_profiles") return res(undefined, 204);
+  if (p === "/rest/v1/products" && method === "GET") {
+    // checkAdOrder(): the listings named are the seller's own and live.
+    const ids = (/id=in\.\(([^)]*)\)/.exec(decodeURIComponent(url))?.[1] ?? "").split(",").filter(Boolean);
+    return res(ids.map((id) => ({ id })));
+  }
 
   for (const [table, map] of [["subscription_payment_orders", S.subIntents], ["ad_orders", S.adOrders]]) {
     if (p !== `/rest/v1/${table}`) continue;
@@ -302,7 +312,9 @@ function check(name, ok, detail = "") {
 
 const SPEC = {
   placementIds: ["openListing", "verifiedCertificate"], days: 7, campaignLabel: "Launch",
-  items: [{ productId: "p1", title: "Shirt", imageUrl: null }, { productId: "p2", title: "Saree", imageUrl: null }],
+  // Listing ids are uuids: checkAdOrder() (SH-094) refuses anything else before money moves (VS-T1, 2026-12-05).
+  items: [{ productId: "00000000-0000-4000-8000-0000000000a1", title: "Shirt", imageUrl: null },
+          { productId: "00000000-0000-4000-8000-0000000000a2", title: "Saree", imageUrl: null }],
 };
 // openListing ₹22 × 7 days × 2 products = ₹308; the certificate ₹199 once: ₹507.
 

@@ -60,6 +60,9 @@ declare
   out text := '';
 begin
   -- Fixtures (rolled back with everything else).
+  -- Free has allowed 10 listings since 2026-11-16 (Mitra); these cases were written for 2, so the harness pins it
+  -- to 2 (rolled back) to keep testing the limit and the pausing, whatever Free allows (VS-T1, 2026-12-05).
+  update public.subscription_plans set limits = limits || '{"product_cap": 2}'::jsonb where id = 'free';
   update public.feature_flags set enabled = false, allow_profile_ids = array[vendor] where key = 'subscription_lifecycle';
   update public.feature_flags set enabled = false, allow_profile_ids = array[vendor] where key = 'notification_delivery';
   update admin.billing_settings set grace_days = 7;

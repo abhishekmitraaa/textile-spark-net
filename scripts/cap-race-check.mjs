@@ -3,8 +3,8 @@
  * (Master Prompt 12, Part E).
  *
  * RETIRED for leads 2026-10-03: the lead cap is off on every plan (RFQ/leads R2,
- * leads_per_month = -1). The lead half now reports no refusal; keep it for if a cap
- * ever returns. The product-cap half is still live.
+ * leads_per_month = -1), and its trigger and functions were dropped 2026-12-05 (VS-D2). The lead half now
+ * reports no refusal; a cap that returns would need a new trigger. The product-cap half is still live.
  *
  * enforce_product_cap() and enforce_lead_cap() both COUNT and then decide. Two
  * requests that count before either commits both see the free slot. The

@@ -16,7 +16,10 @@ with no need to dictate format, context, or reference each time.
 - Plan: `documentation/subs-review-fixes-plan-2026-12-05.md`. Reference: SESSION-CONTEXT.md, 2026-12-05 review.
 - Status: Open. VS-H1 … H4 LIVE 2026-12-05 (buyer main de4d19e, Cosora-Admin 906c5d7; migration `20261205150000`)
   and removed from the list; VS-M1 … M7 LIVE 2026-12-05 (buyer main a13448f; migration `20261205160000`) and removed.
-  VS-L1 … L4 LIVE 2026-12-05 (buyer main 9bd573f, app only) and removed. Left: the leftovers and scale items below.
+  VS-L1 … L4 LIVE 2026-12-05 (buyer main 9bd573f, app only) and removed. VS-D1, D2, S1, T1 fixed on branch
+  `fix/subs-review-leftovers-2026-12-05` (migration `20261205170000`, plan
+  `documentation/subs-review-leftovers-plan-2026-12-05.md`; Mitra: "Keep it dormant", "180 days / 1 year", "Drop them
+  all"), not live: waiting for Mitra's yes.
 
 **Leftovers and scale**
 - VS-D1 Bulk import was removed (2026-10-22) but `product_import_batches`, `import_products()`,

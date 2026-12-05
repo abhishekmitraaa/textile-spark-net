@@ -492,6 +492,17 @@ undocumented. Deep technical rationale for each lives in
   today (an active template; for the digest, its scheduled job; and since 2026-12-05 the provider's keys, as
   `notification-dispatch` last reported them: `admin.notification_channel_ready()`). Show the rest as "Starting soon".
   A page that says something "is emailed" reads `my_contact_channels().email_live` (VS-H3, `20261205150000`).
+- **Bulk import is parked, not removed** (Mitra, 2026-12-05, "Keep it dormant"; VS-D1, `20261205170000`). Stopped
+  2026-10-22; `product_import_batches`, `import_products()` and `category_for_import()` stay, closed to browsers, and the
+  `bulk_import` switch is off. Bringing it back means re-granting both functions to authenticated, the switch, the page
+  and the plans' copy together; `scripts/subscriptions/p11_catalogue.sql` still tests the code.
+- **Old notices and lead alerts are deleted** (Mitra, 2026-12-05, "180 days / 1 year"; VS-S1, `20261205170000`): read
+  notices after 180 days, any notice after a year, `admin.lead_alerts` and `admin.lead_alert_runs` after 180 days, by the
+  daily `engagement-retention` job (`admin.engagement_retention_run()`), as featured impressions after 91 days. A new
+  table that grows with every event gets its line there, not a new job.
+- **Subscription tests: `node scripts/subscriptions/run-harnesses.mjs` on the local stack** (VS-T1, 2026-12-05) runs
+  every SQL harness and fails on any FAIL; CI's Checks job runs the offline edge-function checks (discounts, autopay,
+  notification sending). A change to plans, billing, alerts or the CRM runs both.
 - **Lead alert places go VIP first, then sellers told as it happens, then digest-only** (Mitra, 2026-12-05, "Instant
   first"; VS-H2). `admin.lead_alert_fanout()` takes every paid seller listing in the category plus the vector-near
   ones, so a busy category can't push a VIP seller out.
@@ -1937,8 +1948,8 @@ undocumented. Deep technical rationale for each lives in
   and would otherwise let anyone burn OpenAI credits. They are separate functions so an auth
   mistake on the buyer-facing path cannot expose the drainer.
 - **Superseded 2026-10-02 (Mitra): there is no lead cap.** Every plan's `leads_per_month` is
-  -1, which `enforce_lead_cap()` treats as unlimited; the trigger stays installed so a cap could
-  come back as a data change, and if one does, the rule below applies again. Migration
+  -1, and the do-nothing trigger `enforce_lead_cap()` and `lead_cap_used()` were dropped on 2026-12-05 (Mitra: "Drop
+  them all"; VS-D2, `20261205170000`). A cap that comes back needs a new trigger, and the rule below applies again. Migration
   `20261002200900_leads_same_on_every_plan.sql` (RFQ/leads R2, applied 2026-10-03). Kept for the record:
 - **The lead cap applies to the open marketplace only (Andy, 2026-09-22).** A lead is a
   distinct open-marketplace RFQ (`rfqs.vendor_id is null`) the vendor quoted in the window.
@@ -2278,8 +2289,7 @@ Migrations `20261113100000`–`100400` and `100900` (the last one ships after bo
   everyone. Left as invoker, whatever it reads is filtered by the caller's RLS: `rfqs_select`
   hides a CLOSED RFQ even from the vendor who quoted it. An in-trigger count then
   under-counts past quotes on RFQs closed since (a cap bypass), and an in-trigger lookup reads
-  NULL. `lead_cap_used()` and
-  `rfq_targets_vendor()` are the pattern: definer, pinned `search_path`, raise `42501` unless
+  NULL. `rfq_targets_vendor()` (and `lead_cap_used()` until it was dropped, 2026-12-05) is the pattern: definer, pinned `search_path`, raise `42501` unless
   asked about the caller (with `is distinct from`), EXECUTE to authenticated only. Return the
   narrowest answer the trigger needs, never a column RLS would hide.
 - **A count-then-decide trigger races under real concurrency, and a single SQL session cannot

@@ -133,7 +133,8 @@ begin
         insert into public.rfqs (id, buyer_id, title, category_id, status) values (rfq2, buyer, 'P6 closed', c1, 'closed');
         insert into public.rfqs (id, buyer_id, title, category_id, created_at) values (rfq3, buyer, 'P6 old', c1, now() - interval '3 days');
         insert into public.rfqs (buyer_id, title, category_id, status, removed_at, removed_reason) values (buyer, 'P6 removed', c1, 'closed', now(), 'spam');
-        got := (select count(*) from admin.lead_alerts)::text || '/' || (select count(*) from public.notifications where kind = 'lead_match');
+        -- The harness's own sellers only: the local copy keeps other tests' notices (2026-12-05, VS-T1).
+        got := (select count(*) from admin.lead_alerts)::text || '/' || (select count(*) from public.notifications where kind = 'lead_match' and profile_id = any (everyone));
         want := '0/0';
       elsif i = 5 then
         perform set_config('request.jwt.claims', json_build_object('sub', gold, 'role', 'authenticated')::text, true);
@@ -196,7 +197,8 @@ begin
                || ' alerts=' || (select count(*) from admin.lead_alerts where rfq_id = rfq);
         update public.subscription_plans set limits = limits || '{"lead_alert_channels": ["app", "email", "whatsapp", "sms"]}'::jsonb where id = 'gold';
         j := public.lead_digest_run();
-        got := got || ' caught=' || (j ->> 'caught_up') || ' alerts=' || (select count(*) from admin.lead_alerts where rfq_id = rfq)
+        -- This requirement caught up (the daily run also catches up other tests' requirements on a local copy, VS-T1).
+        got := got || ' caught=' || (select count(*) from admin.lead_alert_runs where rfq_id = rfq and error is null) || ' alerts=' || (select count(*) from admin.lead_alerts where rfq_id = rfq)
                || ' err=' || (select coalesce(error, 'none') from admin.lead_alert_runs where rfq_id = rfq);
         want := '1 err=true alerts=0 caught=1 alerts=4 err=none';
       elsif i = 11 then
@@ -337,9 +339,9 @@ begin
         got := (select string_agg(x.alerted::text || ':' || coalesce(x.skipped, '-'), ' ' order by q.title) from admin.lead_alert_runs x join public.rfqs q on q.id = x.rfq_id)
                || ' third=' || (select count(*) from admin.lead_alerts where rfq_id = rfq3);
         j := public.lead_digest_run();   -- the daily run doesn't tell them after all
-        got := got || ' after=' || (j ->> 'caught_up') || '/' || (select count(*) from admin.lead_alerts where rfq_id = rfq3)
+        got := got || ' after=' || (select count(*) from admin.lead_alerts where rfq_id = rfq3)
                || ' open=' || (select count(*) from public.rfqs where id = rfq3 and status = 'active');
-        want := '4:- 4:- 0:buyer_cap third=0 after=0/0 open=1';
+        want := '4:- 4:- 0:buyer_cap third=0 after=0 open=1';
       elsif i = 23 then
         update admin.lead_alert_config set max_vendors = 3;
         update public.products set status = 'draft' where vendor_id = free;
@@ -353,9 +355,11 @@ begin
         want := '3/3 alerted=3';
       elsif i = 24 then
         update public.profiles set account_status = 'active' where id = buyer;
+        -- An open requirement is created by Cosora's approval (rfq_submissions; browsers insert only direct requests since
+        -- the review flow); the buyer still owns it and can update it, so the guard is tried on that update (VS-T1).
+        insert into public.rfqs (id, buyer_id, title, category_id, embedding) values (rfq, buyer, 'P6 crafted', c1, null);
         perform set_config('request.jwt.claims', json_build_object('sub', buyer, 'role', 'authenticated')::text, true);
         set local role authenticated;
-        insert into public.rfqs (id, buyer_id, title, category_id, embedding) values (rfq, buyer, 'P6 crafted', c1, vec::extensions.halfvec(1536));
         update public.rfqs set embedding = vec::extensions.halfvec(1536) where id = rfq;
         reset role;
         perform set_config('request.jwt.claims', '', true);

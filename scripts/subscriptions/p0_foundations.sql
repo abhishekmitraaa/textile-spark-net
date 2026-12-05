@@ -59,6 +59,9 @@ declare
   out text := '';
 begin
   -- Fixtures (all rolled back).
+  -- Free has allowed 10 listings since 2026-11-16 (Mitra); these cases were written for 2, so the harness pins it
+  -- to 2 (rolled back) to keep testing the limit and the pausing, whatever Free allows (VS-T1, 2026-12-05).
+  update public.subscription_plans set limits = limits || '{"product_cap": 2}'::jsonb where id = 'free';
   update admin.admin_users set admin_role = 'finance_admin' where id = finance;
   insert into public.vendor_profiles (id, brand_name, onboarding_complete) values (other, 'P0 other vendor', true)
     on conflict (id) do update set onboarding_complete = true;

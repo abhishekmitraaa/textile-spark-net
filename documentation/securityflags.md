@@ -365,7 +365,8 @@ Fixed and closed flags are removed from this file (pruned 2026-11-28, after chec
   under concurrent calls); a 5 MB file limit in the page. Image links must be https and are stored as links, not fetched.
 - **History rows:** a seller can insert their own `product_import_batches` rows directly (the invoker import needs
   that); it only changes their own history and their own daily count. Another seller's rows can't be read or written.
-- **Category lookup** (`category_for_import`) is callable by visitors; it returns ids of public categories only.
+- **Category lookup** (`category_for_import`) was callable by visitors (ids of public categories only); since
+  2026-12-05 (VS-D1, `20261205170000`) it and `import_products()` are closed to every browser role while import is parked.
 
 ### 2026-10-09 — Subscriptions P10: featured listings reviewed — Severity: Info
 - **What visitors can call:** `featured_listings`, `spotlight_listings`, `featured_listings_on` and
