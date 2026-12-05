@@ -1,3 +1,18 @@
+- 2026-12-05 (migration `20261205150000`; **LIVE 2026-12-05**, Mitra: "store the bugs in todo.md and start fixing the
+  tasks with high priority", "Instant first", "release"; buyer main de4d19e, Cosora-Admin 906c5d7; applied to Mumbai with
+  the CLI after re-checking the six bodies it patches, not in the ledger) **Vendor subscriptions review 2026-12-05: the
+  four High items** (`documentation/subs-review-fixes-plan-2026-12-05.md`; the full list is ToDo.md VS-*).
+  - VS-H1: an upgrade order keeps its price 24 hours; paid later with its credit run down, it is refused and a billing
+    incident opens for the refund (it gave a full year for the old, larger credit).
+  - VS-H2: lead alert places go VIP first, then sellers told as it happens, then digest-only Basic; every paid seller
+    listing in the category is in the pool (a VIP seller could be cut in a busy category).
+  - VS-H3: email, WhatsApp, SMS and the daily summary show as live only once `notification-dispatch` reports the
+    provider's keys (`admin.notification_channel_ready`); Vendor Settings no longer says invoices are emailed.
+  - VS-H4: Cosora-Admin › My vendors counts sellers' unread messages and open call requests
+    (`admin_am_inbox_status()`); a call request whose day has passed no longer blocks booking another.
+  - Tested on the local stack: harness `scripts/subscriptions/subs_review_high.sql` 4/4 (failing before), spec
+    `subs-review-high` 2/2, p2/p6/p9 specs, journey 124/124. Production after: all eight bodies equal the local stack.
+
 - 2026-12-05 (migration `20261205140000`; **LIVE 2026-12-05**, Mitra: "continue to the lows", "Apply and release all";
   buyer main e276f55, Cosora-Admin ffab9e9; applied to Mumbai with the CLI after checking `approve_ad_campaign` and
   `sweep_ad_schedules` still matched the text it patches; not in the ledger) **Cosora-Admin review 2026-12-04, second

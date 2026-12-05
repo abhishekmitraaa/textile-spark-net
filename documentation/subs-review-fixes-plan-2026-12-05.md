@@ -1,4 +1,4 @@
-# Vendor subscriptions review 2026-12-05: the High fixes
+# Vendor subscriptions review 2026-12-05: the High fixes (LIVE 2026-12-05)
 
 Mitra, 2026-12-05: "store the bugs in todo.md and start fixing the tasks with high priority, ask me if something needs
 directions and plan for the obvious fixes yourself". The list is in `ToDo.md` (VS-H1 … VS-T1). Branch

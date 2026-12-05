@@ -6,7 +6,7 @@ with no need to dictate format, context, or reference each time.
 
 ## Open
 
-### Vendor subscriptions review 2026-12-05: 4 High, 7 Medium, 4 Low, leftovers — added 2026-12-05
+### Vendor subscriptions review 2026-12-05: 7 Medium, 4 Low, leftovers (High live) — added 2026-12-05
 - Task: fix every item below; remove each line once its fix is live. High first (Mitra, 2026-12-05: "store the bugs in
   todo.md and start fixing the tasks with high priority").
 - Context: senior QA + code + database review of every plan feature (buyer main `0799513`, Cosora-Admin `9ab7932`),
@@ -14,22 +14,8 @@ with no need to dictate format, context, or reference each time.
   production's. Evidence tags: verified = reproduced; DB = read on production; no tag = read in code.
 - Mitra's answer (2026-12-05): lead alert places go to instant alerts first ("Instant first").
 - Plan: `documentation/subs-review-fixes-plan-2026-12-05.md`. Reference: SESSION-CONTEXT.md, 2026-12-05 review.
-- Status: Open. VS-H1 … H4 built and tested on branch `fix/subs-review-2026-12-05` (both repos; migration
-  `20261205150000`), not live; remove them here once released.
-
-**High**
-- VS-H1 An unpaid upgrade order never expires: paid months later it keeps the credit it was priced with (verified:
-  Silver yearly → Gold priced with ₹14,948 credit, paid 300 days later, a full Gold year for ₹9,490; the credit by
-  then was ₹2,628). `subscription_fulfil()` re-quotes as of the order's `created_at`. Must be fixed before live keys.
-- VS-H2 Lead alerts drop VIP and Gold sellers in busy categories (verified): `match_rfq_vendors(max_vendors × 4)` cuts
-  the pool before VIP priority (211 paid sellers: the VIP wasn't told), and Basic digest-only rows use the 50 places
-  (60 Basic + 5 Gold: no Gold seller told).
-- VS-H3 The app says it emails what production can't send (DB: no RESEND / WhatsApp secrets): Vendor Settings says
-  "Invoices, payment receipts and plan reminders are emailed to …"; Lead alerts shows email and the daily summary as
-  running (it checks a template and the job, not the sender). Basic's only lead channel is that summary.
-- VS-H4 Account-manager messages and call requests reach nobody (verified): `am_send` / `am_request_callback` notify
-  no one and Cosora-Admin shows no unread count; production has no account managers. A call booked for a day that
-  has passed stays "booked" and blocks booking another.
+- Status: Open. VS-H1 … H4 LIVE 2026-12-05 (buyer main de4d19e, Cosora-Admin 906c5d7; migration `20261205150000`)
+  and removed from the list; Medium next (Mitra: "release and then start with the medium items").
 
 **Medium**
 - VS-M1 A failed read shows wrong content (verified): /subscription shows a Gold seller "Free Plan ₹0" and Choose
