@@ -35,6 +35,8 @@ export interface Facet {
   field?: MatchField;   // how a product is tested; omitted → derived (hashPick)
   attrKey?: string;     // field "attribute": the key in products.attributes
   moqUnit?: string;     // field "moq": the unit (lib/moq.ts unitKey) this MOQ filter counts in
+  catNames?: string[];  // field "attribute": only listings in these categories (a question asked differently per type)
+  unit?: string;        // range facets other than price: the unit after the number
   hint?: string;        // small helper under the facet label
   kind?: "chips" | "range";
   min?: number;         // range facets: slider lower bound

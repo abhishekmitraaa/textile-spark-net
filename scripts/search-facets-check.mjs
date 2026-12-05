@@ -170,6 +170,31 @@ f = buildResultFacets({ rows: mixed.slice(0, 3), selections: { category: ["Woven
 ok("price: one unit is named", facet(f, "price")?.hint === "₹ per metre", facet(f, "price")?.hint);
 ok("MOQ: one unit, one filter", ids(f).filter((i) => i.startsWith("moq")).length === 1);
 
+// ── One filter per type when a question is asked differently (analysis F5); numbers as ranges; choices (F3) ──
+const tag = (finish) => row({ categoryName: "Hang Tags", parentCategoryName: "Labels & Tags", attributes: { finish } });
+const wov = (finish, weight, fibres) => row({ categoryName: "Woven Fabrics", parentCategoryName: "Raw Materials – Fabrics & Inputs", attributes: { finish, weight, fibres } });
+const both = [tag(["Matte"]), tag(["Foil Stamping"]), wov(["Peach"], "140", ["Cotton"]), wov(["Bio-washed"], "180", ["Cotton", "Linen"])];
+f = buildResultFacets({ rows: both, selections: { category: ["Hang Tags", "Woven Fabrics"] }, vocab, ranked: false });
+const tagFinish = facet(f, "attr.finish.hang-tags"), wovFinish = facet(f, "attr.finish.woven-fabrics");
+ok("F5: Finish split per type", !!tagFinish && !!wovFinish && !ids(f).includes("attr.finish"), ids(f).join(","));
+ok("F5: each named after its type", tagFinish?.label === "Finish · Hang Tags", tagFinish?.label);
+ok("F5: each offers its own answers", JSON.stringify(tagFinish?.options) === JSON.stringify(["Matte", "Foil Stamping"]) && !wovFinish?.options.includes("Matte"),
+  JSON.stringify([tagFinish?.options, wovFinish?.options]));
+ok("F5: a hang-tag pick leaves out fabrics", !matchFacet(both[2], tagFinish, ["Matte"]) && matchFacet(both[0], tagFinish, ["Matte"]));
+f = buildResultFacets({ rows: both.slice(2), selections: { category: ["Woven Fabrics"] }, vocab, ranked: false });
+ok("F5: one type, one Finish", ids(f).includes("attr.finish") && !ids(f).some((i) => i.startsWith("attr.finish.")), ids(f).join(","));
+const weight = facet(f, "attr.weight");
+ok("numbers: Weight is a range", weight?.kind === "range" && weight.min <= 140 && weight.max >= 180, JSON.stringify(weight));
+ok("numbers: a range pick matches the number", matchFacet(both[2], weight, ["130", "150"]) && !matchFacet(both[3], weight, ["130", "150"]));
+ok("F3: Fibres is a filter", JSON.stringify(facet(f, "attr.fibres")?.options) === JSON.stringify(["Cotton", "Linen"]), JSON.stringify(facet(f, "attr.fibres")?.options));
+ok("F3: Linen finds the linen-cotton", matchFacet(both[3], facet(f, "attr.fibres"), ["Linen"]) && !matchFacet(both[2], facet(f, "attr.fibres"), ["Linen"]));
+f = buildResultFacets({ rows: [row({ categoryName: "Accessories", attributes: { volume: "50 ml" } }), row({ categoryName: "Accessories", attributes: { volume: "200 ml" } })],
+  selections: {}, vocab, ranked: true, query: "perfume" });
+ok("fallback: no service question (Volume per Month) on a product", !ids(f).includes("attr.volume"), ids(f).join(","));
+// The form asks the new choice beside its typed question.
+const knit = vocab.categories.find((c) => c.id === "raw-materials").subCategories.find((s) => s.id === "knitted-fabrics").fields.map((x) => x.id);
+ok("F3: Fibres right after Composition", knit.indexOf("fibres") === knit.indexOf("composition") + 1, knit.join(","));
+
 // ── Nothing loaded ──
 f = buildResultFacets({ rows: [], selections: {}, vocab, ranked: true });
 ok("empty: only supplier", JSON.stringify(ids(f)) === JSON.stringify(["supplier"]), ids(f).join(","));

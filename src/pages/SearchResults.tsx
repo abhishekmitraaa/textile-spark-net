@@ -286,7 +286,10 @@ function PriceRangeControl({ facet, value, onChange }: {
   const max = facet.max ?? 2000;
   const step = facet.step ?? 50;
   const cur: [number, number] = value.length === 2 ? [Number(value[0]), Number(value[1])] : [min, max];
-  const fmt = (n: number) => `₹${n.toLocaleString("en-IN")}${n >= max ? "+" : ""}`;
+  // Price in rupees; any other range (weight, thread count, stretch %) as a number with its unit (2026-12-05).
+  const fmt = (n: number) => facet.field === "price"
+    ? `₹${n.toLocaleString("en-IN")}${n >= max ? "+" : ""}`
+    : `${n.toLocaleString("en-IN")}${facet.unit ? ` ${facet.unit}` : ""}`;
 
   return (
     <div className="pt-1">
@@ -303,8 +306,8 @@ function PriceRangeControl({ facet, value, onChange }: {
         <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-gray-200">
           <SliderPrimitive.Range className="absolute h-full bg-brand-buyer" />
         </SliderPrimitive.Track>
-        <SliderPrimitive.Thumb aria-label="Minimum price" className="block h-5 w-5 rounded-full border-2 border-brand-buyer bg-white shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-buyer/40" />
-        <SliderPrimitive.Thumb aria-label="Maximum price" className="block h-5 w-5 rounded-full border-2 border-brand-buyer bg-white shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-buyer/40" />
+        <SliderPrimitive.Thumb aria-label={facet.field === "price" ? "Minimum price" : `Minimum ${facet.label}`} className="block h-5 w-5 rounded-full border-2 border-brand-buyer bg-white shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-buyer/40" />
+        <SliderPrimitive.Thumb aria-label={facet.field === "price" ? "Maximum price" : `Maximum ${facet.label}`} className="block h-5 w-5 rounded-full border-2 border-brand-buyer bg-white shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-buyer/40" />
       </SliderPrimitive.Root>
     </div>
   );

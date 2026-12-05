@@ -1,3 +1,15 @@
+- 2026-12-05 (migration `20261205180000`; **built, not live**; Mitra: "go ahead and fix the 2nd and the 3rd") **Search
+  filters: choices for typed questions, one filter per type** (`documentation/search-filters-analysis-2026-12-05.md`,
+  F3 and F5).
+  - 37 new choice questions in 31 article types beside the typed ones they go with (Fibres beside Composition, Label /
+    Tag / Bag size, Sheet size, Size class, Size system, Read distance, Width range, Yarn count, Pack size range,
+    Material type), in `attribute_definitions` and `sellerCategories.ts`; stored typed answers that say it clearly are
+    copied into the choice (checked in a rolled-back run on the local stack: every sample listing that answers one).
+  - Filters: number questions are ranges; a question asked differently by the categories in view is one filter per
+    category ("Finish · Hang Tags"); a category question counts only its own categories' listings; the fallback for
+    buyer-side categories reads product questions only (a cosmetic's volume showed as a service's "Volume per Month").
+  - `scripts/search-facets-check.mjs` 76 checks; translations for every new label and option.
+
 - 2026-12-05 (app only; **LIVE 2026-12-05**, Mitra: "release"; buyer main 0ace2c3; Vercel, Checks and E2E green)
   **Buyer: Categories in the menu, the
   Browse Products page's frame, filters from the results** (Mitra: three buyer issues).

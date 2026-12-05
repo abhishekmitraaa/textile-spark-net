@@ -54,7 +54,15 @@ Footwear Type, Upper Material, Sole Material, Garment Type, Lining and Features 
 *Fix:* map each buyer-side category to its form type (or move the listings), and fill the sample listings' category
 answers. The tile pages then get the form's filters (e.g. Jeans: Denim weight, Rise, Wash, Stretch).
 
-### F3. Questions buyers would filter on are asked as free text or numbers
+### F3. Questions buyers would filter on are asked as free text or numbers — **built 2026-12-05 (not live)**
+
+*Built* (Mitra, "go ahead and fix the 2nd and the 3rd"; migration `20261205180000_search_filter_choices.sql`): the form's
+rule is that a question's key and kind never change, so each typed question stays as the detail and gets a choice
+beside it — Fibres, Label size, Tag size, Bag size, Sheet size, Size class, Size system, Read distance, Width range,
+Yarn count, Pack size range (chemicals and cosmetics), Material type (packaging inserts): 37 questions in 31 types, in
+the database and in `sellerCategories.ts`. Listings that already answered the typed question get the choice it clearly
+means ("50 × 90 mm" → 70–100 mm, "Linen cotton" → Linen, Cotton); nothing is guessed. Number questions (weight,
+thread count, stretch %…) are range sliders in the filters.
 
 A typed answer can't be a choice. Across the 59 types, 80 questions are free text and 12 are numbers. The ones a buyer
 would want as a filter:
@@ -79,7 +87,12 @@ the unit beside the price range when the results share one, or hide the slider w
 *Done:* one MOQ filter per unit in focus (the two most common), ranges without a unit word and the unit under the name
 ("Up to 50" · metres); the price range says "₹ per metre" for one unit, or "Per each listing's own unit".
 
-### F5. One question id, different meanings in different article types
+### F5. One question id, different meanings in different article types — **built 2026-12-05 (not live)**
+
+*Built:* when the categories in view ask a question differently (other options or kind), each gets its own filter,
+"Finish · Hang Tags" and "Finish · Woven Fabrics", over its own listings; a question asked the same way stays one filter,
+and every category question is counted only over the categories that ask it (a typed answer under the same key in
+another category is no longer an option).
 
 `type`, `size`, `finish`, `material`, `width`, `length`, `form`, `features` and `weight` are asked in many types with
 different option lists (a hang tag's finish is "Matte / Gloss / Foil", a fabric's is "Bio-washed / Peach / Brushed", a

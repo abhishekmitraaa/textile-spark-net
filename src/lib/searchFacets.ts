@@ -128,7 +128,9 @@ export function facetValues(p: FacetRow, f: Facet): string[] {
     case "countryOfOrigin": return one(p.countryOfOrigin);
     // Selecting a parent taxonomy row keeps everything beneath it.
     case "category": return [p.categoryName, p.parentCategoryName].filter(known).map((s) => s.trim());
-    case "attribute": return f.attrKey ? attributeValues(p.attributes?.[f.attrKey]) : [];
+    case "attribute":
+      if (!f.attrKey || (f.catNames && !f.catNames.includes(p.categoryName ?? "") && !f.catNames.includes(p.parentCategoryName ?? ""))) return [];
+      return attributeValues(p.attributes?.[f.attrKey]);
     default: return [];
   }
 }
@@ -136,6 +138,11 @@ export function facetValues(p: FacetRow, f: Facet): string[] {
 /** Does a result pass one facet's pick? No pick passes everything. */
 export function matchFacet(p: FacetRow, f: Facet, picked?: string[]): boolean {
   if (!picked || picked.length === 0) return true;
+  if (f.field === "attribute" && f.kind === "range") {
+    if (!f.attrKey || (f.catNames && !f.catNames.includes(p.categoryName ?? "") && !f.catNames.includes(p.parentCategoryName ?? ""))) return false;
+    const v = answerNumber(p.attributes?.[f.attrKey]);
+    return v != null && v >= Number(picked[0]) && v <= Number(picked[1]);
+  }
   if (f.field === "price") {
     const min = Number(picked[0]);
     const max = Number(picked[1]);
@@ -190,8 +197,10 @@ function choiceFieldsById(vocab: Vocabulary): FormField[] {
   const add = (fields: FormField[] | undefined) => {
     for (const f of fields ?? []) if (CHOICE_TYPES.has(f.type) && !byId.has(f.id)) byId.set(f.id, f);
   };
-  for (const cat of vocab.categories) for (const sub of cat.subCategories) add(sub.fields);
-  for (const cat of vocab.categories) add(cat.commonFields);
+  // Product categories only: a service's "Volume" (a month's SKUs) isn't a cosmetic's.
+  const products = vocab.categories.filter((c) => c.type === "product");
+  for (const cat of products) for (const sub of cat.subCategories) add(sub.fields);
+  for (const cat of products) add(cat.commonFields);
   return [...byId.values()];
 }
 /** Kept in attributes but not something to filter by. */
@@ -276,6 +285,95 @@ export function focusRows(
   return rows.filter((p) => lead.has(leafName(p)));
 }
 
+// ── A category's own questions as filters ─────────────────────
+
+const FILTER_KINDS = new Set([...CHOICE_TYPES, "number"]);
+
+/** The first number in an answer ("140", "25 %", "300 TC"), or null. */
+export function answerNumber(v: unknown): number | null {
+  const m = String(Array.isArray(v) ? v[0] ?? "" : v ?? "").match(/\d+(?:\.\d+)?/);
+  return m ? Number(m[0]) : null;
+}
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/**
+ * The questions of the categories in focus, as filters. One filter per question, unless the categories in focus ask the
+ * same question differently (analysis F5, 2026-12-05): a hang tag's "Finish" (Matte, Gloss, Foil) and a fabric's
+ * (Bio-washed, Peach) are then two filters, "Finish · Hang Tags" and "Finish · Woven Fabrics", each over its own
+ * listings. A number question (weight, thread count, stretch %) is a range, when its answers differ.
+ */
+function categoryQuestionFacets(focus: FacetRow[], vocab: Vocabulary, seen: Set<string>): Facet[] {
+  // Each listing's form: its category's, else its parent's; a listing in neither (a buyer-side category) has none.
+  const groups = new Map<string, { rows: FacetRow[]; fields: { field: FormField; sub: string | null }[] }>();
+  const formless: FacetRow[] = [];
+  for (const p of focus) {
+    const name = [p.categoryName, p.parentCategoryName].find((n) => known(n) && formFieldsFor(n, vocab).length > 0);
+    if (!name) { formless.push(p); continue; }
+    const g = groups.get(name) ?? { rows: [], fields: formFieldsFor(name, vocab).filter((x) => !x.base) };
+    g.rows.push(p);
+    groups.set(name, g);
+  }
+  // Per question: its variants (wording and options), each with the categories that ask it that way and their listings.
+  type Variant = { field: FormField; sub: string | null; names: Set<string>; rows: FacetRow[] };
+  const variants = new Map<string, Map<string, Variant>>();
+  for (const [name, g] of [...groups].sort((a, b) => b[1].rows.length - a[1].rows.length)) {
+    // Two form categories can have a sub-category of one name ("Dyes"): its question once, the first form's.
+    const asked = new Set<string>();
+    for (const { field, sub } of g.fields) {
+      if (asked.has(field.id)) continue;
+      asked.add(field.id);
+      if (NOT_A_FILTER.has(field.id) || !FILTER_KINDS.has(field.type)) continue;
+      const sig = `${field.type}|${JSON.stringify(field.options ?? [])}`;
+      const byKey = variants.get(field.id) ?? new Map<string, Variant>();
+      const v = byKey.get(sig) ?? { field, sub, names: new Set<string>(), rows: [] };
+      v.names.add(name);
+      v.rows.push(...g.rows);
+      byKey.set(sig, v);
+      variants.set(field.id, byKey);
+    }
+  }
+  const out: Facet[] = [];
+  for (const [key, byKey] of variants) {
+    if (seen.has(key)) continue;
+    // Only variants some listing answers count: an unanswered wording mustn't split the filter.
+    const answered = [...byKey.values()].filter((v) => v.rows.some((p) => attributeValues(p.attributes?.[key]).length > 0));
+    if (!answered.length) continue;
+    seen.add(key);
+    const split = answered.length > 1;
+    for (const v of answered) {
+      const subName = v.sub ?? [...v.names][0];
+      // "Type" alone says nothing beside the other facets: "Jewellery type" (when only Jewellery asks it this way).
+      const base = /^type$/i.test(v.field.label.trim()) && subName && !split && v.names.size <= 1 ? `${subName} type` : v.field.label;
+      const label = split ? `${v.field.label} · ${subName}` : base;
+      const id = ATTR + key + (split ? `.${slug(subName)}` : "");
+      // Over the listings of the categories that ask it this way: another category's typed answer under the same key
+      // (washing chemicals type "Application" as text) is not an option of this one.
+      const catNames = groups.size > 1 ? [...v.names] : undefined;
+      if (v.field.type === "number") {
+        const nums = v.rows.map((p) => answerNumber(p.attributes?.[key])).filter((n): n is number => n != null);
+        if (new Set(nums).size < 2) continue;
+        const lo = Math.min(...nums), hi = Math.max(...nums);
+        const span = hi - lo;
+        const step = span <= 10 ? 0.5 : span <= 100 ? 1 : span <= 1000 ? 5 : 50;
+        out.push({ id, label, field: "attribute", attrKey: key, kind: "range", options: [], catNames, unit: v.field.unit,
+                   min: Math.floor(lo / step) * step, max: Math.ceil(hi / step) * step, step });
+      } else {
+        out.push({ id, label, field: "attribute", attrKey: key, options: v.field.options ?? [], catNames });
+      }
+    }
+  }
+  // A listing in a category whose name the form doesn't use (the buyer-side "T-shirts/Tops" beside the form's "Men's
+  // T-Shirts") still has its answers: an answered key that is a choice question of a product category, under it.
+  const formlessKeys = new Set(formless.flatMap((p) => Object.keys(p.attributes ?? {})));
+  for (const field of choiceFieldsById(vocab)) {
+    if (!formlessKeys.has(field.id) || seen.has(field.id) || NOT_A_FILTER.has(field.id)) continue;
+    seen.add(field.id);
+    out.push({ id: ATTR + field.id, label: field.label, field: "attribute", attrKey: field.id, options: field.options ?? [] });
+  }
+  return out;
+}
+
 // ── Building the panel ───────────────────────────────────────
 
 const COLUMN_FACETS: { id: string; label: string; field: Facet["field"]; formId?: string; hint?: string; options?: string[] }[] = [
@@ -334,37 +432,14 @@ export function buildResultFacets({ rows, selections, vocab, ranked, impliedGend
   const attrFacets: Facet[] = [];
   const baseAttrFacets: Facet[] = [];
   const seen = new Set<string>();
-  // Which of the focus's sub-categories ask each question: "Type" is named after its sub-category only when one asks it.
-  const askedBy = new Map<string, Set<string>>();
-  const focusNames = new Map<string, number>();
-  for (const p of focus ?? []) {
-    for (const n of [p.categoryName, p.parentCategoryName]) if (known(n)) focusNames.set(n, (focusNames.get(n) ?? 0) + 1);
-  }
-  for (const name of focusNames.keys()) {
-    for (const { field, sub } of formFieldsFor(name, vocab)) {
-      if (sub) askedBy.set(field.id, (askedBy.get(field.id) ?? new Set()).add(sub));
-    }
-  }
-  const addAttr = (field: FormField, sub: string | null, base: boolean) => {
+  const addBase = (field: FormField) => {
     if (seen.has(field.id) || NOT_A_FILTER.has(field.id) || !CHOICE_TYPES.has(field.type)) return;
     seen.add(field.id);
-    // "Type" alone says nothing beside the other facets: "Jewellery type", when Jewellery is the one asking.
-    const label = /^type$/i.test(field.label.trim()) && sub && (askedBy.get(field.id)?.size ?? 0) <= 1 ? `${sub} type` : field.label;
-    const facet: Facet = { id: ATTR + field.id, label, field: "attribute", attrKey: field.id, options: field.options ?? [] };
-    (base ? baseAttrFacets : attrFacets).push(facet);
+    baseAttrFacets.push({ id: ATTR + field.id, label: field.label, field: "attribute", attrKey: field.id, options: field.options ?? [] });
   };
   // Lead time and certifications are every product's questions: asked whatever the focus.
-  for (const field of vocab.baseFields.product ?? []) addAttr(field, null, true);
-  if (focus) {
-    // The most common category's questions first.
-    for (const [name] of [...focusNames].sort((a, b) => b[1] - a[1])) {
-      for (const { field, sub, base } of formFieldsFor(name, vocab)) if (!base) addAttr(field, sub, false);
-    }
-    // A category whose name the form doesn't use (the buyer-side "T-shirts/Tops" beside the form's "Men's T-Shirts")
-    // still has its answers: an answered key that is a choice question somewhere in the form, under that question.
-    const answered = new Set(focus.flatMap((p) => Object.keys(p.attributes ?? {})));
-    for (const field of choiceFieldsById(vocab)) if (answered.has(field.id)) addAttr(field, null, false);
-  }
+  for (const field of vocab.baseFields.product ?? []) addBase(field);
+  if (focus) attrFacets.push(...categoryQuestionFacets(focus, vocab, seen));
 
   const columnFacets: Facet[] = COLUMN_FACETS.map((c) => ({
     id: c.id, label: c.label, field: c.field, hint: c.hint,
@@ -402,7 +477,7 @@ export function buildResultFacets({ rows, selections, vocab, ranked, impliedGend
   const out: Facet[] = [];
   for (const f of all) {
     if (f.kind === "range") {
-      if (prices.length) out.push(f);
+      if (f.field !== "price" || prices.length) out.push(f);
       continue;
     }
     const picked = selections[f.id] ?? [];

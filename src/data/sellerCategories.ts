@@ -191,6 +191,7 @@ export const sellerCategories: SellerCategory[] = [
       { id: "knitted-fabrics", name: "Knitted Fabrics", fields: [
         { id: "knitType", label: "Knit Type", type: "select", options: ["Single Jersey", "Double Jersey", "Interlock", "Rib", "Pique", "Fleece", "Terry"], required: true },
         { id: "composition", label: "Composition", type: "text", placeholder: "e.g., 100% Cotton, 95% Cotton 5% Spandex", required: true },
+        { id: "fibres", label: "Fibres", type: "multiselect", options: ["Cotton", "Organic Cotton", "Polyester", "Recycled Polyester", "Viscose / Rayon", "Modal", "Lyocell / Tencel", "Linen", "Hemp", "Bamboo", "Silk", "Wool", "Acrylic", "Nylon", "Spandex / Elastane", "Other"], required: true, fullWidth: true },
         { id: "gsm", label: "GSM", type: "number", placeholder: "e.g., 180", required: true },
         { id: "width", label: "Width (inches)", type: "select", options: ["36", "44", "48", "58", "60", "64", "72", "Open Width"] },
         { id: "finish", label: "Finish", type: "multiselect", options: ["Bio-washed", "Enzyme", "Peach", "Brushed", "Suede", "Normal"] },
@@ -201,6 +202,7 @@ export const sellerCategories: SellerCategory[] = [
       { id: "woven-fabrics", name: "Woven Fabrics", fields: [
         { id: "weaveType", label: "Weave Type", type: "select", options: ["Plain", "Twill", "Satin", "Dobby", "Jacquard", "Oxford", "Poplin", "Chambray"], required: true },
         { id: "composition", label: "Composition", type: "text", placeholder: "e.g., 100% Cotton", required: true },
+        { id: "fibres", label: "Fibres", type: "multiselect", options: ["Cotton", "Organic Cotton", "Polyester", "Recycled Polyester", "Viscose / Rayon", "Modal", "Lyocell / Tencel", "Linen", "Hemp", "Bamboo", "Silk", "Wool", "Acrylic", "Nylon", "Spandex / Elastane", "Other"], required: true, fullWidth: true },
         { id: "threadCount", label: "Thread Count", type: "number", placeholder: "e.g., 200" },
         { id: "weight", label: "Weight (GSM)", type: "number", placeholder: "e.g., 120" },
         { id: "width", label: "Width (inches)", type: "select", options: ["36", "44", "48", "58", "60"] },
@@ -211,6 +213,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "denimType", label: "Denim Type", type: "select", options: ["Raw/Rigid", "Stretch", "Super Stretch", "Selvedge", "Colored", "Coated"], required: true },
         { id: "oz", label: "Oz Weight", type: "select", options: ["6", "7", "8", "9", "10", "11", "12", "13", "14", "15+"], required: true },
         { id: "composition", label: "Composition", type: "text", placeholder: "e.g., 98% Cotton 2% Lycra" },
+        { id: "fibres", label: "Fibres", type: "multiselect", options: ["Cotton", "Organic Cotton", "Polyester", "Recycled Polyester", "Viscose / Rayon", "Modal", "Lyocell / Tencel", "Linen", "Hemp", "Bamboo", "Silk", "Wool", "Acrylic", "Nylon", "Spandex / Elastane", "Other"], fullWidth: true },
         { id: "stretch", label: "Stretch %", type: "number", placeholder: "e.g., 15" },
         { id: "width", label: "Width (inches)", type: "select", options: ["52", "54", "56", "58", "60", "62"] },
         { id: "wash", label: "Wash Type", type: "multiselect", options: ["Raw", "Rinse", "Stone Wash", "Acid Wash", "Enzyme", "Vintage", "Damaged"] },
@@ -219,6 +222,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "type", label: "Type", type: "select", options: ["French Terry", "Polar Fleece", "Anti-pill Fleece", "Sherpa", "Loop Terry", "Brushed Terry"], required: true },
         { id: "gsm", label: "GSM", type: "number", placeholder: "e.g., 280", required: true },
         { id: "composition", label: "Composition", type: "text", placeholder: "e.g., 80% Cotton 20% Poly" },
+        { id: "fibres", label: "Fibres", type: "multiselect", options: ["Cotton", "Organic Cotton", "Polyester", "Recycled Polyester", "Viscose / Rayon", "Modal", "Lyocell / Tencel", "Linen", "Hemp", "Bamboo", "Silk", "Wool", "Acrylic", "Nylon", "Spandex / Elastane", "Other"], fullWidth: true },
         { id: "width", label: "Width (inches)", type: "number", placeholder: "e.g., 60" },
       ]},
       { id: "sustainable-fabrics", name: "Sustainable Fabrics", fields: [
@@ -226,12 +230,15 @@ export const sellerCategories: SellerCategory[] = [
         { id: "materialType", label: "Material Type", type: "select", options: ["Organic Cotton", "Recycled Polyester", "Tencel/Lyocell", "Hemp", "Bamboo", "Linen", "Recycled Nylon"] },
         { id: "gsm", label: "GSM", type: "number", placeholder: "e.g., 180" },
         { id: "composition", label: "Composition", type: "text", placeholder: "e.g., 100% Organic Cotton" },
+        { id: "fibres", label: "Fibres", type: "multiselect", options: ["Cotton", "Organic Cotton", "Polyester", "Recycled Polyester", "Viscose / Rayon", "Modal", "Lyocell / Tencel", "Linen", "Hemp", "Bamboo", "Silk", "Wool", "Acrylic", "Nylon", "Spandex / Elastane", "Other"], fullWidth: true },
       ]},
       { id: "yarns", name: "Yarns", fields: [
         { id: "yarnType", label: "Yarn Type", type: "select", options: ["Carded", "Combed", "Ring Spun", "Open End", "Slub", "Melange"], required: true },
         { id: "count", label: "Yarn Count", type: "text", placeholder: "e.g., 30s, 40s, 2/30s", required: true },
+        { id: "yarnCount", label: "Yarn count (Ne)", type: "select", options: ["Up to 20s", "21s–30s", "31s–40s", "41s–60s", "Over 60s"], required: true },
         { id: "ply", label: "Ply", type: "select", options: ["Single", "2-ply", "3-ply", "Multi-ply"] },
         { id: "composition", label: "Composition", type: "text", placeholder: "e.g., 100% Cotton" },
+        { id: "fibres", label: "Fibres", type: "multiselect", options: ["Cotton", "Organic Cotton", "Polyester", "Recycled Polyester", "Viscose / Rayon", "Modal", "Lyocell / Tencel", "Linen", "Hemp", "Bamboo", "Silk", "Wool", "Acrylic", "Nylon", "Spandex / Elastane", "Other"], fullWidth: true },
         { id: "twist", label: "Twist Direction", type: "select", options: ["S Twist", "Z Twist"] },
       ]},
       { id: "threads", name: "Threads", fields: [
@@ -247,10 +254,12 @@ export const sellerCategories: SellerCategory[] = [
       { id: "laces-nets", name: "Laces & Nets", fields: [
         { id: "type", label: "Type", type: "select", options: ["Cotton Lace", "Nylon Lace", "Guipure", "Chantilly", "Net Fabric", "Tulle"] },
         { id: "width", label: "Width (inches)", type: "text", placeholder: "e.g., 3 inches or full width" },
+        { id: "tapeWidth", label: "Width range", type: "select", options: ["Up to 10 mm", "10–25 mm", "25–50 mm", "Over 50 mm"] },
       ]},
       { id: "tapes-cords", name: "Tapes & Cords", fields: [
         { id: "type", label: "Type", type: "select", options: ["Twill Tape", "Herringbone Tape", "Grosgrain", "Cotton Cord", "Polyester Cord", "Drawstring"] },
         { id: "width", label: "Width/Diameter", type: "text", placeholder: "e.g., 10mm" },
+        { id: "tapeWidth", label: "Width range", type: "select", options: ["Up to 10 mm", "10–25 mm", "25–50 mm", "Over 50 mm"] },
       ]},
       { id: "elastics", name: "Elastics", fields: [
         { id: "elasticType", label: "Type", type: "select", options: ["Braided", "Woven", "Knitted", "Jacquard", "Printed", "Foldover"] },
@@ -319,10 +328,12 @@ export const sellerCategories: SellerCategory[] = [
         { id: "labelType", label: "Label Type", type: "select", options: ["Woven", "Printed Satin", "Printed Cotton", "Leather Patch", "Rubber Patch"] },
         { id: "foldType", label: "Fold Type", type: "select", options: ["Flat", "Center Fold", "End Fold", "Loop Fold", "Miter Fold"] },
         { id: "size", label: "Size (mm)", type: "text", placeholder: "e.g., 30x60mm" },
+        { id: "labelSize", label: "Label size (longer side)", type: "select", options: ["Up to 30 mm", "30–50 mm", "50–70 mm", "70–100 mm", "Over 100 mm"] },
       ]},
       { id: "lace-tapes", name: "Lace & Tapes", fields: [
         { id: "type", label: "Type", type: "select", options: ["Cotton Lace", "Nylon Lace", "Crochet", "Twill Tape", "Satin Ribbon"] },
         { id: "width", label: "Width (mm)", type: "text", placeholder: "e.g., 25mm" },
+        { id: "tapeWidth", label: "Width range", type: "select", options: ["Up to 10 mm", "10–25 mm", "25–50 mm", "Over 50 mm"] },
       ]},
       { id: "interlining", name: "Interlining", fields: [
         { id: "type", label: "Type", type: "select", options: ["Fusible", "Non-fusible", "Woven", "Non-woven", "Knit"] },
@@ -362,6 +373,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "weaveType", label: "Weave Type", type: "select", options: ["Damask", "Taffeta", "Satin"], required: true },
         { id: "foldType", label: "Fold Type", type: "select", options: ["Flat", "Center Fold", "End Fold", "Loop Fold", "Miter Fold", "Manhattan Fold"], required: true },
         { id: "size", label: "Size (mm)", type: "text", placeholder: "e.g., 25x50mm", required: true },
+        { id: "labelSize", label: "Label size (longer side)", type: "select", options: ["Up to 30 mm", "30–50 mm", "50–70 mm", "70–100 mm", "Over 100 mm"], required: true },
         { id: "backing", label: "Backing", type: "select", options: ["Plain", "Heat Seal", "Adhesive", "Iron-on"] },
         { id: "maxColors", label: "Max Colors", type: "number", placeholder: "e.g., 8" },
       ]},
@@ -370,18 +382,21 @@ export const sellerCategories: SellerCategory[] = [
         { id: "printMethod", label: "Print Method", type: "select", options: ["Screen Print", "Digital Print", "Heat Transfer", "Flexo"] },
         { id: "foldType", label: "Fold Type", type: "select", options: ["Flat", "Center Fold", "End Fold", "Loop Fold"] },
         { id: "size", label: "Size (mm)", type: "text", placeholder: "e.g., 30x40mm" },
+        { id: "labelSize", label: "Label size (longer side)", type: "select", options: ["Up to 30 mm", "30–50 mm", "50–70 mm", "70–100 mm", "Over 100 mm"] },
       ]},
       { id: "hang-tags", name: "Hang Tags", fields: [
         { id: "material", label: "Material", type: "select", options: ["Art Card", "Kraft Paper", "Recycled Paper", "Fabric", "Wood", "Acrylic"], required: true },
         { id: "gsm", label: "Paper GSM", type: "select", options: ["250", "300", "350", "400", "Custom"] },
         { id: "finish", label: "Finish", type: "multiselect", options: ["Matte", "Gloss", "Spot UV", "Foil Stamping", "Embossing", "Die Cut"] },
         { id: "size", label: "Size", type: "text", placeholder: "e.g., 50x80mm" },
+        { id: "tagSize", label: "Tag size (longer side)", type: "select", options: ["Up to 50 mm", "50–75 mm", "75–100 mm", "100–150 mm", "Over 150 mm"] },
         { id: "hole", label: "Hole Type", type: "select", options: ["Round", "Slot", "Reinforced Eyelet", "None"] },
       ]},
       { id: "size-tags", name: "Size Tags", fields: [
         { id: "material", label: "Material", type: "select", options: ["Woven", "Printed Satin", "Paper", "PVC"] },
         { id: "shape", label: "Shape", type: "select", options: ["Rectangular", "Square", "Round", "Die-cut"] },
         { id: "sizeRange", label: "Size Range", type: "text", placeholder: "e.g., XS-5XL" },
+        { id: "sizeSystem", label: "Size system", type: "multiselect", options: ["Letter (XS–XXXL)", "Numeric (28–44)", "Kids (by age)", "Shoe sizes", "Custom"], fullWidth: true },
       ]},
       { id: "care-labels", name: "Care Labels", fields: [
         { id: "material", label: "Material", type: "select", options: ["Satin", "Nylon", "Cotton", "Tyvek"], required: true },
@@ -396,6 +411,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "technology", label: "Technology", type: "select", options: ["RFID UHF", "RFID HF", "NFC", "QR Code", "Barcode"], required: true },
         { id: "form", label: "Form Factor", type: "select", options: ["Label", "Hang Tag", "Woven Label", "Sticker"] },
         { id: "readRange", label: "Read Range", type: "text", placeholder: "e.g., Up to 10m for UHF" },
+        { id: "readDistance", label: "Read distance", type: "select", options: ["Contact / NFC (up to 10 cm)", "Up to 1 m", "1–5 m", "Over 5 m"] },
       ]},
     ],
     commonFields: [],
@@ -410,6 +426,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "material", label: "Material", type: "select", options: ["LDPE", "HDPE", "PP", "Biodegradable", "Recycled"], required: true },
         { id: "micron", label: "Micron", type: "select", options: ["25", "30", "40", "50", "60", "80", "100"] },
         { id: "size", label: "Size", type: "text", placeholder: "e.g., 12x15 inches" },
+        { id: "bagSize", label: "Bag size (longer side)", type: "select", options: ["Up to 25 cm", "25–35 cm", "35–50 cm", "Over 50 cm", "Made to order"] },
         { id: "type", label: "Type", type: "select", options: ["Plain", "Printed", "Self-seal", "Zipper", "Hanger Hole"] },
       ]},
       { id: "paper-bags", name: "Paper Bags", fields: [
@@ -447,6 +464,7 @@ export const sellerCategories: SellerCategory[] = [
       { id: "tissue-paper", name: "Tissue Paper", fields: [
         { id: "gsm", label: "GSM", type: "select", options: ["17", "20", "22", "24", "28"] },
         { id: "size", label: "Size", type: "text", placeholder: "e.g., 50x70 cm" },
+        { id: "sheetSize", label: "Sheet size", type: "select", options: ["15 × 20 in", "20 × 26 in", "20 × 30 in", "Made to order"] },
         { id: "type", label: "Type", type: "select", options: ["Solid Color", "Printed", "Acid-free", "MG/MF"] },
       ]},
       { id: "stickers-labels", name: "Stickers & Labels", fields: [
@@ -457,6 +475,7 @@ export const sellerCategories: SellerCategory[] = [
       { id: "packaging-inserts", name: "Packaging Inserts & Accessories", fields: [
         { id: "type", label: "Type", type: "select", options: ["Thank You Card", "Insert Card", "Foam Insert", "Paper Filler", "Ribbon", "Bow"] },
         { id: "material", label: "Material", type: "text", placeholder: "e.g., 300gsm Art Card" },
+        { id: "insertMaterial", label: "Material type", type: "select", options: ["Art Card", "Kraft Paper", "Paperboard", "Corrugated", "Foam", "Plastic", "Other"] },
       ]},
     ],
     commonFields: [
@@ -522,6 +541,7 @@ export const sellerCategories: SellerCategory[] = [
       { id: "mens-jeans", name: "Men's Jeans", fields: [
         { id: "denimWeight", label: "Denim Weight (Oz)", type: "select", options: ["8", "10", "11", "12", "13", "14", "14+"], required: true },
         { id: "composition", label: "Composition", type: "text", placeholder: "e.g., 98% Cotton 2% Lycra", required: true },
+        { id: "fibres", label: "Fibres", type: "multiselect", options: ["Cotton", "Organic Cotton", "Polyester", "Recycled Polyester", "Viscose / Rayon", "Modal", "Lyocell / Tencel", "Linen", "Hemp", "Bamboo", "Silk", "Wool", "Acrylic", "Nylon", "Spandex / Elastane", "Other"], required: true, fullWidth: true },
         { id: "fit", label: "Fit Type", type: "select", options: ["Skinny", "Slim", "Regular", "Relaxed", "Bootcut", "Straight", "Tapered"], required: true },
         { id: "rise", label: "Rise", type: "select", options: ["Low Rise", "Mid Rise", "High Rise"] },
         { id: "wash", label: "Wash Type", type: "select", options: ["Raw/Dry", "Rinse", "Light Wash", "Medium Wash", "Dark Wash", "Distressed", "Acid Wash"] },
@@ -598,6 +618,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "fabric", label: "Fabric", type: "select", options: ["Cotton", "Cotton-Satin", "Poly-Cotton", "Linen", "Silk", "Velvet", "Microfiber"], required: true },
         { id: "threadCount", label: "Thread Count", type: "select", options: ["144 TC", "180 TC", "210 TC", "300 TC", "400 TC", "600 TC", "800+ TC"] },
         { id: "size", label: "Size", type: "text", placeholder: "e.g., King, Queen, Single or dimensions", required: true },
+        { id: "sizeClass", label: "Size class", type: "select", options: ["Single", "Double", "Queen", "King", "Super King", "Standard", "Made to order"], required: true },
         { id: "setContains", label: "Set Contains", type: "text", placeholder: "e.g., 1 Bedsheet + 2 Pillow Covers" },
         { id: "pattern", label: "Pattern", type: "multiselect", options: ["Solid", "Striped", "Printed", "Embroidered", "Jacquard", "Geometric"], fullWidth: true },
         { id: "washCare", label: "Wash Care", type: "multiselect", options: ["Machine Wash", "Hand Wash", "Dry Clean", "Tumble Dry Low"], fullWidth: true },
@@ -868,6 +889,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "application", label: "Application Process", type: "multiselect", options: ["Dyeing", "Printing", "Finishing", "Washing", "Pre-treatment"], fullWidth: true },
         { id: "form", label: "Form", type: "select", options: ["Liquid", "Powder", "Paste", "Granules"] },
         { id: "packSize", label: "Pack Size", type: "text", placeholder: "e.g., 25kg drum, 200L barrel" },
+        { id: "packRange", label: "Pack size range", type: "select", options: ["Up to 1 kg / L", "1–5 kg / L", "5–25 kg / L", "25–50 kg / L", "Over 50 kg / L"] },
         { id: "shelfLife", label: "Shelf Life", type: "text", placeholder: "e.g., 12 months" },
         { id: "safetyData", label: "SDS Available", type: "select", options: ["Yes", "No"] },
       ]},
@@ -878,12 +900,14 @@ export const sellerCategories: SellerCategory[] = [
         { id: "form", label: "Form", type: "select", options: ["Powder", "Liquid", "Granules"] },
         { id: "fastness", label: "Fastness Properties", type: "multiselect", options: ["Wash Fast", "Light Fast", "Rub Fast", "Perspiration Fast"], fullWidth: true },
         { id: "packSize", label: "Pack Size", type: "text", placeholder: "e.g., 25kg bag" },
+        { id: "packRange", label: "Pack size range", type: "select", options: ["Up to 1 kg / L", "1–5 kg / L", "5–25 kg / L", "25–50 kg / L", "Over 50 kg / L"] },
       ]},
       { id: "washing-finishing-chemicals", name: "Washing & Finishing Chemicals", fields: [
         { id: "type", label: "Type", type: "select", options: ["Softener", "Silicone", "Enzyme", "Stone Substitute", "Anti-back Stain", "Neutralizer", "Optical Brightener"], required: true },
         { id: "finish", label: "Finish Effect", type: "multiselect", options: ["Soft Hand", "Silky Feel", "Stiff", "Water Repellent", "Wrinkle Free", "Anti-pilling"], fullWidth: true },
         { id: "application", label: "Application", type: "text", placeholder: "e.g., Garment wash, Fabric finish" },
         { id: "packSize", label: "Pack Size", type: "text", placeholder: "e.g., 50kg drum" },
+        { id: "packRange", label: "Pack size range", type: "select", options: ["Up to 1 kg / L", "1–5 kg / L", "5–25 kg / L", "25–50 kg / L", "Over 50 kg / L"] },
         { id: "ecoFriendly", label: "Eco-friendly", type: "select", options: ["Yes - Certified", "Yes - Claim", "No"] },
       ]},
     ],
@@ -1313,6 +1337,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "keyIngredients", label: "Key Ingredients", type: "multiselect", options: ["Hyaluronic Acid", "Retinol", "Vitamin C", "Niacinamide", "Salicylic Acid", "AHA/BHA", "Aloe Vera", "Tea Tree", "Turmeric", "Saffron", "Glycolic Acid", "Ceramides", "Peptides", "Collagen", "Snail Mucin", "Centella Asiatica"], fullWidth: true },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
         { id: "volume", label: "Volume / Weight", type: "text", placeholder: "e.g., 50ml, 100g", required: true },
+        { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "spf", label: "SPF (if applicable)", type: "select", options: ["None", "SPF 15", "SPF 30", "SPF 50", "SPF 50+"] },
         { id: "formulation", label: "Formulation", type: "select", options: ["Cream", "Gel", "Lotion", "Serum", "Oil", "Foam", "Mist", "Powder", "Sheet Mask", "Peel-off"] },
         { id: "fragrance", label: "Fragrance", type: "select", options: ["Fragrance-free", "Lightly Scented", "Scented"] },
@@ -1326,6 +1351,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "skinType", label: "Best For Skin Type", type: "multiselect", options: ["All Skin Types", "Oily", "Dry", "Combination", "Sensitive"], fullWidth: true },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
         { id: "volume", label: "Volume / Weight", type: "text", placeholder: "e.g., 30ml, 15g" },
+        { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"] },
         { id: "longevity", label: "Wear Time", type: "select", options: ["4-6 Hours", "6-8 Hours", "8-12 Hours", "12-16 Hours", "16+ Hours"] },
       ]},
       { id: "lip-products", name: "Lip Products", fields: [
@@ -1336,6 +1362,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "formulation", label: "Formulation", type: "select", options: ["Bullet", "Liquid", "Crayon", "Pencil", "Tube", "Pot"] },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
         { id: "volume", label: "Weight / Volume", type: "text", placeholder: "e.g., 4.5g, 5ml" },
+        { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"] },
         { id: "features", label: "Features", type: "multiselect", options: ["Hydrating", "Long-lasting", "Vegan", "Cruelty-free", "Paraben-free", "Transfer-proof", "Smudge-proof", "Pigmented"], fullWidth: true },
       ]},
       { id: "eye-products", name: "Eye Makeup", fields: [
@@ -1345,6 +1372,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "waterproof", label: "Waterproof", type: "select", options: ["Yes", "No", "Water-resistant"] },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
         { id: "volume", label: "Weight / Volume", type: "text", placeholder: "e.g., 3g, 10ml" },
+        { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"] },
         { id: "features", label: "Features", type: "multiselect", options: ["Smudge-proof", "Long-lasting", "Cruelty-free", "Vegan", "Hypoallergenic", "Ophthalmologist Tested", "Pigmented"], fullWidth: true },
       ]},
       { id: "haircare", name: "Haircare", fields: [
@@ -1354,6 +1382,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "keyIngredients", label: "Key Ingredients", type: "multiselect", options: ["Keratin", "Argan Oil", "Biotin", "Coconut Oil", "Tea Tree", "Onion", "Bhringraj", "Amla", "Castor Oil", "Rice Water", "Hibiscus", "Caffeine"], fullWidth: true },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
         { id: "volume", label: "Volume", type: "text", placeholder: "e.g., 200ml, 300ml", required: true },
+        { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "fragrance", label: "Fragrance", type: "text", placeholder: "e.g., Floral, Herbal, Unscented" },
       ]},
       { id: "nail-products", name: "Nail Products", fields: [
@@ -1362,6 +1391,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "shadeRange", label: "Shade Range", type: "text", placeholder: "e.g., 50+ shades" },
         { id: "dryingTime", label: "Drying Time", type: "select", options: ["Quick Dry (60s)", "2-3 Minutes", "5+ Minutes", "UV/LED Cure"] },
         { id: "volume", label: "Volume", type: "text", placeholder: "e.g., 10ml, 15ml" },
+        { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"] },
         { id: "features", label: "Features", type: "multiselect", options: ["Chip-resistant", "Long-lasting", "Vegan", "Non-toxic", "5-Free", "7-Free", "10-Free", "Breathable", "Peel-off"], fullWidth: true },
       ]},
       { id: "fragrances", name: "Fragrances", fields: [
@@ -1372,6 +1402,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "baseNotes", label: "Base Notes", type: "text", placeholder: "e.g., Sandalwood, Musk, Vanilla" },
         { id: "gender", label: "Gender", type: "select", options: ["Unisex", "Men", "Women"] },
         { id: "volume", label: "Volume", type: "text", placeholder: "e.g., 50ml, 100ml", required: true },
+        { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "longevity", label: "Longevity", type: "select", options: ["2-4 Hours", "4-6 Hours", "6-8 Hours", "8-12 Hours", "12+ Hours"] },
         { id: "sillage", label: "Sillage", type: "select", options: ["Intimate", "Moderate", "Strong", "Enormous"] },
         { id: "concentration", label: "Concentration %", type: "text", placeholder: "e.g., 15-20%" },
@@ -1383,6 +1414,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "keyIngredients", label: "Key Ingredients", type: "multiselect", options: ["Shea Butter", "Cocoa Butter", "Coconut Oil", "Aloe Vera", "Honey", "Oatmeal", "Charcoal", "Tea Tree", "Glycerin"], fullWidth: true },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
         { id: "volume", label: "Volume / Weight", type: "text", placeholder: "e.g., 250ml, 200g", required: true },
+        { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "features", label: "Features", type: "multiselect", options: ["Organic", "Vegan", "Paraben-free", "Sulphate-free", "Cruelty-free", "Handmade", "pH Balanced"], fullWidth: true },
       ]},
       { id: "beauty-tools", name: "Beauty Tools & Accessories", fields: [
@@ -1397,6 +1429,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "keyIngredients", label: "Key Ingredients", type: "multiselect", options: ["Charcoal", "Tea Tree", "Aloe Vera", "Jojoba Oil", "Argan Oil", "Menthol", "Vitamin E", "Caffeine"], fullWidth: true },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
         { id: "volume", label: "Volume / Weight", type: "text", placeholder: "e.g., 50ml, 100g" },
+        { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"] },
         { id: "features", label: "Features", type: "multiselect", options: ["Natural", "Organic", "Paraben-free", "SLS-free", "Vegan", "Alcohol-free", "Dermatologist Tested"], fullWidth: true },
       ]},
       { id: "oral-care", name: "Oral Care", fields: [
@@ -1404,6 +1437,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "keyIngredients", label: "Key Ingredients", type: "multiselect", options: ["Fluoride", "Charcoal", "Neem", "Clove", "Baking Soda", "Aloe Vera", "Hydrogen Peroxide", "Xylitol"], fullWidth: true },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
         { id: "volume", label: "Volume / Weight", type: "text", placeholder: "e.g., 100g, 250ml", required: true },
+        { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "features", label: "Features", type: "multiselect", options: ["Fluoride-free", "SLS-free", "Vegan", "Whitening", "Sensitivity Relief", "Herbal", "Charcoal-based"], fullWidth: true },
       ]},
       { id: "baby-kids-care", name: "Baby & Kids Care", fields: [
@@ -1412,6 +1446,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "keyIngredients", label: "Key Ingredients", type: "multiselect", options: ["Aloe Vera", "Calendula", "Chamomile", "Coconut Oil", "Shea Butter", "Oat Extract", "Vitamin E"], fullWidth: true },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
         { id: "volume", label: "Volume / Weight", type: "text", placeholder: "e.g., 200ml, 100g", required: true },
+        { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "features", label: "Features", type: "multiselect", options: ["Pediatrician Tested", "Tear-free", "Hypoallergenic", "Paraben-free", "Sulphate-free", "Organic", "Fragrance-free", "pH Balanced"], fullWidth: true },
       ]},
       { id: "essential-oils-aromatherapy", name: "Essential Oils & Aromatherapy", fields: [
@@ -1420,6 +1455,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "extractionMethod", label: "Extraction Method", type: "select", options: ["Steam Distillation", "Cold Pressed", "CO2 Extraction", "Solvent Extraction", "Enfleurage"] },
         { id: "purity", label: "Purity", type: "select", options: ["100% Pure", "Therapeutic Grade", "Organic", "Blend"] },
         { id: "volume", label: "Volume", type: "text", placeholder: "e.g., 15ml, 30ml, 100ml", required: true },
+        { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "usage", label: "Usage", type: "multiselect", options: ["Topical", "Aromatherapy", "Massage", "Hair Care", "Skin Care", "Bath", "Diffuser"], fullWidth: true },
       ]},
       { id: "sun-care", name: "Sun Care", fields: [
@@ -1431,6 +1467,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "skinType", label: "Target Skin Type", type: "multiselect", options: ["All Skin Types", "Oily", "Dry", "Sensitive", "Acne-prone"], fullWidth: true },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
         { id: "volume", label: "Volume", type: "text", placeholder: "e.g., 50ml, 100ml", required: true },
+        { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "waterResistant", label: "Water Resistant", type: "select", options: ["Yes", "No", "40 min", "80 min"] },
       ]},
     ],
