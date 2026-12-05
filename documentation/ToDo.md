@@ -164,30 +164,6 @@ with no need to dictate format, context, or reference each time.
   2026-11-22: design questions started, then put on hold by Mitra ("hold this off").
 - Status: On hold (Mitra, 2026-11-22)
 
-### Give Cosora's GST details for the tax invoice — added 2026-10-08
-- Task: Mitra sends Cosora's registered legal name, trade name (if any), registered address with PIN code, state,
-  GSTIN, PAN, the SAC code the CA confirms for the subscription service, and the invoice number prefix (2–4 capital
-  letters, e.g. INV). They are entered on Cosora-Admin → Billing details (`/billing-details`, super admin or finance
-  admin, with a reason); the form checks the GSTIN's checksum, that it matches the state, and that the PAN matches it.
-- Context: subscriptions P1 issues a GST tax invoice only when these are set. Until then a live payment gets a
-  payment receipt and an `invoice_incomplete` billing incident, so they must be in place before Razorpay's live keys
-  go in. Invoices are written in English only (Mitra, 2026-10-08).
-- Reference: 2026-10-08, vendor subscriptions session, prompt 6 ("i'll give you the gst details later, for now add
-  that to todo.md").
-- 2026-10-10: Mitra asked again to keep this here. Production still has no billing details (Cosora-Admin → Billing
-  details is empty).
-- **2026-10-11: now urgent.** Plan checkout is on for every seller (Mitra's choice, with Razorpay still on test keys),
-  so every purchase until this is done gets a receipt and an `invoice_incomplete` billing incident instead of a GST tax
-  invoice. Enter the details, then switch Razorpay to its live keys.
-- 2026-11-24: Mitra gave the company's details for the site (documentation/company-disclosure-plan-2026-11-24.md):
-  legal name Fearce Textiles Private Limited, registered address Innov8 Orchid Center 3rd floor, Orchid Center, Golf
-  Course Road, SEC-53, Gurugram, Haryana 122022, GSTIN 06AAFCF7943P1ZZ, CIN U47912HR2024PTC118434. Billing details are
-  still empty on production (checked 2026-11-24). Still needed: the SAC code (CA), the invoice prefix, and the entry in
-  Cosora-Admin → Billing details.
-- 2026-12-06: Mitra confirmed GSTIN 06AAFCF7943P1ZZ (checksum valid per `gstin_is_valid()`) and that GST on ads is
-  added on top of the price. Billing details still empty on production.
-- Status: Open
-
 ### Build the AI catalogue (VIP) and the "we do it for you" catalogue service (Gold) — added 2026-10-08
 - Task: design and build Gold's "We do it for you" catalogue upload and VIP's "AI smart catalog": a seller uploads a
   PDF, Excel sheet or photos, and listings are drafted (by Cosora's team for Gold, by AI for VIP) for review before
@@ -360,7 +336,7 @@ with no need to dictate format, context, or reference each time.
   `RAZORPAY_WEBHOOK_SECRET`; `scripts/setup-razorpay.ps1`), register the two webhooks, then buy a plan and an ad with a
   real card and a discount code, and check the ledger, the invoice, the code's uses and a 7-day money-back refund.
 - Context: the test keys have been set since 2026-10-08 (Mitra), so checkout runs Razorpay's test mode and takes no
-  money. Cosora's GST details come first ("Give Cosora's GST details" above). On 2026-09-29 both create-order functions
+  money. Cosora's billing details are filled (2026-12-06); the SAC codes come first (`todo.md`). On 2026-09-29 both create-order functions
   answered `not_configured` and every checkout ran the simulated demo path.
   `claude.md` used to say checkouts move real money; corrected in Phase 10. The discount code path is
   built and tested for live mode (reserve against the Razorpay order, confirm on claim, ₹0 orders
@@ -486,7 +462,6 @@ with no need to dictate format, context, or reference each time.
 - [ ] Decide whether a vendor can badge an ad "on sale" on the Sale page — Added: 2026-09-13 — Context: open question raised by the placement mockup (artifact 780772d6) on the Sale "Sponsored deals" slot: "Sale wasn't in the original 4-page plan (New Arrivals / Trends / For You / Following) — added here for consistency, same Sponsored-rail pattern. Worth a call on whether vendors should be able to badge an ad 'on sale' too." The slot is built (`AD_SLOTS.saleSponsored`, Open Listing + Featured Product) and renders identically to every other sponsored rail. A discount badge would need a real discount source on the campaign or its promoted product — `filterSale` in `src/lib/queries/products.ts` already derives sale status from product data, so the honest version reads that rather than letting a vendor assert a discount in their ad copy. Reference: found 2026-09-13 comparing the build against the mockup artifact.
 - [ ] Trends chips: four of six resolve to no category at all — Added: 2026-09-13 — Context: `useResolvedCategoryId` maps a Trends chip to a real `categories` row so the sponsored rail can be category-targeted (Phase 3.3). Checked live: only `Denim → "Jeans"` and `Short-sleeved T-shirt → "T-shirts/Tops"` resolve. `Long Dress → "Maxi Dress"`, `Pleats → "Pleated Dress"`, `Cargo → "Cargo Pants"` and `Knitwear → "Knit Sets"` match nothing, so those four chips give the rail NO category context and it falls back to serving untargeted campaigns. That is the correct failure mode (no context ≠ match nothing) but it means category targeting is inert on two thirds of the page. Fix is editorial, not code: point each chip's `featured.sub` at a real taxonomy name, or accept that these chips are untargetable. Note also that targeting does not walk the category tree — a campaign targeting the parent "Jeans" does not match a context of the child "Men's Jeans", and vice versa; worth deciding whether it should. Reference: found 2026-09-13 seeding demo campaigns.
 
-- [ ] Give advertising purchases GST treatment and an invoice series — Added: 2026-09-13 — Context: subscriptions produce a real tax invoice — `subscription_invoices` carries `invoice_number`, `gst_amount`, `gst_number` and a billing period, and `/subscription/invoice/:id` prints it. Advertising produces none of that: `ad_orders` stores only the Razorpay order id, the spec and one gross amount, with GST never broken out anywhere in the ad purchase path. So `/my-payments/receipt/:orderId` deliberately prints "PAYMENT RECEIPT", shows no GST line, and says in its footer that it is not a tax invoice — a vendor may well need one for input credit. Building it means deciding whether ad prices are GST-inclusive or exclusive, adding the GST split at order creation, and giving ad purchases their own invoice number series. Also note the unit trap documented in `src/lib/queries/vendorPayments.ts`: `ad_orders.amount` and `subscription_payment_orders.amount` are in **paise**, `subscription_invoices.amount` is in **rupees**. Reference: 2026-09-13, My Payments build.
 - [ ] Check the duplicate "Meridian Weaves Pvt Ltd" vendor_profiles rows — Added: 2026-09-13 — Priority: Low — Context: two `vendor_profiles` rows share the brand name "Meridian Weaves Pvt Ltd", the same city (Surat) and the same postcode (394221), and both have zero live products. Noticed while looking for a vendor with a postable address for the certificate demo. Probably a duplicate signup rather than two real businesses; worth confirming before either is used in anything customer-facing. Reference: 2026-09-13.
 
 

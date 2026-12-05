@@ -78,8 +78,11 @@ Mitra, 2026-12-06: "start the GST work and billing". Decisions given that day:
 
 ## State and release order (2026-12-06)
 
-Built and tested locally on branch `feat/ad-gst-2026-12-06` in the buyer repo and Cosora-Admin. Not committed, released
-or applied to production.
+**LIVE 2026-12-06** (Mitra: "i'll add the SAC codes later, add that to todo.md and then relaese"): buyer main
+`3862b3e`, Cosora-Admin `957a4a8`; the migration applied to Mumbai with the CLI after the md5 guards' bodies were
+confirmed, and the three functions deployed. Vercel, Checks and E2E (36 passed, 17 skipped) green. On cosora.in
+demo-vendor sees ₹44 + ₹8 GST = ₹52 on the Trusted Seal; nothing was bought. Billing details on production read back
+as listed above, SAC codes empty.
 
 1. **Apply** `20261206100000_ad_gst_invoices.sql` to Mumbai. Its guards refuse if `ad_order_fulfil`,
    `ad_order_refund_record` or `admin_billing_entity_save` changed since 2026-12-06. It fills the billing details only

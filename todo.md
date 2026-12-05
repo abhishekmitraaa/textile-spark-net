@@ -34,7 +34,7 @@ short list of things someone has to *decide*.
 
 - **Real Razorpay payments.** Razorpay runs on **test keys** (the key id, secret and webhook secret are all set;
   checked 2026-12-01), so no purchase takes real money, while plan checkout and autopay are open to every seller
-  (securityflags.md, 2026-10-11). Decide on payment go-live: Cosora's GST details first, then the live keys, both
+  (securityflags.md, 2026-10-11). Decide on payment go-live: the SAC codes first (below), then the live keys, both
   webhooks again in Live Mode, and one real payment and refund (steps under "Razorpay: prove it works on Mumbai").
 
 - **The SAC codes for plans and ads (added 2026-12-06).** GST on ads and their documents are built

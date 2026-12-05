@@ -1,3 +1,14 @@
+- 2026-12-06 (migration `20261206100000`; **LIVE 2026-12-06**, Mitra: "i'll add the SAC codes later ... relaese";
+  buyer main 3862b3e, admin 957a4a8; applied to Mumbai with the CLI; `razorpay-create-order`, `razorpay-verify-payment`
+  and `discount-quote` deployed; Vercel, Checks and E2E 36/0/17 green; cosora.in shows the Trusted Seal as
+  ₹44 + ₹8 GST = ₹52, nothing bought) **GST on ad purchases, their documents, and Cosora's billing details** (Mitra:
+  "start the GST work and billing"; `documentation/ad-gst-invoices-plan-2026-12-06.md`).
+  - Ads are charged list − discount code + 18% GST, as plans are. A paid ad order gets a numbered document (tax
+    invoice / receipt / test), in one series with the plans (prefix CSR); a processed refund issues a credit note.
+  - Cosora-Admin's Billing details gained an advertising SAC code. Billing details were filled by the migration from the
+    company facts on the site (Fearce Textiles Private Limited, GSTIN 06AAFCF7943P1ZZ), so the Admin Log row names no
+    person. SAC codes are still empty. Razorpay is on test keys, so new documents are test documents.
+  - Mitra confirmed they own the interest photos, and chose to keep the unused database indexes.
 - 2026-12-05 (migration `20261205180000`; **LIVE 2026-12-05**; Mitra: "go ahead and fix the 2nd and the 3rd", "release";
   applied to Mumbai with the CLI, not in the ledger: 37 questions, 38 live listings' choices filled in; buyer main 73db32d;
   Vercel, Checks and E2E green) **Search
