@@ -110,6 +110,38 @@ f = buildResultFacets({ rows: earrings, selections: {}, vocab, ranked: false });
 ok("browse: no category questions", !ids(f).some((id) => id.startsWith("attr.") && id !== "attr.leadTime" && id !== "attr.productCertifications"), ids(f).join(","));
 ok("browse: lead time differs here, so it's offered", ids(f).includes("attr.leadTime"));
 
+// ── Which category's questions: the one the search names, else the one the results lean to ──
+const acc = (cat, attributes) => row({ categoryName: cat, parentCategoryName: "Fashion Accessories (Unisex)", attributes });
+const belts = [
+  acc("Belts", { material: "Leather" }), row({ categoryName: "Dress", parentCategoryName: "" }),
+  row({ categoryName: "Dress" }), row({ categoryName: "Dress" }), acc("Bags", { bagType: "Tote", material: "Canvas" }),
+  acc("Bags", { bagType: "Backpack", material: "Nylon" }), acc("Belts", { material: "PU" }),
+];
+const beltFocus = focusRows(belts, { ranked: true, query: "Belts" });
+ok("Belts: the named category", beltFocus?.every((p) => p.categoryName === "Belts") && beltFocus.length === 2);
+f = buildResultFacets({ rows: belts, selections: {}, vocab, ranked: true, query: "Belts" });
+ok("Belts: no bag type from the bags beside them", !ids(f).includes("attr.bagType"), ids(f).join(","));
+ok("T-Shirts names T-shirts/Tops and Men's T-Shirts, not Shirt", (() => {
+  const r = [row({ categoryName: "Bras" }), row({ categoryName: "T-shirts/Tops" }), row({ categoryName: "Men's T-Shirts" }), row({ categoryName: "Shirt" })];
+  const got = focusRows(r, { ranked: true, query: "T-Shirts" })?.map((p) => p.categoryName);
+  return JSON.stringify(got) === JSON.stringify(["T-shirts/Tops", "Men's T-Shirts"]);
+})());
+ok("Frocks / Dresses names Dress", focusRows([row({ categoryName: "Kidswear" }), row({ categoryName: "Dress" })], { ranked: true, query: "Frocks / Dresses" })?.[0]?.categoryName === "Dress");
+// Nothing named ("Skirts"): one odd first result doesn't decide; the category most of the top results are in does.
+const skirts = [row({ categoryName: "Trend Forecasting" }), ...[1, 2, 3, 4, 5].map(() => row({ categoryName: "Dress" })), row({ categoryName: "Trousers" })];
+ok("Skirts: the results' lean, not the odd first one", focusRows(skirts, { ranked: true, query: "Skirts" })?.every((p) => p.categoryName === "Dress"));
+
+ok("Eye & Brow Products doesn't name Hook & Eye", (() => {
+  // Before 2026-12-05's fix "&" split the label, so "Eye" alone named Hook & Eye wherever it ranked.
+  const r = [row({ categoryName: "Eye Makeup" }), row({ categoryName: "Eye Makeup" }), row({ categoryName: "Eye Makeup" }), row({ categoryName: "Hook & Eye" })];
+  return focusRows(r, { ranked: true, query: "Eye & Brow Products" })?.every((p) => p.categoryName === "Eye Makeup");
+})());
+ok("Fabrics: products, not the fabric-sourcing service", (() => {
+  const r = [row({ categoryName: "Woven Fabrics" }), row({ categoryName: "Fabric Sourcing" }), row({ categoryName: "Knitted Fabrics" })];
+  const got = focusRows(r, { ranked: true, query: "Fabrics", vocab })?.map((p) => p.categoryName);
+  return JSON.stringify(got) === JSON.stringify(["Woven Fabrics", "Knitted Fabrics"]);
+})());
+
 // ── Nothing loaded ──
 f = buildResultFacets({ rows: [], selections: {}, vocab, ranked: true });
 ok("empty: only supplier", JSON.stringify(ids(f)) === JSON.stringify(["supplier"]), ids(f).join(","));

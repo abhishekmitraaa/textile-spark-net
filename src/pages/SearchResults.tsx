@@ -588,9 +588,9 @@ const SearchResults = () => {
   const schema = useMemo(() => ({
     domainLabel,
     facets: buildResultFacets({
-      rows: (catalogue ?? []) as unknown as RProduct[], selections, vocab: vocabulary, ranked: hasQuery, impliedGender,
+      rows: (catalogue ?? []) as unknown as RProduct[], selections, vocab: vocabulary, ranked: hasQuery, impliedGender, query,
     }),
-  }), [catalogue, selections, vocabulary, hasQuery, impliedGender, domainLabel]);
+  }), [catalogue, selections, vocabulary, hasQuery, impliedGender, domainLabel, query]);
 
   // Back closes the filter sheet and the gender / sort menus (review M-29).
   const [filterOpen, setFilterOpen] = useOverlayState();

@@ -1484,7 +1484,8 @@ undocumented. Deep technical rationale for each lives in
 - **Search Results' filters are the questions its results answer** (2026-12-05; `src/lib/searchFacets.ts`). A facet
   shows only when a result carries a value for it, an option only when a result has it (with the count it leaves), and
   never a filter that can't narrow. A category's own questions come from `products.attributes`, labelled and ordered by
-  the listing form (`useVocabulary()`), for the categories picked or else the one the best-ranked results are in. Never
+  the listing form (`useVocabulary()`), for the categories picked, else the category the search names, else the exact category the ranked results lean to
+  (products before services). Never
   a facet without a value behind it (the old `hashPick` facets narrowed by a hash of the id). A new filterable column
   gets its line in `COLUMN_FACETS` and `facetValues()`; run `node scripts/search-facets-check.mjs`.
 - **A page's filters live in its address** (2026-11-19, review M-30): `useUrlState()` / `useUrlFlag()`

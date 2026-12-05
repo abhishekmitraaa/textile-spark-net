@@ -9,8 +9,9 @@
 //    count. A facet that can't narrow anything (one option every result has) is left out.
 //  - The category's own questions (Jewellery's Type and Material, a fabric's Knit Type, …) come from the listings'
 //    `attributes`, labelled and ordered as the listing form asks them (the vocabulary super admins edit).
-//  - Which category's questions: the categories the buyer picked, else the one the best-ranked results are in. Results
-//    that are only loosely related (trims under an "earrings" search) don't bring their questions with them.
+//  - Which category's questions: the categories the buyer picked, else the category the search names ("Belts"), else
+//    the one the ranked results lean to. Results that are only loosely related (trims under an "earrings" search, bags
+//    under "Belts") don't bring their questions with them.
 //
 // JSX-free and without a Supabase import, so `node scripts/search-facets-check.mjs` can run it.
 import type { FormField, Vocabulary } from "@/data/sellerCategories";
@@ -168,31 +169,80 @@ const NOT_A_FILTER = new Set([...PRODUCT_COLUMN_FIELDS, "sku", "colours", "locat
 
 // ── Which results the questions come from ────────────────────
 
-const topName = (p: FacetRow) => (known(p.parentCategoryName) ? p.parentCategoryName : known(p.categoryName) ? p.categoryName : "");
+const leafName = (p: FacetRow) => (known(p.categoryName) ? p.categoryName.trim() : "");
+
+const STOP = new Set(["and", "for", "the", "with", "wear", "set", "sets", "mens", "men", "womens", "women", "kids", "kid"]);
+/** "Men's T-Shirts" → ["tshirt"]: lower case, hyphens joined, plurals cut, filler words dropped. */
+export function nameTokens(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/(\w)-(\w)/g, "$1$2")
+    .split(/[^a-z0-9]+/)
+    .map((w) => (/(ss|us)$/.test(w) ? w : /(ches|shes|sses|xes|zes)$/.test(w) ? w.slice(0, -2) : w.endsWith("s") ? w.slice(0, -1) : w))
+    .filter((w) => w.length >= 3 && !STOP.has(w));
+}
 
 /**
- * The results whose questions the panel asks.
+ * Category names among the results that the search names: every word of it in the name ("Caps & Hats", "T-Shirts" in
+ * "Men's T-Shirts"), else every word of one alternative of a "/" or "," label ("Tops / Blouses / Shirts"). "&" joins
+ * one thing's words, never alternatives: "Eye & Brow Products" must not name "Hook & Eye".
+ */
+function namedLeaves(query: string, leaves: string[]): string[] {
+  const covers = (words: string[]) => leaves.filter((leaf) => {
+    const have = new Set(nameTokens(leaf));
+    return words.every((w) => have.has(w));
+  });
+  const whole = nameTokens(query);
+  if (!whole.length) return [];
+  const all = covers(whole);
+  if (all.length) return all;
+  const alternatives = query.split(/\/|,|\bor\b/i).map(nameTokens).filter((t) => t.length > 0);
+  if (alternatives.length < 2) return [];
+  return [...new Set(alternatives.flatMap(covers))];
+}
+
+/** A service's or freelancer's category (the form's seller type): not what a product search is for. */
+function isServiceLeaf(name: string, vocab: Vocabulary | undefined): boolean {
+  if (!vocab) return false;
+  const n = name.trim().toLowerCase();
+  const cat = vocab.categories.find((c) => c.name.trim().toLowerCase() === n || c.subCategories.some((s) => s.name.trim().toLowerCase() === n));
+  return cat ? cat.type !== "product" : false;
+}
+
+/**
+ * The results whose questions the panel asks: the category the search is for.
  *  - Categories picked: the results in them.
- *  - A typed search: the results in the top-level category the best-ranked results are in (each result weighs
- *    1 / (1 + its place)² over the first 24, so the first few decide), and any other category at least half as heavy.
+ *  - A typed search that names a category among the results ("Belts", "T-Shirts", "Fabrics"): the results in it.
+ *  - Otherwise the exact category the ranked results lean to: each result weighs 1 / √(1 + its place) over the first
+ *    24, so one odd first result can't decide alone, and categories within 60% of the leader join it.
  *  - Browsing everything: none in particular (null), so no category's own questions are asked.
  */
-export function focusRows(rows: FacetRow[], opts: { ranked: boolean; picked?: string[] }): FacetRow[] | null {
+export function focusRows(
+  rows: FacetRow[], opts: { ranked: boolean; picked?: string[]; query?: string; vocab?: Vocabulary },
+): FacetRow[] | null {
   const picked = opts.picked?.filter(Boolean) ?? [];
   if (picked.length) {
     const inPicked = rows.filter((p) => picked.includes(p.categoryName ?? "") || picked.includes(p.parentCategoryName ?? ""));
     return inPicked.length ? inPicked : null;
   }
   if (!opts.ranked || rows.length === 0) return null;
+  // Service and freelancer listings come up in product searches; while products are there, they decide.
+  const allLeaves = [...new Set(rows.map(leafName).filter(Boolean))];
+  const productLeaves = allLeaves.filter((l) => !isServiceLeaf(l, opts.vocab));
+  const leaves = productLeaves.length ? productLeaves : allLeaves;
+  const eligible = new Set(leaves);
+  const named = new Set(namedLeaves(opts.query ?? "", leaves));
+  if (named.size) return rows.filter((p) => named.has(leafName(p)));
   const score = new Map<string, number>();
   rows.slice(0, 24).forEach((p, i) => {
-    const t = topName(p);
-    if (t) score.set(t, (score.get(t) ?? 0) + 1 / (1 + i) ** 2);
+    const t = leafName(p);
+    if (t && eligible.has(t)) score.set(t, (score.get(t) ?? 0) + 1 / Math.sqrt(1 + i));
   });
   const best = Math.max(0, ...score.values());
   if (best === 0) return null;
-  const lead = new Set([...score].filter(([, s]) => s >= best * 0.5).map(([t]) => t));
-  return rows.filter((p) => lead.has(topName(p)));
+  const lead = new Set([...score].filter(([, s]) => s >= best * 0.6).map(([t]) => t));
+  return rows.filter((p) => lead.has(leafName(p)));
 }
 
 // ── Building the panel ───────────────────────────────────────
@@ -223,14 +273,16 @@ export interface ResultFacetsInput {
   ranked: boolean;
   /** The query names a gender ("mens shorts"): Gender is a hidden pre-scope, not a facet to show. */
   impliedGender?: boolean;
+  /** What was typed: a category it names decides whose questions are asked. */
+  query?: string;
 }
 
 /**
  * The filter panel for these results. Chip facets carry `optionCounts`: how many results each option would leave,
  * counted against every OTHER facet's picks, so a number says what picking it returns.
  */
-export function buildResultFacets({ rows, selections, vocab, ranked, impliedGender }: ResultFacetsInput): Facet[] {
-  const focus = focusRows(rows, { ranked, picked: selections.category });
+export function buildResultFacets({ rows, selections, vocab, ranked, impliedGender, query }: ResultFacetsInput): Facet[] {
+  const focus = focusRows(rows, { ranked, picked: selections.category, query, vocab });
   const core = focus ?? rows;
 
   // Price: always, its slider fitted to the results.

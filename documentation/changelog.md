@@ -9,7 +9,10 @@
   - The filters come from the results (`src/lib/searchFacets.ts`): a facet only when a result answers it, an option only
     when a result has it, each with the number it would leave; one option is no choice and isn't shown. The category's
     own questions come from the listings' `attributes` (`CATALOGUE_SELECT` now reads them), labelled as the listing form
-    asks them; which category's: the ones picked, else the one the best-ranked results are in. A search for earrings
+    asks them; which category's: the ones picked, else the category the search names ("Belts", "T-Shirts"), else the
+    exact category the ranked results lean to (service listings left out while products are there). Tested against
+    every product category tile and 15 typed searches on the live catalogue: no clothing filters on accessories,
+    beauty, packaging, footwear or trims, except where the results themselves are clothing. A search for earrings
     was offered Fabric, GSM, Fit and Pattern; "T-Shirt Type", "Material", "Wash" and the rest narrowed by a hash of the
     product id and are gone. A listing with no gender is no longer "Men". `node scripts/search-facets-check.mjs` (38).
 
