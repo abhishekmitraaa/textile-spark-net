@@ -7545,6 +7545,7 @@
  "Cosora may send account, billing and lead alerts to {0}. You can turn this off any time.": "Cosora {0} पर खाते, बिलिंग और लीड से जुड़े अलर्ट भेज सकता है। आप इसे कभी भी बंद कर सकते हैं।",
  "Add a WhatsApp or phone number to your business profile to get alerts on WhatsApp.": "WhatsApp पर अलर्ट पाने के लिए अपनी बिज़नेस प्रोफ़ाइल में WhatsApp या फ़ोन नंबर जोड़ें।",
  "Invoices and payment receipts are emailed to {0}.": "इनवॉइस और भुगतान रसीदें {0} पर ईमेल की जाती हैं।",
+ "Cosora doesn't send email yet. Invoices and receipts are on your Subscription page; once email starts they go to {0}.": "Cosora अभी ईमेल नहीं भेजता। इनवॉइस और रसीदें आपके सब्सक्रिप्शन पेज पर हैं; ईमेल शुरू होने पर वे {0} पर जाएँगी।",
  "Add an email to your business profile to get invoices by email.": "इनवॉइस ईमेल पर पाने के लिए अपनी बिज़नेस प्रोफ़ाइल में ईमेल जोड़ें।",
  "Autopay": "ऑटोपे",
  "Autopay is on": "ऑटोपे चालू है",

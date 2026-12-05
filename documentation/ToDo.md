@@ -6,6 +6,62 @@ with no need to dictate format, context, or reference each time.
 
 ## Open
 
+### Vendor subscriptions review 2026-12-05: 4 High, 7 Medium, 4 Low, leftovers — added 2026-12-05
+- Task: fix every item below; remove each line once its fix is live. High first (Mitra, 2026-12-05: "store the bugs in
+  todo.md and start fixing the tasks with high priority").
+- Context: senior QA + code + database review of every plan feature (buyer main `0799513`, Cosora-Admin `9ab7932`),
+  done inline. Production read only; features used on the local stack, whose subscription functions equal
+  production's. Evidence tags: verified = reproduced; DB = read on production; no tag = read in code.
+- Mitra's answer (2026-12-05): lead alert places go to instant alerts first ("Instant first").
+- Plan: `documentation/subs-review-fixes-plan-2026-12-05.md`. Reference: SESSION-CONTEXT.md, 2026-12-05 review.
+- Status: Open. VS-H1 … H4 built and tested on branch `fix/subs-review-2026-12-05` (both repos; migration
+  `20261205150000`), not live; remove them here once released.
+
+**High**
+- VS-H1 An unpaid upgrade order never expires: paid months later it keeps the credit it was priced with (verified:
+  Silver yearly → Gold priced with ₹14,948 credit, paid 300 days later, a full Gold year for ₹9,490; the credit by
+  then was ₹2,628). `subscription_fulfil()` re-quotes as of the order's `created_at`. Must be fixed before live keys.
+- VS-H2 Lead alerts drop VIP and Gold sellers in busy categories (verified): `match_rfq_vendors(max_vendors × 4)` cuts
+  the pool before VIP priority (211 paid sellers: the VIP wasn't told), and Basic digest-only rows use the 50 places
+  (60 Basic + 5 Gold: no Gold seller told).
+- VS-H3 The app says it emails what production can't send (DB: no RESEND / WhatsApp secrets): Vendor Settings says
+  "Invoices, payment receipts and plan reminders are emailed to …"; Lead alerts shows email and the daily summary as
+  running (it checks a template and the job, not the sender). Basic's only lead channel is that summary.
+- VS-H4 Account-manager messages and call requests reach nobody (verified): `am_send` / `am_request_callback` notify
+  no one and Cosora-Admin shows no unread count; production has no account managers. A call booked for a day that
+  has passed stays "booked" and blocks booking another.
+
+**Medium**
+- VS-M1 A failed read shows wrong content (verified): /subscription shows a Gold seller "Free Plan ₹0" and Choose
+  buttons; Visibility and Lead alerts spin for ever; CRM says it is empty; Overseas says none are open; Account
+  manager looks empty; Billing History says "No invoices yet"; an invoice that fails to load says "not found".
+- VS-M2 Phone Back with a dialog open leaves the page (verified): plan checkout, CRM "Add lead", the CRM lead sheet,
+  "Choose listings" on Products. Use `useBackCloses()` / `useOverlayState()`.
+- VS-M3 Invoice page "Back to Subscription" pushes a new entry, so phone Back returns to the invoice (verified).
+- VS-M4 The CRM board reads at most 1,000 open leads (verified 1,000 of 1,102; limit 5,000 allowed): counts and
+  open value are wrong past that. Page it or count in the database.
+- VS-M5 Signed-out callers can add unlimited featured impressions with new session ids (verified: 2,000 calls →
+  4,000 rows in 3 s); `featured_impressions` has no retention. Cap per address and prune.
+- VS-M6 Gold / VIP seal variants show only on search result cards, not on the store or product page.
+- VS-M7 A complimentary plan shows "Current billing ₹2,299/month" (verified).
+
+**Low**
+- VS-L1 TierGate and three links go to `/subscription#plans`; no element has id `plans`, so they land at the top.
+- VS-L2 "Save ~17%" on the yearly switch is computed from hard-coded Gold prices (`Subscription.tsx`).
+- VS-L3 A GSTIN the page refused is still sent with the checkout (the invoice uses the saved one).
+- VS-L4 Some purchase refusals show a raw code in the toast (`toast.error(…, { description: res.error })`).
+
+**Leftovers and scale**
+- VS-D1 Bulk import was removed (2026-10-22) but `product_import_batches`, `import_products()`,
+  `category_for_import()` (still callable signed out), the `bulk_import` switch and the `catalogue: bulk` /
+  `bulk_import` entitlement remain. Drop or document.
+- VS-D2 Unused: `vendor_subscriptions.account_manager_id`, `real_time_alerts_enabled`; `next_invoice_number()`;
+  `lead_cap_used()` and `enforce_lead_cap()` (a no-op since R2).
+- VS-S1 At 10,000 users (local, 7,967 sellers in one category): `lead_alert_fanout` 407 ms inside the admin's
+  requirement approval; `expire_subscriptions()` 9.7 s; no retention on `admin.lead_alerts`, `notifications`.
+- VS-T1 Stale tests: harnesses P0/P4 (Free cap 2), P6 (review flow), P11 (import removed), discount-flow-check D/E
+  (16), `subscriptions-p5.spec.ts` (toast text); CI runs none of the subscription tests.
+
 ### Cosora-Admin review 2026-12-04, second pass: 2 High, 4 Medium, 7 Low (only AR2-H1's run check left) — added 2026-12-05
 - Task: fix every item below; remove each line once its fix is live. High first (Mitra, 2026-12-05: "add them to
   todo.md and start fixing the high ones").

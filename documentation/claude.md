@@ -489,7 +489,15 @@ undocumented. Deep technical rationale for each lives in
   `vendor_entitlements()` decides (plan in force and the feature's switch). The gate is navigation; the page's data
   must be refused by the database on its own.
 - **A page never promises a channel that isn't running.** `my_lead_alerts().live_channels` is what is being sent
-  today (an active template; for the digest, its scheduled job). Show the rest as "Starting soon".
+  today (an active template; for the digest, its scheduled job; and since 2026-12-05 the provider's keys, as
+  `notification-dispatch` last reported them: `admin.notification_channel_ready()`). Show the rest as "Starting soon".
+  A page that says something "is emailed" reads `my_contact_channels().email_live` (VS-H3, `20261205150000`).
+- **Lead alert places go VIP first, then sellers told as it happens, then digest-only** (Mitra, 2026-12-05, "Instant
+  first"; VS-H2). `admin.lead_alert_fanout()` takes every paid seller listing in the category plus the vector-near
+  ones, so a busy category can't push a VIP seller out.
+- **A plan order keeps its price for a day** (VS-H1, `20261205150000`). `subscription_fulfil()` values an upgrade's credit
+  as of the later of the order's creation and 24 hours ago; a later payment whose credit has run down is refused
+  (`price_changed`) and a billing incident opens for the refund.
 - **An ad reaches states, and the plan decides how many** (subscriptions P5, 2026-10-09; migration
   `20261009175317_subscriptions_p5_ad_reach.sql`).
   - `advertisements.target_states` (india_states codes) and `target_countries` (VIP). `target_cities` is the older

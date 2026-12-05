@@ -17,6 +17,8 @@ export interface ContactChannels {
   email: string | null;
   whatsapp: string | null;
   sms: string | null;
+  /** Cosora can send on the channel today: the dispatcher has its provider's keys (VS-H3, 20261205150000). */
+  live: { email: boolean; whatsapp: boolean; sms: boolean };
   consent: { whatsapp: boolean; sms: boolean };
 }
 
@@ -25,6 +27,9 @@ interface Raw {
   email: string | null;
   whatsapp: string | null;
   sms: string | null;
+  email_live?: boolean;
+  whatsapp_live?: boolean;
+  sms_live?: boolean;
   consent: { whatsapp: boolean; sms: boolean };
 }
 
@@ -38,7 +43,10 @@ export function useContactChannels(enabled = true) {
       if (error?.code === "PGRST202") return null;
       if (error) throw error;
       const r = data as unknown as Raw;
-      return { deliveryOn: Boolean(r.delivery_on), email: r.email, whatsapp: r.whatsapp, sms: r.sms, consent: r.consent };
+      return {
+        deliveryOn: Boolean(r.delivery_on), email: r.email, whatsapp: r.whatsapp, sms: r.sms, consent: r.consent,
+        live: { email: Boolean(r.email_live), whatsapp: Boolean(r.whatsapp_live), sms: Boolean(r.sms_live) },
+      };
     },
   });
 }

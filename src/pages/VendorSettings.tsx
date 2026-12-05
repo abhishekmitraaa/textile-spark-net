@@ -156,9 +156,11 @@ const VendorSettings = () => {
   // once delivery is switched on for the account (the notification_delivery switch).
   const { data: channels } = useContactChannels(Boolean(user));
   // Plan reminders are the first of these switches a sender reads (subscriptions P4): where
-  // delivery and the plan lifecycle are both on for the account, its row says what is sent.
+  // delivery and the plan lifecycle are both on for the account, and Cosora can send email at all (VS-H3), its row
+  // says what is sent.
   const lifecycleOn = useFeatureFlag("subscription_lifecycle") === true;
-  const planRemindersLive = Boolean(channels?.deliveryOn) && lifecycleOn;
+  const emailLive = Boolean(channels?.live.email);
+  const planRemindersLive = Boolean(channels?.deliveryOn) && lifecycleOn && emailLive;
   const [waBusy, setWaBusy] = useState(false);
   const toggleWhatsApp = async (v: boolean) => {
     setWaBusy(true);
@@ -315,11 +317,14 @@ const VendorSettings = () => {
                     onChange={toggleWhatsApp}
                   />
                   <p className="px-4 pb-1 text-xs text-gray-500" data-testid="email-destination">
-                    {channels.email
-                      ? (planRemindersLive
-                        ? `Invoices, payment receipts and plan reminders are emailed to ${channels.email}.`
-                        : `Invoices and payment receipts are emailed to ${channels.email}.`)
-                      : "Add an email to your business profile to get invoices by email."}
+                    {/* Only what Cosora can send today (VS-H3): without an email provider nothing is emailed. */}
+                    {!channels.email
+                      ? "Add an email to your business profile to get invoices by email."
+                      : !emailLive
+                        ? `Cosora doesn't send email yet. Invoices and receipts are on your Subscription page; once email starts they go to ${channels.email}.`
+                        : planRemindersLive
+                          ? `Invoices, payment receipts and plan reminders are emailed to ${channels.email}.`
+                          : `Invoices and payment receipts are emailed to ${channels.email}.`}
                   </p>
                 </div>
               )}
