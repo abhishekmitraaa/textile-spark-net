@@ -1,7 +1,7 @@
 import { errorMessage } from "@/lib/errorMessage";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -99,6 +99,14 @@ export default function Subscription() {
   const { user, profile } = useAuth();
 
   const { data: plans = [], isLoading: plansLoading } = useSubscriptionPlans();
+  // "/subscription#plans" (TierGate, Leads, Visibility) lands on the plan cards once they are drawn (VS-L1).
+  const { hash } = useLocation();
+  const scrolledToPlans = useRef(false);
+  useEffect(() => {
+    if (hash !== "#plans" || plansLoading || scrolledToPlans.current) return;
+    scrolledToPlans.current = true;
+    requestAnimationFrame(() => document.getElementById("plans")?.scrollIntoView({ block: "start" }));
+  }, [hash, plansLoading]);
   const planQuery = useVendorPlan(user?.id);
   const vplan = planQuery.data;
   // Until the seller's plan has been read, nothing here may say "Free" or offer a purchase: a failed read used to show a
@@ -192,6 +200,12 @@ export default function Subscription() {
     if (!user) { toast.error("Sign in as a vendor to subscribe"); return; }
     if (plan.id === "free") { toast.info("Free is the default plan — no purchase needed."); return; }
     if (!planReady) return;
+    // A GSTIN the page refused isn't saved, and the invoice carries the saved one (VS-L3): say so before paying.
+    if (taxError.gstin) {
+      toast.error("Your GSTIN isn't saved", { description: "Correct it, or clear it, before paying. Your invoice carries the GSTIN saved on your account." });
+      document.getElementById("gstin")?.focus();
+      return;
+    }
     if (checkoutClosed) { toast(CHECKOUT_REFUSAL_TEXT.payments_not_open.title, { description: CHECKOUT_REFUSAL_TEXT.payments_not_open.description }); return; }
     if (plan.is_invite_only) {
       toast("This plan is by invitation", { description: "Contact Cosora to ask about it." });
@@ -215,7 +229,7 @@ export default function Subscription() {
     setBusyPlan(plan.id);
     try {
       const res = await purchaseSubscription({
-        planId: plan.id, billingCycle, gstNumber: gstin || undefined, planName: plan.name, discountCode, autopay: withAutopay,
+        planId: plan.id, billingCycle, gstNumber: savedTax.gstin || undefined, planName: plan.name, discountCode, autopay: withAutopay,
         prefill: { name: profile?.full_name ?? undefined, email: profile?.email ?? undefined },
         // Razorpay's window can't be clicked while the dialog is open.
         onGatewayOpen: () => setCheckoutPlan(null),
@@ -271,8 +285,13 @@ export default function Subscription() {
         }
       } else if (res.demo && res.error === "activation_failed") {
         toast.error("Couldn't complete purchase", { description: "Nothing was charged. Please try again in a minute." });
+      } else if (res.error === "bad_signature") {
+        // Never a raw code in the toast (VS-L4).
+        toast.error("We couldn't confirm the payment", {
+          description: "If money left your account, contact Cosora Support with the time you paid. You won't be charged twice.",
+        });
       } else {
-        toast.error("Couldn't complete purchase", { description: res.error });
+        toast.error("Couldn't complete purchase", { description: "Nothing was charged. Please try again in a minute, or contact Cosora Support." });
       }
     } catch (e) {
       if (e instanceof Error && e.message === "dismissed") toast.info("Checkout cancelled");
@@ -328,7 +347,14 @@ export default function Subscription() {
     }
   };
 
-  const savingsPct = currentPlan ? yearlySavingsPct(2299, 22990) : 17; // Gold reference (~17%)
+  // What yearly saves, from the plans' own prices (VS-L2: it was Gold's hard-coded figures). One figure when every paid
+  // plan saves the same, "up to" the best otherwise; no badge when yearly saves nothing.
+  const savings = plans
+    .filter((p) => p.id !== "free")
+    .map((p) => yearlySavingsPct(p.monthly_price, p.yearly_price))
+    .filter((n) => n > 0);
+  const savingsMax = savings.length ? Math.max(...savings) : 0;
+  const savingsSame = savings.length > 0 && savings.every((n) => n === savingsMax);
 
   // Usage bars (live from get_vendor_plan). Featured-ad quota isn't part of the
   // plan model, so the third tile shows renewal timing instead.
@@ -353,9 +379,9 @@ export default function Subscription() {
             <span className={`text-sm font-medium ${!isYearly ? "text-foreground" : "text-muted-foreground"}`}>Monthly</span>
             <Switch checked={isYearly} onCheckedChange={setIsYearly} />
             <span className={`text-sm font-medium ${isYearly ? "text-foreground" : "text-muted-foreground"}`}>Yearly</span>
-            {isYearly && (
-              <Badge className="ml-1 bg-green-500/10 text-green-600 hover:bg-green-500/20">
-                <Percent className="mr-1 h-3 w-3" /> Save ~{savingsPct}%
+            {isYearly && savingsMax > 0 && (
+              <Badge className="ml-1 bg-green-500/10 text-green-600 hover:bg-green-500/20" data-testid="yearly-savings">
+                <Percent className="mr-1 h-3 w-3" /> {savingsSame ? `Save ${savingsMax}%` : `Save up to ${savingsMax}%`}
               </Badge>
             )}
           </div>
@@ -509,7 +535,7 @@ export default function Subscription() {
         {plansLoading ? (
           <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-brand-vendor" /></div>
         ) : (
-          <motion.div variants={listContainer} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+          <motion.div id="plans" variants={listContainer} className="grid scroll-mt-24 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
             {plans.map((plan) => {
               const price = isYearly ? plan.yearly_price : plan.monthly_price;
               const isCurrent = planReady && plan.id === currentPlanId;

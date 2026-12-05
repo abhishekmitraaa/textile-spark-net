@@ -9379,5 +9379,12 @@
  "Complimentary": "मुफ़्त उपहार",
  "Given by Cosora. Nothing to pay.": "Cosora की ओर से दिया गया। कुछ भी चुकाना नहीं है।",
  "We couldn't load your invoices.": "हम आपके इनवॉइस लोड नहीं कर सके।",
- "We couldn't load this invoice.": "हम यह इनवॉइस लोड नहीं कर सके।"
+ "We couldn't load this invoice.": "हम यह इनवॉइस लोड नहीं कर सके।",
+ "Your GSTIN isn't saved": "आपका GSTIN सेव नहीं हुआ है",
+ "Correct it, or clear it, before paying. Your invoice carries the GSTIN saved on your account.": "भुगतान से पहले इसे ठीक करें या हटा दें। आपके इनवॉइस पर आपके खाते में सेव GSTIN ही आता है।",
+ "We couldn't confirm the payment": "हम भुगतान की पुष्टि नहीं कर सके",
+ "If money left your account, contact Cosora Support with the time you paid. You won't be charged twice.": "अगर आपके खाते से पैसे कटे हैं, तो भुगतान का समय बताकर Cosora सपोर्ट से संपर्क करें। आपसे दो बार पैसे नहीं लिए जाएंगे।",
+ "Nothing was charged. Please try again in a minute, or contact Cosora Support.": "कोई पैसा नहीं कटा। कृपया एक मिनट बाद फिर से कोशिश करें, या Cosora सपोर्ट से संपर्क करें।",
+ "Save {0}%": "{0}% बचाएं",
+ "Save up to {0}%": "{0}% तक बचाएं"
 }
