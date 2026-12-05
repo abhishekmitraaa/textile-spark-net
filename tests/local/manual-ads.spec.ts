@@ -17,7 +17,7 @@ test.afterEach(() => {
          set session_replication_role = replica;
          delete from public.advertisements where vendor_id = '${id}';
          set session_replication_role = origin;
-         delete from public.ad_orders where vendor_id = '${id}';
+         delete from public.ad_credit_notes where vendor_id = '${id}'; delete from public.ad_invoices where vendor_id = '${id}'; delete from public.ad_orders where vendor_id = '${id}';
          delete from public.vendor_subscriptions where vendor_id = '${id}';
          delete from public.notifications where profile_id = '${id}';
          delete from public.product_images where product_id in (select id from public.products where vendor_id = '${id}');
@@ -150,8 +150,10 @@ test("the server sells the four again, and still not the website banners", async
       });
       const answer = (await res.json()) as { orderId?: string; amount?: number };
       expect(answer.orderId, String(asked)).toMatch(/^order_manual_/);
-      expect(sql(`select (spec ->> 'messages') || '|' || amount from public.ad_orders where order_id = '${answer.orderId}'`))
-        .toBe(`${kept}|${(22 * 3 + 15 * kept) * 100}`);
+      // GST on top since 2026-12-06: list + 18%, rounded to the rupee.
+      const list = 22 * 3 + 15 * kept;
+      expect(sql(`select (spec ->> 'messages') || '|' || amount || '|' || taxable_paise from public.ad_orders where order_id = '${answer.orderId}'`))
+        .toBe(`${kept}|${(list + Math.round(list * 0.18)) * 100}|${list * 100}`);
     }
     for (const t of ["websiteBanner", "mobileBanner", "webMobileCombo"]) {
       expect((await order(["openListing", t])).error, t).toBe("not_sold");

@@ -27,7 +27,7 @@ test.afterEach(() => {
     // A paid ad can't be deleted by a plain statement (its triggers guard it): local cleanup only.
     sql(`set session_replication_role = replica;
          delete from public.advertisements where vendor_id = '${id}';
-         delete from public.ad_orders where vendor_id = '${id}';
+         delete from public.ad_credit_notes where vendor_id = '${id}'; delete from public.ad_invoices where vendor_id = '${id}'; delete from public.ad_orders where vendor_id = '${id}';
          set session_replication_role = origin;
          delete from public.products where vendor_id = '${id}';
          delete from public.vendor_subscriptions where vendor_id = '${id}';`);

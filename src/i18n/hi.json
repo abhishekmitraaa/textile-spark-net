@@ -9460,5 +9460,7 @@
  "100–250 ml / g": "100–250 ml / g",
  "Over 250 ml / g": "250 ml / g से ऊपर",
  "Minimum {0}": "न्यूनतम {0}",
- "Maximum {0}": "अधिकतम {0}"
+ "Maximum {0}": "अधिकतम {0}",
+ "Prices exclude 18% GST, added at checkout.": "कीमतों में 18% GST शामिल नहीं है, यह चेकआउट पर जोड़ा जाता है।",
+ "days, incl. GST": "दिन, GST सहित"
 }

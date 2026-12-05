@@ -11,7 +11,7 @@
 //   subscription  the code comes off the plan price; GST is charged on the rest
 //   ad order      the code comes off its target's lines: the Verified
 //                 Certificate for a "certificate" code, every other line for an
-//                 "ad_purchase" code. Ads carry no GST line (AdReceiptDetail.tsx).
+//                 "ad_purchase" code. GST is charged on the rest, as on plans (2026-12-06).
 //
 // Whole rupees throughout, like every Cosora price: the database rounds a
 // percentage to the rupee, so every amount here stays an integer and Razorpay
@@ -76,12 +76,16 @@ export function subscriptionAmounts(listRupees: number, discountRupees = 0) {
   return { list: listRupees, discount, base, gst, total, paise: total * 100 };
 }
 
-/** An ad order's money: its lines, less the discount. No GST line on ads. */
+/**
+ * An ad order's money: its lines, less the discount, plus GST on what's left (Mitra, 2026-12-06: "the gst is added on
+ * top of the pricing"). The plans' rule, gstOn(); `total` is what Razorpay charges, `base` the taxable value.
+ */
 export function adAmounts(spec: AdSpec, discountRupees = 0) {
   const { certificate, ads, total: gross } = orderLineRupees(spec);
   const discount = Math.min(Math.max(0, Math.round(discountRupees)), gross);
-  const total = gross - discount;
-  return { certificate, ads, gross, discount, total, paise: total * 100 };
+  const base = gross - discount;
+  const { gst, total } = gstOn(base);
+  return { certificate, ads, gross, discount, base, gst, total, paise: total * 100 };
 }
 
 async function rpc<T>(url: string, key: string, fn: string, args: Record<string, unknown>): Promise<T | null> {

@@ -529,7 +529,9 @@ check("C8 payment.failed: recorded only", h.status === 200 && S.events.get("evt_
 reset();
 r = await call("razorpay-create-order", { spec: SPEC });
 let ado = [...S.adOrders.values()][0];
-check("D1 no code: Razorpay gets the ₹507 it always did", rzpCalls()[0]?.body.amount === 50700 && ado?.amount === 50700 && ado.discount_paise === 0 && ado.discount_code === null,
+// GST on top since 2026-12-06 (Mitra): ₹507 + ₹91 GST. The order keeps its taxable value and GST beside what it charged.
+check("D1 no code: Razorpay gets ₹507 + 18% GST (₹598); the order stores the split", rzpCalls()[0]?.body.amount === 59800 && ado?.amount === 59800
+  && ado.taxable_paise === 50700 && ado.gst_paise === 9100 && ado.discount_paise === 0 && ado.discount_code === null,
   JSON.stringify(ado));
 
 reset({ check: { ok: true, code: "CERT500", applies_to: "certificate", kind: "flat", value: 500, discount_rupees: 199 } });
@@ -538,7 +540,8 @@ ado = [...S.adOrders.values()][0];
 const dchk = rpcCalls("discount_check")[0]?.body;
 check("D2 code: the order split into ad lines ₹308 and the certificate ₹199", dchk?.p_ad_rupees === 308 && dchk.p_certificate_rupees === 199 && dchk.p_order_kind === "ad",
   JSON.stringify(dchk));
-check("D2 code: Razorpay gets ₹308; the order stores ₹199 off", rzpCalls()[0]?.body.amount === 30800 && ado?.amount === 30800 && ado.discount_paise === 19900 && ado.discount_code === "CERT500" && ado.discount_redemption_id === "red-1",
+check("D2 code: Razorpay gets ₹308 + 18% GST (₹363); the order stores ₹199 off", rzpCalls()[0]?.body.amount === 36300 && ado?.amount === 36300
+  && ado.taxable_paise === 30800 && ado.gst_paise === 5500 && ado.discount_paise === 19900 && ado.discount_code === "CERT500" && ado.discount_redemption_id === "red-1",
   JSON.stringify(ado));
 
 reset({ check: { ok: true, code: "ALLFREE", applies_to: "ad_purchase", kind: "percent", value: 100, discount_rupees: 507 } });
@@ -568,7 +571,7 @@ reset({ adScope: "state_1" });
 r = await call("razorpay-create-order", { spec: { ...SPEC, targetCities: ["mumbai"] } });
 ado = [...S.adOrders.values()][0];
 check("D7 one-state plan, none named: the stored order reaches the vendor's own state, no cities",
-  r.body.orderId && JSON.stringify(ado?.spec.targetStates) === '["GJ"]' && ado.spec.targetCities === undefined && ado.amount === 50700, JSON.stringify(ado?.spec));
+  r.body.orderId && JSON.stringify(ado?.spec.targetStates) === '["GJ"]' && ado.spec.targetCities === undefined && ado.amount === 59800, JSON.stringify(ado?.spec));
 
 reset({ reachFails: true });
 r = await call("razorpay-create-order", { spec: SPEC });
@@ -712,7 +715,8 @@ check("G1 plan quote: holds nothing", rpcCalls("discount_reserve").length === 0 
 
 reset({ check: { ok: true, code: "CERT500", applies_to: "certificate", kind: "flat", value: 500, discount_rupees: 199 } });
 r = await call("discount-quote", { kind: "ad", spec: SPEC, code: "CERT500" });
-check("G2 ad quote: split and total", r.body.ok && r.body.gross === 507 && r.body.ads === 308 && r.body.certificate === 199 && r.body.discount === 199 && r.body.total === 308,
+check("G2 ad quote: split, GST and total", r.body.ok && r.body.gross === 507 && r.body.ads === 308 && r.body.certificate === 199 && r.body.discount === 199
+  && r.body.base === 308 && r.body.gst === 55 && r.body.total === 363,
   JSON.stringify(r.body));
 
 reset({ check: { ok: false, reason: "wrong_target", applies_to: "certificate" } });

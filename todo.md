@@ -37,18 +37,17 @@ short list of things someone has to *decide*.
   (securityflags.md, 2026-10-11). Decide on payment go-live: Cosora's GST details first, then the live keys, both
   webhooks again in Live Mode, and one real payment and refund (steps under "Razorpay: prove it works on Mumbai").
 
-- **GST / invoicing for ad purchases.** No invoicing exists. Subscriptions
-  produce a real tax invoice (`subscription_invoices` carries `invoice_number`,
-  `gst_amount`, `gst_number`); advertising produces none, so
-  `/my-payments/receipt/:orderId` prints "PAYMENT RECEIPT" and says in its
-  footer that it is not a tax invoice. Blocked on the Razorpay item above —
-  build invoicing on a live payment path, not a simulated one.
+- **The SAC codes for plans and ads (added 2026-12-06).** GST on ads and their documents are built
+  (`documentation/ad-gst-invoices-plan-2026-12-06.md`), and the billing details are filled with prefix CSR. Documents
+  show no SAC until Mitra gives both codes, from the CA (Mitra, 2026-12-06: "i'll add the SAC codes later"): enter them in Cosora-Admin › Billing details ("SAC code
+  (plans)" and "SAC code (advertising)").
 
 - **Plan comparison: the fuller wording waits for delivery (added 2026-12-03).** The plans page and five FAQs say what
   works today (`20261203160000`): leads on the website, in-app alerts from Silver, the shared account team, no email,
   WhatsApp or SMS. When Resend, WhatsApp and named account managers exist, put P13's fuller wording in with a new
   migration (`20261009170000` can't be applied as written: it says Free allows 2 listings) and rerun
   `scripts/subscriptions/p13_truth_pass.sql`.
+  Mitra, 2026-12-06: keep the wording as it is; the providers will come later.
 
 - **The demo certificate order `CERT-2609-003` has no address (noticed 2026-12-03)**, so it can't be dispatched
   (certificates now need one before they are sold). Give it one or close it.
@@ -104,18 +103,9 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
   reads now start with the page's HTML, so what's left is the data itself and the app's own start-up. Check real
   visitors' numbers in System Health first.
 
-- **Confirm the rights to the interest photos.** 13 of the 17 in `src/assets/interests/` were resized from photos
-  Mitra supplied with no source recorded (the originals, `src/assets/Buyer/Preference/`, were deleted on 2026-10-17); one shows a real brand's label (hobbytime.etsy.com) and one a child. claude.md says an image the
-  project doesn't own is replaced, not kept. The 4 from Unsplash are recorded in `src/assets/interests/README.md`.
-
 ---
 
 ## Low priority / blocked
-
-- **Review unused database indexes once launch traffic exists (added 2026-11-29, performance audit).** 127 indexes were
-  never scanned in three months of test traffic (2.3 MB): foreign-key indexes, search indexes that only pay off at scale,
-  small helpers. Nothing was dropped. Re-run the queries in `documentation/changelog.md` (2026-11-29, "Unused indexes")
-  after a month of real use, and drop only what is still unused on a busy table.
 
 - **Decide how the knowledge graph stays current** (added 2026-11-05). `graphify-out/` in the `cosora testing` folder
   goes stale with every merge: nothing reruns `graphify update .`, because that folder isn't a git repo and so can't

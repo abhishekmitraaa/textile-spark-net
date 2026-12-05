@@ -47,7 +47,8 @@ import { useSellerRegistration, canPublish, type SellerRegistration } from "@/li
 import { useMyVendorProfile } from "@/lib/queries/vendorStore";
 import { deliveryAddress } from "@/lib/deliveryAddress";
 import { adStateAllowance, canRunAds, AD_SCOPE_LABEL, type AdLocationScope } from "@/lib/plan";
-import { computeOrderRupees, priceLines, VERIFICATION_DAYS, BROADCAST_MESSAGES, clampMessages, PER_MESSAGE_TYPES } from "@/lib/adPricing";
+import { computeOrderRupees, priceLines, VERIFICATION_DAYS, VERIFICATION_LABEL, BROADCAST_MESSAGES, clampMessages, PER_MESSAGE_TYPES } from "@/lib/adPricing";
+import { gstOn } from "@/lib/gst";
 import { sellableAdTypes, MANUAL_AD_TYPES, hasManualAdType } from "@/lib/adSlots";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
@@ -392,6 +393,7 @@ function PricingHeader() {
         <p className="text-sm text-gray-600 leading-relaxed lg:max-w-2xl lg:mx-auto lg:text-base">
           Choose your listings, how long the campaign runs and who sees it. You pay once for each campaign, at the price shown before you pay.
         </p>
+        <p className="mt-2 text-xs font-semibold text-gray-500" data-testid="prices-exclude-gst">Prices exclude 18% GST, added at checkout.</p>
       </div>
     </div>
   );
@@ -1169,8 +1171,10 @@ function CostSummary({
   // certificate across 3 products on a 30-day campaign quoted ₹17,910 before.
   const total = computeOrderRupees(selectedAdTypes, days, selectedProducts.length, messages);
   const lines = priceLines(selectedAdTypes, days, selectedProducts.length, messages);
-  // With a code applied, what the vendor pays is the server's quote.
-  const payable = quote ? quote.total : total;
+  // With a code applied, what the vendor pays is the server's quote. GST is on top of what is left (Mitra, 2026-12-06):
+  // the same gstOn() the payment path charges with (src/lib/gst.ts, held to _shared/gst.ts by scripts/ad-pricing-check.mjs).
+  const taxed = gstOn(quote ? quote.base : total);
+  const payable = quote ? quote.total : taxed.total;
 
   const buildSpec = (): AdSpec =>
     buildAdSpec(products, selectedAdTypes, selectedProducts, days, selectedCategories, selectedCities, stateTargeting, selectedCountries, broadcastMessages);
@@ -1278,7 +1282,7 @@ function CostSummary({
         <div className="flex items-center justify-center gap-2 mb-2 min-[1400px]:flex-col min-[1400px]:items-start min-[1400px]:gap-0 min-[1400px]:mb-3">
           <span className="text-gray-600 text-base min-[1400px]:text-xs min-[1400px]:font-semibold min-[1400px]:uppercase min-[1400px]:tracking-wider min-[1400px]:text-gray-400">Estimated Cost:</span>
           <span className="text-4xl font-bold text-gray-900 lg:tabular-nums min-[1400px]:leading-tight">₹{payable.toLocaleString("en-IN")}</span>
-          <span className="text-gray-600 text-base min-[1400px]:text-sm">for {selectedDuration} days</span>
+          <span className="text-gray-600 text-base min-[1400px]:text-sm">for {selectedDuration} days, incl. GST</span>
         </div>
         {/* A real per-line breakdown, not one blanket "× days × products"
             sentence. That sentence is now false for account-level placements —
@@ -1301,6 +1305,12 @@ function CostSummary({
                 <span className="font-mono text-xs text-gray-500" data-no-translate>{quote.code}</span>
               </span>
               <span className="shrink-0 tabular-nums text-brand-success">−₹{quote.discount.toLocaleString("en-IN")}</span>
+            </li>
+          )}
+          {total > 0 && (
+            <li className="flex items-baseline justify-between gap-3" data-testid="campaign-gst">
+              <span className="text-gray-700">GST (18%)</span>
+              <span className="shrink-0 tabular-nums text-gray-700">₹{taxed.gst.toLocaleString("en-IN")}</span>
             </li>
           )}
         </ul>
@@ -1668,7 +1678,9 @@ function GetVerified({ vendorId, planGrantsSeal, planName, registered, onCreated
   const optIn = useCheckoutOptIn();
   const spec = (id: string): AdSpec => ({ placementIds: [id], days: VERIFICATION_DAYS[id] ?? 30, items: [], campaignLabel: id });
   const price = chosen ? computeOrderRupees([chosen], VERIFICATION_DAYS[chosen] ?? 30, 0) : 0;
-  const payable = quote ? quote.total : price;
+  // GST on top of what is left after a code (Mitra, 2026-12-06), as the payment path charges it.
+  const taxed = gstOn(quote ? quote.base : price);
+  const payable = quote ? quote.total : taxed.total;
   // The server refuses an unregistered seller too (_shared/adOrderChecks.ts, SH-096); this says so before they pick.
   const notRegistered = registered ? !canPublish(registered) : false;
   // The certificate is posted to the address on the seller's profile, so the server doesn't sell it without one. Only
@@ -1789,6 +1801,23 @@ function GetVerified({ vendorId, planGrantsSeal, planName, registered, onCreated
               <Link to="/business-profile?focus=contact-details" className="font-semibold text-brand-vendor underline">Change</Link>
             </p>
           )}
+          <ul className="space-y-1 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700">
+            <li className="flex justify-between gap-3" data-testid="verify-price">
+              <span>{VERIFICATION_LABEL[chosen]}</span><span className="tabular-nums">₹{price.toLocaleString("en-IN")}</span>
+            </li>
+            {quote && quote.discount > 0 && (
+              <li className="flex justify-between gap-3">
+                <span>Discount <span className="font-mono text-xs text-gray-500" data-no-translate>{quote.code}</span></span>
+                <span className="tabular-nums text-brand-success">−₹{quote.discount.toLocaleString("en-IN")}</span>
+              </li>
+            )}
+            <li className="flex justify-between gap-3" data-testid="verify-gst">
+              <span>GST (18%)</span><span className="tabular-nums">₹{taxed.gst.toLocaleString("en-IN")}</span>
+            </li>
+            <li className="flex justify-between gap-3 border-t border-gray-100 pt-1 font-bold text-gray-900" data-testid="verify-total">
+              <span>Total</span><span className="tabular-nums">₹{payable.toLocaleString("en-IN")}</span>
+            </li>
+          </ul>
           <DiscountCodeField
             applied={quote ? { code: quote.code, discount: quote.discount } : null}
             onApply={applyCode}

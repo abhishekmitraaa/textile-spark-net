@@ -26,12 +26,15 @@ export interface PlanQuote {
   total: number;
 }
 
-/** What the code takes off an ad order (whole rupees; ads carry no GST line). */
+/** What the code takes off an ad order, in whole rupees. GST is on top of what is left (2026-12-06): `base` is what it is
+ *  charged on, `total` includes it. */
 export interface AdQuote {
   code: string;
   appliesTo: DiscountTarget;
   gross: number;
   discount: number;
+  base: number;
+  gst: number;
   total: number;
 }
 
@@ -100,7 +103,8 @@ export async function quoteAdDiscount(spec: AdSpec, code: string): Promise<Quote
     message: null,
     quote: {
       code: String(data.code), appliesTo: data.appliesTo as DiscountTarget,
-      gross: Number(data.gross), discount: Number(data.discount), total: Number(data.total),
+      gross: Number(data.gross), discount: Number(data.discount), base: Number(data.base), gst: Number(data.gst),
+      total: Number(data.total),
     },
   };
 }

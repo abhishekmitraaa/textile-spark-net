@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import type { InvoiceDocumentType, InvoiceRecipient, InvoiceSupplier } from "@/lib/queries/subscriptions";
 
 // ─────────────────────────────────────────────────────────────
 // One ledger for everything a vendor has paid Cosora, plus the fulfilment
@@ -182,6 +183,61 @@ export async function fetchAdReceipt(orderId: string): Promise<AdReceipt | null>
     itemCount: Array.isArray(o.spec?.items) ? o.spec!.items!.length : 0,
     days: Math.max(1, Math.floor(o.spec?.days ?? 1)),
     campaignLabel: o.spec?.campaignLabel?.trim() || null,
+  };
+}
+
+/**
+ * The document issued for a paid ad order (2026-12-06; public.ad_invoices, migration 20261206100000), with its credit
+ * notes. Null for an order priced before GST on ads, which keeps its receipt. RLS admits the vendor's own only.
+ */
+export interface AdInvoice {
+  id: string;
+  orderId: string;
+  invoiceNumber: string;
+  documentType: InvoiceDocumentType;
+  paymentMode: string;
+  supplier: InvoiceSupplier | null;
+  recipient: InvoiceRecipient | null;
+  placeOfSupply: string | null;
+  supplyType: "intra" | "inter";
+  sacCode: string | null;
+  lines: { placements?: string[]; days?: number | null; products?: number; messages?: number | null; campaign?: string | null };
+  grossPaise: number;
+  discountPaise: number;
+  discountCode: string | null;
+  taxablePaise: number;
+  cgstPaise: number;
+  sgstPaise: number;
+  igstPaise: number;
+  totalPaise: number;
+  createdAt: string;
+  creditNotes: { number: string; totalPaise: number; createdAt: string }[];
+}
+
+export async function fetchAdInvoice(orderId: string): Promise<AdInvoice | null> {
+  const { data, error } = await supabase
+    .from("ad_invoices")
+    .select("id, order_id, invoice_number, document_type, payment_mode, supplier, recipient, place_of_supply, supply_type, sac_code, lines, gross_paise, discount_paise, discount_code, taxable_paise, cgst_paise, sgst_paise, igst_paise, total_paise, created_at, ad_credit_notes(credit_note_number, total_paise, created_at)")
+    .eq("order_id", orderId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const r = data as unknown as {
+    id: string; order_id: string; invoice_number: string; document_type: InvoiceDocumentType; payment_mode: string;
+    supplier: InvoiceSupplier | null; recipient: InvoiceRecipient | null; place_of_supply: string | null;
+    supply_type: "intra" | "inter"; sac_code: string | null; lines: AdInvoice["lines"] | null;
+    gross_paise: number; discount_paise: number; discount_code: string | null; taxable_paise: number;
+    cgst_paise: number; sgst_paise: number; igst_paise: number; total_paise: number; created_at: string;
+    ad_credit_notes: { credit_note_number: string; total_paise: number; created_at: string }[] | null;
+  };
+  return {
+    id: r.id, orderId: r.order_id, invoiceNumber: r.invoice_number, documentType: r.document_type,
+    paymentMode: r.payment_mode, supplier: r.supplier, recipient: r.recipient, placeOfSupply: r.place_of_supply,
+    supplyType: r.supply_type, sacCode: r.sac_code, lines: r.lines ?? {},
+    grossPaise: Number(r.gross_paise), discountPaise: Number(r.discount_paise), discountCode: r.discount_code,
+    taxablePaise: Number(r.taxable_paise), cgstPaise: Number(r.cgst_paise), sgstPaise: Number(r.sgst_paise),
+    igstPaise: Number(r.igst_paise), totalPaise: Number(r.total_paise), createdAt: r.created_at,
+    creditNotes: (r.ad_credit_notes ?? []).map((n) => ({ number: n.credit_note_number, totalPaise: Number(n.total_paise), createdAt: n.created_at })),
   };
 }
 

@@ -177,6 +177,43 @@ check("certificate-only order across 3 products = list price",
   edge.computeOrderRupees({ placementIds: ["verifiedCertificate"], days: 365, items: [1, 2, 3].map((k) => ({ productId: `p${k}` })) }) === 199,
   `got ₹${edge.computeOrderRupees({ placementIds: ["verifiedCertificate"], days: 365, items: [1, 2, 3].map((k) => ({ productId: `p${k}` })) })}, want ₹199`);
 
+// 8. GST on top of an ad order (Mitra, 2026-12-06: "the gst is added on top of the pricing"). The browser's copy of the
+//    GST formula (src/lib/gst.ts) shows what _shared/gst.ts charges, and an ad order is charged list, less the code,
+//    plus 18% of what is left, rounded to the rupee: the plans' own rule (subscriptionAmounts).
+const clientGst = await load("src/lib/gst.ts", "client-gst.mjs");
+const edgeGst = await load("supabase/functions/_shared/gst.ts", "edge-gst.mjs");
+const discountsOut = path.join(dir, "discounts.mjs");
+await build({ entryPoints: ["supabase/functions/_shared/discounts.ts"], outfile: discountsOut, format: "esm", platform: "node", bundle: true, logLevel: "silent" });
+const discounts = await import(pathToFileURL(discountsOut).href);
+const gstBad = [];
+for (let r = 0; r <= 200_000; r += r < 2_000 ? 1 : 97) {
+  const a = clientGst.gstOn(r), b = edgeGst.gstOn(r);
+  if (a.gst !== b.gst || a.total !== b.total || a.rate !== b.rate) gstBad.push(`₹${r}: client ${a.gst}/${a.total} vs edge ${b.gst}/${b.total}`);
+}
+check("the browser's GST equals the charged GST", gstBad.length === 0 && clientGst.GST_RATE === edgeGst.GST_RATE, gstBad.slice(0, 3).join(" | "));
+const adGstBad = [];
+seed = 777;
+for (let i = 0; i < 4000; i++) {
+  const n = 1 + Math.floor(rnd() * 4);
+  const placements = Array.from({ length: n }, () => TYPES[Math.floor(rnd() * TYPES.length)]);
+  const spec = {
+    placementIds: placements, days: 1 + Math.floor(rnd() * 400),
+    items: Array.from({ length: Math.floor(rnd() * 6) }, (_, k) => ({ productId: `p${k}`, title: `P${k}`, imageUrl: null })),
+  };
+  const gross = edge.computeOrderRupees(spec);
+  const discount = Math.floor(rnd() * (gross + 50));
+  const m = discounts.adAmounts(spec, discount);
+  const base = gross - Math.min(discount, gross);
+  const want = edgeGst.gstOn(base);
+  const shown = clientGst.gstOn(client.computeOrderRupees(placements, spec.days, spec.items.length) - Math.min(discount, gross));
+  if (m.base !== base || m.gst !== want.gst || m.total !== want.total || m.paise !== want.total * 100 || shown.total !== m.total) {
+    adGstBad.push(`[${placements}] gross ₹${gross} − ₹${discount}: got base ${m.base} gst ${m.gst} total ${m.total}, want ${base}/${want.gst}/${want.total}`);
+  }
+}
+check("an ad order is charged list − code + 18% GST, as shown (4000 generated orders)", adGstBad.length === 0, adGstBad.slice(0, 3).join(" | "));
+check("a ₹100 order is charged ₹118", discounts.adAmounts({ placementIds: ["openListing"], days: 1, items: [{}] }, 0).total
+  === edge.computeOrderRupees({ placementIds: ["openListing"], days: 1, items: [{}] }) + Math.round(edge.computeOrderRupees({ placementIds: ["openListing"], days: 1, items: [{}] }) * 0.18));
+
 console.table(rows);
 console.log(
   failures === 0

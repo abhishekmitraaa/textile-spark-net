@@ -63,7 +63,7 @@ test.afterEach(() => {
          set session_replication_role = replica;
          delete from public.advertisements where vendor_id = '${id}';
          set session_replication_role = origin;
-         delete from public.ad_orders where vendor_id = '${id}';
+         delete from public.ad_credit_notes where vendor_id = '${id}'; delete from public.ad_invoices where vendor_id = '${id}'; delete from public.ad_orders where vendor_id = '${id}';
          delete from public.notifications where profile_id = '${id}';
          delete from public.products where vendor_id = '${id}';
          delete from public.vendor_profiles where id = '${id}';
@@ -112,10 +112,10 @@ test("a Free seller buys the Trusted Seal with no campaign and no listing", asyn
   const section = page.getByTestId("get-verified");
   await section.scrollIntoViewIfNeeded();
   await section.getByTestId("verify-trustedSeal").click();
-  await expect(section.getByTestId("verify-buy")).toHaveText(/Pay · ₹44/);
+  await expect(section.getByTestId("verify-buy")).toHaveText(/Pay · ₹52/); // ₹44 + 18% GST (2026-12-06)
   await section.getByTestId("verify-buy").click();
   await expect(page.getByText(/Your badge appears once Cosora approves it/)).toBeVisible({ timeout: 30_000 });
-  expect(sql(`select status || '|' || amount from public.ad_orders where vendor_id = '${who.id}'`)).toBe("paid|4400");
+  expect(sql(`select status || '|' || amount from public.ad_orders where vendor_id = '${who.id}'`)).toBe("paid|5200");
   const row = sql(`select placement || '|' || coalesce(product_id::text, 'none') || '|' || status || '|' ||
                           round(extract(epoch from ends_at - starts_at) / 86400)
                      from public.advertisements where vendor_id = '${who.id}'`);
@@ -140,7 +140,7 @@ test("the certificate is a year, and the builder sells neither the seal nor the 
   const section = page.getByTestId("get-verified");
   await section.scrollIntoViewIfNeeded();
   await section.getByTestId("verify-verifiedCertificate").click();
-  await expect(section.getByTestId("verify-buy")).toHaveText(/Pay · ₹199/);
+  await expect(section.getByTestId("verify-buy")).toHaveText(/Pay · ₹235/); // ₹199 + 18% GST (2026-12-06)
   await section.getByTestId("verify-buy").click();
   await expect(page.getByText(/Your badge appears once Cosora approves it/)).toBeVisible({ timeout: 30_000 });
   expect(sql(`select placement || '|' || round(extract(epoch from ends_at - starts_at) / 86400) from public.advertisements where vendor_id = '${who.id}'`))

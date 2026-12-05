@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Printer, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { fetchAdReceipt, type AdReceipt } from "@/lib/queries/vendorPayments";
+import { fetchAdInvoice, fetchAdReceipt, type AdInvoice, type AdReceipt } from "@/lib/queries/vendorPayments";
+import { AdInvoiceSheet } from "@/components/vendor/AdInvoiceSheet";
 import { formatINR } from "@/lib/plan";
 import { fetchBillTo, type BillTo } from "@/lib/queries/vendorStore";
 
@@ -14,7 +15,11 @@ import { fetchBillTo, type BillTo } from "@/lib/queries/vendorStore";
 // generation. Renders standalone (no DashboardLayout) so the print output is
 // clean, and a print stylesheet hides the on-screen controls.
 //
-// WHY THIS IS A RECEIPT, NOT A TAX INVOICE. Subscriptions have a real invoice
+// SINCE 2026-12-06 an ad order priced with GST on top has its own document (public.ad_invoices, issued when the
+// order is paid): this page shows it with AdInvoiceSheet, as the plans' invoices are shown. Only an order from before
+// then falls through to the receipt below.
+//
+// WHY THE OLD ORDERS GET A RECEIPT, NOT A TAX INVOICE. Subscriptions have a real invoice
 // row — an invoice number, a GST amount, a billing period — written by
 // subscription-verify-payment. Advertising has none of that: `ad_orders` stores
 // the Razorpay order id, the spec and a single gross amount, and no GST is
@@ -42,6 +47,7 @@ export default function AdReceiptDetail() {
   const { user } = useAuth();
   const [receipt, setReceipt] = useState<AdReceipt | null>(null);
   const [billTo, setBillTo] = useState<BillTo | null>(null);
+  const [invoice, setInvoice] = useState<AdInvoice | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -51,9 +57,10 @@ export default function AdReceiptDetail() {
       // RLS on ad_orders admits only the row's own vendor, so a mistyped or
       // someone else's order id simply comes back empty — the "not found"
       // branch below is the same answer either way, which is the right one.
-      const r = await fetchAdReceipt(orderId);
+      const [r, inv] = await Promise.all([fetchAdReceipt(orderId), fetchAdInvoice(orderId).catch(() => null)]);
       if (!active) return;
       setReceipt(r);
+      setInvoice(inv);
       if (r && user?.id) {
         // The PAN, email and street address are private columns: fetchBillTo()
         // reads them through my_vendor_private(), the vendor's own row only.
@@ -74,6 +81,23 @@ export default function AdReceiptDetail() {
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-muted/30 p-6 text-center">
         <p className="text-lg font-semibold text-foreground">Receipt not found</p>
         <Link to="/my-payments" className="text-sm font-medium text-accent hover:underline">← Back to My Payments</Link>
+      </div>
+    );
+  }
+
+  if (invoice) {
+    return (
+      <div className="min-h-screen bg-muted/30 px-4 py-8 print:bg-white print:py-0">
+        <style>{`@media print { .no-print { display: none !important; } @page { margin: 16mm; } }`}</style>
+        <div className="no-print mx-auto mb-4 flex max-w-2xl items-center justify-between">
+          <Link to="/my-payments" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-4 w-4" /> Back to My Payments
+          </Link>
+          <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground shadow-gold hover:bg-accent/90">
+            <Printer className="h-4 w-4" /> Print / Save as PDF
+          </button>
+        </div>
+        <AdInvoiceSheet invoice={invoice} status={receipt.status} />
       </div>
     );
   }

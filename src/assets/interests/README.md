@@ -5,8 +5,8 @@ Each is a 288 × 288 JPEG (quality 80, progressive; WebP until 2026-10-17), crop
 
 ## From Mitra (2026-10-11)
 
-Resized from the PNGs in `src/assets/Buyer/Preference/`. No source recorded: see the ToDo "Confirm the rights to
-the interest photos".
+Resized from the PNGs in `src/assets/Buyer/Preference/`. Mitra confirmed on 2026-12-06 that they are the owner of these
+photos.
 
 fabrics, womens-clothing, mens-clothing, unisex-clothing, kidswear, accessories, labels-tags, it-software,
 raw-materials, packaging, trims-accessories, freelancers, exporter.

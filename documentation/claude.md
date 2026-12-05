@@ -657,6 +657,20 @@ undocumented. Deep technical rationale for each lives in
   - **Timezone:** there is no timezone picker (Mitra, 2026-11-20, review L-52, "Remove the field"); every time
     shows in India time. A saved `regional.timezone` stays, read by nothing. Don't bring the picker back without
     making dates follow it.
+- **GST on ads is added on top of the price, and a paid ad order has a document** (Mitra, 2026-12-06; migration
+  `20261206100000`, `documentation/ad-gst-invoices-plan-2026-12-06.md`). Cosora is a brand of Fearce Textiles Private
+  Limited, GSTIN 06AAFCF7943P1ZZ.
+  - An ad order is charged list − code + 18% (`adAmounts()` in `_shared/discounts.ts`, the plans' `gstOn()`); the
+    browser shows the same with `src/lib/gst.ts`, and `scripts/ad-pricing-check.mjs` holds the two equal. `ad_orders`
+    keeps `taxable_paise` and `gst_paise` beside `amount`.
+  - `ad_order_fulfil()` issues `public.ad_invoices` in the claim's transaction by the plans' rules (supplier and
+    recipient frozen, CGST + SGST in Haryana else IGST, tax invoice / receipt + incident / test document). Plans and
+    ads share one number series (`admin.next_document_number('tax_invoice', …)`, prefix CSR). A processed refund issues
+    `ad_credit_notes`. Documents are never edited from a browser. `AdInvoiceSheet` shows one, in English only.
+  - The SAC on ad documents is `billing_entity.ad_sac_code`; `sac_code` is the plans'. Both wait for Mitra's codes.
+  - A new way to sell to sellers adds GST through `gstOn()` and issues its document the same way.
+- **Unused database indexes are kept** (Mitra, 2026-12-06: the database is expected to grow substantially). Don't drop
+  an index because the 2026-11-29 audit found it never scanned; ask first.
 - **GST is `supabase/functions/_shared/gst.ts` (`gstOn`).**
   - Don't write `* 0.18` anywhere. `node scripts/gst-check.mjs` fails if a subscription
     function keeps its own copy.

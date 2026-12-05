@@ -240,6 +240,139 @@ export type Database = {
         }
         Relationships: []
       }
+      ad_credit_notes: {
+        Row: {
+          cgst_paise: number
+          created_at: string
+          credit_note_number: string
+          id: string
+          igst_paise: number
+          invoice_id: string
+          razorpay_refund_id: string | null
+          reason: string
+          sgst_paise: number
+          taxable_paise: number
+          total_paise: number
+          vendor_id: string
+        }
+        Insert: {
+          cgst_paise?: number
+          created_at?: string
+          credit_note_number: string
+          id?: string
+          igst_paise?: number
+          invoice_id: string
+          razorpay_refund_id?: string | null
+          reason: string
+          sgst_paise?: number
+          taxable_paise: number
+          total_paise: number
+          vendor_id: string
+        }
+        Update: {
+          cgst_paise?: number
+          created_at?: string
+          credit_note_number?: string
+          id?: string
+          igst_paise?: number
+          invoice_id?: string
+          razorpay_refund_id?: string | null
+          reason?: string
+          sgst_paise?: number
+          taxable_paise?: number
+          total_paise?: number
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_credit_notes_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "ad_invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_invoices: {
+        Row: {
+          cgst_paise: number
+          created_at: string
+          discount_code: string | null
+          discount_paise: number
+          document_type: string
+          gross_paise: number
+          id: string
+          igst_paise: number
+          invoice_number: string
+          lines: Json
+          order_id: string
+          payment_mode: string
+          place_of_supply: string | null
+          recipient: Json
+          sac_code: string | null
+          sgst_paise: number
+          supplier: Json | null
+          supply_type: string
+          taxable_paise: number
+          total_paise: number
+          vendor_id: string
+        }
+        Insert: {
+          cgst_paise?: number
+          created_at?: string
+          discount_code?: string | null
+          discount_paise?: number
+          document_type: string
+          gross_paise: number
+          id?: string
+          igst_paise?: number
+          invoice_number: string
+          lines: Json
+          order_id: string
+          payment_mode: string
+          place_of_supply?: string | null
+          recipient: Json
+          sac_code?: string | null
+          sgst_paise?: number
+          supplier?: Json | null
+          supply_type: string
+          taxable_paise: number
+          total_paise: number
+          vendor_id: string
+        }
+        Update: {
+          cgst_paise?: number
+          created_at?: string
+          discount_code?: string | null
+          discount_paise?: number
+          document_type?: string
+          gross_paise?: number
+          id?: string
+          igst_paise?: number
+          invoice_number?: string
+          lines?: Json
+          order_id?: string
+          payment_mode?: string
+          place_of_supply?: string | null
+          recipient?: Json
+          sac_code?: string | null
+          sgst_paise?: number
+          supplier?: Json | null
+          supply_type?: string
+          taxable_paise?: number
+          total_paise?: number
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_invoices_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "ad_orders"
+            referencedColumns: ["order_id"]
+          },
+        ]
+      }
       ad_orders: {
         Row: {
           amount: number
@@ -247,10 +380,12 @@ export type Database = {
           discount_code: string | null
           discount_paise: number
           discount_redemption_id: string | null
+          gst_paise: number | null
           order_id: string
           paid_at: string | null
           spec: Json
           status: string
+          taxable_paise: number | null
           vendor_id: string
         }
         Insert: {
@@ -259,10 +394,12 @@ export type Database = {
           discount_code?: string | null
           discount_paise?: number
           discount_redemption_id?: string | null
+          gst_paise?: number | null
           order_id: string
           paid_at?: string | null
           spec: Json
           status?: string
+          taxable_paise?: number | null
           vendor_id: string
         }
         Update: {

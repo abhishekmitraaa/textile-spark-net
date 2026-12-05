@@ -16,7 +16,8 @@
 //    `list` is the charge before the code: the plan's price, less an upgrade's
 //    credit (2026-10-02, _shared/planChange.ts).
 // POST { kind: "ad", spec, code }
-//    → { ok: true, code, appliesTo, kind, value, gross, ads, certificate, discount, total }
+//    → { ok: true, code, appliesTo, kind, value, gross, ads, certificate, discount, base, gst, total }
+//    `base` is what GST is charged on; `total` includes it (2026-12-06).
 // or  { ok: false, reason, appliesTo? }   (reasons: _shared/discounts.ts)
 // Whole rupees. The vendor is the JWT's subject.
 
@@ -110,7 +111,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const m = adAmounts(spec, v.discount_rupees ?? 0);
     return json({
       ok: true, code: v.code, appliesTo: v.applies_to, kind: v.kind, value: v.value,
-      gross: m.gross, ads: m.ads, certificate: m.certificate, discount: m.discount, total: m.total,
+      gross: m.gross, ads: m.ads, certificate: m.certificate, discount: m.discount, base: m.base, gst: m.gst, total: m.total,
     });
   }
 

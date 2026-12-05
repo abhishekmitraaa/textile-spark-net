@@ -241,6 +241,8 @@ test("#12 approving from a stale queue doesn't publish a listing the vendor pull
   // The vendor pulls it back to draft while the queue is open.
   sql(`set session_replication_role = replica; update public.products set status = 'draft' where id = '${id}';`);
   await card.getByRole("button", { name: "Approve", exact: true }).click();
+  // A listing with no photo or category is confirmed first (second admin review, 2026-12-05).
+  await page.getByRole("button", { name: "Approve anyway" }).click();
   await expect(page.getByText(/This changed since the list loaded: it is now "draft"/)).toBeVisible({ timeout: 15_000 });
   expect(sql(`select status from public.products where id = '${id}'`)).toBe("draft");
   sql(`delete from public.products where id = '${id}'`);

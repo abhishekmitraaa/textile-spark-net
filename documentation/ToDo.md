@@ -184,6 +184,8 @@ with no need to dictate format, context, or reference each time.
   Course Road, SEC-53, Gurugram, Haryana 122022, GSTIN 06AAFCF7943P1ZZ, CIN U47912HR2024PTC118434. Billing details are
   still empty on production (checked 2026-11-24). Still needed: the SAC code (CA), the invoice prefix, and the entry in
   Cosora-Admin → Billing details.
+- 2026-12-06: Mitra confirmed GSTIN 06AAFCF7943P1ZZ (checksum valid per `gstin_is_valid()`) and that GST on ads is
+  added on top of the price. Billing details still empty on production.
 - Status: Open
 
 ### Build the AI catalogue (VIP) and the "we do it for you" catalogue service (Gold) — added 2026-10-08

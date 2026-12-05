@@ -17,7 +17,9 @@
 // free_<uuid> and razorpay-verify-payment fulfils it.
 //
 // Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET (+ platform SUPABASE_URL /
-// SUPABASE_SERVICE_ROLE_KEY). Returns { error:"not_configured" } until the
+// SUPABASE_SERVICE_ROLE_KEY). GST is added on top of what is left after a code
+// (2026-12-06, adAmounts); the order stores the taxable value and the GST.
+// Returns { error:"not_configured" } until the
 // Razorpay keys are set, so the client falls back to the simulated checkout
 // (which applies a code itself: razorpay-verify-payment, demo mode).
 
@@ -162,6 +164,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     body: JSON.stringify({
       order_id: orderId, vendor_id: vendorId, spec, amount, status: "created",
       discount_paise: money.discount * 100, discount_code: heldCode, discount_redemption_id: redemptionId,
+      // GST on top (Mitra, 2026-12-06): what was taxed and the GST, so ad_order_fulfil() can issue the document.
+      taxable_paise: money.base * 100, gst_paise: money.gst * 100,
       // Which money this is, so Cosora-Admin's totals count live payments only (AR-H13, 2026-11-22).
       payment_mode: free ? "free" : paymentModeForKey(keyId),
     }),
@@ -174,6 +178,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   return json({
     configured: true, orderId, amount, currency: "INR", keyId,
-    gross: money.gross, discount: money.discount, discountCode: heldCode, free,
+    gross: money.gross, discount: money.discount, base: money.base, gst: money.gst, total: money.total, discountCode: heldCode, free,
   });
 });
