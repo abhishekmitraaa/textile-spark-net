@@ -1,4 +1,5 @@
-- 2026-12-05 (app only; **not live**, branch `fix/buyer-nav-filters-2026-12-05`) **Buyer: Categories in the menu, the
+- 2026-12-05 (app only; **LIVE 2026-12-05**, Mitra: "release"; buyer main 0ace2c3; Vercel, Checks and E2E green)
+  **Buyer: Categories in the menu, the
   Browse Products page's frame, filters from the results** (Mitra: three buyer issues).
   - The ⋮ menu lists Categories: a laptop had no way to `/categories` (the phone has it in the bottom bar).
   - Search Results (Browse Products) has the buyer top bar every buyer page has (logo, search, notices, chats, saved,

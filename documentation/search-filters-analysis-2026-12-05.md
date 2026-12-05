@@ -1,7 +1,8 @@
 # Search filters per article type — analysis (2026-12-05)
 
 Mitra asked (2026-12-05): "do a complete analysis of per article type filters, leave the ones you have already worked on".
-Branch `fix/buyer-nav-filters-2026-12-05` (filters built from the results, `src/lib/searchFacets.ts`). Not live.
+Filters built from the results (`src/lib/searchFacets.ts`), LIVE 2026-12-05 (buyer main 0ace2c3) with the F4 and F6
+fixes. Open: F2, F3, F5 (decisions with Mitra).
 
 **Scope.** The listing form's product article types (`attribute_definitions`, the vocabulary super admins edit): 110
 sub-categories in 9 product categories. Left out: the 51 already tested through the Categories page tiles and the typed
