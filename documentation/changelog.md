@@ -1,4 +1,6 @@
-- 2026-12-06 (not released) **Trends chips target real categories; three todo items closed** (Mitra: "start on the
+- 2026-12-06 (**LIVE 2026-12-06**, Mitra: "release"; buyer main e393909; Vercel, Checks and E2E 36/0/17 green; on
+  cosora.in each chip's ad request carries its category: Long Dress and Pleats → Dress, Cargo → Trousers, Knitwear →
+  the top-level Winter Wear) **Trends chips target real categories; three todo items closed** (Mitra: "start on the
   other 3").
   - Each chip on /home/trends names the category its sponsored rail targets (Denim → Jeans, Long Dress → Dress,
     Short-sleeved T-shirt → T-shirts/Tops, Pleats → Dress, Cargo → Trousers, Knitwear → Winter Wear). Four of six
