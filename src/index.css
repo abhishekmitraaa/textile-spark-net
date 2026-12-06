@@ -58,11 +58,13 @@
     --brand-success: 20 174 92;
     --brand-border: 208 212 220;
     --brand-ink: 54 54 54;
+    /* The side's colour (2026-12-06): the buyer colour here, the seller colour on seller pages (below). */
+    --brand-side: var(--brand-buyer);
     --font-body: "Open Sans", Roboto, system-ui, sans-serif;
     --font-heading: "Roboto", "Open Sans", system-ui, sans-serif;
 
     /* Gradients */
-    --gradient-pink: linear-gradient(135deg, hsl(352 85% 62%) 0%, hsl(352 85% 52%) 100%);
+    --gradient-pink: linear-gradient(135deg, rgb(var(--brand-buyer)) 0%, color-mix(in srgb, rgb(var(--brand-buyer)) 88%, black) 100%);
     --gradient-dark: linear-gradient(180deg, hsl(0 0% 21%) 0%, hsl(0 0% 15%) 100%);
     --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(220 12% 97%) 100%);
 
@@ -207,6 +209,7 @@
      render in a portal outside the shell, are blue too. */
   .vendor-shell,
   body.vendor-theme {
+    --brand-side: var(--brand-vendor);
     --primary: 218 86% 54%;
     --accent: 218 86% 54%;
     --ring: 218 86% 54%;

@@ -118,7 +118,7 @@ export const MobileBottomNav = ({ autoHide = false }: MobileBottomNavProps = {})
                   className={cn(
                     "flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-all duration-300",
                     "bg-accent",
-                    "shadow-[0_4px_20px_-2px_hsl(var(--accent)/0.5)]"
+                    "shadow-[0_4px_20px_-2px_rgb(var(--brand-side)/0.5)]"
                   )}
                 >
                   <Icon className="h-6 w-6 text-accent-foreground" />

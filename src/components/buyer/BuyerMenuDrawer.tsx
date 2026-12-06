@@ -54,7 +54,7 @@ export default function BuyerMenuDrawer({ isOpen, onClose }: { isOpen: boolean; 
               <div className="flex bg-gray-100 rounded-full p-1">
                 <button
                   onClick={() => { if (role !== "buyer") { onClose(); switchRole("buyer"); } }}
-                  className={`flex-1 py-1.5 text-xs font-semibold rounded-full transition-colors ${role === "buyer" ? "bg-white text-[#a4172c] shadow-sm" : "text-gray-500"}`}
+                  className={`flex-1 py-1.5 text-xs font-semibold rounded-full transition-colors ${role === "buyer" ? "bg-white text-brand-buyer-deep shadow-sm" : "text-gray-500"}`}
                 >
                   {t("Buyer")}
                 </button>

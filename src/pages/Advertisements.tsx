@@ -196,7 +196,7 @@ function HeroSection() {
       <div className="flex items-start justify-between mb-4 lg:mb-0 lg:items-center lg:gap-10">
         <div className="lg:max-w-2xl">
           {/* On desktop this eyebrow carries the page title the hidden back-bar used to. */}
-          <div className="hidden lg:block text-[11px] font-bold uppercase tracking-[0.18em] text-[#f75f71] mb-3">
+          <div className="hidden lg:block text-[11px] font-bold uppercase tracking-[0.18em] text-brand-vendor mb-3">
             Advertise
           </div>
           <h2 className="text-2xl font-bold mb-2 text-gray-900 lg:text-4xl lg:mb-3 lg:text-balance">Boost Your Visibility</h2>
@@ -360,7 +360,7 @@ function CompetitorAdsLink({ inRail }: { inRail: boolean }) {
         </div>
         <p className="text-xs text-gray-600 mb-3">See what your competitors are doing</p>
         <button onClick={() => navigate("/competitor-ads")}
-          className="flex items-center gap-1 text-xs text-[#f75f71] font-semibold hover:underline">
+          className="flex items-center gap-1 text-xs text-brand-vendor font-semibold hover:underline">
           View Competitor Ads <ChevronRight className="w-3 h-3" />
         </button>
       </div>
@@ -375,7 +375,7 @@ function CompetitorAdsLink({ inRail }: { inRail: boolean }) {
         </div>
         <p className="text-xs text-gray-600 mb-3">View and manage your past ad campaigns</p>
         <button onClick={() => navigate("/old-advertisements")}
-          className="flex items-center gap-1 text-xs text-[#f75f71] font-semibold hover:underline">
+          className="flex items-center gap-1 text-xs text-brand-vendor font-semibold hover:underline">
           View Old Advertisements <ChevronRight className="w-3 h-3" />
         </button>
       </div>
@@ -528,7 +528,7 @@ function AdCreationSteps({
         {/* ── Step 1: Ad Type ── */}
         <div>
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-8 h-8 rounded-full bg-[#f75f71] text-white flex items-center justify-center text-sm font-bold shadow-md">1</div>
+            <div className="w-8 h-8 rounded-full bg-brand-vendor text-white flex items-center justify-center text-sm font-bold shadow-md">1</div>
             <h4 className="text-base md:text-lg font-bold text-gray-900">Choose Ad Type</h4>
           </div>
 
@@ -543,16 +543,16 @@ function AdCreationSteps({
                   <button key={ad.id} onClick={() => toggleAdType(ad)} aria-pressed={on}
                     className={cn(
                       "group flex flex-col overflow-hidden rounded-2xl border-2 text-left transition-colors",
-                      on ? "border-[#FF6B6B] bg-[#fff5f5]" : "border-gray-100 bg-white hover:border-gray-200"
+                      on ? "border-brand-vendor bg-brand-vendor/5" : "border-gray-100 bg-white hover:border-gray-200"
                     )}>
                     <div className="relative h-28 w-full overflow-hidden bg-gray-100">
                       <img src={cdnUrl(ad.image)} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
                       <span className="absolute left-3 top-3 flex h-7 w-7 items-center justify-center rounded-lg bg-white/95 shadow-sm">
-                        <ad.Icon className="h-4 w-4 text-[#f75f71]" />
+                        <ad.Icon className="h-4 w-4 text-brand-vendor" />
                       </span>
                       <span className={cn(
                         "absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors",
-                        on ? "border-[#FF6B6B] bg-[#f75f71]" : "border-white/80 bg-white/90"
+                        on ? "border-brand-vendor bg-brand-vendor" : "border-white/80 bg-white/90"
                       )}>
                         {on && <Check className="h-3.5 w-3.5 text-white" strokeWidth={4} />}
                       </span>
@@ -573,7 +573,7 @@ function AdCreationSteps({
                           </div>
                         )}
                         <span className={cn("text-[10px] font-bold uppercase tracking-wider transition-colors",
-                          on ? "text-[#FF6B6B]" : "text-gray-300 group-hover:text-gray-400")}>
+                          on ? "text-brand-vendor" : "text-gray-300 group-hover:text-gray-400")}>
                           {on ? "Selected" : "Select"}
                         </span>
                       </div>
@@ -591,14 +591,14 @@ function AdCreationSteps({
                     className={cn(
                       "w-full flex items-center justify-between p-4 rounded-xl border-2 transition-all",
                       selectedAdTypes.includes(ad.id)
-                        ? "border-[#FF6B6B] bg-[#fff5f5]"
+                        ? "border-brand-vendor bg-brand-vendor/5"
                         : "border-gray-100 bg-white hover:border-gray-200"
                     )}
                   >
                     <div className="flex items-center gap-3">
                       <div className={cn("w-5 h-5 rounded-full border-2 flex items-center justify-center",
-                        selectedAdTypes.includes(ad.id) ? "border-[#FF6B6B]" : "border-gray-300")}>
-                        {selectedAdTypes.includes(ad.id) && <div className="w-3 h-3 bg-[#f75f71] rounded-full" />}
+                        selectedAdTypes.includes(ad.id) ? "border-brand-vendor" : "border-gray-300")}>
+                        {selectedAdTypes.includes(ad.id) && <div className="w-3 h-3 bg-brand-vendor rounded-full" />}
                       </div>
                       <span className="text-sm font-bold text-gray-800">{ad.name}</span>
                       {MANUAL.has(ad.id) && <ManualTag />}
@@ -616,18 +616,18 @@ function AdCreationSteps({
                   </button>
 
                   {expandedId === ad.id && (
-                    <div className="mx-1 overflow-hidden bg-white border border-[#FF6B6B]/20 rounded-2xl shadow-sm">
+                    <div className="mx-1 overflow-hidden bg-white border border-brand-vendor/20 rounded-2xl shadow-sm">
                       <div className="flex flex-col md:flex-row">
                         <div className="w-full md:w-48 h-40 md:h-auto overflow-hidden">
                           <img src={cdnUrl(ad.image)} alt={ad.name} className="w-full h-full object-cover" />
                         </div>
-                        <div className="flex-1 p-5 flex flex-col justify-between bg-gradient-to-br from-white to-[#fff5f5]">
+                        <div className="flex-1 p-5 flex flex-col justify-between bg-gradient-to-br from-white to-brand-vendor/5">
                           <div>
                             <h5 className="text-sm font-bold text-gray-900 mb-2">{ad.name}</h5>
                             <p className="text-xs text-gray-600 leading-relaxed font-medium">{ad.description}</p>
                           </div>
                           <div className="flex items-center justify-between mt-4">
-                            <span className="text-[10px] font-bold text-[#FF6B6B] uppercase tracking-wider">Premium Placement</span>
+                            <span className="text-[10px] font-bold text-brand-vendor uppercase tracking-wider">Premium Placement</span>
                             <button onClick={() => setExpandedId(null)}
                               className="flex items-center gap-2 px-4 py-1.5 bg-gray-900 text-white rounded-full text-xs font-bold hover:bg-black transition-all">
                               Collapse
@@ -643,7 +643,7 @@ function AdCreationSteps({
 
             <button
               onClick={() => setShowMoreAdTypes(!showMoreAdTypes)}
-              className="w-full py-3 rounded-xl font-bold text-sm text-[#FF6B6B] bg-[#fff5f5] hover:bg-[#fff0f0] transition-all border border-[#FF6B6B]/20 lg:mx-auto lg:block lg:w-auto lg:px-12">
+              className="w-full py-3 rounded-xl font-bold text-sm text-brand-vendor bg-brand-vendor/5 hover:bg-brand-vendor/10 transition-all border border-brand-vendor/20 lg:mx-auto lg:block lg:w-auto lg:px-12">
               {showMoreAdTypes ? "Show Less" : `More (${BUILDER_AD_TYPES.length - 5} more options)`}
             </button>
 
@@ -675,7 +675,7 @@ function AdCreationSteps({
                   value={broadcastMessages}
                   onChange={(e) => setBroadcastMessages(e.target.value)}
                   onBlur={() => setBroadcastMessages(String(clampMessages(broadcastMessages)))}
-                  className="mt-2 w-40 rounded-xl border border-gray-300 px-3 py-2 text-base tabular-nums focus:border-[#ff2160] focus:outline-none"
+                  className="mt-2 w-40 rounded-xl border border-gray-300 px-3 py-2 text-base tabular-nums focus:border-brand-vendor-deep focus:outline-none"
                 />
                 <p className="mt-1.5 text-xs leading-relaxed text-gray-500">
                   {`₹15 a message, from ${BROADCAST_MESSAGES.min.toLocaleString("en-IN")} to ${BROADCAST_MESSAGES.max.toLocaleString("en-IN")}. Cosora's team sends them to buyers in your listing's category after approval.`}
@@ -693,7 +693,7 @@ function AdCreationSteps({
         {/* ── Step 2: Products & Duration ── */}
         <div>
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-8 h-8 rounded-full bg-[#f75f71] text-white flex items-center justify-center text-sm font-bold shadow-md">2</div>
+            <div className="w-8 h-8 rounded-full bg-brand-vendor text-white flex items-center justify-center text-sm font-bold shadow-md">2</div>
             <h4 className="text-base md:text-lg font-bold text-gray-900">Select Products</h4>
           </div>
 
@@ -706,7 +706,7 @@ function AdCreationSteps({
               {products.length === 0 ? (
                 <div className="rounded-xl border-2 border-dashed border-gray-200 bg-white p-6 text-center">
                   <p className="text-sm text-gray-500 mb-3">You have no live listings yet. Ads run on listings Cosora has approved.</p>
-                  <Link to="/upload" className="inline-flex items-center gap-1.5 rounded-full bg-[#f75f71] px-4 py-2 text-xs font-bold text-white hover:bg-[#ff2160] transition-colors">
+                  <Link to="/upload" className="inline-flex items-center gap-1.5 rounded-full bg-brand-vendor px-4 py-2 text-xs font-bold text-white hover:bg-brand-vendor-deep transition-colors">
                     <Plus className="w-4 h-4" /> Add a product
                   </Link>
                 </div>
@@ -719,13 +719,13 @@ function AdCreationSteps({
                         <button key={p.id} onClick={() => toggleProduct(p.id)}
                           className={cn(
                             "group relative rounded-2xl border-2 overflow-hidden transition-all text-left",
-                            on ? "border-[#FF6B6B] shadow-lg shadow-[#FF6B6B]/10" : "border-gray-200 hover:border-gray-300"
+                            on ? "border-brand-vendor shadow-lg shadow-brand-vendor/10" : "border-gray-200 hover:border-gray-300"
                           )}>
                           <div className="aspect-square bg-gray-100">
                             <img src={cdnUrl(p.image)} alt={p.name} className="h-full w-full object-cover" loading="lazy" />
                           </div>
                           {on && (
-                            <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#f75f71] text-white shadow">
+                            <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-vendor text-white shadow">
                               <Check className="w-3 h-3" strokeWidth={4} />
                             </span>
                           )}
@@ -758,7 +758,7 @@ function AdCreationSteps({
                     className={cn(
                       "py-4 px-2 rounded-xl text-center font-bold transition-all border-2",
                       selectedDuration === d.value
-                        ? "bg-[#f75f71] text-white border-[#FF6B6B] shadow-lg shadow-[#FF6B6B]/20"
+                        ? "bg-brand-vendor text-white border-brand-vendor shadow-lg shadow-brand-vendor/20"
                         : "bg-white text-gray-700 border-gray-100 hover:border-gray-200"
                     )}>
                     <div className="text-xl">{d.label}</div>
@@ -773,7 +773,7 @@ function AdCreationSteps({
         {/* ── Step 3: Target Audience ── */}
         <div>
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-8 h-8 rounded-full bg-[#f75f71] text-white flex items-center justify-center text-sm font-bold shadow-md">3</div>
+            <div className="w-8 h-8 rounded-full bg-brand-vendor text-white flex items-center justify-center text-sm font-bold shadow-md">3</div>
             <h4 className="text-base md:text-lg font-bold text-gray-900">Target Audience</h4>
           </div>
 
@@ -800,7 +800,7 @@ function AdCreationSteps({
                         className={cn(
                           "px-4 py-2 rounded-xl text-sm font-bold transition-all",
                           selectedCategories.includes(c.id)
-                            ? "bg-[#f75f71] text-white shadow-md"
+                            ? "bg-brand-vendor text-white shadow-md"
                             : "bg-white text-gray-600 border border-gray-100 hover:border-gray-200"
                         )}>
                         {c.name}
@@ -835,7 +835,7 @@ function AdCreationSteps({
                         className={cn(
                           "px-3 py-2 rounded-lg text-xs font-bold transition-all",
                           selectedCities.includes(st.code)
-                            ? "bg-[#f75f71] text-white shadow-md"
+                            ? "bg-brand-vendor text-white shadow-md"
                             : "bg-white text-gray-600 border border-gray-100 hover:border-gray-200"
                         )}>
                         {lang === "hi" ? st.hi : lang === "gu" ? st.gu : st.name}
@@ -855,7 +855,7 @@ function AdCreationSteps({
                             className={cn(
                               "px-3 py-2 rounded-lg text-xs font-bold transition-all",
                               selectedCountries.includes(code)
-                                ? "bg-[#f75f71] text-white shadow-md"
+                                ? "bg-brand-vendor text-white shadow-md"
                                 : "bg-white text-gray-600 border border-gray-100 hover:border-gray-200"
                             )}>
                             {countryName(code)}
@@ -887,7 +887,7 @@ function AdCreationSteps({
                       className={cn(
                         "px-3 py-2 rounded-lg text-xs font-bold transition-all",
                         selectedCities.includes(c)
-                          ? "bg-[#f75f71] text-white shadow-md"
+                          ? "bg-brand-vendor text-white shadow-md"
                           : "bg-white text-gray-600 border border-gray-100 hover:border-gray-200"
                       )}>
                       {CITY_LABELS[c]}
@@ -898,9 +898,9 @@ function AdCreationSteps({
             </div>
 
             {/* Goal */}
-            <div className="bg-white p-6 rounded-3xl border-2 border-[#FF6B6B]/10 shadow-sm">
+            <div className="bg-white p-6 rounded-3xl border-2 border-brand-vendor/10 shadow-sm">
               <div className="flex items-center gap-2 mb-4">
-                <TrendingUp className="w-5 h-5 text-[#FF6B6B]" />
+                <TrendingUp className="w-5 h-5 text-brand-vendor" />
                 <span className="text-xs font-bold text-gray-900 uppercase tracking-widest">Goal</span>
               </div>
               <div className="mb-6">
@@ -913,17 +913,17 @@ function AdCreationSteps({
                     className={cn(
                       "w-full text-left p-5 rounded-2xl border-2 transition-all group",
                       selectedGoals.includes(g.value)
-                        ? "border-[#FF6B6B] bg-[#fff5f5]"
+                        ? "border-brand-vendor bg-brand-vendor/5"
                         : "border-gray-100 bg-white hover:border-gray-200"
                     )}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1">
-                        <div className="font-bold text-gray-900 mb-1 group-hover:text-[#FF6B6B] transition-colors">{g.title}</div>
+                        <div className="font-bold text-gray-900 mb-1 group-hover:text-brand-vendor transition-colors">{g.title}</div>
                         <div className="text-[11px] text-gray-500 font-medium leading-relaxed">{g.desc}</div>
                       </div>
                       <div className={cn(
                         "w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5",
-                        selectedGoals.includes(g.value) ? "border-[#FF6B6B] bg-[#f75f71]" : "border-gray-200 bg-white"
+                        selectedGoals.includes(g.value) ? "border-brand-vendor bg-brand-vendor" : "border-gray-200 bg-white"
                       )}>
                         {selectedGoals.includes(g.value) && <Check className="w-3 h-3 text-white" strokeWidth={4} />}
                       </div>
@@ -977,7 +977,7 @@ function PaymentModal({
               <button onClick={onClose} aria-label="Close"><X className="w-5 h-5 text-gray-400" /></button>
             </div>
 
-            <div className="rounded-2xl bg-[#fff5f5] border border-[#FF6B6B]/20 p-4 mb-4 text-center">
+            <div className="rounded-2xl bg-brand-vendor/5 border border-brand-vendor/20 p-4 mb-4 text-center">
               <p className="text-xs text-gray-500">Amount payable</p>
               <p className="text-3xl font-extrabold text-gray-900 mt-0.5">₹{amount.toLocaleString("en-IN")}</p>
               {productCount > 0
@@ -989,7 +989,7 @@ function PaymentModal({
               {(["upi", "card"] as const).map((m) => (
                 <button key={m} onClick={() => setMethod(m)}
                   className={cn("rounded-xl border-2 py-2.5 text-sm font-bold transition-all",
-                    method === m ? "border-[#FF6B6B] bg-[#fff5f5] text-gray-900" : "border-gray-200 text-gray-500 hover:border-gray-300")}>
+                    method === m ? "border-brand-vendor bg-brand-vendor/5 text-gray-900" : "border-gray-200 text-gray-500 hover:border-gray-300")}>
                   {m === "upi" ? "UPI" : "Card"}
                 </button>
               ))}
@@ -997,20 +997,20 @@ function PaymentModal({
 
             {method === "upi" ? (
               <input inputMode="text" placeholder="yourname@upi"
-                className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm mb-4 focus:outline-none focus:border-[#FF6B6B]" />
+                className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm mb-4 focus:outline-none focus:border-brand-vendor" />
             ) : (
               <div className="space-y-2 mb-4">
                 <input inputMode="numeric" placeholder="Card number"
-                  className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:border-[#FF6B6B]" />
+                  className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:border-brand-vendor" />
                 <div className="grid grid-cols-2 gap-2">
-                  <input placeholder="MM / YY" className="rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:border-[#FF6B6B]" />
-                  <input inputMode="numeric" placeholder="CVV" className="rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:border-[#FF6B6B]" />
+                  <input placeholder="MM / YY" className="rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:border-brand-vendor" />
+                  <input inputMode="numeric" placeholder="CVV" className="rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:border-brand-vendor" />
                 </div>
               </div>
             )}
 
             <button onClick={pay} disabled={paying}
-              className="w-full bg-[#ff2160] text-white py-3.5 rounded-2xl font-bold text-base hover:bg-[#ff2160]/80 transition-all flex items-center justify-center gap-2 disabled:opacity-60">
+              className="w-full bg-brand-vendor-deep text-white py-3.5 rounded-2xl font-bold text-base hover:bg-brand-vendor/80 transition-all flex items-center justify-center gap-2 disabled:opacity-60">
               {paying ? "Processing…" : `Pay ₹${amount.toLocaleString("en-IN")}`}
             </button>
             <p className="mt-3 text-center text-[11px] text-amber-600">Demo checkout — no real charge. Add Razorpay keys to take live payments.</p>
@@ -1114,7 +1114,7 @@ function CostSummary({
           {checklist.map((c) => (
             <li key={c.label} className="flex items-center gap-2.5">
               <span className={cn("flex h-5 w-5 items-center justify-center rounded-full border-2",
-                c.done ? "border-[#FF6B6B] bg-[#f75f71]" : "border-gray-200 bg-white")}>
+                c.done ? "border-brand-vendor bg-brand-vendor" : "border-gray-200 bg-white")}>
                 {c.done && <Check className="h-3 w-3 text-white" strokeWidth={4} />}
               </span>
               <span className={cn("text-xs font-semibold", c.done ? "text-gray-400 line-through" : "text-gray-700")}>
@@ -1135,7 +1135,7 @@ function CostSummary({
         {planState === "signedOut" ? (
           <>
             <p className="text-base font-bold text-gray-900 mb-1">Sign in to advertise</p>
-            <Link to="/login" className="text-sm font-semibold text-[#ff2160] hover:underline">Sign in</Link>
+            <Link to="/login" className="text-sm font-semibold text-brand-vendor-deep hover:underline">Sign in</Link>
           </>
         ) : planState === "error" ? (
           <p className="text-sm text-gray-600">We couldn't check your plan. Reload the page to try again.</p>
@@ -1152,8 +1152,8 @@ function CostSummary({
         <p className="text-base font-bold text-gray-900 mb-1">Advertising is a paid feature</p>
         <p className="text-sm text-gray-500 mb-4">Your current (Free) plan can't run ad campaigns. Upgrade to a paid plan to promote your products.</p>
         <p className="text-sm text-gray-500 mb-2">You can still get the Trusted Seal or the Verified Certificate on the Free plan.</p>
-        <a href="#get-verified" className="mb-4 inline-block text-sm font-semibold text-[#ff2160] hover:underline">Get verified</a>
-        <Link to="/subscription" className="inline-flex items-center gap-1.5 rounded-2xl bg-[#ff2160] px-6 py-3 text-sm font-bold text-white hover:bg-[#ff2160]/80 transition-colors">
+        <a href="#get-verified" className="mb-4 inline-block text-sm font-semibold text-brand-vendor-deep hover:underline">Get verified</a>
+        <Link to="/subscription" className="inline-flex items-center gap-1.5 rounded-2xl bg-brand-vendor-deep px-6 py-3 text-sm font-bold text-white hover:bg-brand-vendor/80 transition-colors">
           View plans <ChevronRight className="w-4 h-4" />
         </Link>
       </div>
@@ -1330,7 +1330,7 @@ function CostSummary({
       <MarketingOptIn value={optIn.offers} onChange={optIn.setOffers} hide={optIn.hide} idPrefix="ads-offers" className="mb-4" />
 
       <button onClick={startCheckout} disabled={busy || requoting}
-        className="w-full bg-[#ff2160] text-white py-4 rounded-2xl font-bold text-lg hover:bg-[#ff2160]/80 transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-60 min-[1400px]:text-base">
+        className="w-full bg-brand-vendor-deep text-white py-4 rounded-2xl font-bold text-lg hover:bg-brand-vendor/80 transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-60 min-[1400px]:text-base">
         {busy ? "Processing…"
           : payable > 0 ? <>Pay &amp; Publish · ₹{payable.toLocaleString("en-IN")}<ChevronRight className="w-5 h-5" /></>
           : <>Publish for free<ChevronRight className="w-5 h-5" /></>}
@@ -1550,7 +1550,7 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
           { label: "Clicks", value: totalClicks.toLocaleString("en-IN") },
           { label: "CTR", value: `${ctr(totalClicks, totalImpr)}%` },
         ].map((s) => (
-          <div key={s.label} className="rounded-xl bg-[#fff5f5] border border-[#FF6B6B]/15 p-2.5 text-center lg:p-4">
+          <div key={s.label} className="rounded-xl bg-brand-vendor/5 border border-brand-vendor/15 p-2.5 text-center lg:p-4">
             <p className="text-base font-extrabold text-gray-900 leading-none lg:tabular-nums lg:text-2xl">{s.value}</p>
             <p className="text-[10px] text-gray-500 mt-1 uppercase tracking-wide">{s.label}</p>
           </div>
@@ -1568,8 +1568,8 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
           return (
             <div key={a.id} className="rounded-xl border border-gray-100 p-3">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-[#fff5f5] flex items-center justify-center shrink-0 overflow-hidden">
-                  {a.imageUrl ? <img src={cdnUrl(a.imageUrl)} alt="" className="h-full w-full object-cover" /> : <Megaphone className="w-4 h-4 text-[#f75f71]" />}
+                <div className="w-9 h-9 rounded-lg bg-brand-vendor/5 flex items-center justify-center shrink-0 overflow-hidden">
+                  {a.imageUrl ? <img src={cdnUrl(a.imageUrl)} alt="" className="h-full w-full object-cover" /> : <Megaphone className="w-4 h-4 text-brand-vendor" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-gray-900 truncate">{a.title}</p>
@@ -1587,7 +1587,7 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
                 {(rs.action === "pause" || rs.action === "resume") && (
                   <button
                     onClick={() => onToggle(a.id, rs.action === "pause" ? "paused" : "active")}
-                    className="text-[11px] font-semibold text-[#f75f71] hover:underline shrink-0"
+                    className="text-[11px] font-semibold text-brand-vendor hover:underline shrink-0"
                   >
                     {rs.action === "pause" ? "Pause" : "Resume"}
                   </button>
@@ -1765,10 +1765,10 @@ function GetVerified({ vendorId, planGrantsSeal, planName, registered, onCreated
             <button key={o.id} type="button" disabled={included || Boolean(notRegistered) || unposted} aria-pressed={on}
               onClick={() => choose(o.id)} data-testid={`verify-${o.id}`}
               className={cn("flex items-start gap-3 rounded-2xl border-2 p-4 text-left transition-colors disabled:cursor-not-allowed",
-                on ? "border-[#FF6B6B] bg-[#fff5f5]" : "border-gray-100 hover:border-gray-200",
+                on ? "border-brand-vendor bg-brand-vendor/5" : "border-gray-100 hover:border-gray-200",
                 (included || notRegistered || unposted) && "opacity-70")}>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff5f5]">
-                <o.Icon className="h-5 w-5 text-[#f75f71]" />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-vendor/5">
+                <o.Icon className="h-5 w-5 text-brand-vendor" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
@@ -1827,7 +1827,7 @@ function GetVerified({ vendorId, planGrantsSeal, planName, registered, onCreated
           {quoteNote && <p className="text-xs text-destructive" role="alert">{quoteNote}</p>}
           <MarketingOptIn value={optIn.offers} onChange={optIn.setOffers} hide={optIn.hide} idPrefix="verify-offers" />
           <button onClick={buy} disabled={busy} data-testid="verify-buy"
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#ff2160] py-3.5 text-base font-bold text-white transition-all hover:bg-[#ff2160]/80 disabled:opacity-60">
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-vendor-deep py-3.5 text-base font-bold text-white transition-all hover:bg-brand-vendor/80 disabled:opacity-60">
             {busy ? "Processing…" : payable > 0 ? <>{`Pay · ₹${payable.toLocaleString("en-IN")}`}<ChevronRight className="h-5 w-5" /></> : <>Get it for free<ChevronRight className="h-5 w-5" /></>}
           </button>
         </div>

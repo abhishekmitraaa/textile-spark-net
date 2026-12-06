@@ -139,7 +139,7 @@ export function ReviewLinkShare({ vendorId }: { vendorId: string | undefined }) 
           </button>
           <button
             onClick={share}
-            className="flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-vendor text-sm font-medium text-white hover:bg-[#1d5ed6] transition-colors"
+            className="flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-vendor text-sm font-medium text-white hover:bg-brand-vendor-deep transition-colors"
           >
             <Share2 className="h-4 w-4" /> Share
           </button>

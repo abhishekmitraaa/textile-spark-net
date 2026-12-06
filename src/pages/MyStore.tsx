@@ -74,7 +74,7 @@ function ShareAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
 
         <div className="flex-1 overflow-y-auto px-4 py-5 space-y-4">
           {/* App banner */}
-          <div className="bg-gradient-to-br from-brand-vendor to-[#1d5ed6] rounded-2xl p-6 text-white text-center">
+          <div className="bg-gradient-to-br from-brand-vendor to-brand-vendor-deep rounded-2xl p-6 text-white text-center">
             <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow">
               <Share2 className="w-8 h-8 text-brand-vendor" />
             </div>
@@ -142,7 +142,7 @@ function ShareAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
             <div className="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2 border border-gray-200">
               <span className="flex-1 text-sm text-gray-600 truncate">{appUrl}</span>
               <button onClick={copyLink}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-vendor text-white rounded-lg text-xs font-medium hover:bg-[#1d5ed6] transition-colors shrink-0">
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-vendor text-white rounded-lg text-xs font-medium hover:bg-brand-vendor-deep transition-colors shrink-0">
                 {copied ? <><Check className="w-3.5 h-3.5" />{t("Copied!")}</> : <><Copy className="w-3.5 h-3.5" />{t("Copy Link")}</>}
               </button>
             </div>
@@ -293,7 +293,7 @@ const MyStore = () => {
                   {t("Complete seller registration to get your storefront, listings and buyer leads.")}
                 </p>
                 <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/onboarding")}
-                  className="mt-3 rounded-full bg-brand-vendor px-4 py-2 text-sm font-semibold text-white hover:bg-[#1d5ed6] transition-colors">
+                  className="mt-3 rounded-full bg-brand-vendor px-4 py-2 text-sm font-semibold text-white hover:bg-brand-vendor-deep transition-colors">
                   {t("Start registration")}
                 </motion.button>
               </div>

@@ -1478,8 +1478,8 @@ export default function Onboarding() {
               </div>
 
               {submitError && (
-                <div className="flex items-start gap-2 rounded-2xl border border-brand-buyer/40 bg-brand-buyer/5 p-4">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-brand-buyer" />
+                <div className="flex items-start gap-2 rounded-2xl border border-brand-vendor/40 bg-brand-vendor/5 p-4">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-brand-vendor" />
                   <div className="space-y-2">
                     <p className="text-sm font-semibold text-brand-ink">Registration not saved</p>
                     <p className="text-sm text-brand-ink">{submitError}</p>
@@ -1716,8 +1716,8 @@ export default function Onboarding() {
                   </p>
                 )}
                 {rejected && (
-                  <div role="alert" className="flex items-start gap-2 rounded-2xl border border-brand-buyer/40 bg-brand-buyer/5 p-4">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-brand-buyer" />
+                  <div role="alert" className="flex items-start gap-2 rounded-2xl border border-brand-vendor/40 bg-brand-vendor/5 p-4">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-brand-vendor" />
                     <div className="space-y-1 text-sm text-brand-ink">
                       <p className="font-semibold">Cosora asked for changes to your registration</p>
                       {registration?.reason && <p data-no-translate>{registration.reason}</p>}
@@ -1813,7 +1813,7 @@ export default function Onboarding() {
                   </Dialog>
                 </div>
 
-                <Button onClick={goNext} className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-[#1f5fe0]">
+                <Button onClick={goNext} className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-brand-vendor-deep">
                   {businessInfoComplete ? "Continue" : "Start registration"}
                 </Button>
               </div>
@@ -1882,7 +1882,7 @@ export default function Onboarding() {
                     {india ? "Cosora reaches you on this number." : "Include your country code, for example +971 50 123 4567."}
                   </p>
                   {mobile.trim() !== "" && mobileE164 === null && (
-                    <p className="text-xs text-brand-buyer">{india ? "Enter all 10 digits of your mobile number." : "Enter the whole number, starting with + and your country code."}</p>
+                    <p className="text-xs text-brand-vendor">{india ? "Enter all 10 digits of your mobile number." : "Enter the whole number, starting with + and your country code."}</p>
                   )}
                 </div>
 
@@ -1903,7 +1903,7 @@ export default function Onboarding() {
                         inputMode="tel"
                       />
                       {primaryContact.trim() !== "" && businessPhoneE164 === null && (
-                        <p className="text-xs text-brand-buyer">
+                        <p className="text-xs text-brand-vendor">
                           {india ? "Enter a 10-digit number, or a landline with its STD code (for example 0261 2345678)." : "Enter the whole number, starting with + and the country code."}
                         </p>
                       )}
@@ -1958,7 +1958,7 @@ export default function Onboarding() {
                         className="rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor"
                       />
                       {websiteInvalid && (
-                        <p className="text-xs text-brand-buyer">Enter your website's address, like yourbusiness.com, or choose None.</p>
+                        <p className="text-xs text-brand-vendor">Enter your website's address, like yourbusiness.com, or choose None.</p>
                       )}
                     </>
                   )}
@@ -1967,7 +1967,7 @@ export default function Onboarding() {
                 <Button
                   onClick={goNext}
                   disabled={!canContinueStep2}
-                  className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-[#1f5fe0] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-brand-vendor-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
                 </Button>
@@ -2115,7 +2115,7 @@ export default function Onboarding() {
                       className="rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor"
                     />
                     {pincode.length > 0 && !pincodeValid && (
-                      <p className="text-xs text-brand-buyer">{india ? "Enter all 6 digits of your pincode." : "Enter your postal code (letters, digits, spaces or dashes)."}</p>
+                      <p className="text-xs text-brand-vendor">{india ? "Enter all 6 digits of your pincode." : "Enter your postal code (letters, digits, spaces or dashes)."}</p>
                     )}
                   </div>
                   <div className="space-y-1">
@@ -2127,7 +2127,7 @@ export default function Onboarding() {
                       className="rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor"
                     />
                   </div>
-                  <p className="text-xs text-brand-buyer">
+                  <p className="text-xs text-brand-vendor">
                     Please ensure that this address is the same as mentioned on your licence
                   </p>
                   <Button
@@ -2138,7 +2138,7 @@ export default function Onboarding() {
                       toast.success("Business address added");
                     }}
                     disabled={!canAddAddress}
-                    className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-[#1f5fe0] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-brand-vendor-deep disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Add business address
                   </Button>
@@ -2185,17 +2185,17 @@ export default function Onboarding() {
                     aria-invalid={ownerEmailInvalid}
                     className={cn(
                       "rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor",
-                      ownerEmailInvalid && "border-brand-buyer",
+                      ownerEmailInvalid && "border-brand-vendor",
                     )}
                   />
                   {ownerEmailInvalid && (
-                    <p className="text-xs text-brand-buyer">Enter a working email address, like name@business.com.</p>
+                    <p className="text-xs text-brand-vendor">Enter a working email address, like name@business.com.</p>
                   )}
                 </div>
                 <Button
                   onClick={goNext}
                   disabled={!canSaveOwner}
-                  className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-[#1f5fe0] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-brand-vendor-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Save
                 </Button>
@@ -2306,7 +2306,7 @@ export default function Onboarding() {
                 <Button
                   onClick={() => goToStep(6)}
                   disabled={!canContinueCategories}
-                  className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-[#1f5fe0] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-brand-vendor-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
                 </Button>
@@ -2408,7 +2408,7 @@ export default function Onboarding() {
                       ].map((item) => (
                         <div key={item.text} className="grid grid-cols-[88px_1fr] gap-3 rounded-xl border border-brand-border p-2">
                           <div className="relative h-20 overflow-hidden rounded-lg bg-gradient-to-br from-[#dbeafe] to-[#f5f5f5]">
-                            <div className={cn("absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full", item.type === "check" ? "bg-brand-success" : "bg-brand-buyer") }>
+                            <div className={cn("absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full", item.type === "check" ? "bg-brand-success" : "bg-brand-vendor") }>
                               {item.type === "check" ? <Check className="h-3.5 w-3.5 text-white" /> : <X className="h-3.5 w-3.5 text-white" />}
                             </div>
                           </div>
@@ -2460,7 +2460,7 @@ export default function Onboarding() {
                 <Button
                   onClick={() => goToStep(7)}
                   disabled={!canUploadBusinessImages}
-                  className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-[#1f5fe0] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-brand-vendor-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
                 </Button>
@@ -2513,7 +2513,7 @@ export default function Onboarding() {
                       className={cn(
                         "h-11 rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor",
                         panStatus === "submitted" && "border-brand-vendor",
-                        panStatus === "invalid" && "border-brand-buyer",
+                        panStatus === "invalid" && "border-brand-vendor",
                       )}
                     />
                     {panStatus === "submitted" ? (
@@ -2521,7 +2521,7 @@ export default function Onboarding() {
                         <Check className="h-4 w-4" /> Format looks right
                       </span>
                     ) : panStatus === "invalid" ? (
-                      <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-brand-buyer">
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-brand-vendor">
                         <AlertCircle className="h-4 w-4" /> Check the format
                       </span>
                     ) : (
@@ -2531,7 +2531,7 @@ export default function Onboarding() {
                     )}
                   </div>
                   {(panStatus === "invalid" || (panValue.length >= 10 && !panValid)) && (
-                    <p className="text-xs text-brand-buyer">A PAN is 5 letters, 4 digits, then 1 letter — for example ABCDE1234F.</p>
+                    <p className="text-xs text-brand-vendor">A PAN is 5 letters, 4 digits, then 1 letter — for example ABCDE1234F.</p>
                   )}
                 </div>
 
@@ -2545,12 +2545,12 @@ export default function Onboarding() {
                       placeholder="Name exactly as printed on the PAN card"
                       className={cn(
                         "h-11 rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor",
-                        panNameStatus === "invalid" && "border-brand-buyer",
+                        panNameStatus === "invalid" && "border-brand-vendor",
                         panNameStatus === "submitted" && "border-brand-vendor",
                       )}
                     />
                     {panNameStatus === "invalid" ? (
-                      <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-brand-buyer">
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-brand-vendor">
                         <AlertCircle className="h-4 w-4" /> Check the name
                       </span>
                     ) : panNameStatus === "submitted" ? (
@@ -2564,7 +2564,7 @@ export default function Onboarding() {
                     )}
                   </div>
                   {panNameStatus === "invalid" && (
-                    <p className="text-xs text-brand-buyer">Enter the name exactly as shown on your PAN card.</p>
+                    <p className="text-xs text-brand-vendor">Enter the name exactly as shown on your PAN card.</p>
                   )}
                 </div>
 
@@ -2643,7 +2643,7 @@ export default function Onboarding() {
                         ].map((item, index) => (
                           <div key={item} className="grid grid-cols-[88px_1fr] gap-3 rounded-xl border border-brand-border p-2">
                             <div className="relative h-20 overflow-hidden rounded-lg bg-gradient-to-br from-[#dbeafe] to-[#f5f5f5]">
-                              <div className={cn("absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full", index === 0 ? "bg-brand-success" : "bg-brand-buyer") }>
+                              <div className={cn("absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full", index === 0 ? "bg-brand-success" : "bg-brand-vendor") }>
                                 {index === 0 ? <Check className="h-3.5 w-3.5 text-white" /> : <X className="h-3.5 w-3.5 text-white" />}
                               </div>
                             </div>
@@ -2685,10 +2685,10 @@ export default function Onboarding() {
                         aria-invalid={gstinProblem !== null}
                         className={cn(
                           "h-11 rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor",
-                          gstinProblem !== null && "border-brand-buyer",
+                          gstinProblem !== null && "border-brand-vendor",
                         )}
                       />
-                      {gstinProblem !== null && <p className="text-xs text-brand-buyer">{gstinProblem}</p>}
+                      {gstinProblem !== null && <p className="text-xs text-brand-vendor">{gstinProblem}</p>}
                       <KycDocumentUpload
                         label="GST certificate"
                         attached={gstDocumentFile !== null}
@@ -2728,11 +2728,11 @@ export default function Onboarding() {
                         maxLength={60}
                         className={cn(
                           "h-11 rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor",
-                          regNumber.trim() && !regNumberValid && "border-brand-buyer",
+                          regNumber.trim() && !regNumberValid && "border-brand-vendor",
                         )}
                       />
                       {regNumber.trim() && !regNumberValid && regKindInfo.patternHint && (
-                        <p className="text-xs text-brand-buyer">{regKindInfo.patternHint}</p>
+                        <p className="text-xs text-brand-vendor">{regKindInfo.patternHint}</p>
                       )}
                       <KycDocumentUpload
                         label="registration certificate"
@@ -2921,7 +2921,7 @@ export default function Onboarding() {
                 <Button
                   onClick={() => setDocumentsSuccess(true)}
                   disabled={!canSubmitPanDocuments}
-                  className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-[#1f5fe0] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-brand-vendor-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
                 </Button>
@@ -3072,7 +3072,7 @@ export default function Onboarding() {
                   )}
                 </div>
                 {productProblem ? (
-                  <p className="text-xs text-brand-buyer">{productProblem}</p>
+                  <p className="text-xs text-brand-vendor">{productProblem}</p>
                 ) : !canFinishProducts && (
                   <p className="text-xs text-brand-ink/70">
                     Add your first product with a name, a price and a photo, or go back and upload a product catalogue.
@@ -3081,7 +3081,7 @@ export default function Onboarding() {
                 <Button
                   onClick={goNext}
                   disabled={!canFinishProducts}
-                  className="w-full bg-brand-vendor text-white rounded-full font-semibold hover:bg-[#1f5fe0] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full bg-brand-vendor text-white rounded-full font-semibold hover:bg-brand-vendor-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
                 </Button>

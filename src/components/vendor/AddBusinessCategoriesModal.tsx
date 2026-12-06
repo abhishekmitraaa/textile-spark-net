@@ -82,7 +82,7 @@ function SelectCategoryModal({
           ))}
         </div>
         <div className="px-5 py-4 border-t border-gray-100">
-          <button onClick={onClose} className="w-full py-3 bg-brand-vendor text-white font-bold rounded-xl hover:bg-[#1d5ed6] transition-colors">
+          <button onClick={onClose} className="w-full py-3 bg-brand-vendor text-white font-bold rounded-xl hover:bg-brand-vendor-deep transition-colors">
             Done {selected.length > 0 && `(${selected.length})`}
           </button>
         </div>
@@ -148,7 +148,7 @@ export function AddBusinessCategoriesModal({
             </button>
             <button
               onClick={() => { onCategoriesChange(local); onClose(); }}
-              className="w-full py-3 bg-brand-vendor text-white font-bold rounded-xl hover:bg-[#1d5ed6] transition-colors"
+              className="w-full py-3 bg-brand-vendor text-white font-bold rounded-xl hover:bg-brand-vendor-deep transition-colors"
             >
               Proceed
             </button>

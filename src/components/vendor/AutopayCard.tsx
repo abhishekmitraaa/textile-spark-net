@@ -49,7 +49,7 @@ export function AutopayCard({ autopay, hasPaidPlan, periodEnd, busy, onTurnOn, o
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
-          <RefreshCw className="mt-0.5 h-5 w-5 shrink-0 text-[#256fef]" aria-hidden />
+          <RefreshCw className="mt-0.5 h-5 w-5 shrink-0 text-brand-vendor" aria-hidden />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-foreground">
               {state === "on" ? "Autopay is on" : state === "pending" ? "Autopay payment failed" : state === "halted" ? "Autopay has stopped" : "Autopay is off"}
@@ -81,7 +81,7 @@ export function AutopayCard({ autopay, hasPaidPlan, periodEnd, busy, onTurnOn, o
             </>
           )}
           {(state === "off" || state === "halted") && hasPaidPlan && (
-            <Button size="sm" disabled={busy} onClick={onTurnOn} className="bg-[#256fef] text-white hover:bg-[#1d5ed6]">
+            <Button size="sm" disabled={busy} onClick={onTurnOn} className="bg-brand-vendor text-white hover:bg-brand-vendor-deep">
               {busy && <Loader2 className="mr-1 h-4 w-4 animate-spin" />} Turn on autopay
             </Button>
           )}

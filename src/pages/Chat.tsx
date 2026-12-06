@@ -192,7 +192,7 @@ const Chat = () => {
                 <button key={t} onClick={() => setTab(t)}
                   className={cn("relative flex items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-bold transition-colors",
                     tab === t ? "text-white" : "text-gray-500")}>
-                  {tab === t && <motion.span layoutId="chat-tab" className="absolute inset-0 rounded-lg bg-brand-buyer" transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
+                  {tab === t && <motion.span layoutId="chat-tab" className="absolute inset-0 rounded-lg bg-brand-side" transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
                   <span className="relative z-10 inline-flex items-center gap-1.5">
                     {t === "chats" ? <MessageCircle className="w-4 h-4" /> : <Phone className="w-4 h-4" />}
                     {t === "chats" ? "Chats" : "Calls"}
@@ -207,7 +207,7 @@ const Chat = () => {
               <input
                 value={query} onChange={(e) => setQuery(e.target.value)}
                 placeholder={tab === "chats" ? "Search conversations..." : "Search call history..."}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 pl-9 pr-3 py-2.5 text-sm placeholder:text-gray-400 focus:outline-none focus:border-brand-buyer focus:bg-white"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50 pl-9 pr-3 py-2.5 text-sm placeholder:text-gray-400 focus:outline-none focus:border-brand-side focus:bg-white"
               />
             </div>
 
@@ -217,7 +217,7 @@ const Chat = () => {
                 {CHAT_VIEWS.map((v) => (
                   <button key={v.id} role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)}
                     className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
-                      view === v.id ? "border-brand-buyer bg-brand-buyer/10 text-brand-buyer" : "border-gray-200 text-gray-500 hover:bg-gray-50")}>
+                      view === v.id ? "border-brand-side bg-brand-side/10 text-brand-side" : "border-gray-200 text-gray-500 hover:bg-gray-50")}>
                     {v.id === "starred" && <Star className="w-3 h-3" />}
                     {v.id === "archived" && <Archive className="w-3 h-3" />}
                     {v.label}
@@ -356,7 +356,7 @@ function Avatar({ src, name, size = 48, online }: { src: string | null; name: st
       {src ? (
         <img src={cdnUrl(src)} alt={name} className="w-full h-full rounded-full object-cover" />
       ) : (
-        <div className="w-full h-full rounded-full bg-gradient-to-br from-brand-buyer/20 to-brand-buyer/40 flex items-center justify-center text-sm font-bold text-gray-700">{initials}</div>
+        <div className="w-full h-full rounded-full bg-gradient-to-br from-brand-side/20 to-brand-side/40 flex items-center justify-center text-sm font-bold text-gray-700">{initials}</div>
       )}
       {online && <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white" />}
     </div>
@@ -365,7 +365,7 @@ function Avatar({ src, name, size = 48, online }: { src: string | null; name: st
 
 function QuoteChip({ product, onClick }: { product: string; onClick: () => void }) {
   return (
-    <button onClick={(e) => { e.stopPropagation(); onClick(); }} className="inline-flex items-center gap-1 rounded-full bg-brand-buyer/10 px-2 py-0.5 text-[10px] font-semibold text-brand-buyer hover:bg-brand-buyer/15">
+    <button onClick={(e) => { e.stopPropagation(); onClick(); }} className="inline-flex items-center gap-1 rounded-full bg-brand-side/10 px-2 py-0.5 text-[10px] font-semibold text-brand-side hover:bg-brand-side/15">
       <FileText className="w-2.5 h-2.5" /> Quote · {product}
     </button>
   );
@@ -373,7 +373,7 @@ function QuoteChip({ product, onClick }: { product: string; onClick: () => void 
 
 // `active` only paints at `lg`, where the row genuinely drives a visible pane.
 const ROW_DESKTOP = "transition-colors lg:-mx-2 lg:rounded-xl lg:px-2 lg:hover:bg-gray-100/70";
-const ROW_ACTIVE = "lg:bg-brand-buyer/[0.07] lg:hover:bg-brand-buyer/[0.07]";
+const ROW_ACTIVE = "lg:bg-brand-side/[0.07] lg:hover:bg-brand-side/[0.07]";
 
 function ChatRow({ conv, active, onOpen, onQuote }: { conv: ChatSummary; active?: boolean; onOpen: () => void; onQuote: () => void }) {
   return (
@@ -392,7 +392,7 @@ function ChatRow({ conv, active, onOpen, onQuote }: { conv: ChatSummary; active?
         <div className="mt-1 flex items-center justify-between gap-2">
           <QuoteChip product={conv.rfqProduct} onClick={onQuote} />
           {conv.unread > 0 && (
-            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-brand-buyer text-[10px] font-bold text-white shrink-0">{conv.unread}</span>
+            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-brand-side text-[10px] font-bold text-white shrink-0">{conv.unread}</span>
           )}
         </div>
       </div>
@@ -424,8 +424,8 @@ function CallRow({ call, onOpen, onCall, onQuote }: { call: CallRecord; onOpen: 
           <div className="mt-1"><QuoteChip product={call.rfqProduct} onClick={onQuote} /></div>
         </div>
       </div>
-      <button onClick={onCall} aria-label={`Call ${call.name}`} className="shrink-0 w-9 h-9 rounded-full bg-brand-buyer/10 flex items-center justify-center hover:bg-brand-buyer/15">
-        <Phone className="w-4 h-4 text-brand-buyer" />
+      <button onClick={onCall} aria-label={`Call ${call.name}`} className="shrink-0 w-9 h-9 rounded-full bg-brand-side/10 flex items-center justify-center hover:bg-brand-side/15">
+        <Phone className="w-4 h-4 text-brand-side" />
       </button>
     </div>
   );

@@ -954,8 +954,12 @@ undocumented. Deep technical rationale for each lives in
   - The buyer sign-up screens use `brand-buyer-deep` / `brand-buyer-deeper` (2026-11-14, `tailwind.config.ts`): the buyer colour
     mixed with black (68% / 58%) with `color-mix`, so they follow the theme and white text keeps about 7:1. No opacity modifier on
     them; tint with `brand-buyer/10`. They replaced a fixed maroon `#a4172c`.
-  - Derived shades (a darker hover coral, a lighter blue) and shadcn's `primary` don't follow the
-    theme yet (`ToDo.md`).
+  - **Each side keeps its own colour on every page** (Mitra, 2026-12-06: "the theme of different sides should be
+    continued in that entire side"). A seller-only page uses `brand-vendor` (hover `brand-vendor-deep`), never the buyer
+    coral; a surface both sides share (chat, support, review reporting) uses `brand-side`, the buyer colour that
+    DashboardLayout's `body.vendor-theme` turns into the seller colour. shadcn's `primary`, `accent` and `ring` are
+    `brand-side`. Darker shades are computed from the theme (`*-deep`), never written as a hex. A widget that needs a
+    hex (Razorpay) takes `brandHex()`. `tests/local/side-colours.spec.ts` and `tests/vendor-my-store.spec.ts` check it.
   - The theme and the vendor-dashboard banners come from `site-config/site.json`
     (`src/lib/siteConfig.ts`, the snapshot first and the tables second). `SiteThemeApplier` applies it
     and caches it for the boot script in `index.html`. A new column the site shows goes in the edge
@@ -1165,6 +1169,9 @@ undocumented. Deep technical rationale for each lives in
   uploads at submit; a refused submit removes what it uploaded (`cleanupRegistrationUploads()`), but a submit whose
   answer was lost keeps them, because the registration may have been saved (2026-11-13); the daily sweep below removes
   them after 30 days. Any new identity-document input follows the same rule.
+  **A rejected Aadhaar's file is deleted the moment it's rejected** (Mitra, 2026-12-06; `20261206130000`): the decision
+  queues it in `admin.kyc_file_deletions`, clears `file_url` (the row keeps the reason) and calls
+  registration-uploads-sweep, which deletes queued files at once. Other rejected documents keep their files.
 - **Authorization for a moderation verdict goes INSIDE a SECURITY DEFINER function.** A
   client UPDATE that RLS denies matches zero rows and returns success. This repo has been
   bitten by that; `set_vendor_document_verified()` follows `set_account_status()` — same

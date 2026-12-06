@@ -9,7 +9,7 @@ export default function PhotoStatusBadge({ status, className }: { status: Premis
     <span
       className={cn(
         "absolute inset-x-0 bottom-0 px-1 py-0.5 text-center text-[9px] font-semibold text-white",
-        status === "rejected" ? "bg-brand-buyer/90" : "bg-gray-900/70",
+        status === "rejected" ? "bg-red-600/90" : "bg-gray-900/70",
         className,
       )}
     >

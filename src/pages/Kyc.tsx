@@ -164,7 +164,7 @@ function ReplaceDocumentButton({ vendorId, doc }: { vendorId: string; doc: Vendo
       <button
         onClick={() => input.current?.click()}
         disabled={busy}
-        className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-brand-vendor px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#1f5fe0] disabled:opacity-60"
+        className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-brand-vendor px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-brand-vendor-deep disabled:opacity-60"
       >
         {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3" />}
         {busy ? "Uploading…" : `Upload a replacement ${label}`}
@@ -264,7 +264,7 @@ function AddDocumentButton({ vendorId, type, currentPan = "", gstin = "" }: {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-full bg-brand-vendor px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#1f5fe0]"
+        className="inline-flex items-center gap-1.5 rounded-full bg-brand-vendor px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-brand-vendor-deep"
       >
         <Upload className="h-3 w-3" /> Add
       </button>
@@ -637,6 +637,12 @@ const Kyc = () => {
                             : "No reason was recorded. Contact support and we'll tell you what to re-submit."}
                         </p>
                       </div>
+                      {/* A rejected Aadhaar's file is deleted at the rejection (migration 20261206130000). */}
+                      {type === "aadhaar" && !doc.fileUrl && (
+                        <p className="ml-5 mt-1 text-[11px] leading-4 text-gray-600">
+                          We deleted the copy you sent. Upload a new masked Aadhaar.
+                        </p>
+                      )}
                       <Link
                         to={supportChatHref({ category: "vendor_kyc", entityType: "kyc", entityId: doc.id })}
                         className="ml-5 text-[11px] font-semibold text-brand-vendor underline"

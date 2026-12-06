@@ -88,7 +88,7 @@ export default function InvoiceDetail() {
   };
 
   if (loading) {
-    return <div className="flex min-h-screen items-center justify-center bg-muted/30"><Loader2 className="h-6 w-6 animate-spin text-[#256fef]" /></div>;
+    return <div className="flex min-h-screen items-center justify-center bg-muted/30"><Loader2 className="h-6 w-6 animate-spin text-brand-vendor" /></div>;
   }
   if (failed) {
     return (
@@ -119,14 +119,14 @@ export default function InvoiceDetail() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#d0d4dc] bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
+            className="inline-flex items-center gap-2 rounded-lg border border-brand-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
           >
             <Printer className="h-4 w-4" /> Print
           </button>
           <button
             onClick={download}
             disabled={downloading}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#256fef] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1d5ed6] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-vendor px-4 py-2 text-sm font-semibold text-white hover:bg-brand-vendor-deep disabled:opacity-60"
           >
             {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Download PDF
           </button>

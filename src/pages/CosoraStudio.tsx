@@ -86,7 +86,7 @@ const CosoraStudio = () => {
               <p className="mt-1.5 text-sm leading-relaxed text-gray-500">{a.body}</p>
               <a
                 href={a.href}
-                className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-brand-vendor px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1d5ed6]"
+                className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-brand-vendor px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-vendor-deep"
               >
                 <Mail className="h-4 w-4" />
                 {a.cta}

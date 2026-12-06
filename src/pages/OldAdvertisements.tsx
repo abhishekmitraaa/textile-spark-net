@@ -76,8 +76,8 @@ function CampaignCard({ ad, status, onToggle }: { ad: AdRow; status: EffStatus; 
       <div className="p-4 flex flex-col gap-3.5 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#fff5f5] flex items-center justify-center shrink-0 overflow-hidden">
-              {ad.imageUrl ? <img src={cdnUrl(ad.imageUrl)} alt="" className="h-full w-full object-cover" /> : <Megaphone className="w-4 h-4 text-[#f75f71]" />}
+            <div className="w-9 h-9 rounded-xl bg-brand-vendor/5 flex items-center justify-center shrink-0 overflow-hidden">
+              {ad.imageUrl ? <img src={cdnUrl(ad.imageUrl)} alt="" className="h-full w-full object-cover" /> : <Megaphone className="w-4 h-4 text-brand-vendor" />}
             </div>
             <div className="flex flex-col gap-0.5 min-w-0">
               <StatusBadge status={status} />
@@ -189,11 +189,11 @@ export default function OldAdvertisements() {
           {TABS.map((tab) => (
             <motion.button key={tab} whileTap={TAP} transition={TAP_T} onClick={() => setActiveTab(tab)}
               className={cn("flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold border-b-2 whitespace-nowrap shrink-0 transition-all",
-                activeTab === tab ? "border-[#f75f71] text-[#f75f71]" : "border-transparent text-gray-500 hover:text-gray-700")}>
+                activeTab === tab ? "border-brand-vendor text-brand-vendor" : "border-transparent text-gray-500 hover:text-gray-700")}>
               {tab}
               {tab !== "All" && counts[tab] > 0 && (
                 <span className={cn("text-[9px] px-1.5 py-0.5 rounded-full font-bold",
-                  activeTab === tab ? "bg-[#fff0f0] text-[#f75f71]" : "bg-gray-100 text-gray-500")}>{counts[tab]}</span>
+                  activeTab === tab ? "bg-brand-vendor/10 text-brand-vendor" : "bg-gray-100 text-gray-500")}>{counts[tab]}</span>
               )}
             </motion.button>
           ))}
@@ -207,7 +207,7 @@ export default function OldAdvertisements() {
             <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center justify-center py-20 text-gray-400">
               <Megaphone className="w-12 h-12 opacity-20 mb-3" />
               <p className="text-sm font-medium">No {activeTab === "All" ? "" : activeTab.toLowerCase() + " "}campaigns</p>
-              <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/advertisements")} className="mt-3 text-xs text-[#f75f71] font-semibold hover:underline">Create a campaign</motion.button>
+              <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/advertisements")} className="mt-3 text-xs text-brand-vendor font-semibold hover:underline">Create a campaign</motion.button>
             </motion.div>
           ) : (
             <motion.div key={activeTab} variants={listContainer} initial="hidden" animate="show" exit={{ opacity: 0 }} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -220,7 +220,7 @@ export default function OldAdvertisements() {
 
         {/* Create CTA */}
         <motion.button variants={section} whileTap={TAP} transition={TAP_T} onClick={() => navigate("/advertisements")}
-          className="w-full py-4 rounded-2xl text-sm font-bold transition-colors border-2 border-dashed border-[#f75f71]/30 text-[#f75f71] hover:bg-[#fff5f5]">
+          className="w-full py-4 rounded-2xl text-sm font-bold transition-colors border-2 border-dashed border-brand-vendor/30 text-brand-vendor hover:bg-brand-vendor/5">
           + Create New Ad Campaign
         </motion.button>
       </motion.div>

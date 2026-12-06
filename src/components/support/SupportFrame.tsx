@@ -17,7 +17,7 @@ import { useLang } from "@/lib/i18n";
  *
  * The frame follows the role, as Chat.tsx does: the seller dashboard for sellers,
  * a back header and the bottom nav for everyone else (signed out included). Accent
- * colours follow the surface: brand-vendor on seller pages, brand-buyer otherwise.
+ * colours follow the surface: brand-vendor on seller pages, brand-side otherwise.
  */
 export function useSupportSide() {
   const { role } = useUserRole();
@@ -27,7 +27,7 @@ export function useSupportSide() {
     side: isSeller ? ("vendor" as const) : ("buyer" as const),
     accent: isSeller
       ? { bg: "bg-brand-vendor", hoverBg: "hover:bg-brand-vendor/90", text: "text-brand-vendor", soft: "bg-brand-vendor/10", ring: "focus-visible:ring-brand-vendor/30", border: "border-brand-vendor/30" }
-      : { bg: "bg-brand-buyer", hoverBg: "hover:bg-brand-buyer/90", text: "text-brand-buyer", soft: "bg-brand-buyer/10", ring: "focus-visible:ring-brand-buyer/30", border: "border-brand-buyer/30" },
+      : { bg: "bg-brand-side", hoverBg: "hover:bg-brand-side/90", text: "text-brand-side", soft: "bg-brand-side/10", ring: "focus-visible:ring-brand-side/30", border: "border-brand-side/30" },
   };
 }
 

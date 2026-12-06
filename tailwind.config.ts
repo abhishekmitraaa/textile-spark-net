@@ -33,17 +33,25 @@ export default {
           // white text on them keeps about 7:1 contrast. No opacity modifier: use bg-brand-buyer/10 for tints.
           "buyer-deep": "color-mix(in srgb, rgb(var(--brand-buyer)) 68%, black)",
           "buyer-deeper": "color-mix(in srgb, rgb(var(--brand-buyer)) 58%, black)",
+          // The seller colour deepened, for hovers and pressed states (it replaced the fixed #1d5ed6 / #1f5fe0).
+          "vendor-deep": "color-mix(in srgb, rgb(var(--brand-vendor)) 88%, black)",
+          // The colour of the side the page belongs to: buyer pages the buyer colour, seller pages (DashboardLayout,
+          // body.vendor-theme) the seller colour. For surfaces both sides share: chat, support, reviews.
+          side: "rgb(var(--brand-side) / <alpha-value>)",
+          "side-deep": "color-mix(in srgb, rgb(var(--brand-side)) 88%, black)",
           success: "rgb(var(--brand-success) / <alpha-value>)",
           border: "rgb(var(--brand-border) / <alpha-value>)",
           ink: "rgb(var(--brand-ink) / <alpha-value>)",
         },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
+        // primary, accent and ring are the side's own brand colour (Mitra, 2026-12-06: "the theme of different sides
+        // should be continued in that entire side"): the buyer colour, and the seller colour under DashboardLayout.
+        ring: "rgb(var(--brand-side) / <alpha-value>)",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "hsl(var(--primary))",
+          DEFAULT: "rgb(var(--brand-side) / <alpha-value>)",
           foreground: "hsl(var(--primary-foreground))",
         },
         secondary: {
@@ -59,7 +67,7 @@ export default {
           foreground: "hsl(var(--muted-foreground))",
         },
         accent: {
-          DEFAULT: "hsl(var(--accent))",
+          DEFAULT: "rgb(var(--brand-side) / <alpha-value>)",
           foreground: "hsl(var(--accent-foreground))",
         },
         popover: {

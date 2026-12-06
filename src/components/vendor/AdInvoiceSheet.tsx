@@ -56,7 +56,7 @@ export function AdInvoiceSheet({ invoice, status }: { invoice: AdInvoice; status
       className="mx-auto max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8 print:border-0 print:shadow-none">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#256fef]">Cosora</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-brand-vendor">Cosora</p>
           <h1 className="mt-0.5 text-xl font-bold text-foreground" data-testid="invoice-title">{TITLES[doc]}</h1>
           {notice && <p className="mt-2 text-sm font-semibold text-amber-700" data-testid="invoice-notice">{notice}</p>}
         </div>

@@ -97,8 +97,8 @@ export function ReportReviewButton({
     }
   };
 
-  const accentText = accent === "vendor" ? "text-brand-vendor" : "text-brand-buyer";
-  const accentBg = accent === "vendor" ? "bg-brand-vendor hover:bg-brand-vendor/90" : "bg-brand-buyer hover:bg-brand-buyer/90";
+  const accentText = accent === "vendor" ? "text-brand-vendor" : "text-brand-side";
+  const accentBg = accent === "vendor" ? "bg-brand-vendor hover:bg-brand-vendor/90" : "bg-brand-side hover:bg-brand-side/90";
 
   return (
     <>

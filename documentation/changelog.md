@@ -1,3 +1,23 @@
+- 2026-12-06 (migration `20261206130000` applied to Mumbai with the CLI and recorded in the ledger 2026-12-07) **Mitra's answers on the open todo items** (Mitra,
+  2026-12-06).
+  - **A rejected Aadhaar's file is deleted the moment it's rejected.** The rejection queues the file
+    (`admin.kyc_file_deletions`), the row keeps its reason and drops the file, and the registration-uploads sweep is
+    called at once; the sweep deletes queued files whatever their age (others still wait 30 days). /kyc tells the seller
+    the copy was deleted; Cosora-Admin's KYC panel says "file deleted at rejection". Other documents keep their files.
+    `scripts/kyc/rejected-aadhaar.sql` (6 checks) and a local run through the sweep function, which deleted the file.
+  - **Each side keeps its colour on every page** ("the theme of different sides should be continued in that entire
+    side"). Seller pages that were coral (Advertise, Quotes, seller chat, Analytics, Kyc, My Store, Business Profile and
+    others) are the seller colour; chat, support and review reporting follow the side they're shown on (`brand-side`);
+    shadcn's primary, accent and ring are the side's theme colour; the fixed darker shades are computed from the theme
+    (`brand-vendor-deep`, `brand-buyer-deep`); Razorpay's checkout takes the seller colour from the theme (`brandHex`).
+    Landing keeps its own red, as Mitra asked Landing be left alone. `tests/local/side-colours.spec.ts`.
+  - **Migration ledger:** done on production (Mitra: "go ahead with this"): 155 files after `20261012040000` recorded,
+    each checked against production first; `20261206120000_ad_campaign_vendor_actions_baseline.sql` records three
+    functions that had no creating migration.
+  - **Test-login accounts (rlstest-*, chatfx-*):** not restored (Mitra: "Its a no"); the old chat specs stay unrunnable.
+  - **Two orphaned Bunny videos:** moot. The library they were in no longer exists; the only library holds no videos.
+    Found while checking: Bunny's free period ended today and its API refuses the key (todo.md).
+  - **Phone lengths:** checked and right; Argentina's leading 9 waits for Mitra (ToDo.md). Sample listings: on hold.
 - 2026-12-06 (**LIVE 2026-12-06**, Mitra: "release"; buyer main e393909; Vercel, Checks and E2E 36/0/17 green; on
   cosora.in each chip's ad request carries its category: Long Dress and Pleats → Dress, Cargo → Trousers, Knitwear →
   the top-level Winter Wear) **Trends chips target real categories; three todo items closed** (Mitra: "start on the

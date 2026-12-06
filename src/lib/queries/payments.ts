@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { brandHex } from "@/lib/brand";
 
 // ─────────────────────────────────────────────────────────────
 // Razorpay checkout for vendor ad purchases.
@@ -160,7 +161,8 @@ export async function openRazorpayCheckout(opts: CheckoutOpts): Promise<Razorpay
       currency: "INR",
       name: opts.name || "Cosora",
       description: opts.description,
-      theme: { color: "#ff2160" },
+      // Razorpay wants a hex: the seller colour from the site theme (every Razorpay checkout is a seller's).
+      theme: { color: brandHex("vendor") },
       prefill: opts.prefill,
       ...(opts.timeout ? { timeout: opts.timeout } : {}),
       handler: (r) => { done = true; resolve(r); },
@@ -189,7 +191,7 @@ export async function openRazorpaySubscriptionCheckout(opts: {
       subscription_id: opts.subscriptionId,
       name: opts.name || "Cosora",
       description: opts.description,
-      theme: { color: "#256fef" },
+      theme: { color: brandHex("vendor") },
       prefill: opts.prefill,
       handler: (r) => { done = true; resolve(r); },
       modal: { ondismiss: () => { if (!done) reject(new Error("dismissed")); } },

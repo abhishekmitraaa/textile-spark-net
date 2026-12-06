@@ -1061,7 +1061,7 @@ const BusinessProfile = () => {
                 Share your review link to collect the first one.
               </p>
               <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/reviews")}
-                className="mt-3 rounded-full bg-brand-vendor px-4 py-2 text-xs font-bold text-white hover:bg-[#1d5ed6] transition-colors">
+                className="mt-3 rounded-full bg-brand-vendor px-4 py-2 text-xs font-bold text-white hover:bg-brand-vendor-deep transition-colors">
                 Get reviews
               </motion.button>
             </div>
@@ -1288,7 +1288,7 @@ const BusinessProfile = () => {
           {officePhotos.some((p) => p.status === "rejected") && (
             <ul className="mt-3 space-y-1" data-testid="premises-photo-rejections">
               {officePhotos.map((photo, i) => photo.status === "rejected" && (
-                <li key={photo.id} className="text-xs text-brand-buyer">
+                <li key={photo.id} className="text-xs text-brand-vendor">
                   <span>{`Photo ${i + 1} wasn't approved.`}</span>{" "}
                   {photo.rejectionReason && <span data-no-translate>{photo.rejectionReason}</span>}{" "}
                   <span>Delete it and add another.</span>
@@ -1589,7 +1589,7 @@ const BusinessProfile = () => {
               <p className="text-sm font-semibold text-gray-900">No listings yet</p>
               <p className="mt-1 text-sm text-gray-500">Add your first product so buyers can find you.</p>
               <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/upload")}
-                className="mt-3 rounded-full bg-brand-vendor px-4 py-2 text-xs font-bold text-white hover:bg-[#1d5ed6] transition-colors">
+                className="mt-3 rounded-full bg-brand-vendor px-4 py-2 text-xs font-bold text-white hover:bg-brand-vendor-deep transition-colors">
                 Add a product
               </motion.button>
             </div>
@@ -1648,7 +1648,7 @@ const BusinessProfile = () => {
                     )}
                     <button
                       onClick={() => navigate(`/upload?edit=${product.id}`)}
-                      className={`mt-auto flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-vendor font-bold text-white transition-colors hover:bg-[#1d5ed6] ${
+                      className={`mt-auto flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-vendor font-bold text-white transition-colors hover:bg-brand-vendor-deep ${
                         gridCols === 2 ? "mt-2 py-2 text-xs" : "mt-1.5 py-1.5 text-[9px]"
                       }`}
                     >
@@ -1774,7 +1774,7 @@ const BusinessProfile = () => {
             <div className="border-t border-gray-100 px-5 py-4">
               <button
                 onClick={() => setShowRecommendPicker(false)}
-                className="w-full rounded-xl bg-brand-vendor py-3 font-bold text-white transition-colors hover:bg-[#1d5ed6]"
+                className="w-full rounded-xl bg-brand-vendor py-3 font-bold text-white transition-colors hover:bg-brand-vendor-deep"
               >
                 Done {recommendIds.length > 0 && `(${recommendIds.length})`}
               </button>

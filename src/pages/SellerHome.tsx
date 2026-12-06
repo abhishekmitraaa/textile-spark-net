@@ -323,7 +323,7 @@ const SellerHome = () => {
           )}
 
           <motion.div variants={section} className="order-6 lg:order-none" data-right-card>
-            <div className="rounded-2xl bg-gradient-to-br from-brand-vendor to-[#1d5ed6] p-4 text-white lg:p-5">
+            <div className="rounded-2xl bg-gradient-to-br from-brand-vendor to-brand-vendor-deep p-4 text-white lg:p-5">
               <div className="flex items-start gap-3 mb-4">
                 <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
                   <BarChart2 className="w-5 h-5 text-white" />

@@ -150,7 +150,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
       <div className={cn("bg-white grid place-items-center px-6 text-center", fills ? "h-full" : "min-h-screen")}>
         <div>
           <p className="text-sm text-gray-500">This conversation no longer exists.</p>
-          <button onClick={() => navigate(inboxHref)} className="mt-3 text-sm font-semibold text-brand-buyer">Back to Messages</button>
+          <button onClick={() => navigate(inboxHref)} className="mt-3 text-sm font-semibold text-brand-side">Back to Messages</button>
         </div>
       </div>
     );
@@ -161,7 +161,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
       <div className={cn("bg-white grid place-items-center px-6 text-center", fills ? "h-full" : "min-h-screen")}>
         <div>
           <p className="text-sm text-gray-500">Sign in to start chatting.</p>
-          <button onClick={() => navigate("/login")} className="mt-3 text-sm font-semibold text-brand-buyer">Sign in</button>
+          <button onClick={() => navigate("/login")} className="mt-3 text-sm font-semibold text-brand-side">Sign in</button>
         </div>
       </div>
     );
@@ -278,7 +278,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
           )}
           <button onClick={goProfile} data-testid="chat-header" className="flex items-center gap-2.5 flex-1 min-w-0 text-left">
             <div className="relative shrink-0">
-              {otherAvatar ? <img src={otherAvatar} alt="" className="w-9 h-9 rounded-full object-cover lg:w-10 lg:h-10" /> : <div data-testid="chat-header-avatar" className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-gradient-to-br from-brand-buyer/20 to-brand-buyer/40 flex items-center justify-center text-xs font-bold text-gray-700">{initials}</div>}
+              {otherAvatar ? <img src={otherAvatar} alt="" className="w-9 h-9 rounded-full object-cover lg:w-10 lg:h-10" /> : <div data-testid="chat-header-avatar" className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-gradient-to-br from-brand-side/20 to-brand-side/40 flex items-center justify-center text-xs font-bold text-gray-700">{initials}</div>}
             </div>
             <div className="min-w-0">
               {/* The name only: Cosora has no presence, and a chat stores no rating, place or request (SH-100). */}
@@ -314,14 +314,14 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
 
         {/* The way to the quotes page. A chat isn't tied to one request, so the strip names none (it used to show an
             invented "RFQ-NEW · New enquiry", SH-100). */}
-        <button onClick={goQuote} className="w-full bg-brand-buyer/5 border-t border-brand-buyer/10 transition-colors hover:bg-brand-buyer/10">
+        <button onClick={goQuote} className="w-full bg-brand-side/5 border-t border-brand-side/10 transition-colors hover:bg-brand-side/10">
           <div className={cn("mx-auto w-full max-w-2xl flex items-center gap-2 px-4 py-2", THREAD_WIDE)}>
-            <FileText className="w-4 h-4 text-brand-buyer shrink-0" />
+            <FileText className="w-4 h-4 text-brand-side shrink-0" />
             <div className="flex-1 text-left min-w-0">
               <p className="text-xs font-bold text-gray-900">Quotes</p>
               <p className="text-[11px] text-gray-500 truncate">{isSeller ? "See the quotes you've sent" : "See the quotes you've received"}</p>
             </div>
-            <ChevronRight className="w-4 h-4 text-brand-buyer shrink-0" />
+            <ChevronRight className="w-4 h-4 text-brand-side shrink-0" />
           </div>
         </button>
 
@@ -351,7 +351,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
                   : "You can't send messages in this chat."}
               </p>
               {block.blockedByMe && (
-                <button onClick={() => void toggleBlock()} className="shrink-0 text-[11px] font-bold text-brand-buyer hover:underline">Unblock</button>
+                <button onClick={() => void toggleBlock()} className="shrink-0 text-[11px] font-bold text-brand-side hover:underline">Unblock</button>
               )}
             </div>
           </div>
@@ -392,7 +392,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
               <motion.div initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: Math.min(i * 0.02, 0.2) }}
                 className={cn("flex", m.sender === "user" ? "justify-end" : "justify-start")}>
                 <div className={cn("max-w-[78%] lg:max-w-[68%] rounded-2xl px-3.5 py-2 shadow-sm",
-                  m.sender === "user" ? "bg-brand-buyer text-white rounded-br-md" : "bg-white text-gray-900 rounded-bl-md border border-gray-100")}>
+                  m.sender === "user" ? "bg-brand-side text-white rounded-br-md" : "bg-white text-gray-900 rounded-bl-md border border-gray-100")}>
                   {m.kind === "image" && (
                     m.attachmentPath && attachmentUrls[m.attachmentPath] ? (
                       <a href={attachmentUrls[m.attachmentPath]} target="_blank" rel="noopener noreferrer" aria-label="Open photo">
@@ -410,7 +410,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
                       target="_blank" rel="noopener noreferrer"
                       className={cn("mb-0.5 flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm", m.sender === "user" ? "bg-white/15" : "bg-gray-50 border border-gray-100")}
                     >
-                      <FileIcon className={cn("w-5 h-5 shrink-0", m.sender === "user" ? "text-white/90" : "text-brand-buyer")} />
+                      <FileIcon className={cn("w-5 h-5 shrink-0", m.sender === "user" ? "text-white/90" : "text-brand-side")} />
                       <span className="min-w-0 flex-1">
                         <span data-no-translate className="block truncate font-medium">{m.attachmentName ?? m.text.replace(/^📎\s*/, "")}</span>
                         {m.attachmentBytes ? <span className={cn("block text-[10px]", m.sender === "user" ? "text-white/70" : "text-gray-400")}>PDF · {formatBytes(m.attachmentBytes)}</span> : null}
@@ -427,7 +427,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
                         )}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 text-sm"><Headphones className={cn("w-4 h-4", m.sender === "user" ? "text-white/90" : "text-brand-buyer")} /> {m.text}</span>
+                      <span className="inline-flex items-center gap-1.5 text-sm"><Headphones className={cn("w-4 h-4", m.sender === "user" ? "text-white/90" : "text-brand-side")} /> {m.text}</span>
                     )
                   )}
                   {m.kind === "contact" && (
@@ -460,7 +460,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
             className="shrink-0 bg-white border-t border-gray-100">
             <div className={cn("mx-auto w-full max-w-2xl grid grid-cols-4 gap-3 px-5 py-4 lg:grid-cols-5", THREAD_WIDE)}>
               <AttachItem icon={ImageIcon} label="Gallery" color="text-violet-600 bg-violet-100" onClick={() => galleryRef.current?.click()} />
-              <AttachItem icon={Camera} label="Camera" color="text-brand-buyer bg-brand-buyer/10" onClick={() => cameraRef.current?.click()} />
+              <AttachItem icon={Camera} label="Camera" color="text-brand-side bg-brand-side/10" onClick={() => cameraRef.current?.click()} />
               <AttachItem icon={FileIcon} label="Document" color="text-indigo-600 bg-indigo-100" onClick={() => docRef.current?.click()} />
               <AttachItem icon={User} label="Contact" color="text-cyan-600 bg-cyan-100" onClick={() => void onShareContact()} />
               <AttachItem icon={Headphones} label="Audio" color="text-orange-600 bg-orange-100" onClick={() => { setAttachOpen(false); void startRecording(); }} />
@@ -484,7 +484,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
               <span className="text-xs text-red-400">/ {formatSeconds(MAX_SECONDS)}</span>
             </div>
             <button onClick={() => void sendRecording()} aria-label="Send voice note"
-              className="shrink-0 w-10 h-10 rounded-full bg-brand-buyer flex items-center justify-center hover:bg-brand-buyer/90">
+              className="shrink-0 w-10 h-10 rounded-full bg-brand-side flex items-center justify-center hover:bg-brand-side/90">
               <Send className="w-4 h-4 text-white" />
             </button>
           </div>
@@ -514,13 +514,13 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
             {hasText ? (
               <motion.button key="send" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: locked ? 0.4 : 1 }} exit={{ scale: 0.6, opacity: 0 }} transition={{ duration: 0.15 }}
                 onClick={() => void send()} disabled={locked} aria-label="Send"
-                className="shrink-0 w-10 h-10 rounded-full bg-brand-buyer flex items-center justify-center hover:bg-brand-buyer/90 disabled:hover:bg-brand-buyer disabled:cursor-not-allowed">
+                className="shrink-0 w-10 h-10 rounded-full bg-brand-side flex items-center justify-center hover:bg-brand-side/90 disabled:hover:bg-brand-side disabled:cursor-not-allowed">
                 <Send className="w-4 h-4 text-white" />
               </motion.button>
             ) : (
               <motion.button key="mic" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: locked || sendingFile ? 0.4 : 1 }} exit={{ scale: 0.6, opacity: 0 }} transition={{ duration: 0.15 }}
                 onClick={() => void startRecording()} disabled={locked || sendingFile} aria-label="Record a voice note"
-                className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center bg-brand-buyer hover:bg-brand-buyer/90 disabled:hover:bg-brand-buyer disabled:cursor-not-allowed">
+                className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center bg-brand-side hover:bg-brand-side/90 disabled:hover:bg-brand-side disabled:cursor-not-allowed">
                 <Mic className="w-4 h-4 text-white" />
               </motion.button>
             )}
@@ -597,8 +597,8 @@ function QuoteCard({ message }: { message: ThreadMessage }) {
       )}
     >
       <span className="flex items-center gap-1.5">
-        <FileText className={cn("h-3.5 w-3.5 shrink-0", mine ? "text-white/90" : "text-brand-buyer")} />
-        <span className={cn("text-[11px] font-bold uppercase tracking-wide", mine ? "text-white/90" : "text-brand-buyer")}>
+        <FileText className={cn("h-3.5 w-3.5 shrink-0", mine ? "text-white/90" : "text-brand-side")} />
+        <span className={cn("text-[11px] font-bold uppercase tracking-wide", mine ? "text-white/90" : "text-brand-side")}>
           {isReply ? "Quotation" : "Quote request"}
         </span>
         <ChevronRight className={cn("ml-auto h-3.5 w-3.5 shrink-0", mine ? "text-white/70" : "text-gray-400")} />

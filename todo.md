@@ -12,6 +12,14 @@ short list of things someone has to *decide*.
 
 ## High priority
 
+- **Bunny: the account's free period ended on 2026-12-06 and its balance is 0 (found 2026-12-06).** Bunny's
+  account API says free use ran to 2026-12-06 08:49 UTC. Since then its Stream API refuses Cosora's key (401, the key
+  itself is right), so a seller's video upload will fail (the same key creates the video), and the picture CDN zone `cosora-img` is switched off (403).
+  Pictures on cosora.in still load, straight from Supabase Storage; checked on New Arrivals and Trends. Mitra: add
+  credit in Bunny's billing, then run `node scripts/bunny-e2e-check.mjs` and open a product page to see pictures come
+  from `cosora-img.b-cdn.net` again. The two orphaned videos from September are gone with the old library: the only
+  library (825163) holds no videos.
+
 - **Five buyer fixes, after the release on 2026-12-03 IST (`documentation/buyer-five-fixes-plan-2026-12-02.md`).**
   The signed-out live checks passed. Still to do:
   - Mitra, on a real phone, signed in: Save and Share on a product page, pinching, Chat on a listing, the bell, and

@@ -60,35 +60,26 @@ with no need to dictate format, context, or reference each time.
 - Reference: 2026-11-13, onboarding audit fixes 1–20.
 - Status: Open
 
-### Onboarding audit 2026-11-13: a rejected Aadhaar keeps its file — added 2026-11-13
-- Task: decide whether a rejected Aadhaar's file is deleted at once, then build it.
-- Context: a rejected Aadhaar keeps its file in `business-docs` until the seller replaces it (audit #28). The other
-  finding in this entry (the signature pad redrawing on every pointer move) is fixed: only the new segment is drawn
-  (checked in `src/pages/Onboarding.tsx` on 2026-12-01).
-- Reference: the audit's list delivered in chat on 2026-11-13; items 1–20 were fixed on branch
-  `onboarding/registration-fixes`.
+### Argentina's phone numbers: accept the leading 9 — added 2026-11-01, updated 2026-12-06
+- Task: decide whether the sign-in phone field accepts an Argentine mobile written with its leading 9 (11 digits,
+  "9 11 1234 5678") and stores it without the 9, so both ways of writing it reach the same account. Today it takes
+  10 digits only. It changes how a number is read at sign-in, so it waits for Mitra's word.
+- Context: checked 2026-12-06 against each country's mobile numbering: India, Japan, US, Canada, UK 10; China 11;
+  Taiwan, Australia, Vietnam, Thailand 9; Hong Kong 8 (`src/lib/auth/phone.ts`, the number after the country code,
+  leading 0 dropped) are right. Argentina's 9 is the mobile marker dialled from abroad; texts generally go to
+  +54 and 10 digits without it, so the stored form should stay 10 digits.
+- Reference: 2026-10-19 buyer audit second batch; 2026-12-06 check.
 - Status: Open
 
-### Review the phone-number lengths chosen per country — added 2026-11-01
-- Task: Mitra to confirm the lengths the sign-in phone field takes: India, Japan, US, Canada, UK, Argentina 10;
-  China 11; Taiwan, Australia, Vietnam, Thailand 9; Hong Kong 8 (`src/lib/auth/phone.ts`). Argentina's mobiles are
-  often written with a leading 9 (11 digits); adjust if buyers there can't sign in.
-- Context: chosen by Claude under "decide by yourself" on 2026-10-19 (the field took exactly 10 digits, so Hong
-  Kong, Australian and Thai numbers couldn't be entered and Chinese ones were cut). Sign-in itself is unchanged.
-- Reference: 2026-10-19 buyer audit second batch.
-- Status: Open
-
-### Record the October CLI migrations in the ledger, and fix the audit's migration numbering — added 2026-11-01
-- Task: (1) mark as applied in `supabase_migrations.schema_migrations` (e.g. `supabase migration repair --status
-  applied <version>`) every migration applied with `db query` or the SQL editor. On 2026-11-20 the ledger's newest row
-  was `20261012040000` (267 rows): none of the 100 files after it (`20261013100000` … `20261120100000`) is recorded.
-  Repair only those confirmed on production (compare each function or table with the file; some files were never
-  applied, such as the 2026-10-13 review branch's). (2) Before merging `fix/review-2026-10-13`,
-  re-version its five migrations (20261013100000–100400 are taken on main). (3) Done 2026-11-14: `20261012040000`
-  applied (guarded on the bodies it replaced) and repaired into the ledger. (4) `pause_ad_campaign_by_vendor`,
-  `resume_ad_campaign`, `resubmit_ad_campaign` have no creating migration: add one from production's definitions.
-- Context: the live site isn't affected; a rebuild from the ledger or `db push` would miss or re-run these.
-- Reference: 2026-10-18 audit (migration hygiene) and the 2026-10-18/19/20 releases.
+### Re-version the 2026-10-13 review branch's migrations before merging it — added 2026-11-01, updated 2026-12-06
+- Task: before merging `fix/review-2026-10-13`, give its five migrations new versions (20261013100000–100400 are
+  taken on main).
+- Context: the rest of this item is done. On 2026-12-06 (Mitra: "go ahead with this") the 155 migration files after
+  `20261012040000` were recorded in production's ledger (`supabase_migrations.schema_migrations`, 422 rows, newest
+  `20261206120000`) after checking that each file's tables, columns, functions, policies, triggers, indexes and jobs
+  are on production (12 objects missing, each dropped by a later migration or a `pg_temp` helper). The three ad
+  functions with no creating migration are recorded in `20261206120000_ad_campaign_vendor_actions_baseline.sql`.
+  From now on a migration applied with `db query` is recorded in the ledger in the same step.
 - Status: Open
 
 ### Feed /search's trending list from Google Trends once there is access — added 2026-10-18
@@ -323,24 +314,6 @@ with no need to dictate format, context, or reference each time.
 - Reference: 2026-09-29, admin completion Phase 10; `securityflags.md` (2026-09-12, demo mode).
 - Status: Open
 
-### Let the rest of the palette follow the site theme — added 2026-09-29
-- Task: decide how far the Content page's theme should reach, then do it:
-  - shadcn's `primary` (and `accent`, `ring`, `--gradient-pink`), 27 class uses in 11 files: an HSL
-    near-copy of the buyer coral (240 76 98 against 239 77 98). Pointing it at `--brand-buyer` moves
-    those pixels by one step at the default theme.
-  - Derived shades written as their own hex: a darker coral for hovers (`#a4172c` ×27, `#c8102e` ×19,
-    `#8c1325` ×4), lighter corals (`#f75f71` ×26, `#ff6b6b` ×26, `#ff2160` ×9), darker blues
-    (`#1d5ed6` ×15, `#1f5fe0` ×9). They could be computed from the theme (`color-mix()`), or dropped
-    for the brand colour with an opacity.
-- Context: admin completion Phase 9 made the five brand colours a theme (`--brand-*`, Tailwind
-  `brand-*`, `brand()`), swapping 1,334 hex classes with `scripts/theme-codemod.mjs`, and kept the
-  default theme pixel-identical. These were left on purpose, because changing them changes pixels
-  today. Until then a changed buyer accent leaves these parts in today's coral, and the Theme tab says
-  so.
-- Reference: 2026-09-29, admin completion Phase 9 (site content: vendor banners and a live theme).
-- Priority: Low (only matters once someone changes the theme)
-- Status: Open
-
 ### Turn on leaked-password protection (needs the Supabase Pro plan) — added 2026-10-02
 - Task: in the Supabase dashboard, Authentication → Providers → Email (the password settings), switch on
   "Prevent use of leaked passwords". Then re-run the security advisor: the `auth_leaked_password_protection`
@@ -431,9 +404,7 @@ with no need to dictate format, context, or reference each time.
 - [ ] Revisit the landing page's unbacked claims — only when Mitra asks — Added: 2026-09-11 — Context: `src/pages/Landing.tsx` still says "Every supplier is vetted" (KYC review exists, universal vetting does not) and "See who is viewing, enquiring, and ordering, in real time" (analytics are periodic, and there is no ordering feature). It also shows "₹500Cr+ sourced through Cosora" and a stats band reading "50K+ Products listed / 10K+ Verified brands / 5K+ Manufacturers / 28 States covered" against 26 live products and about 10 vendors. Mitra said "keep it as it is, dont change the landing/hearopage", so do NOT edit it on your own; raise it with him. Reference: Master Prompt 8 (2026-09-11), Phase 5, skipped on Mitra's instruction.
 - [ ] Configure a custom SMTP provider for Supabase Auth — Added: 2026-09-11 — Context: Supabase's built-in email sender rate-limits hard, and signup confirmation emails fail in bursts; the signup spec failed intermittently for that reason alone during Master Prompt 6. This is a Supabase dashboard setting (Authentication → Emails → SMTP: Resend, SES, Postmark, …), not a code change. Reference: raised in the Master Prompt 7 bug review; restated as a non-engineering item in Master Prompt 8.
 - [ ] Get the supplier agreement legally reviewed — Added: 2026-09-11 — Priority: High — Context: real vendors sign the agreement during onboarding, and each signature is recorded against version `2026-09-v1` (`src/lib/supplierAgreement.ts`: `SUPPLIER_AGREEMENT_CLAUSES`, `SUPPLIER_AGREEMENT_VERSION`; rows in `vendor_contracts`). The text has never been reviewed by a lawyer. A revised text needs a new version string so existing signatures stay tied to the text they signed. A legal task for Mitra, not code. Reference: Master Prompt 8 (2026-09-11), "not engineering tasks" list.
-- [ ] Confirm and delete the two orphaned Bunny Stream videos — Added: 2026-09-11 — Context: before Master Prompt 7 fixed `tests/video-closeups-bunny.spec.ts`, a slow encode could leak a paid video, because the DB row was inserted only after the encode wait. The read-only `bunny-reconcile` edge function reported two such videos, roughly 21 MB each, in the billed library, with no `product_videos` row pointing at them. Someone with Bunny dashboard access should re-run the reconcile, confirm the two are still orphaned, and delete them. Mitra's call. Reference: Master Prompt 7, Phase 5; restated in Master Prompt 8.
-- [ ] Decide whether to restore the rlstest-* / chatfx-* fixtures so the chat specs can run — Added: 2026-09-11 — Context: `tests/chat-pipeline.spec.ts` and `tests/admin-chat-moderation.spec.ts` (and Cosora-Admin's `rls-matrix`, `chat-moderation-matrix`, `chat-pipeline-matrix`, `invite-*` scripts) sign in as `rlstest-*` / `chatfx-*` accounts, which do not exist today. Restoring them means seeding known-password logins in the live database, including a super_admin. They are seeded through Cosora-Admin's `scripts/seed-test-admins.sql` / `seed-chat-fixtures.sql` in the SQL editor, then run, then dropped with `drop-test-admins.sql` as the last step of the same session. Since Master Prompt 8 the seeds take the password from `select set_config('cosora.fixture_password', '<FIXTURE_PASSWORD from .env>', false);`, run first in the same SQL-editor run, and refuse to create anything without it. Reference: Master Prompt 7, Phase 4 (commit `f1533b5`); Master Prompt 8 left the trade-off to Mitra.
-- [ ] Prove the Bunny slow-encode path in the spec when a real slow encode happens — Added: 2026-09-11 — Context: Master Prompt 7 fixed the video spec so the `product_videos` row is inserted before the encode wait, making cleanup possible even when Bunny outlasts the timeout. In the only run since, the encode finished quickly, so the "encode exceeds the timeout → afterAll still deletes the video" path has never actually executed. There is no safe way to force a slow encode just to test it. If a future run times out on encode, check afterward with `bunny-reconcile` that it left no orphan. Reference: Master Prompt 7, Phase 5; Master Prompt 8 "known gap". **UPDATE 2026-10-13: the proof no longer needs a slow encode. `node scripts/bunny-slow-encode-check.mjs` runs the real spec with a 1 ms encode deadline and asks Bunny's API whether the asset and the row are gone (branch `build/todo-batch-2-2026-10-13`). It stopped before uploading anything: `bunny-reconcile` got 401 from Bunny. **Unblocked 2026-11-29:** the new library (825163) works and `bunny-e2e-check` passes, so run the script once and close this.**
+- [ ] Prove the Bunny slow-encode path in the spec when a real slow encode happens — Added: 2026-09-11 — Context: Master Prompt 7 fixed the video spec so the `product_videos` row is inserted before the encode wait, making cleanup possible even when Bunny outlasts the timeout. In the only run since, the encode finished quickly, so the "encode exceeds the timeout → afterAll still deletes the video" path has never actually executed. There is no safe way to force a slow encode just to test it. If a future run times out on encode, check afterward with `bunny-reconcile` that it left no orphan. Reference: Master Prompt 7, Phase 5; Master Prompt 8 "known gap". **UPDATE 2026-10-13: the proof no longer needs a slow encode. `node scripts/bunny-slow-encode-check.mjs` runs the real spec with a 1 ms encode deadline and asks Bunny's API whether the asset and the row are gone (branch `build/todo-batch-2-2026-10-13`). It stopped before uploading anything: `bunny-reconcile` got 401 from Bunny. **Unblocked 2026-11-29:** the new library (825163) works and `bunny-e2e-check` passes, so run the script once and close this.** **Blocked again 2026-12-06:** Bunny's Stream API answers 401 (the account's free period ended that day; todo.md).
 
 - [ ] Integrate Cosora's own messaging service (separate repo) as the messaging provider — Added: 2026-09-12 — Priority: High — Context: Master Prompt "Advertising System v3" Phase 7 asked for buyer→vendor ad contact and admin→vendor campaign-decision notifications over the WhatsApp Business Cloud API. That needs a Meta Business account with a verified WABA, a BSP relationship, and Meta-approved templates per notification type — none of which exist for this project. Mitra's answer: he is building his own messaging software with its own API, in a separate repo, to be consumed here. So `src/lib/messaging.ts` was built as a SEAM, not a stub: `MessagingProvider` is the contract (`kind`, `label`, `canReach`, `open`), `messaging()` selects the provider, and every call site goes through it knowing nothing about which one answered. Today the only provider is `clickToChatProvider` — a REAL per-vendor `wa.me` link built from `vendor_profiles.whatsapp`, which replaced the platform-wide hardcoded `wa.me/918821826465`. It is click-to-chat, not an API: it opens WhatsApp on the buyer's own device and cannot deliver server-side, use templates, or notify anyone not looking at their phone. To integrate: implement `MessagingProvider` against the new service and return it from `messaging()` behind whatever capability check it exposes — no call site changes. Admin→vendor decision notifications currently go through the existing in-app `notify()` from inside `ad_apply_decision()`; route those through the same service when it lands. Reference: Advertising System v3 (2026-09-12), Phase 7; Mitra chose "make a mixture and add this to ToDo.md". **UPDATE 2026-09-24 (My Profile Phase 18):** account-deletion codes for phone-only accounts now have a direct Meta Cloud API send path in the `account-deletion` edge function. It is dormant until `WHATSAPP_ACCESS_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` are set and a template is approved (`myprofileflags-fixed.md` MPF-6, and the MPF-24 entry below). Built at Mitra's choice when Phase 18 stopped on the missing Meta setup. When this service lands, decide whether deletion codes move to it: the change is `sendWhatsApp()` in that function.
 - [ ] Clarify the "TrustedSEAL (upsell)" slide in the Following discovery carousel — Added: 2026-09-12, updated 2026-09-13 — Context: the paid-slide interleave itself is now BUILT (2026-09-13) to the mockup's spec — one Store Promotion / Brand Ad slide mixed into `NewBrandsCarousel` at 1-in-4, labelled with an "AD" chip and "Sponsored · Paid placement". What remains unbuilt is the third item the mockup lists for that slot, "TrustedSEAL (upsell)": it reads as a VENDOR-facing upsell ("buy a trust seal") and this is a buyer-facing discovery carousel, so it is unclear whether it means a slide advertising the seal to vendors, or simply that a seal-bearing sponsored brand shows its badge. The latter already happens via the existing product-card badge. Needs one sentence of intent before anything is built. Reference: Advertising System v3, Phase 5; artifact 780772d6.
