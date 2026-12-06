@@ -6,27 +6,6 @@ with no need to dictate format, context, or reference each time.
 
 ## Open
 
-### Cosora-Admin review 2026-12-04, second pass: 2 High, 4 Medium, 7 Low (only AR2-H1's run check left) — added 2026-12-05
-- Task: fix every item below; remove each line once its fix is live. High first (Mitra, 2026-12-05: "add them to
-  todo.md and start fixing the high ones").
-- Context: senior QA + code + database review of Cosora-Admin (admin main `e143a91`, buyer main `582ea13`), done inline.
-  Production was read only (SELECTs); every feature was used once on the local stack, whose admin functions match
-  production's. Verified there: all 44 routes as super admin, support, manager and product moderator with no errors;
-  all 198 functions the admin calls exist; the 2026-11-29 narrowed staff reads match `roles.ts`; Back closes dialogs,
-  keeps list filters and doesn't reopen a signed-out session. Evidence tags as in the 2026-11-22 list: verified =
-  reproduced; DB = read on production; no tag = read in code.
-- Reference: 2026-12-04 admin review session (SESSION-CONTEXT.md).
-- Status: Open for AR2-H1 only: LIVE 2026-12-05 (`20261205100000`); remove this section once its first runs (03:53 /
-  04:23 UTC on 2026-12-05) are checked. Everything else is LIVE 2026-12-05 and removed from the list: AR2-H2 and
-  AR2-M1 … M4 (buyer main `9f7be08` / `e68f765`, Cosora-Admin `9bace75`), AR2-L1 … L7 (buyer `e276f55`, Cosora-Admin
-  `ffab9e9`); migrations `20261205110000` … `140000` with the CLI, not in the ledger.
-
-**High**
-- AR2-H1 The daily `registration-uploads-sweep` job failed every run since 2026-12-01 (4 of 4, DB): its check reads a
-  column named `found`, which PL/pgSQL also uses as a variable, and the error cancels the `net.http_post` before it is
-  sent, so unused registration uploads (PAN, Aadhaar, business documents) are never removed after 30 days and nobody
-  is alerted. Nothing was due on 2026-12-05, so no file has outstayed it yet.
-
 ### Cosora-Admin review 2026-11-22: the full bug list (18 High, 46 Medium, 52 Low) — added 2026-11-22
 - Task: fix every item below; remove each line here once its fix is live. High first, in batches of 20 (Mitra,
   2026-11-22). Plan for the High batch: `documentation/admin-review-high-fixes-plan-2026-11-22.md`.
