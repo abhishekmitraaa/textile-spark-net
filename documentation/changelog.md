@@ -1,4 +1,5 @@
-- 2026-12-07 (not released) **Argentine numbers read the way people write them** (Mitra: "fix"). An Argentine mobile written
+- 2026-12-07 (**LIVE 2026-12-07**, Mitra: "release"; buyer main 0239f23; Checks, E2E 36/0/17 and Vercel green; on /login with Argentina
+  picked, "+54 9 11 1234 5678" typed and "9 11 1234 5678" pasted both show 1112345678) **Argentine numbers read the way people write them** (Mitra: "fix"). An Argentine mobile written
   with the 9 ("9 11 1234 5678", "+54 9 11 1234 5678") or, pasted whole, with the local 15 was cut to a different number; the
   field now reads all of them as the same 10 digits (+541112345678). Other countries unchanged. `scripts/phone-check.mjs`
   (27 checks, in CI), 14 of which failed before the change.
