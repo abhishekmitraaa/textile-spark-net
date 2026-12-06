@@ -51,10 +51,36 @@ export function cleanPhoneDigits(raw: string, country?: (Pick<CountryCode, "digi
   const cap = phoneDigitsFor(country);
   let digits = raw.replace(/\D/g, "");
   const cc = (country?.code ?? "").replace(/\D/g, "");
+  if (cc === "54") return argentineNational(digits, cap).slice(0, cap);
   if (cc && digits.length === cc.length + cap && digits.startsWith(cc)) digits = digits.slice(cc.length);
   else if (cc && digits.length === cc.length + 1 + cap && digits.startsWith(cc + "0")) digits = digits.slice(cc.length);
   digits = digits.replace(/^0+/, "");
   return digits.slice(0, cap);
+}
+
+/**
+ * An Argentine mobile's 10 digits (area code + number) from the ways it is written (2026-12-07; buyer ToDo "Argentina's
+ * phone numbers"): "9 11 1234 5678" and "+54 9 11 1234 5678" (the 9 is the mobile marker used when dialling from
+ * abroad), "011 15 1234 5678" (the trunk 0 and the local "15" after the area code). Text messages go to the 10 digits
+ * alone (E.164 +541112345678), and no area code starts with 9, so a leading 9 is always the marker. The local 15 is only
+ * removed from a full-length written number (12 digits), where it sits right after a 2-digit area code (11) or a 3- or
+ * 4-digit one; it can't be told apart in a number typed one digit at a time, which is already cut at 10.
+ */
+function argentineNational(digits: string, cap: number): string {
+  let d = digits;
+  if (d.startsWith("54") && d.length > cap) d = d.slice(2); // the country code, written in front
+  d = d.replace(/^0+/, ""); // the trunk prefix
+  if (d.startsWith("9")) d = d.slice(1); // the mobile marker
+  if (d.length === cap + 2) {
+    if (d.startsWith("11")) {
+      if (d.slice(2, 4) === "15") d = d.slice(0, 2) + d.slice(4);
+    } else {
+      for (const at of [3, 4]) {
+        if (d.slice(at, at + 2) === "15") { d = d.slice(0, at) + d.slice(at + 2); break; }
+      }
+    }
+  }
+  return d;
 }
 
 /** A whole number for this country: exactly its length. */

@@ -1,3 +1,7 @@
+- 2026-12-07 (not released) **Argentine numbers read the way people write them** (Mitra: "fix"). An Argentine mobile written
+  with the 9 ("9 11 1234 5678", "+54 9 11 1234 5678") or, pasted whole, with the local 15 was cut to a different number; the
+  field now reads all of them as the same 10 digits (+541112345678). Other countries unchanged. `scripts/phone-check.mjs`
+  (27 checks, in CI), 14 of which failed before the change.
 - 2026-12-07 (**LIVE 2026-12-07**, Mitra: "release and turn on the KYC switch"; migrations `20261207100000`–`120000` applied to Mumbai
   with the CLI and recorded in the ledger; `razorpay-create-order` and `razorpay-verify-payment` deployed; `ad_campaign_kyc`
   switched on for everyone by SQL, so the Admin Log has no row for it; 1 of 36 registered sellers has an approved PAN) **System alerts to chosen staff, and three

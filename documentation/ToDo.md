@@ -60,17 +60,6 @@ with no need to dictate format, context, or reference each time.
 - Reference: 2026-11-13, onboarding audit fixes 1–20.
 - Status: Open
 
-### Argentina's phone numbers: accept the leading 9 — added 2026-11-01, updated 2026-12-06
-- Task: decide whether the sign-in phone field accepts an Argentine mobile written with its leading 9 (11 digits,
-  "9 11 1234 5678") and stores it without the 9, so both ways of writing it reach the same account. Today it takes
-  10 digits only. It changes how a number is read at sign-in, so it waits for Mitra's word.
-- Context: checked 2026-12-06 against each country's mobile numbering: India, Japan, US, Canada, UK 10; China 11;
-  Taiwan, Australia, Vietnam, Thailand 9; Hong Kong 8 (`src/lib/auth/phone.ts`, the number after the country code,
-  leading 0 dropped) are right. Argentina's 9 is the mobile marker dialled from abroad; texts generally go to
-  +54 and 10 digits without it, so the stored form should stay 10 digits.
-- Reference: 2026-10-19 buyer audit second batch; 2026-12-06 check.
-- Status: Open
-
 ### Re-version the 2026-10-13 review branch's migrations before merging it — added 2026-11-01, updated 2026-12-06
 - Task: before merging `fix/review-2026-10-13`, give its five migrations new versions (20261013100000–100400 are
   taken on main).

@@ -52,3 +52,6 @@ jobs:
 
       - name: Search filters come from the results (offline)
         run: node scripts/search-facets-check.mjs
+
+      - name: Phone numbers read the way people write them (offline)
+        run: node scripts/phone-check.mjs
