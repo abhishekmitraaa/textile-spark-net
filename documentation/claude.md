@@ -128,8 +128,8 @@ Rules decided before or outside of Claude Code sessions.
   real `reviews` rows; one that claims a count gets 0. Signed-in-only guards are not
   enough: a 2026-09-16 load-test batch walked straight through the old one. A surface with no real reviews shows none: "–" and "No reviews yet", never
   4.5, never a seeded aggregate, never a demo breakdown. Product-level `rating_avg` /
-  `reviews_count` / `sold_count` are still seed values on the cards (Mitra's call); do
-  not add a new reader of them.
+  `reviews_count` are the listing's own reviews (`sync_product_rating()`; the seeded ones were replaced 2026-12-07,
+  Mitra), and a card shows no rating without reviews. `sold_count` is still seed: never show or rank it.
 - **A "my N" count filters on the owner column. It never leans on RLS alone** (2026-09-23).
   The SELECT policies on `calls`, `quotes` and `conversations` also admit the vendor side
   and admins, so a bare `count: "exact"` over-reports for anyone who is also a vendor or an
@@ -1475,6 +1475,15 @@ undocumented. Deep technical rationale for each lives in
   order (`verificationSpec()` in `_shared/adPricing.ts`, mirrored in `src/lib/adPricing.ts`): no listing, no targeting,
   `VERIFICATION_DAYS` (seal 30, certificate 365, the certificate carrying the badge), and `adReach()` doesn't apply the
   plan's ad reach to it. Approval still grants the badge; a plan that includes the seal shows "Included".
+- **A paid ad campaign needs the seller's identity document approved** (Mitra, 2026-12-07; `20261207120000`): the PAN
+  in India, the owner's passport or national ID outside India, while the `ad_campaign_kyc` switch lists the seller (on for everyone since 2026-12-07).
+  `public.ad_campaign_kyc_ok()` is the rule and `checkAdOrder()` asks it before money moves; the seal and the
+  certificate on their own aren't gated. The ad wizard stays as it is.
+- **"% OFF" on an ad comes from the listing's own prices, never from the seller** (Mitra, 2026-12-07): Sale's rail
+  badges a promoted listing that `feed_products(p_on_sale)` counts as discounted, as the Sale cards do.
+- **System alerts go to the staff ticked on Cosora-Admin › Admins** (Mitra, 2026-12-07; `20261207100000`), every
+  super admin while nobody is: a notice above every Cosora-Admin page and an email through the outbox
+  (`admin.system_alert_send()`). A new alert for staff sends through it.
 - **Only ad types a buyer can see, or the Cosora team does by hand, are sold** (2026-11-17, SH-094; manual types Mitra,
   2026-11-17): `sellableAdTypes()` (src/lib/adSlots.ts: a slot that isn't deferred, the badge, the certificate,
   `MANUAL_AD_TYPES`) and `SELLABLE_AD_TYPES` on the server, held equal by `scripts/seller-medium-fixes-check.mjs`. The

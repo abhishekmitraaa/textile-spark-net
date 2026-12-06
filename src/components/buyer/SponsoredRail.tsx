@@ -8,6 +8,7 @@ import { logEngagement, markNavSource } from "@/lib/queries/engagement";
 import { AD_SLOTS, ON_PLATFORM_CARD_TYPES, adSlotBlock, type AdSlotId } from "@/lib/adSlots";
 import SponsoredNote, { AdMark } from "@/components/buyer/SponsoredNote";
 import { ThumbImg } from "@/components/buyer/CardPhotos";
+import { useFeedSlice } from "@/lib/queries/feed";
 
 // Buyer-facing "Sponsored" rail. Surfaces vendor ad campaigns (eligible,
 // promoting a live product) as tappable cards. Impressions are logged once per
@@ -72,6 +73,17 @@ export default function SponsoredRail({
   const heading = label ?? spec?.label ?? "Featured products";
   // Counted once each card is on screen (review M-33), not when the rail renders.
   const track = useAdImpressions();
+  // On Sale's rail a promoted listing that really is discounted says so (Mitra, 2026-12-07: "only when the listing
+  // really is discounted in its own data, never because the seller says so in the ad"). feed_products(p_on_sale)
+  // decides from the listing's own prices, exactly as the Sale page's cards do; a seller can't badge an ad.
+  const saleIds = useMemo(
+    () => (slot === "saleSponsored" ? [...new Set(ads.map((a) => a.productId).filter((x): x is string => !!x))] : []),
+    [slot, ads],
+  );
+  const { data: onSale = [] } = useFeedSlice({ sort: "newest", ids: saleIds, onSale: true }, Math.max(saleIds.length, 1), {
+    enabled: saleIds.length > 0,
+  });
+  const discountOf = useMemo(() => new Map(onSale.map((p) => [p.id, p.discountPct])), [onSale]);
 
   if (ads.length === 0) return null;
 
@@ -114,6 +126,11 @@ export default function SponsoredRail({
           >
             <div className="relative aspect-[3/4] bg-gray-100">
               {a.imageUrl && <ThumbImg src={a.imageUrl} alt={a.productName ?? "Sponsored product"} className="h-full w-full object-cover" loading="lazy" />}
+              {a.productId && (discountOf.get(a.productId) ?? 0) > 0 && (
+                <span className="absolute top-0 left-0 rounded-br-xl bg-brand-buyer px-2 py-1 text-[10px] font-extrabold text-white shadow-sm">
+                  {discountOf.get(a.productId)}% OFF
+                </span>
+              )}
             </div>
             <div className="p-2">
               <p className="truncate text-[11px] font-bold text-gray-900">{a.productName ?? a.title}</p>

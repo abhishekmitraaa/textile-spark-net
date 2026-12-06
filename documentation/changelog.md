@@ -1,3 +1,20 @@
+- 2026-12-07 (**LIVE 2026-12-07**, Mitra: "release and turn on the KYC switch"; migrations `20261207100000`–`120000` applied to Mumbai
+  with the CLI and recorded in the ledger; `razorpay-create-order` and `razorpay-verify-payment` deployed; `ad_campaign_kyc`
+  switched on for everyone by SQL, so the Admin Log has no row for it; 1 of 36 registered sellers has an approved PAN) **System alerts to chosen staff, and three
+  product decisions** (Mitra: "the embedding alerts will come to the admin account i'll create for myself plus the tech
+  team account and me and then tech team on email"; "start working on the decisions", taken as the recommendations
+  given on 2026-12-06).
+  - **System alerts:** an embedding-pipeline failure goes to the staff ticked on Cosora-Admin › Admins › System alerts
+    (every super admin while nobody is): a notice above every Cosora-Admin page with Mark as read, and an email through
+    the outbox, sent once Resend is set up. `scripts/system-alerts/recipients.sql`.
+  - **Real ratings only:** 22 listings carried ratings seeded before reviews existed (one claimed 480 reviews); they now
+    carry what their reviews give, and a listing without reviews shows no rating. The saved-collection page no longer
+    prints "0.0". `scripts/ratings/real-ratings.sql`.
+  - **"% OFF" on Sale's ad rail** when the promoted listing is discounted in its own prices, as the Sale cards are.
+  - **Paid ad campaigns need an approved identity document** (PAN in India, the owner's ID outside), behind the
+    `ad_campaign_kyc` switch, on since the release. The seal and the certificate on their own aren't gated; the ad wizard is
+    unchanged. `scripts/ads/campaign-kyc-gate.sql`, `discount-flow-check` D9.
+  - **"TrustedSEAL" slide on Following:** dropped; sellers with the seal already show its badge.
 - 2026-12-06 (migration `20261206130000` applied to Mumbai with the CLI and recorded in the ledger 2026-12-07) **Mitra's answers on the open todo items** (Mitra,
   2026-12-06).
   - **A rejected Aadhaar's file is deleted the moment it's rejected.** The rejection queues the file

@@ -10,6 +10,9 @@
 // * The Verified Certificate is a printed parcel, posted to the address on the seller's profile, which registration
 //   fills in (Mitra, 2026-12-03). The order copies that address at purchase, so without one there is nothing to put on
 //   the label: it isn't sold. public.certificate_dispatch() asks for the same before a parcel leaves.
+// * A campaign (anything placed on a listing) needs the seller's identity document approved while the ad_campaign_kyc
+//   switch lists the seller (Mitra, 2026-12-07): public.ad_campaign_kyc_ok() is the one rule. The seal and the
+//   certificate on their own aren't gated.
 
 import { CERTIFICATE_TYPES, isVerificationOnly, SELLABLE_AD_TYPES, type AdSpec } from "./adPricing.ts";
 
@@ -58,6 +61,22 @@ export async function checkAdOrder(url: string, key: string, vendorId: string, s
   }
 
   if (isVerificationOnly(spec)) return { ok: true };
+
+  try {
+    const kyc = await fetch(`${url}/rest/v1/rpc/ad_campaign_kyc_ok`, {
+      method: "POST", headers: headers(key), body: JSON.stringify({ p_vendor: vendorId }),
+    });
+    if (!kyc.ok) return { ok: false, error: "unavailable", message: "Couldn't check your documents. Try again in a moment." };
+    if ((await kyc.json()) !== true) {
+      return {
+        ok: false,
+        error: "kyc_required",
+        message: "Ad campaigns start once Cosora has approved your identity document (your PAN, or the owner's ID outside India). See KYC in My Business.",
+      };
+    }
+  } catch {
+    return { ok: false, error: "unavailable", message: "Couldn't check your documents. Try again in a moment." };
+  }
 
   const ids = [...new Set((spec.items ?? []).map((i) => i?.productId).filter((x): x is string => typeof x === "string"))];
   if (ids.length === 0 || ids.length !== (spec.items ?? []).length) {

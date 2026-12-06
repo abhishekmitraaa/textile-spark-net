@@ -16,6 +16,7 @@ export interface ListingProduct {
   /** "1.2k views" or null (2026-10-17: was "N+ sold"). */
   views: string | null;
   enquiries: string;
+  /** The listing's real average from its reviews; 0 when it has none, and the card then shows no rating (2026-12-07). */
   rating: number;
   fabric: string;
   gsm: string;
@@ -46,7 +47,6 @@ export function makeListingProduct(
   // Deterministic-ish variety from the seed string so sort/filter visibly change order.
   const hash = Array.from(seed).reduce((a, c) => a + c.charCodeAt(0), 0);
   const price = PRICE_POOL[hash % PRICE_POOL.length];
-  const rating = 3.7 + (hash % 13) / 10;
   const gender = GENDER_POOL[hash % GENDER_POOL.length];
 
   return {
@@ -59,8 +59,9 @@ export function makeListingProduct(
     priceValue: price.value,
     moq: "MOQ: 2",
     views: null,
-    enquiries: hash % 2 === 0 ? "5.6k" : "1.6k",
-    rating: Math.min(rating, 4.9),
+    // Never an invented number (2026-12-07): a caller passes the listing's own.
+    enquiries: "",
+    rating: 0,
     fabric: "Cotton",
     gsm: "200",
     fitType: "Regular",

@@ -152,6 +152,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (p === "/rest/v1/rpc/discount_release") return res({ ok: true });
   // checkAdOrder() (SH-094, _shared/adOrderChecks.ts): every ad order asks these before money moves (VS-T1).
   if (p === "/rest/v1/rpc/seller_registered") return res(S.registered !== false);
+  if (p === "/rest/v1/rpc/ad_campaign_kyc_ok") return res(S.kycOk !== false);
   if (p === "/rest/v1/rpc/subscription_quote_for") return res(S.quote ?? defaultQuote(body));
   if (p === "/rest/v1/rpc/subscription_activate") {
     if (S.failSubscription) return res({ message: "boom" }, 500);
@@ -576,6 +577,13 @@ check("D7 one-state plan, none named: the stored order reaches the vendor's own 
 reset({ reachFails: true });
 r = await call("razorpay-create-order", { spec: SPEC });
 check("D8 the plan can't be read: refused, nothing created", r.body.error === "ad_reach" && r.body.reason === "unavailable" && rzpCalls().length === 0 && S.adOrders.size === 0);
+
+// A campaign needs the seller's identity document approved while ad_campaign_kyc lists them (2026-12-07).
+reset({ kycOk: false });
+r = await call("razorpay-create-order", { spec: SPEC });
+check("D9 campaign without an approved document: refused before Razorpay, nothing stored",
+  r.body.error === "kyc_required" && rzpCalls().length === 0 && S.adOrders.size === 0 && rpcCalls("ad_campaign_kyc_ok")[0]?.body.p_vendor === VENDOR,
+  JSON.stringify(r.body));
 
 // ── E. razorpay-verify-payment ──────────────────────────────────────────────
 reset();

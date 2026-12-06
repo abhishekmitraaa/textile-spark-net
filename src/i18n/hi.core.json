@@ -1,5 +1,6 @@
 {
  "$ USD": "$ USD",
+ "% OFF": "% छूट",
  "(optional)": "(वैकल्पिक)",
  ", we recommend": ", हम सुझाते हैं",
  "/msg": "/संदेश",
@@ -58,6 +59,7 @@
  "Accounting Services": "लेखांकन सेवाएँ",
  "Activewear": "एक्टिववियर",
  "Ad": "विज्ञापन",
+ "Ad campaigns start once Cosora has approved your identity document (your PAN, or the owner's ID outside India). See KYC in My Business.": "Cosora आपके पहचान दस्तावेज़ (आपका PAN, या भारत के बाहर मालिक का पहचान पत्र) को स्वीकृत करने के बाद विज्ञापन अभियान शुरू होते हैं। My Business में KYC देखें।",
  "Ad · Boosted": "विज्ञापन · बूस्ट किया गया",
  "Add": "जोड़ें",
  "Add Product": "उत्पाद जोड़ें",
@@ -250,6 +252,7 @@
  "Could not submit your review": "आपकी समीक्षा सबमिट नहीं हो सकी",
  "Couldn't block": "ब्लॉक नहीं हो सका",
  "Couldn't check right now": "अभी जाँच नहीं हो सकी",
+ "Couldn't check your documents. Try again in a moment.": "आपके दस्तावेज़ जाँचे नहीं जा सके। थोड़ी देर में फिर कोशिश करें।",
  "Couldn't check your listings. Try again in a moment.": "आपकी लिस्टिंग जाँची नहीं जा सकीं। थोड़ी देर में फिर से कोशिश करें।",
  "Couldn't check your registration. Try again in a moment.": "आपका पंजीकरण जाँचा नहीं जा सका। थोड़ी देर में फिर से कोशिश करें।",
  "Couldn't clear your history": "आपका इतिहास साफ़ नहीं किया जा सका",

@@ -1070,9 +1070,12 @@ Fixed and closed flags are removed from this file (pruned 2026-11-28, after chec
 - Risk / impact: the cards already show seeded values (Mitra chose to keep them for now),
   and a vendor could also raise its own. Guarding them before they are computed from
   something real would only freeze the seed values.
-- Fix applied: none — deliberately, on Mitra's decision about the cards.
-- Status: Open
-- Related changelog entry: 2026-09-11 (Master Prompt 8 · Phase 2)
+- Fix applied: `rating_avg` and `reviews_count` are written by `sync_product_rating()` from `product_reviews`, and
+  `products_server_columns_guard()` keeps a browser from setting any of the three. On 2026-12-07 (Mitra, "remove them
+  now") migration `20261207110000` replaced the 22 seeded ratings with what each listing's reviews give (0 / 0 without
+  reviews; cards then show none). `sold_count` stays seeded and is shown and ranked nowhere.
+- Status: Fixed 2026-12-07
+- Related changelog entry: 2026-09-11 (Master Prompt 8 · Phase 2); 2026-12-07
 
 ### 2026-09-11 — Public vendor profile invents a vendor's missing identity and contact details — Severity: Medium
 - What was found: on `/vendor/:id`, every empty field on a REAL vendor falls back to a

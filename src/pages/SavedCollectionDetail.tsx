@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { cdnUrl } from "@/lib/imageCdn";
+import { RatingChip } from "@/components/buyer/RatingChip";
 
 type GenderFilter = "all" | Gender;
 type SortKey = "recent" | "price-asc" | "price-desc" | "rating";
@@ -73,11 +74,8 @@ function GridCard({ p, folderId, selected, onToggleSelect }: {
         >
           {selected && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
         </button>
-        <div className="absolute bottom-2 left-2 flex items-center gap-0.5 bg-white/90 rounded-full px-1.5 py-0.5">
-          <Star className="w-2.5 h-2.5 text-yellow-400 fill-yellow-400" />
-          <span className="text-[9px] font-bold text-gray-800">{p.rating.toFixed(1)}</span>
-          <span className="text-[9px] text-gray-400">| {p.enquiries}</span>
-        </div>
+        {/* The listing's real rating, and nothing without reviews (2026-12-07). */}
+        <RatingChip rating={p.rating} size="xs" className="absolute bottom-2 left-2" />
       </Link>
       <div className="relative p-2">
         <CardLinkOverlay to={`/product/${p.id}`} />
@@ -126,11 +124,13 @@ function ListRow({ p, folderId }: { p: SavedProduct; folderId: string }) {
           <div className="flex items-center gap-1 mt-0.5 text-[11px] text-gray-500">
             <MapPin className="w-3 h-3 shrink-0" /> <span className="truncate">{p.location}</span>
           </div>
-          <div className="flex items-center gap-1 mt-0.5 text-[11px] text-gray-600">
-            <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
-            <span className="font-bold">{p.rating.toFixed(1)}</span>
-            <span className="text-gray-400">({p.reviews} reviews)</span>
-          </div>
+          {p.rating > 0 && (
+            <div className="flex items-center gap-1 mt-0.5 text-[11px] text-gray-600">
+              <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+              <span className="font-bold">{p.rating.toFixed(1)}</span>
+              {p.reviews ? <span className="text-gray-400">({p.reviews} reviews)</span> : null}
+            </div>
+          )}
           <p className="text-sm font-bold text-gray-900 mt-1">{showText(p.price)}</p>
           <div className="flex items-center gap-2 text-[11px] text-gray-500">
             <span>{p.moq}</span>
