@@ -120,9 +120,3 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
   building a separate messaging service; implement `MessagingProvider` against
   it and return it from `messaging()`, and no call site needs to change.
 
-- **Design spec file missing.** The v4 brief referenced
-  `claude/buyer-ad-placement-design-spec.md` for the "Bumped ↑" tag convention.
-  That file does not exist in either repo, so the bump indicator was implemented
-  as a small "Bumped" chip on the ad card. Trivial to restyle once the spec
-  exists.
-

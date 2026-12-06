@@ -6,6 +6,7 @@ import type { Attributes } from "@/lib/formAttributes";
 import { supabase } from "@/lib/supabase";
 import { sealTierFromParts, trustSealFromParts, type SealTier } from "@/lib/plan";
 import { chunks } from "@/lib/chunks";
+import { pickCategoryId } from "@/lib/categoryByName";
 
 // ─────────────────────────────────────────────────────────────
 // Products data access (React Query over Supabase)
@@ -914,21 +915,14 @@ function loadCategories(): Promise<CategoryRow[]> {
  * here first. Same rule the search path follows: never raw text as a category.
  *
  * Returns null when nothing matches, which callers must treat as "no category
- * context" (serve untargeted ads), NOT as "match nothing".
+ * context" (serve untargeted ads), NOT as "match nothing". A name used at two
+ * levels resolves to the top-level row (`pickCategoryId`, 2026-12-06).
  */
 export async function resolveCategoryIdByName(
   candidates: readonly (string | null | undefined)[],
 ): Promise<string | null> {
-  const names = candidates.map((c) => c?.trim()).filter(Boolean) as string[];
-  if (!names.length) return null;
-  const cats = await loadCategories();
-  for (const n of names) {
-    const exact = cats.find((c) => c.name === n);
-    if (exact) return exact.id;
-    const ci = cats.find((c) => c.name.toLowerCase() === n.toLowerCase());
-    if (ci) return ci.id;
-  }
-  return null;
+  if (!candidates.some((c) => c?.trim())) return null;
+  return pickCategoryId(await loadCategories(), candidates);
 }
 
 /**

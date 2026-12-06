@@ -1,3 +1,14 @@
+- 2026-12-06 (not released) **Trends chips target real categories; three todo items closed** (Mitra: "start on the
+  other 3").
+  - Each chip on /home/trends names the category its sponsored rail targets (Denim → Jeans, Long Dress → Dress,
+    Short-sleeved T-shirt → T-shirts/Tops, Pleats → Dress, Cargo → Trousers, Knitwear → Winter Wear). Four of six
+    matched nothing before, so their rail had no category context. A name used at two levels ("Winter Wear",
+    "Footwear", "Activewear") now resolves to the top-level row (`pickCategoryId`, `src/lib/categoryByName.ts`), not
+    whichever row arrived first; this applies to search's ad context too. `node scripts/trends-chips-check.mjs`.
+  - The "Bumped" design-spec item was stale: the ad card says "Ad · Boosted" since an earlier change.
+  - The two "Meridian Weaves Pvt Ltd" sellers are Cosora's own throwaway test accounts (zz-mp4-vendor and zz-mp5-link,
+    Master Prompts 4 and 5, named in `.env.example` and the mp4/mp5/mp7/mp8 specs), not a duplicate business. Neither
+    has a live listing; the first still signs in for tests. Kept.
 - 2026-12-06 (migration `20261206100000`; **LIVE 2026-12-06**, Mitra: "i'll add the SAC codes later ... relaese";
   buyer main 3862b3e, admin 957a4a8; applied to Mumbai with the CLI; `razorpay-create-order`, `razorpay-verify-payment`
   and `discount-quote` deployed; Vercel, Checks and E2E 36/0/17 green; cosora.in shows the Trusted Seal as

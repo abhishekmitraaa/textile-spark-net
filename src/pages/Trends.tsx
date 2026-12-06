@@ -89,6 +89,8 @@ interface TrendCategory {
   label: string;
   hashtag: string;
   thumb: Pic;
+  /** The categories row the sponsored rail targets: a top-level name (scripts/trends-chips-check.mjs). */
+  category: string;
   featured: { image: Pic; sub: string };
   /** The two extra pictures beside the featured one on a wide screen. */
   more: readonly [Pic, Pic];
@@ -98,6 +100,7 @@ interface TrendCategory {
 const CATEGORIES: TrendCategory[] = [
   {
     id: "denim",
+    category: "Jeans",
     label: "Denim",
     hashtag: "Denim",
     thumb: ["menswear", "Bottomwear"],
@@ -106,6 +109,7 @@ const CATEGORIES: TrendCategory[] = [
   },
   {
     id: "long-dress",
+    category: "Dress",
     label: "Long Dress",
     hashtag: "LongDress",
     thumb: ["womenswear", "Dresses"],
@@ -114,6 +118,7 @@ const CATEGORIES: TrendCategory[] = [
   },
   {
     id: "short-tee",
+    category: "T-shirts/Tops",
     label: "Short-sleeved T-shirt",
     hashtag: "Tshirt",
     thumb: ["womenswear", "T-Shirts"],
@@ -122,6 +127,7 @@ const CATEGORIES: TrendCategory[] = [
   },
   {
     id: "pleats",
+    category: "Dress",
     label: "Pleats",
     hashtag: "pleats",
     thumb: ["womenswear", "Skirts"],
@@ -130,6 +136,7 @@ const CATEGORIES: TrendCategory[] = [
   },
   {
     id: "cargo",
+    category: "Trousers",
     label: "Cargo",
     hashtag: "Cargo",
     thumb: ["womenswear", "Bottomwear"],
@@ -138,6 +145,7 @@ const CATEGORIES: TrendCategory[] = [
   },
   {
     id: "knitwear",
+    category: "Winter Wear",
     label: "Knitwear",
     hashtag: "Knitwear",
     thumb: ["womenswear", "Winterwear"],
@@ -306,12 +314,11 @@ const Trends = () => {
   //
   // The chips are EDITORIAL ("Denim", "Long Dress"): `category.id` is a slug,
   // not a categories.id, so it cannot be handed to active_ads(filter_category
-  // uuid). `featured.sub` is tried first because it is already written in
-  // taxonomy vocabulary ("T-shirts/Tops", "Jeans"); the chip label is the
-  // fallback. If neither resolves, this is null and the rail simply has no
-  // category context — untargeted ads still serve, which is the honest
-  // behaviour for a chip the taxonomy has no row for.
-  const { data: trendCategoryId = null } = useResolvedCategoryId([category.featured.sub, category.label]);
+  // uuid). Each chip names its categories row (`category.category`, a top-level
+  // name; `featured.sub` is only the card's caption). If it stopped resolving,
+  // this would be null and the rail would have no category context: untargeted
+  // ads still serve. scripts/trends-chips-check.mjs holds every chip to a row.
+  const { data: trendCategoryId = null } = useResolvedCategoryId([category.category]);
   const styled = STYLED_TRENDS[styledIndex];
   const keywords = HOT_KEYWORDS[apparelGroup] ?? [];
 
