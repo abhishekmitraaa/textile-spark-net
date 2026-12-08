@@ -2,10 +2,13 @@
 // can show the code itself once the country is picked (seller registration, 2026-12-08: outside India the seller
 // had to type it). Digits only, no "+". Places that share a code use the shared one: the NANP countries are "1"
 // (their area code is part of the number people write), Kazakhstan "7", the Channel Islands and the Isle of Man
-// "44", Åland "358", Svalbard "47", Vatican City "39", Western Sahara "212". Antarctica, Bouvet Island and
-// Heard & McDonald Islands have none: their field asks for the whole number with its code, as before.
+// "44", Åland "358", Svalbard "47", Vatican City "39", Western Sahara "212". The uninhabited territories take the
+// code their administering country assigns (Mitra, 2026-12-08: a code for every country): Antarctica and Heard &
+// McDonald Islands "672" (Australia's external territories), Bouvet Island "47". A code missing from this list
+// falls back to asking for the whole number with its code.
 
 export const DIAL_CODES: Readonly<Record<string, string>> = {
+  AQ: "672", BV: "47", HM: "672",
   AF: "93", AX: "358", AL: "355", DZ: "213", AS: "1", AD: "376", AO: "244", AI: "1", AG: "1", AR: "54",
   AM: "374", AW: "297", AU: "61", AT: "43", AZ: "994", BS: "1", BH: "973", BD: "880", BB: "1", BY: "375",
   BE: "32", BZ: "501", BJ: "229", BM: "1", BT: "975", BO: "591", BA: "387", BW: "267", BR: "55", IO: "246",
