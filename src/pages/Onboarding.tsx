@@ -44,6 +44,7 @@ import { useFeatureFlag } from "@/lib/queries/featureFlags";
 import { useMyVendorProfile } from "@/lib/queries/vendorStore";
 import { resolveCategoryId } from "@/lib/queries/products";
 import { COUNTRIES } from "@/data/countries";
+import { dialCodeFor, flagFor, nationalNumberInput, withDialCode } from "@/data/dialCodes";
 import { PRIMARY_TYPES, CAPABILITIES } from "@/data/vendorTypes";
 import { stateByCode, stateCodeFor } from "@/data/indiaStates";
 import { RegistrationPending } from "@/components/vendor/RegistrationPending";
@@ -649,7 +650,11 @@ export default function Onboarding() {
     put(setOwnerName, myStore.ownerName);
     put(setOwnerEmail, myStore.ownerEmail);
     if (myStore.website) { setHasWebsite(true); setWebsiteUrl(myStore.website); }
-    if (myStore.phone) setMobile(code === "IN" ? myStore.phone.replace(/^\+91/, "") : myStore.phone);
+    if (myStore.phone) {
+      // The field holds the national number: the country code is shown beside it (2026-12-08).
+      const dial = code === "IN" ? "91" : dialCodeFor(code);
+      setMobile(dial ? myStore.phone.replace(new RegExp(`^\\+${dial}`), "") : myStore.phone);
+    }
     setWhatsappOptIn(Boolean(myStore.whatsapp));
     if (myStore.primaryType) setBusinessType(myStore.primaryType);
     if (myStore.capabilities?.length) setCapabilities(myStore.capabilities);
@@ -1065,8 +1070,12 @@ export default function Onboarding() {
   // ── What each step needs (the same rules the database applies: registrationValidation.ts) ──
   const india = country === "IN";
   // Digits are cleaned before any length is taken: pasting "+91 98765 43210" used to keep "9198765".
-  const mobileE164 = normalisePhone(mobile, country);
-  const businessPhoneE164 = sameContact ? mobileE164 : normalisePhone(primaryContact, country);
+  // Outside India the country code is shown beside the field (2026-12-08), so the field holds the national number
+  // and the code is added here. A place with no code of its own (Antarctica…) still takes the whole number.
+  const dial = india ? null : dialCodeFor(country);
+  const withCode = (raw: string) => (dial ? withDialCode(raw, dial, country) : raw);
+  const mobileE164 = normalisePhone(withCode(mobile), country);
+  const businessPhoneE164 = sameContact ? mobileE164 : normalisePhone(withCode(primaryContact), country);
   const websiteValue = hasWebsite ? normaliseWebsite(websiteUrl) : null;
   const websiteInvalid = hasWebsite && websiteUrl.trim().length > 0 && !websiteValue;
   const canContinueStep2 =
@@ -1861,28 +1870,40 @@ export default function Onboarding() {
                     {india && (
                       <span className="flex h-11 items-center rounded-xl border border-brand-border px-3 text-sm text-brand-ink">🇮🇳 +91</span>
                     )}
+                    {/* Every other country shows its own code the same way (2026-12-08); the seller types only the
+                        number, and a number pasted with its code loses the code. */}
+                    {dial && (
+                      <span data-no-translate className="flex h-11 shrink-0 items-center rounded-xl border border-brand-border px-3 text-sm text-brand-ink">{flagFor(country)} +{dial}</span>
+                    )}
                     {/* No maxLength: it cut a pasted number BEFORE the digits were cleaned, so "+91 98765 43210"
                         became 9198765. The digits are cleaned first, then capped. */}
                     <Input
                       id="mobile"
                       value={mobile}
                       onChange={(e) => {
+                        if (dial) { setMobile(nationalNumberInput(e.target.value, dial)); return; }
                         if (!india) { setMobile(e.target.value.replace(/[^\d+\s()-]/g, "").slice(0, 22)); return; }
                         let d = e.target.value.replace(/\D/g, "");
                         if (d.length > 10 && d.startsWith("91")) d = d.slice(2);
                         else if (d.length > 10 && d.startsWith("0")) d = d.slice(1);
                         setMobile(d.slice(0, 10));
                       }}
-                      placeholder={india ? "Mobile number" : "+971 50 123 4567"}
+                      placeholder={india || dial ? "Mobile number" : "+971 50 123 4567"}
                       className="h-11 flex-1 rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor"
                       inputMode={india ? "numeric" : "tel"}
                     />
                   </div>
                   <p className="text-xs text-brand-ink/70">
-                    {india ? "Cosora reaches you on this number." : "Include your country code, for example +971 50 123 4567."}
+                    {india || dial ? "Cosora reaches you on this number." : "Include your country code, for example +971 50 123 4567."}
                   </p>
                   {mobile.trim() !== "" && mobileE164 === null && (
-                    <p className="text-xs text-brand-vendor">{india ? "Enter all 10 digits of your mobile number." : "Enter the whole number, starting with + and your country code."}</p>
+                    <p className="text-xs text-brand-vendor">
+                      {india
+                        ? "Enter all 10 digits of your mobile number."
+                        : dial
+                          ? "Enter your whole mobile number. The country code is added for you."
+                          : "Enter the whole number, starting with + and your country code."}
+                    </p>
                   )}
                 </div>
 
@@ -1895,16 +1916,25 @@ export default function Onboarding() {
                   </div>
                   {!sameContact && (
                     <>
-                      <Input
-                        value={primaryContact}
-                        onChange={(e) => setPrimaryContact(e.target.value.replace(/[^\d+\s()-]/g, "").slice(0, 22))}
-                        placeholder="Business phone number"
-                        className="rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor"
-                        inputMode="tel"
-                      />
+                      <div className="flex items-center gap-2">
+                        {dial && (
+                          <span data-no-translate className="flex h-10 shrink-0 items-center rounded-xl border border-brand-border px-3 text-sm text-brand-ink">{flagFor(country)} +{dial}</span>
+                        )}
+                        <Input
+                          value={primaryContact}
+                          onChange={(e) => setPrimaryContact(dial ? nationalNumberInput(e.target.value, dial) : e.target.value.replace(/[^\d+\s()-]/g, "").slice(0, 22))}
+                          placeholder="Business phone number"
+                          className="flex-1 rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor"
+                          inputMode="tel"
+                        />
+                      </div>
                       {primaryContact.trim() !== "" && businessPhoneE164 === null && (
                         <p className="text-xs text-brand-vendor">
-                          {india ? "Enter a 10-digit number, or a landline with its STD code (for example 0261 2345678)." : "Enter the whole number, starting with + and the country code."}
+                          {india
+                            ? "Enter a 10-digit number, or a landline with its STD code (for example 0261 2345678)."
+                            : dial
+                              ? "Enter the whole number, with its area code. The country code is added for you."
+                              : "Enter the whole number, starting with + and the country code."}
                         </p>
                       )}
                     </>

@@ -8522,6 +8522,8 @@
  "Include your country code, for example +971 50 123 4567.": "अपना देश कोड शामिल करें, उदाहरण के लिए +971 50 123 4567।",
  "Enter all 10 digits of your mobile number.": "अपने मोबाइल नंबर के सभी 10 अंक लिखें।",
  "Enter the whole number, starting with + and your country code.": "पूरा नंबर लिखें, + और अपने देश कोड से शुरू करके।",
+ "Enter your whole mobile number. The country code is added for you.": "अपना पूरा मोबाइल नंबर लिखें। देश कोड अपने-आप जुड़ जाता है।",
+ "Enter the whole number, with its area code. The country code is added for you.": "पूरा नंबर उसके एरिया कोड के साथ लिखें। देश कोड अपने-आप जुड़ जाता है।",
  "Business phone number*": "व्यावसायिक फ़ोन नंबर*",
  "Buyers who tap Call on your store reach this number. A landline with its STD code is fine.": "आपके स्टोर पर कॉल दबाने वाले खरीदार इसी नंबर पर पहुँचते हैं। STD कोड के साथ लैंडलाइन भी चलेगा।",
  "Business number is the same as my mobile": "व्यावसायिक नंबर मेरे मोबाइल जैसा ही है",
