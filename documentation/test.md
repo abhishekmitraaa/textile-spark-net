@@ -326,7 +326,7 @@ Cosora-Admin (separate repo) additionally owns `chat-moderation-behaviour.mjs`.
 ### 2026-12-08 — Registration documents can be skipped (scratch Postgres + offline checks)
 - **Migration on a scratch Postgres 16** (no Supabase stack here): `submit_vendor_registration`,
   `admin_vendor_registration_decide` (with AR-L03 applied) and `seller_home_summary` loaded from their migration files,
-  tables and helpers stubbed. `20261208100000` applies and re-runs. Results: India skipped → `registered`, 0 documents,
+  tables and helpers stubbed. `20261208171205` applies and re-runs. Results: India skipped → `registered`, 0 documents,
   existing PAN `ABCDE1234F` kept, `documents_skipped = true`; skipped with a PAN → `invalid_registration`; no documents and
   not skipped → `missing_document`; PAN + registration + Aadhaar → `registered` with those 3 rows; overseas skipped →
   `pending_review`, not registered; approval with 0 docs and with only `owner_id` → `documents_missing`, with both →

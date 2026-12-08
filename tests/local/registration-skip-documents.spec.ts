@@ -4,7 +4,7 @@
  * India: the seller is registered at once with no identity documents, Seller Home says how many are missing and links
  * to /kyc, and adding one there brings the count down. Overseas: the registration waits for approval, which the
  * database refuses until the business registration and the owner's ID are on file (documents_missing).
- * Migration 20261208100000_registration_documents_skippable.sql. A skipped submit that still carries a document is
+ * Migration 20261208171205_registration_documents_skippable.sql. A skipped submit that still carries a document is
  * refused (invalid_registration): checked against the function itself, and by scripts/registration-validation-check.mjs.
  */
 import { expect, test } from "@playwright/test";

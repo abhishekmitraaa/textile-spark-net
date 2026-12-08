@@ -28,7 +28,7 @@ export interface SellerHomeReview {
   documentsRejected: number;
   /**
    * Required documents with no row (skipped at registration, or registered before they were asked for; 2026-12-08,
-   * migration 20261208100000): India PAN, business registration, masked Aadhaar; overseas business registration,
+   * migration 20261208171205): India PAN, business registration, masked Aadhaar; overseas business registration,
    * owner's ID. 0 before registering. Older databases don't send it: 0.
    */
   documentsMissing: number;

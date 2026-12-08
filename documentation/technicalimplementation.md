@@ -2893,7 +2893,7 @@ The plan and its decisions are in `documentation/help-feature-plan.md` (D-01 to 
 
 ## Seller registration — the documents step can be skipped (2026-12-08)
 
-Migration `20261208100000_registration_documents_skippable.sql` patches three functions by anchored text (CRLF
+Migration `20261208171205_registration_documents_skippable.sql` patches three functions by anchored text (CRLF
 normalised, each anchor once, re-runnable; self-check at the end):
 - `submit_vendor_registration()`: `v_skip` from `documents.skipped` (boolean, default false). Skipped: any of
   pan / gst / registration / aadhaar / tax_id / owner_id as an object → `invalid_registration`; no identity checks; the

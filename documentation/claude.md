@@ -2150,7 +2150,7 @@ Migrations `20261113100000`–`100400` and `100900` (the last one ships after bo
 - **The buyer's Call reaches the business number; the mobile is WhatsApp only when the seller opted in** (D8).
   Cosora's own WhatsApp messages need the separate opt-in (`set_contact_consent()`), never pre-ticked.
 - **The documents step can be skipped** (Mitra, 2026-12-08: "skip the document upload for now"; "Everything allowed",
-  "Overseas too"; migration `20261208100000`). `documents.skipped = true` sends no identity document, and none may ride
+  "Overseas too"; migration `20261208171205`). `documents.skipped = true` sends no identity document, and none may ride
   with it (`invalid_registration`). An Indian seller who skips is registered with every right; an overseas one waits, and
   `admin_vendor_registration_decide()` refuses approval until the business registration and owner's ID are on file and
   not rejected (`documents_missing`). Seller Home's `<DocumentsMissingAlert>` reads

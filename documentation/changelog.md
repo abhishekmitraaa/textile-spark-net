@@ -1,5 +1,7 @@
-- 2026-12-08 (**built, not live**: branch `mitra/relaxed-curie-l5pxtk`; migration `20261208100000` not applied, because this
-  session had no database access) **Sellers can skip the documents step, and Seller Home asks for what's missing** (Mitra:
+- 2026-12-08 (**LIVE on the database 2026-12-08**, Mitra: "release"; migration `20261208171205` applied to Mumbai through the
+  Supabase connector, ledger statements md5-equal to the file; `seller_home_summary()` checked as a registered seller
+  (documents_missing 3); 30 of 37 registered sellers have no identity document on file and will see the alert; app merged
+  to main for Vercel) **Sellers can skip the documents step, and Seller Home asks for what's missing** (Mitra:
   "add a skip option during the document uploads that the vendor can skip the document upload for now", and alert sellers
   who haven't uploaded them; answers the same day: a seller who skips keeps every right a registered seller has,
   "Everything allowed", and sellers outside India may skip too, "Overseas too").
@@ -20,7 +22,7 @@
     seller who skipped).
   - Unchanged: paid ad campaigns still need an approved PAN (owner's ID outside India), so a seller who skipped can't buy
     one. Logged as an accepted risk in `securityflags.md`: sellers with no identity document can list and quote.
-  - Files: migration `20261208100000_registration_documents_skippable.sql`; `src/pages/Onboarding.tsx`,
+  - Files: migration `20261208171205_registration_documents_skippable.sql`; `src/pages/Onboarding.tsx`,
     `src/lib/registrationValidation.ts`, `src/lib/queries/{sellerHome,vendorOnboarding,vendorDocuments}.ts`,
     `src/components/dashboard/GettingStartedCard.tsx`, `src/pages/SellerHome.tsx`, `src/pages/Kyc.tsx`,
     `src/components/vendor/RegistrationPending.tsx`, `src/i18n/{hi,gu}.json` (36 strings each), the core catalogues,

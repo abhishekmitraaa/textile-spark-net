@@ -488,7 +488,7 @@ the demand side of India's fashion and textile supply chain.
 `src/index.css` are both the **buyer coral**, so vendor pages hardcode `#256fef`.
 **Shell:** `DashboardLayout` — sidebar + header.
 
-### Changed 2026-12-08 (documents can be skipped at registration; built, not live)
+### Changed 2026-12-08 (documents can be skipped at registration; live 2026-12-08)
 - **Registration.** The documents step has "Skip documents for now" (it asks first, and clears what was typed on that
   step). An Indian seller who skips is registered at once with every right; one outside India waits for Cosora's
   approval, which needs the business registration and the owner's ID uploaded. The welcome screen says to upload them.
