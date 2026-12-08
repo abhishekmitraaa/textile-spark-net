@@ -1,4 +1,6 @@
-- 2026-12-08 (not released) **Every country's phone code is shown for the seller** (Mitra: "make it so that the phone
+- 2026-12-08 (**LIVE 2026-12-08**, Mitra: "push and release"; buyer main ed9abc1; Checks and Vercel green, E2E 36/0/17 on
+  rerun: the first run lost two seller-page specs to `seller_home_summary` hitting the statement timeout while the database
+  was briefly slow, not to this change; live Onboarding and BusinessProfile files carry the new code) **Every country's phone code is shown for the seller** (Mitra: "make it so that the phone
   number code appears for every country automatically"; "make them work the same way"). Seller registration showed "+91"
   for India and made a seller anywhere else type the code. Now every country in the picker shows its code beside the
   mobile and business phone fields (`src/data/dialCodes.ts`, all 250; Antarctica and Heard & McDonald +672, Bouvet +47),
