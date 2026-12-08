@@ -11,6 +11,7 @@ import { EditSheet, editFieldClass as fieldClass } from "@/components/vendor/Edi
 import { aboutCounts, aboutLength, ABOUT_MIN_CHARS } from "@/lib/queries/vendorDashboard";
 import { stateByCode, stateCodeFor } from "@/data/indiaStates";
 import { contactChanges, checkContactChanges, type ContactForm } from "@/lib/contactDetails";
+import { dialCodeFor, flagFor, nationalNumberInput, withDialCode } from "@/data/dialCodes";
 import { BusinessTypeSheet, CapacitySheet, ServedStatesSheet } from "@/components/vendor/BusinessReachSheets";
 import { capabilityLabel, categoryRootName, primaryTypeLabel } from "@/data/vendorTypes";
 import { useLang } from "@/lib/i18n";
@@ -182,6 +183,18 @@ function LabelledInput({ label, value, onChange, placeholder, type = "text" }: {
   );
 }
 
+function PhoneWithCode({ label, code, value, onChange, placeholder }: { label: string; code: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-xs font-semibold text-gray-700">{label}</span>
+      <span className="flex items-center gap-2">
+        <span data-no-translate className="flex shrink-0 items-center self-stretch rounded-xl border border-gray-200 px-3 text-sm text-gray-700">{code}</span>
+        <input type="tel" inputMode="tel" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={fieldClass} />
+      </span>
+    </label>
+  );
+}
+
 function EditAboutModal({ isOpen, onClose, initial, onSave }: { isOpen: boolean; onClose: () => void; initial: string; onSave: (about: string) => Promise<void> }) {
   const [text, setText] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -229,21 +242,35 @@ function EditContactModal({ isOpen, onClose, initial, countryCode, loadError, re
   loadError: unknown; retrying: boolean; onRetry: () => void;
   onSave: (patch: Partial<ContactForm>) => Promise<boolean>;
 }) {
-  const [form, setForm] = useState<ContactForm>(initial);
+  // The country's code is shown beside Phone and WhatsApp, as in registration (2026-12-08): the fields hold the
+  // national number, and a saved number is shown without its code. An untouched field keeps its saved value exactly.
+  const cc = countryCode || "IN";
+  const dial = dialCodeFor(cc);
+  const shownInitial = useMemo<ContactForm>(() => {
+    const national = (v: string) => (dial && v.startsWith(`+${dial}`) ? v.slice(dial.length + 1) : v);
+    return { ...initial, phone: national(initial.phone), whatsapp: national(initial.whatsapp) };
+  }, [initial, dial]);
+  const [form, setForm] = useState<ContactForm>(shownInitial);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<{ field: keyof ContactForm; message: string } | null>(null);
-  useEffect(() => { if (isOpen) { setForm(initial); setProblem(null); } }, [isOpen, initial]);
+  useEffect(() => { if (isOpen) { setForm(shownInitial); setProblem(null); } }, [isOpen, shownInitial]);
   if (!isOpen) return null;
-  const india = countryCode === "IN";
+  const india = cc === "IN";
+  const full = (k: "phone" | "whatsapp") => {
+    const v = form[k].trim();
+    if (v === shownInitial[k].trim()) return initial[k];
+    if (!v || !dial) return v;
+    return withDialCode(v, dial, cc) || v; // no digits at all: left as typed, so the check refuses it
+  };
   const set = (k: keyof ContactForm) => (v: string) => {
     setForm((f) => ({ ...f, [k]: v }));
     setProblem((p) => (p?.field === k ? null : p));
   };
-  const changes = contactChanges(initial, form);
+  const changes = contactChanges(initial, { ...form, phone: full("phone"), whatsapp: full("whatsapp") });
   const changed = Object.keys(changes).length > 0;
   const submit = async () => {
     if (!changed) { onClose(); return; }
-    const checked = checkContactChanges(changes, countryCode);
+    const checked = checkContactChanges(changes, cc, Boolean(dial));
     if (checked.ok === false) { setProblem({ field: checked.field, message: checked.message }); return; }
     setSaving(true);
     try { if (await onSave(checked.patch)) onClose(); } finally { setSaving(false); }
@@ -278,9 +305,19 @@ function EditContactModal({ isOpen, onClose, initial, countryCode, loadError, re
       <div className="space-y-3">
         <LabelledInput label="Owner name" value={form.ownerName} onChange={set("ownerName")} placeholder="Mr. R. Sharma" />
         {hint("ownerName")}
-        <LabelledInput label="Phone number" value={form.phone} onChange={set("phone")} placeholder={india ? "+91 90110 60851" : "+44 20 7946 0958"} type="tel" />
-        {hint("phone")}
-        <LabelledInput label="WhatsApp number" value={form.whatsapp} onChange={set("whatsapp")} placeholder={india ? "+91 90110 60851" : "+44 7700 900123"} type="tel" />
+        {dial ? (
+          <>
+            <PhoneWithCode label="Phone number" code={`${flagFor(cc)} +${dial}`} value={form.phone} onChange={(v) => set("phone")(nationalNumberInput(v, dial))} placeholder={india ? "90110 60851" : "Phone number"} />
+            {hint("phone")}
+            <PhoneWithCode label="WhatsApp number" code={`${flagFor(cc)} +${dial}`} value={form.whatsapp} onChange={(v) => set("whatsapp")(nationalNumberInput(v, dial))} placeholder={india ? "90110 60851" : "WhatsApp number"} />
+          </>
+        ) : (
+          <>
+            <LabelledInput label="Phone number" value={form.phone} onChange={set("phone")} placeholder={india ? "+91 90110 60851" : "+44 20 7946 0958"} type="tel" />
+            {hint("phone")}
+            <LabelledInput label="WhatsApp number" value={form.whatsapp} onChange={set("whatsapp")} placeholder={india ? "+91 90110 60851" : "+44 7700 900123"} type="tel" />
+          </>
+        )}
         {hint("whatsapp")}
         <LabelledInput label="Email address" value={form.ownerEmail} onChange={set("ownerEmail")} placeholder="you@business.in" type="email" />
         {hint("ownerEmail")}

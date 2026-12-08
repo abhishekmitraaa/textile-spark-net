@@ -37,6 +37,8 @@ export function contactChanges(initial: ContactForm, form: ContactForm): Partial
  */
 export function checkContactChanges(
   changes: Partial<ContactForm>, countryCode: string,
+  /** The sheet shows the country code beside the phone fields (2026-12-08), so a refusal mustn't ask for it. */
+  codeShown = false,
 ): { ok: true; patch: Partial<ContactForm> } | { ok: false; field: keyof ContactForm; message: string } {
   const india = (countryCode || "IN") === "IN";
   const patch: Partial<ContactForm> = { ...changes };
@@ -49,8 +51,12 @@ export function checkContactChanges(
     const e164 = normalisePhone(v, india ? "IN" : "XX");
     if (!e164) {
       return fail(k, k === "phone"
-        ? india ? "Enter a 10-digit Indian phone number." : "Enter the full international phone number, starting with + and the country code."
-        : india ? "Enter a 10-digit Indian WhatsApp number." : "Enter the full international WhatsApp number, starting with + and the country code.");
+        ? india ? "Enter a 10-digit Indian phone number."
+          : codeShown ? "Enter the whole phone number. The country code is added for you."
+          : "Enter the full international phone number, starting with + and the country code."
+        : india ? "Enter a 10-digit Indian WhatsApp number."
+          : codeShown ? "Enter the whole WhatsApp number. The country code is added for you."
+          : "Enter the full international WhatsApp number, starting with + and the country code.");
     }
     patch[k] = e164;
   }

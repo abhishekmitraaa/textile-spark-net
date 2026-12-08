@@ -64,6 +64,9 @@ check("SH-042: abroad, a typed region is fine", ok({ state: "Greater London" }, 
 check("SH-042: abroad, a UK number with + is fine", ok({ phone: "+44 20 7946 0958" }, "GB").patch?.phone === "+442079460958");
 check("SH-042: abroad, a +91 number is refused", ok({ phone: "+919876543210" }, "GB").ok === false);
 check("SH-042: abroad, a UK postcode is fine", ok({ postalCode: "SW1A 1AA" }, "GB").ok === true);
+check("2026-12-08: code shown, a short UAE number asks for the whole number, not the code",
+  ok({ phone: "+97112" }, "AE").ok === false && contact.checkContactChanges({ phone: "+97112" }, "AE", true).message?.includes("added for you"));
+check("2026-12-08: code shown, a UAE number with its code added is saved", contact.checkContactChanges({ whatsapp: "+971501234567" }, "AE", true).patch?.whatsapp === "+971501234567");
 
 // ── Social links ──
 const n = social.normaliseSocialLink;

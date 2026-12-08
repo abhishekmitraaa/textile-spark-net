@@ -647,6 +647,8 @@
   "Enter a 10-digit Indian WhatsApp number.",
   "Enter the full international phone number, starting with + and the country code.",
   "Enter the full international WhatsApp number, starting with + and the country code.",
+  "Enter the whole phone number. The country code is added for you.",
+  "Enter the whole WhatsApp number. The country code is added for you.",
   "Enter an email address like you@business.in.",
   "Enter your website's address, like yourbusiness.in.",
   "Pick the state your business is in.",
