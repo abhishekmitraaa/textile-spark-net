@@ -2891,6 +2891,33 @@ The plan and its decisions are in `documentation/help-feature-plan.md` (D-01 to 
 - **Resets:** the work email has no mailbox, so "Forgot password" can't reach these accounts. `reset_password` issues a new temporary password the same way, and nobody can reset their own. Existing sessions aren't signed out: GoTrue's admin API can't revoke another user's sessions by id.
 - **Not touched:** buyer and vendor sign-in. No `auth.users.phone` is set, and `otp-dev-verify` only opens accounts it created.
 
+## Seller registration — the documents step can be skipped (2026-12-08)
+
+Migration `20261208100000_registration_documents_skippable.sql` patches three functions by anchored text (CRLF
+normalised, each anchor once, re-runnable; self-check at the end):
+- `submit_vendor_registration()`: `v_skip` from `documents.skipped` (boolean, default false). Skipped: any of
+  pan / gst / registration / aadhaar / tax_id / owner_id as an object → `invalid_registration`; no identity checks; the
+  profile upsert keeps the stored `pan`, `gstin`, `cin` (`case when v_skip then v.<col> else excluded.<col> end`);
+  `v_doc_types` is `{catalog}` only, so only catalogue rows are replaced; no identity rows inserted; the result carries
+  `documents_skipped`. The catalogue, the store PDF, the product-or-catalogue rule and everything else are unchanged.
+- `admin_vendor_registration_decide()`: after AR-L03, an overseas approval needs a `business_registration` and an
+  `owner_id` row with no `rejection_reason` (`documents_missing`, P0001).
+- `seller_home_summary()` (still SECURITY INVOKER): `review.documents_missing`, inline (browsers can't call `admin.*`),
+  counted only while `my_seller_registration().status` is registered or pending.
+
+Browser: `RegistrationPayload.documents.skipped` and its branch in `validateRegistration()` (the same rules;
+`scripts/registration-validation-check.mjs` has 5 new cases). Onboarding's `skipDocuments()` clears step 7's state and
+`goToStep(8)`; `buildPayload` sends `{ skipped: true, registration: null, catalogue, catalogue_pdf }` and the submit
+uploads no identity file. /kyc adds documents through `addGstDocument()` (writes `vendor_profiles.gstin` when none is
+stored, then the `gst` row; `gstProblem()` needs the PAN on file and matching) and `addOverseasDocument()`
+(`business_registration` kind `foreign_registration` with its number and country, `tax_id` with its number, `owner_id`
+with passport / national_id), all through `resubmitKycDocument()` and so `replaceVendorDocuments()`.
+
+Verified on a scratch Postgres 16 with the real function bodies from the migration files and stubbed tables: the patch
+applies, compiles and re-runs as a no-op; skipped India registers with 0 documents and keeps an existing PAN; skipped
+with a PAN is refused; not skipped with none is `missing_document`; the full set still registers; skipped overseas is
+`pending_review`; approval is refused with 0 or 1 of the two documents and passes with both.
+
 ## Seller registration — one submit, a publish gate, reviewed photos (2026-11-13)
 
 Onboarding audit fixes 1–20 (Mitra's decisions D1–D10 in `subscription-session/SESSION-CONTEXT.md`). Branch

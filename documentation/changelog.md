@@ -1,3 +1,33 @@
+- 2026-12-08 (**built, not live**: branch `mitra/relaxed-curie-l5pxtk`; migration `20261208100000` not applied, because this
+  session had no database access) **Sellers can skip the documents step, and Seller Home asks for what's missing** (Mitra:
+  "add a skip option during the document uploads that the vendor can skip the document upload for now", and alert sellers
+  who haven't uploaded them; answers the same day: a seller who skips keeps every right a registered seller has,
+  "Everything allowed", and sellers outside India may skip too, "Overseas too").
+  - **Registration:** step 7 has "Skip documents for now", which asks first and clears what was typed on that step (the
+    catalogue stays). `submit_vendor_registration()` takes `documents.skipped = true`: no PAN, GST, business registration,
+    Aadhaar, tax ID or owner's ID, and a skipped submit that carries one is refused (`invalid_registration`). Nothing on
+    file is overwritten. An Indian seller is registered at once; an overseas one waits for approval, which
+    `admin_vendor_registration_decide()` now refuses (`documents_missing`) until the business registration and owner's
+    ID are on file and not rejected. Before this, an overseas registration with no documents would have passed the
+    "every submitted document reviewed" check.
+  - **Seller Home:** `seller_home_summary().review.documents_missing` counts required documents with no row (India PAN,
+    business registration, masked Aadhaar; overseas business registration, owner's ID) for a registered or waiting
+    seller; `<DocumentsMissingAlert>` shows it with "Upload documents" → /kyc. This also reaches sellers registered
+    before a document was asked for.
+  - **/kyc:** a seller outside India sees their own set (business registration with its number, business tax ID, the
+    owner's passport or national ID) and adds each one; an Indian seller can add a GST certificate once a PAN is on file
+    (GST and a tax ID read "Optional"; GST used to read "Not registered for GST / Not needed", which isn't known for a
+    seller who skipped).
+  - Unchanged: paid ad campaigns still need an approved PAN (owner's ID outside India), so a seller who skipped can't buy
+    one. Logged as an accepted risk in `securityflags.md`: sellers with no identity document can list and quote.
+  - Files: migration `20261208100000_registration_documents_skippable.sql`; `src/pages/Onboarding.tsx`,
+    `src/lib/registrationValidation.ts`, `src/lib/queries/{sellerHome,vendorOnboarding,vendorDocuments}.ts`,
+    `src/components/dashboard/GettingStartedCard.tsx`, `src/pages/SellerHome.tsx`, `src/pages/Kyc.tsx`,
+    `src/components/vendor/RegistrationPending.tsx`, `src/i18n/{hi,gu}.json` (36 strings each), the core catalogues,
+    `scripts/registration-validation-check.mjs`, `tests/local/registrationForm.ts`,
+    `tests/local/registration-skip-documents.spec.ts` (new), `tests/local/registration-documents.spec.ts`.
+  - Cosora-Admin (separate repo, not changed): its Registrations page shows `documents_missing` as the raw key until it
+    is given a sentence there.
 - 2026-12-08 (**LIVE 2026-12-08**, Mitra: "push and release"; buyer main ed9abc1; Checks and Vercel green, E2E 36/0/17 on
   rerun: the first run lost two seller-page specs to `seller_home_summary` hitting the statement timeout while the database
   was briefly slow, not to this change; live Onboarding and BusinessProfile files carry the new code) **Every country's phone code is shown for the seller** (Mitra: "make it so that the phone

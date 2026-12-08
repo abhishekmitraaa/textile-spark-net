@@ -52,6 +52,7 @@ import { pictureProblem } from "@/lib/queries/premisesPhotos";
 import { useQueryClient } from "@tanstack/react-query";
 import { finishAuthFlow, hasAuthStart } from "@/lib/authHistory";
 import { MarketingOptIn } from "@/components/MarketingOptIn";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { NO_CHOICE, saveMarketingOptIns, type MarketingChoice } from "@/lib/marketingConsent";
 
 // The help button reaches Cosora Support's number, SUPPORT_PHONE (the company's since 2026-11-24); it used to open
@@ -280,6 +281,10 @@ export default function Onboarding() {
   const [osIdFile, setOsIdFile] = useState<File | null>(null);
   const [panGuidelinesOpen, setPanGuidelinesOpen] = useState(false);
   const [documentsSuccess, setDocumentsSuccess] = useState(false);
+  // Skipped for now (Mitra, 2026-12-08): the registration goes without identity documents, which are added on /kyc
+  // later; Seller Home says which are missing. Next with the documents filled in undoes it.
+  const [documentsSkipped, setDocumentsSkipped] = useState(false);
+  const [skipAsk, setSkipAsk] = useState(false);
 
   // Step 8 — first product. Also public storage URLs.
   const [productImages, setProductImages] = useState<HeldImage[]>([]);
@@ -602,6 +607,20 @@ export default function Onboarding() {
     setLeaveAsk({ to: -1 });
   }, [location.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Skip the documents step: what was entered there is cleared (so nothing half-filled is kept or sent), the catalogue
+  // stays, and the form moves to the first product.
+  const skipDocuments = () => {
+    setSkipAsk(false);
+    setPan(""); setPanStatus("idle"); setPanNameStatus("idle"); setPanFullName(""); setPanAddress("");
+    setPanDocumentFile(null); setPanDocumentName("");
+    setHasGstin(false); setGstin(""); setGstDocumentFile(null); setGstDocumentName("");
+    setRegKind(""); setRegNumber(""); setRegDocumentFile(null); setRegDocumentName("");
+    setAadhaarFile(null); setAadhaarFileName(""); setAadhaarConsent(false);
+    setOsRegNumber(""); setOsRegFile(null); setOsHasTax(false); setOsTaxNumber(""); setOsTaxFile(null); setOsIdFile(null);
+    setDocumentsSkipped(true);
+    goToStep(8);
+  };
+
   const goNext = () => {
     if (currentStep === 4 && !ownerSuccess) { setOwnerSuccess(true); return; }
     if (currentStep === 7 && !documentsSuccess) { setDocumentsSuccess(true); return; }
@@ -738,7 +757,9 @@ export default function Onboarding() {
       capabilities,
       categories: businessCategories,
       premises_photos: up ? up.premises : businessImages.map(() => "pending"),
-      documents: india
+      documents: documentsSkipped
+        ? { skipped: true, registration: null, catalogue, catalogue_pdf }
+        : india
         ? {
             pan: { number: panValue, holder_name: panFullName.trim(), address: panAddress.trim(), path: file(up?.pan, !!panDocumentFile) },
             gst: hasGstin && gstinValue ? { number: gstinValue, path: file(up?.gst, !!gstDocumentFile) } : null,
@@ -892,13 +913,15 @@ export default function Onboarding() {
         return;
       }
       const categoryId = hasProduct ? await resolveCategoryId(category, productName) : null;
+      // Skipped documents: none of the identity files is uploaded, whatever was picked before skipping.
+      const docs = !documentsSkipped;
       const files = {
-        pan: india ? panDocumentFile : null,
-        gst: india && hasGstin ? gstDocumentFile : null,
-        registration: india ? regDocumentFile : osRegFile,
-        aadhaar: india && aadhaarConsent ? aadhaarFile : null,
-        taxId: !india && osHasTax ? osTaxFile : null,
-        ownerId: india ? null : osIdFile,
+        pan: docs && india ? panDocumentFile : null,
+        gst: docs && india && hasGstin ? gstDocumentFile : null,
+        registration: !docs ? null : india ? regDocumentFile : osRegFile,
+        aadhaar: docs && india && aadhaarConsent ? aadhaarFile : null,
+        taxId: docs && !india && osHasTax ? osTaxFile : null,
+        ownerId: docs && !india ? osIdFile : null,
         catalogue: catalogueFiles,
         cataloguePdf,
         signature: manualSignatureDataUrl,
@@ -957,7 +980,7 @@ export default function Onboarding() {
     {
       label: "Business documents",
       step: 7,
-      helper: "Continue >",
+      helper: documentsSkipped ? "Skipped: add them later from Seller Home" : "Continue >",
       icon: FileText,
       state: businessInfoComplete ? "done" : "locked",
     },
@@ -1100,7 +1123,7 @@ export default function Onboarding() {
   const canSaveOwner = ownerName.trim().length >= 2 && isValidEmail(ownerEmail);
   const canContinueCategories = businessType !== "" && businessCategories.length > 0;
   const canUploadBusinessImages = businessImages.length > 0;
-  // Step 7 can't be skipped. India: the Seller Registration FAQ's documents (2026-10-02): the PAN card with the name
+  // Step 7 can be skipped as a whole (Mitra, 2026-12-08: skipDocuments); filled in, it needs everything. India: the Seller Registration FAQ's documents (2026-10-02): the PAN card with the name
   // and address on it; the GST certificate when registered for GST; a business registration, with its number where
   // it has a fixed format; the owner's masked Aadhaar with their consent. Overseas (2026-11-13): the business's
   // registration certificate and number, its tax ID when it has one, and the owner's passport or national ID.
@@ -1165,7 +1188,9 @@ export default function Onboarding() {
     // next and has one way on.
     // Only what was sent (review L-66): a registration with a catalogue and no product was promised a listing.
     const nextSteps = [
-      { Icon: FileText, text: "Your documents are checked in 3–5 days" },
+      documentsSkipped
+        ? { Icon: FileText, text: "Upload your business documents from KYC. Seller Home reminds you until they're in." }
+        : { Icon: FileText, text: "Your documents are checked in 3–5 days" },
       ...(hasProduct ? [{ Icon: Package, text: "Your first listing goes live after review (24–48 hours)" }] : []),
       ...(catalogueFiles.length > 0 ? [{ Icon: Package, text: "Your catalogue is reviewed before buyers see it" }] : []),
       ...(businessImages.length > 0 ? [{ Icon: Building2, text: "Your premises photo is reviewed before buyers see it" }] : []),
@@ -2949,12 +2974,38 @@ export default function Onboarding() {
                 </div>
 
                 <Button
-                  onClick={() => setDocumentsSuccess(true)}
+                  onClick={() => { setDocumentsSkipped(false); setDocumentsSuccess(true); }}
                   disabled={!canSubmitPanDocuments}
                   className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-brand-vendor-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
                 </Button>
+
+                {/* Skip for now (Mitra, 2026-12-08). Asks first: whatever was entered on this step isn't sent. */}
+                <div className="space-y-1 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setSkipAsk(true)}
+                    className="text-sm font-semibold text-brand-vendor underline underline-offset-2"
+                  >
+                    Skip documents for now
+                  </button>
+                  <p className="text-xs text-brand-ink/70">
+                    {india
+                      ? "You can register now and upload them later from KYC. Seller Home reminds you until they're in."
+                      : "You can send your registration now and upload them later from KYC. Cosora approves it once they're in and checked."}
+                  </p>
+                </div>
+                <ConfirmDialog
+                  open={skipAsk}
+                  title="Skip your documents for now?"
+                  body={india
+                    ? "Your registration is sent without them, and anything you entered on this step is cleared. Upload them later from KYC: Cosora checks them in 3–5 days, and paid ad campaigns need your PAN approved first."
+                    : "Your registration is sent without them, and anything you entered on this step is cleared. Cosora approves your registration only after you've uploaded them from KYC and they're checked."}
+                  confirmLabel="Skip for now"
+                  onCancel={() => setSkipAsk(false)}
+                  onConfirm={skipDocuments}
+                />
 
                 {/* "Vendor ID: 21935326" was here — a constant, the same for
                     every vendor, and not any id this system issues. */}
@@ -3132,8 +3183,8 @@ export default function Onboarding() {
         {/* The OTP dialog stood here. It asked for a code nothing had sent
             and accepted any six digits — see the phone field in step 2. */}
 
-        {/* Nav. The documents (step 7) can't be skipped, and neither can the
-            product (step 8) unless a catalogue stands in for it (2026-10-02). */}
+        {/* Nav. The documents (step 7) have their own "Skip documents for now" (2026-12-08); the product (step 8)
+            can't be skipped unless a catalogue stands in for it (2026-10-02). */}
         {currentStep > 4 && currentStep < TOTAL_STEPS && !documentsSuccess && !productSuccess && (
           <div className="flex items-center justify-between mt-8">
             <Button variant="outline" onClick={goPrev}><ArrowLeft className="w-4 h-4 mr-1" /> Previous</Button>

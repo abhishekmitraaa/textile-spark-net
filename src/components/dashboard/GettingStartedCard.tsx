@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { AlertCircle, Building2, ChevronRight, Clock, FileSignature, FileText, Package, PauseCircle } from "lucide-react";
+import { AlertCircle, AlertTriangle, Building2, ChevronRight, Clock, FileSignature, FileText, Package, PauseCircle, Upload } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { SellerHomeReview } from "@/lib/queries/sellerHome";
 
@@ -18,7 +18,8 @@ export function gettingStartedRows(r: SellerHomeReview): Row[] {
   const status = r.registrationStatus;
   if (status === "none") rows.push({ key: "finish", label: "Finish your seller registration", href: "/onboarding", Icon: AlertCircle, action: true });
   else if (status === "rejected") rows.push({ key: "rejected", label: "Your seller registration needs changes", href: "/onboarding", Icon: AlertCircle, action: true });
-  else if (status === "pending") rows.push({ key: "pending", label: "Your registration is waiting for Cosora's approval", href: "/kyc", Icon: Clock, action: false });
+  // Waiting on documents the seller hasn't sent is said by <DocumentsMissingAlert>, not as Cosora's wait.
+  else if (status === "pending" && r.documentsMissing === 0) rows.push({ key: "pending", label: "Your registration is waiting for Cosora's approval", href: "/kyc", Icon: Clock, action: false });
   else if (status === "registered" && !r.contractSigned) rows.push({ key: "sign", label: "Sign the Supplier Agreement", href: "/kyc", Icon: FileSignature, action: true });
   if (r.documentsRejected > 0) rows.push({ key: "doc-rejected", label: "A document needs replacing", href: "/kyc", Icon: AlertCircle, action: true });
   if (r.documentsPending > 0) rows.push({ key: "docs", label: "Your documents are being checked (usually 3–5 days)", href: "/kyc", Icon: FileText, action: false });
@@ -58,6 +59,40 @@ export function GettingStartedCard({ review }: { review: SellerHomeReview }) {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/**
+ * Seller Home's alert for a seller whose required documents aren't on file (Mitra, 2026-12-08): skipped at
+ * registration, or registered before they were asked for. It stays until each one has a row on /kyc; a document in
+ * review or rejected is the Getting started card's to say. Nothing is blocked by it, except what already needs an
+ * approved document (paid ad campaigns; an overseas seller's approval).
+ */
+export function DocumentsMissingAlert({ review }: { review: SellerHomeReview }) {
+  const n = review.documentsMissing;
+  if (n <= 0) return null;
+  const pending = review.registrationStatus === "pending";
+  return (
+    <div role="alert" data-testid="documents-missing"
+      className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 sm:flex-row sm:items-center lg:p-5">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100">
+        <AlertTriangle className="h-5 w-5 text-amber-700" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-foreground">
+          {n === 1 ? "1 business document is missing" : `${n} business documents are missing`}
+        </p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {pending
+            ? "Cosora approves your registration once you've uploaded them and they're checked (usually 3–5 days)."
+            : "Upload them so Cosora can verify your business (usually 3–5 days). Paid ad campaigns need them approved."}
+        </p>
+      </div>
+      <Link to="/kyc"
+        className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-brand-vendor px-4 text-sm font-semibold text-white hover:bg-brand-vendor-deep">
+        <Upload className="h-4 w-4" /> Upload documents
+      </Link>
     </div>
   );
 }

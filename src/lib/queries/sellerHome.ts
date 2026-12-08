@@ -26,6 +26,12 @@ export interface SellerHomeReview {
   contractSigned: boolean;
   documentsPending: number;
   documentsRejected: number;
+  /**
+   * Required documents with no row (skipped at registration, or registered before they were asked for; 2026-12-08,
+   * migration 20261208100000): India PAN, business registration, masked Aadhaar; overseas business registration,
+   * owner's ID. 0 before registering. Older databases don't send it: 0.
+   */
+  documentsMissing: number;
   productsInReview: number;
   /** Listings Cosora sent back, and listings paused over the plan's limit (review L-77, migration 20261120130000). */
   productsRejected: number;
@@ -119,6 +125,7 @@ export function sellerHomeFrom(raw: Raw | null): SellerHome | null {
       contractSigned: r.contract_signed === true,
       documentsPending: num(r.documents_pending),
       documentsRejected: num(r.documents_rejected),
+      documentsMissing: num(r.documents_missing),
       productsInReview: num(r.products_in_review),
       productsRejected: num(r.products_rejected),
       productsRemoved: num(r.products_removed),

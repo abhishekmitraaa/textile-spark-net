@@ -15,6 +15,8 @@ export interface RegisterOpts {
   whatsappUpdates?: boolean;
   /** Stop on step 9 without pressing Submit. */
   stopBeforeSubmit?: boolean;
+  /** Skip the documents step (2026-12-08) instead of filling it in. */
+  skipDocuments?: boolean;
 }
 
 async function pasteInto(page: Page, selector: string, text: string) {
@@ -69,7 +71,10 @@ export async function register(page: Page, o: RegisterOpts = {}) {
   await page.getByLabel("Business images").setInputFiles([png("front.png")]);
   await page.getByRole("button", { name: "Next", exact: true }).click();
   // Step 7: documents.
-  if (o.overseas) {
+  if (o.skipDocuments) {
+    await page.getByRole("button", { name: "Skip documents for now", exact: true }).click();
+    await page.getByRole("button", { name: "Skip for now", exact: true }).click();
+  } else if (o.overseas) {
     await page.locator("#os-reg-number").fill("TL-12345");
     await page.getByLabel("Registration certificate file", { exact: true }).setInputFiles([pdf("licence.pdf")]);
     await page.locator("#os-id-kind").selectOption("passport");
@@ -85,7 +90,7 @@ export async function register(page: Page, o: RegisterOpts = {}) {
     await page.getByLabel("Masked Aadhaar file").setInputFiles([png("aadhaar.png")]);
     await page.getByText(/I agree to share my masked Aadhaar/).click();
   }
-  await page.getByRole("button", { name: "Next", exact: true }).click();
+  if (!o.skipDocuments) await page.getByRole("button", { name: "Next", exact: true }).click();
   // Step 8: first product.
   await expect(page.getByLabel("Product images")).toBeAttached({ timeout: 10_000 });
   await page.getByLabel("Product images").setInputFiles([png("kurta.png")]);

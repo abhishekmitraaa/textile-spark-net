@@ -20,7 +20,7 @@ import { writeOwnVendorRow } from "@/lib/queries/vendorStore";
 export { BUSINESS_REGISTRATION_KINDS, type BusinessRegistrationKind } from "@/lib/registrationValidation";
 import type { BusinessRegistrationKind, OwnerIdKind, RegistrationPayload } from "@/lib/registrationValidation";
 import { shrinkImage } from "@/lib/shrinkImage";
-import { isValidPan, normaliseTaxId, panOfGstin } from "@/lib/taxIds";
+import { isValidGstin, isValidPan, normaliseTaxId, panOfGstin } from "@/lib/taxIds";
 import { fetchMySellerRegistration } from "@/lib/queries/sellerRegistration";
 
 /**
@@ -216,6 +216,54 @@ export async function addPanDocument(
     holder_name: input.holderName.trim().replace(/\s+/g, " "),
     address: input.address.trim().replace(/\s+/g, " "),
   });
+}
+
+/** Why a GST certificate can't be added on /kyc, or null when it can (the registration's rules). */
+export function gstProblem(input: { number: string; currentPan: string; currentGstin: string }): string | null {
+  const gstin = normaliseTaxId(input.number);
+  if (!input.currentPan) return "Add your PAN first: a GSTIN contains the PAN it was issued for.";
+  if (!isValidGstin(gstin)) return "Check the GSTIN: 15 characters, for example 24ABCDE1234F1Z5.";
+  if (panOfGstin(gstin) !== normaliseTaxId(input.currentPan)) return "The GSTIN doesn't match your PAN. A GSTIN contains the PAN it was issued for.";
+  if (input.currentGstin && normaliseTaxId(input.currentGstin) !== gstin) return "A different GSTIN is on file. Contact support to change it.";
+  return null;
+}
+
+/**
+ * /kyc: a seller registered for GST who skipped the documents at registration (2026-12-08) adds the certificate, as
+ * the registration stores it: the number on the profile (vendor_profiles.gstin, whose guard checks it against the
+ * PAN again) and the certificate as a document. A number already on file is kept.
+ */
+export async function addGstDocument(
+  vendorId: string,
+  input: { number: string; file: File; currentPan: string; currentGstin: string },
+): Promise<void> {
+  const problem = gstProblem(input);
+  if (problem) throw new Error(problem);
+  const gstin = normaliseTaxId(input.number);
+  if (!input.currentGstin) await writeOwnVendorRow({ id: vendorId, gstin });
+  await resubmitKycDocument(vendorId, "gst", input.file, { number: gstin });
+}
+
+/**
+ * /kyc: an overseas seller's documents, added after skipping them at registration (2026-12-08), with the details the
+ * registration stores (vendor_documents_detail_check: a registration's kind, an ID's kind).
+ */
+export async function addOverseasDocument(
+  vendorId: string,
+  type: "business_registration" | "tax_id" | "owner_id",
+  input: { file: File; country: string; number?: string; idKind?: OwnerIdKind },
+): Promise<void> {
+  const number = (input.number ?? "").trim().replace(/\s+/g, " ").toUpperCase();
+  if (type === "business_registration") {
+    if (number.length < 1 || number.length > 60) throw new Error("Enter the registration number on the certificate.");
+    await resubmitKycDocument(vendorId, type, input.file, { kind: "foreign_registration", number, country: input.country });
+  } else if (type === "tax_id") {
+    if (number.length < 2 || number.length > 40) throw new Error("Enter the tax ID as it's written on the document.");
+    await resubmitKycDocument(vendorId, type, input.file, { number, country: input.country });
+  } else {
+    if (input.idKind !== "passport" && input.idKind !== "national_id") throw new Error("Choose a passport or a national ID.");
+    await resubmitKycDocument(vendorId, type, input.file, { kind: input.idKind, country: input.country });
+  }
 }
 
 /**

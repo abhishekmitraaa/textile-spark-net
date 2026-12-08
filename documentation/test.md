@@ -323,6 +323,23 @@ Cosora-Admin (separate repo) additionally owns `chat-moderation-behaviour.mjs`.
 
 ## Test Run History
 
+### 2026-12-08 — Registration documents can be skipped (scratch Postgres + offline checks)
+- **Migration on a scratch Postgres 16** (no Supabase stack here): `submit_vendor_registration`,
+  `admin_vendor_registration_decide` (with AR-L03 applied) and `seller_home_summary` loaded from their migration files,
+  tables and helpers stubbed. `20261208100000` applies and re-runs. Results: India skipped → `registered`, 0 documents,
+  existing PAN `ABCDE1234F` kept, `documents_skipped = true`; skipped with a PAN → `invalid_registration`; no documents and
+  not skipped → `missing_document`; PAN + registration + Aadhaar → `registered` with those 3 rows; overseas skipped →
+  `pending_review`, not registered; approval with 0 docs and with only `owner_id` → `documents_missing`, with both →
+  approved. `documents_missing` expression: 3 for a skipped Indian seller, 0 with the set, 0 for an overseas seller with
+  both. **Pass.**
+- `node scripts/registration-validation-check.mjs`: **37/37** (5 new: skipped India and overseas pass, skipped with a PAN
+  or an owner ID refused, `skipped: false` still needs documents).
+- `npx tsc --noEmit --skipLibCheck -p tsconfig.app.json`: 0 errors. `npm run i18n:check`: 8388/8388 in hi and gu.
+  `npm run build` (placeholder Supabase env for the prerender step): passes, bundle within budget.
+- **Not run:** `tests/local/registration-skip-documents.spec.ts` (new: India skip → registered, Seller Home alert "3 … missing",
+  Aadhaar on /kyc → "2 … missing"; overseas skip → waiting screen, alert, owner's passport added on /kyc) and the updated
+  `registration-documents.spec.ts` line: they need the local Supabase stack, which this session couldn't start.
+
 ### 2026-11-18 — Product moderation merged into main (local stack, branch `product-moderation/release`)
 
 - The local stack was first put back to production for the objects involved: today's four production migrations

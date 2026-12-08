@@ -1,6 +1,6 @@
 # Cosora — Project Memory (read this first, every session)
 
-Last updated: 2026-09-09
+Last updated: 2026-12-08
 
 ## What Cosora Is
 
@@ -71,7 +71,8 @@ Rules decided before or outside of Claude Code sessions.
   plans unchanged; `20261116100200`, which also resumed Free sellers' paused listings up to 10). **Leads are the same on every plan** (Mitra, 2026-10-02): the same ranked feed and
   no cap on how many a vendor quotes on (RFQ/leads R2), except requirements from overseas buyers,
   which only Gold and VIP see, VIP 24 hours first (Mitra, 2026-10-08; subscriptions P7).
-- **Seller registration documents** (Seller Registration FAQ, Andy 2026-10-02): PAN card;
+- **Seller registration documents** (Seller Registration FAQ, Andy 2026-10-02; skippable at registration since 2026-12-08,
+  rule "The documents step can be skipped"): PAN card;
   GST certificate when registered for GST (registering without GST is allowed); a business
   registration (Udyam/MSME, incorporation certificate, shop licence, partnership deed or
   other); the owner's masked Aadhaar; a product catalogue, or a first product instead.
@@ -2148,6 +2149,14 @@ Migrations `20261113100000`–`100400` and `100900` (the last one ships after bo
   trending feed. Bounded on purpose; don't widen it without Mitra.
 - **The buyer's Call reaches the business number; the mobile is WhatsApp only when the seller opted in** (D8).
   Cosora's own WhatsApp messages need the separate opt-in (`set_contact_consent()`), never pre-ticked.
+- **The documents step can be skipped** (Mitra, 2026-12-08: "skip the document upload for now"; "Everything allowed",
+  "Overseas too"; migration `20261208100000`). `documents.skipped = true` sends no identity document, and none may ride
+  with it (`invalid_registration`). An Indian seller who skips is registered with every right; an overseas one waits, and
+  `admin_vendor_registration_decide()` refuses approval until the business registration and owner's ID are on file and
+  not rejected (`documents_missing`). Seller Home's `<DocumentsMissingAlert>` reads
+  `seller_home_summary().review.documents_missing` and links to /kyc, where every required document (overseas too, and
+  GST once a PAN is on file) can be added. Paid ad campaigns still need the approved PAN / owner's ID. Accepted risk:
+  sellers with no identity document can list and quote (`securityflags.md`, 2026-12-08).
 - **Registration asks for the business type (and optional capabilities) only;** states served and capacity are
   asked for on Business Profile (D4).
 - **A file a seller's row points at must be in Cosora's own Storage** (2026-11-13 review). Check it with

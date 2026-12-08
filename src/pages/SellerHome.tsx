@@ -13,7 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchSellerHomeChats, sellerHomeChatsKey } from "@/lib/queries/sellerHome";
 import { useVendorEntitlements } from "@/lib/queries/entitlements";
 import { NextStepCard } from "@/components/dashboard/NextStepCard";
-import { GettingStartedCard } from "@/components/dashboard/GettingStartedCard";
+import { DocumentsMissingAlert, GettingStartedCard } from "@/components/dashboard/GettingStartedCard";
 import { SellerPromoBanner } from "@/components/dashboard/SellerPromoBanner";
 import { priceText } from "@/lib/currency";
 import { SellerHomeState } from "@/components/dashboard/SellerHomeState";
@@ -149,7 +149,8 @@ const SellerHome = () => {
             </div>
           )}
         {home?.review ? (
-          <motion.div variants={section} className="lg:col-span-12">
+          <motion.div variants={section} className="lg:col-span-12 space-y-3">
+            <DocumentsMissingAlert review={home.review} />
             <GettingStartedCard review={home.review} />
           </motion.div>
         ) : listsLoading ? (

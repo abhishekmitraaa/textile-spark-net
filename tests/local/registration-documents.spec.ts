@@ -25,7 +25,8 @@ test("an existing seller adds a missing business registration, masked Aadhaar an
   const errors = watchErrors(page);
   await page.goto(`${BUYER_URL}/kyc`);
   await expect(page.getByText(/documents are missing/)).toBeVisible();
-  await expect(page.getByText("Not registered for GST")).toBeVisible();
+  // GST is optional, and addable once a PAN is on file (2026-12-08).
+  await expect(page.getByText("Only if you're registered for GST. Add your PAN first")).toBeVisible();
 
   const row = (label: string) => page.locator("div.border-b", { has: page.getByText(label, { exact: true }) }).first();
 

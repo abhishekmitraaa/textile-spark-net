@@ -40,6 +40,9 @@ export const DOC_TYPE_LABELS: Record<string, string> = {
   aadhaar: "Aadhaar (masked)",
   business_registration: "Business registration",
   catalog: "Product catalogue",
+  // Outside India (2026-11-13), shown on /kyc since 2026-12-08.
+  tax_id: "Business tax ID",
+  owner_id: "Owner's passport or national ID",
 };
 
 interface RawDoc {

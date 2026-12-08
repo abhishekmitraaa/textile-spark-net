@@ -59,6 +59,11 @@ export interface RegistrationPayload {
   categories: string[];
   premises_photos: string[];
   documents: {
+    /**
+     * The seller skipped the documents step (Mitra, 2026-12-08): no identity document is sent, and none may be. They
+     * are added later on /kyc; Seller Home says which are missing. The catalogue is unaffected.
+     */
+    skipped?: boolean;
     pan?: { number: string; holder_name: string; address: string; path: string } | null;
     gst?: { number: string; path: string } | null;
     registration: { kind: BusinessRegistrationKind | "foreign_registration"; number: string | null; path: string } | null;
@@ -144,7 +149,9 @@ export function validateRegistration(p: RegistrationPayload): RegistrationProble
   if (p.premises_photos.length > 12) return bad("premises_photos", "premises_photo_limit");
 
   const d = p.documents;
-  if (india) {
+  if (d.skipped) {
+    if (d.pan || d.gst || d.registration || d.aadhaar || d.tax_id || d.owner_id) return bad("documents", "invalid_registration");
+  } else if (india) {
     if (d.tax_id || d.owner_id) return bad("documents", "invalid_registration");
     if (!d.pan || !d.registration || !d.aadhaar) return bad("documents", "missing_document");
     const pan = normaliseTaxId(d.pan.number);

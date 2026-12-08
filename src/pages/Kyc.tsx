@@ -12,6 +12,7 @@ import { useMyVendorProfile } from "@/lib/queries/vendorStore";
 import {
   resubmitKycDocument, submitCatalogue, catalogueFileProblem, addPanDocument, panProblem, BUSINESS_REGISTRATION_KINDS, CATALOGUE_ACCEPT,
   KYC_FILE_TYPES, MAX_CATALOGUE_FILES, MAX_KYC_BYTES, type BusinessRegistrationKind,
+  addGstDocument, gstProblem, addOverseasDocument, type OwnerIdKind,
 } from "@/lib/queries/vendorOnboarding";
 import { supabase } from "@/lib/supabase";
 import { useSellerRegistration } from "@/lib/queries/sellerRegistration";
@@ -69,8 +70,14 @@ const listItem = {
  * ones here. Any other type on file (a legacy CIN row) still renders after these.
  */
 const COLLECTED_DOC_TYPES = ["pan", "gst", "business_registration", "aadhaar", "catalog"] as const;
-/** Types a seller can add here when they never gave one (the PAN since 2026-11-13, onboarding audit #33). */
-type AddableType = "pan" | "business_registration" | "aadhaar" | "catalog";
+/** Outside India (2026-11-13): the business's registration, its tax ID if it has one, the owner's passport or ID. */
+const COLLECTED_OVERSEAS_DOC_TYPES = ["business_registration", "tax_id", "owner_id", "catalog"] as const;
+/**
+ * Types a seller can add here when they never gave one (the PAN since 2026-11-13, onboarding audit #33; GST and the
+ * overseas set since 2026-12-08, when the registration's documents step became skippable).
+ */
+type AddableType = "pan" | "gst" | "business_registration" | "aadhaar" | "catalog" | "tax_id" | "owner_id";
+const ADDABLE: readonly string[] = ["pan", "gst", "business_registration", "aadhaar", "catalog", "tax_id", "owner_id"];
 
 /**
  * "View document" — mints a signed URL for THIS document only, at the moment
@@ -187,11 +194,14 @@ function ReplaceDocumentButton({ vendorId, doc }: { vendorId: string; doc: Vendo
  * catalogue files. The same upload and row rules as onboarding; the new rows go
  * into review like any other.
  */
-function AddDocumentButton({ vendorId, type, currentPan = "", gstin = "" }: {
+function AddDocumentButton({ vendorId, type, currentPan = "", gstin = "", country = "IN" }: {
   vendorId: string; type: AddableType;
   /** For the PAN: the number already on the profile (kept as it is), and a GSTIN it must match. */
   currentPan?: string; gstin?: string;
+  /** The seller's registered country: outside India a registration is the foreign kind, and IDs carry the country. */
+  country?: string;
 }) {
+  const overseas = country !== "IN";
   const qc = useQueryClient();
   const [panNumber, setPanNumber] = useState(currentPan);
   const [holderName, setHolderName] = useState("");
@@ -202,6 +212,8 @@ function AddDocumentButton({ vendorId, type, currentPan = "", gstin = "" }: {
   const [number, setNumber] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [consent, setConsent] = useState(false);
+  const [gstNumber, setGstNumber] = useState("");
+  const [idKind, setIdKind] = useState<OwnerIdKind | "">("");
   const input = useRef<HTMLInputElement | null>(null);
   const kindInfo = BUSINESS_REGISTRATION_KINDS.find((k) => k.id === kind);
   const numberOk = !kindInfo ? false : kindInfo.numberRequired ? Boolean(kindInfo.pattern?.test(number.trim().toUpperCase())) : true;
@@ -210,8 +222,17 @@ function AddDocumentButton({ vendorId, type, currentPan = "", gstin = "" }: {
   // read here rather than copied into state once (the copy stayed empty and kept "Send for review" disabled).
   const pan = currentPan || panNumber;
   const panIssue = type === "pan" ? panProblem({ number: pan, holderName, address, currentPan, gstin }) : null;
+  const gstIssue = type === "gst" ? gstProblem({ number: gstNumber, currentPan, currentGstin: gstin }) : null;
+  const typedNumber = number.trim().length;
   const ready = files.length > 0 && (
-    type === "catalog" || (type === "pan" ? !panIssue : type === "aadhaar" ? consent : kind !== "" && numberOk));
+    type === "catalog" ? true
+      : type === "pan" ? !panIssue
+      : type === "gst" ? !gstIssue
+      : type === "aadhaar" ? consent
+      : type === "owner_id" ? idKind !== ""
+      : type === "tax_id" ? typedNumber >= 2 && typedNumber <= 40
+      : overseas ? typedNumber >= 1 && typedNumber <= 60
+      : kind !== "" && numberOk);
 
   const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const picked = Array.from(e.target.files ?? []);
@@ -242,8 +263,14 @@ function AddDocumentButton({ vendorId, type, currentPan = "", gstin = "" }: {
       } else if (type === "pan") {
         await addPanDocument(vendorId, { number: pan, holderName, address, file: files[0], currentPan, gstin });
         await qc.invalidateQueries({ queryKey: ["vendor_profile", "mine", vendorId] });
+      } else if (type === "gst") {
+        await addGstDocument(vendorId, { number: gstNumber, file: files[0], currentPan, currentGstin: gstin });
+        await qc.invalidateQueries({ queryKey: ["vendor_profile", "mine", vendorId] });
       } else if (type === "aadhaar") {
         await resubmitKycDocument(vendorId, "aadhaar", files[0], { masked: true, consent_at: new Date().toISOString() });
+      } else if (overseas || type === "tax_id" || type === "owner_id") {
+        await addOverseasDocument(vendorId, type as "business_registration" | "tax_id" | "owner_id",
+          { file: files[0], country, number, idKind: idKind || undefined });
       } else {
         const n = number.trim().toUpperCase();
         await resubmitKycDocument(vendorId, "business_registration", files[0], { kind, ...(n ? { number: n } : {}) });
@@ -273,11 +300,22 @@ function AddDocumentButton({ vendorId, type, currentPan = "", gstin = "" }: {
           <DialogHeader>
             <DialogTitle>
               {type === "pan" ? "Add your PAN"
+                : type === "gst" ? "Add your GST certificate"
+                : type === "tax_id" ? "Add your business's tax ID"
+                : type === "owner_id" ? "Add the owner's passport or national ID"
                 : type === "aadhaar" ? "Add your masked Aadhaar" : type === "catalog" ? "Add your product catalogue" : "Add your business registration"}
             </DialogTitle>
             <DialogDescription>
               {type === "pan"
                 ? "Enter the details as they're printed on the PAN card, then upload the card."
+                : type === "gst"
+                ? "Enter your GSTIN, then upload the GST registration certificate."
+                : type === "tax_id"
+                ? "Only if your business has one: enter the number, then upload the document that shows it."
+                : type === "owner_id"
+                ? "Upload the owner's passport or national ID card, showing the name and photo."
+                : overseas && type === "business_registration"
+                ? "Enter the registration number, then upload the certificate your country issued for the business."
                 : type === "aadhaar"
                 ? "Upload a masked Aadhaar, where only the last 4 digits show. You can download one from myAadhaar (uidai.gov.in)."
                 : type === "catalog"
@@ -310,7 +348,34 @@ function AddDocumentButton({ vendorId, type, currentPan = "", gstin = "" }: {
                 {panIssue && panNumber.trim().length >= 10 && <p className="text-xs text-red-600">{panIssue}</p>}
               </>
             )}
-            {type === "business_registration" && (
+            {type === "gst" && (
+              <div className="space-y-1">
+                <Label htmlFor="kyc-gst-number" className="text-xs">GSTIN</Label>
+                <Input id="kyc-gst-number" value={gstNumber} maxLength={15} placeholder="24ABCDE1234F1Z5"
+                  onChange={(e) => setGstNumber(e.target.value.toUpperCase())} />
+                {/* Said once the number is complete (or when a PAN is needed first), so it doesn't nag. */}
+                {gstIssue && (gstNumber.trim().length >= 15 || !currentPan) && <p className="text-xs text-red-600">{gstIssue}</p>}
+              </div>
+            )}
+            {(type === "tax_id" || (overseas && type === "business_registration")) && (
+              <div className="space-y-1">
+                <Label htmlFor="kyc-os-number" className="text-xs">
+                  {type === "tax_id" ? "Tax ID" : "Registration number"}
+                </Label>
+                <Input id="kyc-os-number" value={number} maxLength={type === "tax_id" ? 40 : 60}
+                  onChange={(e) => setNumber(e.target.value.toUpperCase())} />
+              </div>
+            )}
+            {type === "owner_id" && (
+              <Select value={idKind} onValueChange={(v) => setIdKind(v as OwnerIdKind)}>
+                <SelectTrigger aria-label="Kind of ID"><SelectValue placeholder="Choose the kind of ID" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="passport">Passport</SelectItem>
+                  <SelectItem value="national_id">National ID card</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+            {type === "business_registration" && !overseas && (
               <>
                 <Select value={kind} onValueChange={(v) => { setKind(v as BusinessRegistrationKind); setNumber(""); }}>
                   <SelectTrigger aria-label="Business registration"><SelectValue placeholder="Choose a registration" /></SelectTrigger>
@@ -454,6 +519,11 @@ const Kyc = () => {
   const catalogs = submitted.filter((d) => d.docType === "catalog");
   const byType = new Map(submitted.filter((d) => d.docType !== "catalog").map((d) => [d.docType, d]));
   const reg = byType.get("business_registration");
+  // Outside India the registration's documents are another set (2026-11-13), added here since 2026-12-08.
+  const country = store?.countryCode ?? "IN";
+  const overseas = country !== "IN";
+  const collected: readonly string[] = overseas ? COLLECTED_OVERSEAS_DOC_TYPES : COLLECTED_DOC_TYPES;
+  const ownerId = byType.get("owner_id");
   // What the seller gave with each document, so a row can say more than "supplied".
   const numbers: Record<string, string> = {
     pan: store?.pan ?? "",
@@ -463,14 +533,18 @@ const Kyc = () => {
       ? [REG_KIND_LABELS[String(reg.detail.kind ?? "")], reg.detail.number ? String(reg.detail.number) : ""].filter(Boolean).join(" · ")
       : "",
     aadhaar: byType.has("aadhaar") ? "Masked copy" : "",
+    tax_id: byType.get("tax_id")?.detail.number ? String(byType.get("tax_id")!.detail.number) : "",
+    owner_id: ownerId ? (ownerId.detail.kind === "national_id" ? "National ID card" : ownerId.detail.kind === "passport" ? "Passport" : "") : "",
     catalog: catalogs.length ? `${catalogs.length} file${catalogs.length === 1 ? "" : "s"}` : "",
   };
-  // Registered without GST: allowed (Seller Registration FAQ), so nothing to add.
-  const noGst = !store?.gstin && !byType.has("gst");
+  // GST and an overseas tax ID are optional (registering without GST is allowed, Seller Registration FAQ): never
+  // counted as missing, but addable, since a seller who skipped the documents step may well have one (2026-12-08).
+  const optional = (t: string) => (t === "gst" && !store?.gstin) || t === "tax_id";
   const productStandsIn = catalogs.length === 0 && productCount > 0;
-  const missing = [
-    !byType.has("pan"), !reg, !byType.has("aadhaar"), catalogs.length === 0 && productCount === 0,
-  ].filter(Boolean).length;
+  const missing = (overseas
+    ? [!reg, !ownerId, catalogs.length === 0 && productCount === 0]
+    : [!byType.has("pan"), !reg, !byType.has("aadhaar"), catalogs.length === 0 && productCount === 0]
+  ).filter(Boolean).length;
 
   const verifiedCount = submitted.filter((d) => d.verified).length;
   const rejectedCount = submitted.filter(isRejected).length;
@@ -549,10 +623,8 @@ const Kyc = () => {
             {/* Collected types always shown (so a missing PAN reads as an
                 action), plus any other type this vendor genuinely has on file. */}
             {[
-              ...COLLECTED_DOC_TYPES,
-              ...[...byType.keys()].filter(
-                (t) => !(COLLECTED_DOC_TYPES as readonly string[]).includes(t),
-              ),
+              ...collected,
+              ...[...byType.keys()].filter((t) => !collected.includes(t)),
             ].map((type) => {
               // The catalogue's files share one row: rejected if any is, verified if all are.
               const doc = type === "catalog"
@@ -560,9 +632,9 @@ const Kyc = () => {
                 : byType.get(type);
               const number = numbers[type];
               const rejected = doc ? isRejected(doc) : false;
-              const notNeeded = !doc && ((type === "gst" && noGst) || (type === "catalog" && productStandsIn));
-              const addable = !doc && !notNeeded
-                && (type === "pan" || type === "business_registration" || type === "aadhaar" || type === "catalog");
+              const notNeeded = !doc && type === "catalog" && productStandsIn;
+              const isOptional = !doc && optional(type);
+              const addable = !doc && !notNeeded && ADDABLE.includes(type);
               return (
                 <motion.div variants={listItem} key={type}
                   className="border-b border-gray-100 px-4 py-4 last:border-0">
@@ -574,7 +646,8 @@ const Kyc = () => {
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-gray-900">{DOC_TYPE_LABELS[type] ?? type}</p>
                         <p className="truncate text-xs text-gray-400">
-                          {type === "gst" && noGst ? "Not registered for GST"
+                          {isOptional && type === "gst" ? (store?.pan ? "Only if you're registered for GST" : "Only if you're registered for GST. Add your PAN first")
+                            : isOptional && type === "tax_id" ? "Only if your business has one"
                             : type === "catalog" && productStandsIn ? "Your listed products stand in for a catalogue"
                             : number ? number : doc ? "Supplied at registration" : "Not provided"}
                         </p>
@@ -583,11 +656,15 @@ const Kyc = () => {
 
                     <div className="flex shrink-0 items-center gap-2">
                       {type !== "catalog" && doc?.fileUrl && <ViewDocumentButton doc={doc} />}
-                      {addable && user?.id && (
+                      {addable && user?.id && !(type === "gst" && !store?.pan) && (
                         <AddDocumentButton vendorId={user.id} type={type as AddableType}
-                          currentPan={store?.pan ?? ""} gstin={store?.gstin ?? ""} />
+                          currentPan={store?.pan ?? ""} gstin={store?.gstin ?? ""} country={country} />
                       )}
-                      {notNeeded ? (
+                      {isOptional ? (
+                        <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-500">
+                          Optional
+                        </span>
+                      ) : notNeeded ? (
                         <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-500">
                           Not needed
                         </span>

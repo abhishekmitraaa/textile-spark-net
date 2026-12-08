@@ -86,6 +86,15 @@ eq("bad PAN", v.validateRegistration(set(good, "documents.pan.number", "ABCDE123
 eq("GSTIN of another PAN", v.validateRegistration(set(good, "documents.gst", { number: "27AAPFU0939F1ZV", path: "pending" }))?.key, "gstin_pan_mismatch");
 eq("no aadhaar (India)", v.validateRegistration(set(good, "documents.aadhaar", null))?.key, "missing_document");
 eq("udyam number format", v.validateRegistration(set(good, "documents.registration", { kind: "udyam", number: "12345", path: "pending" }))?.key, "invalid_registration");
+// Skipped documents (2026-12-08): nothing identity-related sent, and nothing may be.
+const skipped = (country) => ({ ...structuredClone(good), country_code: country,
+  ...(country === "IN" ? {} : { business_phone: "+971501234567", address: { ...good.address, state: null, postal_code: "00000" } }),
+  documents: { skipped: true, catalogue: [], catalogue_pdf: null } });
+eq("skipped (India)", v.validateRegistration(skipped("IN")), null);
+eq("skipped (overseas)", v.validateRegistration(skipped("AE")), null);
+eq("skipped with a PAN", v.validateRegistration({ ...skipped("IN"), documents: { ...skipped("IN").documents, pan: good.documents.pan } })?.key, "invalid_registration");
+eq("skipped with an owner ID", v.validateRegistration({ ...skipped("AE"), documents: { ...skipped("AE").documents, owner_id: { kind: "passport", path: "pending" } } })?.key, "invalid_registration");
+eq("skipped false still needs them", v.validateRegistration(set(set(good, "documents.skipped", false), "documents.pan", null))?.key, "missing_document");
 eq("no product and no catalogue", v.validateRegistration(set(good, "product", null))?.key, "missing_document");
 
 // The database's keys reach the seller as sentences.

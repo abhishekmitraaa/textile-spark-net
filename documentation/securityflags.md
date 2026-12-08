@@ -12,6 +12,7 @@ not the sensitive value itself. This file may end up in version control history.
 ## Open Flags (unresolved, needs attention)
 | Date found | Title | Severity | Location | Status |
 |---|---|---|---|---|
+| 2026-12-08 | **A seller can register, list and quote without any identity document** (Mitra, 2026-12-08: the documents step is skippable, "Everything allowed") | Medium (trust: buyers can receive quotes from an unverified business; accounts are cheap while the dummy sign-in is on) | `submit_vendor_registration()` (`documents.skipped`), migration `20261208100000` | Accepted by Mitra 2026-12-08 (told before choosing). In place: listings still go through moderation; paid ad campaigns need an approved PAN / owner's ID (`ad_campaign_kyc_ok`); an overseas registration isn't approved without its documents (`documents_missing`); Seller Home and /kyc ask for them. Not in place: no buyer-facing "documents not verified" marker and no deadline after which an undocumented seller is paused |
 | 2026-12-04 | **Unused registration uploads (PAN, Aadhaar, business documents) are never deleted**: the daily `registration-uploads-sweep` job has failed every run since 2026-12-01 (a column named `found` is ambiguous in its check, and the error cancels the request to the sweep function), and its alarm never fired | Medium (the 30-day deletion of identity documents isn't happening; nothing was due on 2026-12-05) | `cron.job` `registration-uploads-sweep`; `20261129100000_registration_uploads_sweep.sql` | Fixed, LIVE on the database 2026-12-05: `20261205100000_registration_uploads_sweep_runs.sql` (CLI, not in the ledger; the job only posts; `registration-uploads-sweep-alarm` checks the run 30 minutes later). Close this row once the first runs are checked. ToDo.md AR2-H1 |
 | 2026-12-01 | Nothing limits how fast one account can send chat messages | Low (spam, notification and storage abuse; accounts are free while the dummy sign-in is on) | `public.messages` insert (`guard_message_insert` and the other triggers); checked on production | Open. A message body is capped at 4,000 characters and blocks work; no per-sender or per-conversation rate limit was found. Fix: a per-sender limit counted under a lock in the guard trigger |
 | 2026-12-01 | A buyer sets their own country, which marks their requirements as overseas | Low (self-declared by design) | `buyer_profiles.country_code` (browser may update it), stamped by `rfqs_overseas_stamp()` | Open, for Mitra to accept or change. A buyer who picks another country makes their requirements visible to Gold and VIP sellers only. It narrows who sees their own requirement and exposes no one else's data; nothing verifies the country |
@@ -39,6 +40,14 @@ not the sensitive value itself. This file may end up in version control history.
 Fixed and closed flags are removed from this file (pruned 2026-11-28, after checking each against `changelog.md`, the code and production). The Log below and git history keep the record.
 
 ## Log
+
+### 2026-12-08 — Seller registration's documents step is skippable — Severity: Medium, accepted
+- Mitra asked for a skip on the documents step and chose, when asked, to let a seller who skips keep every right a
+  registered seller has (listings, videos, catalogues, quotes), India and overseas. So a business with no PAN, business
+  registration or Aadhaar on file can now quote buyers. Paid ads stay gated on an approved identity document, overseas
+  approval now requires the documents (it would otherwise have passed with none), and a skipped submit can't smuggle
+  unchecked documents in (refused, tested on a scratch Postgres with the real function). Suggested follow-ups, not built:
+  a buyer-facing "documents not verified yet" marker, and a deadline after which an undocumented seller's listings pause.
 
 ### 2026-12-05 — Vendor subscriptions review: unlimited signed-out featured impressions — Severity: Medium, fixed and LIVE
 - Found in the 2026-12-05 subscriptions review: `log_featured_impressions()` deduplicated a signed-out caller only by the

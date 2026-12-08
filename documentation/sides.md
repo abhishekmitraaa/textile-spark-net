@@ -488,6 +488,15 @@ the demand side of India's fashion and textile supply chain.
 `src/index.css` are both the **buyer coral**, so vendor pages hardcode `#256fef`.
 **Shell:** `DashboardLayout` — sidebar + header.
 
+### Changed 2026-12-08 (documents can be skipped at registration; built, not live)
+- **Registration.** The documents step has "Skip documents for now" (it asks first, and clears what was typed on that
+  step). An Indian seller who skips is registered at once with every right; one outside India waits for Cosora's
+  approval, which needs the business registration and the owner's ID uploaded. The welcome screen says to upload them.
+- **Seller Home** shows "N business documents are missing" with Upload documents → /kyc, for any registered or waiting
+  seller without them (older sellers included). Paid ad campaigns still need the approved PAN / owner's ID.
+- **/kyc** lists a seller's own country's documents: outside India the business registration, tax ID (optional) and the
+  owner's passport or national ID, each addable; in India GST is addable once the PAN is on file, and reads "Optional".
+
 ### Changed 2026-11-16 (Seller Home audit, the nine High items left; branch `seller-home/fixes`, not live)
 - **Advertise.** Paid days start when Cosora approves the campaign, however long review takes; the card of a campaign
   in review says so. Pausing keeps the remaining days (Trusted Seal and Verified Certificate keep running). A campaign
