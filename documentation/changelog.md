@@ -1,4 +1,4 @@
-- 2026-12-09 (not released; migration `20261209100000` not applied) **Seller registration: business types, skips, the
+- 2026-12-09 (LIVE 2026-12-09, main f3a026d; migration `20261209100000` applied and in the ledger) **Seller registration: business types, skips, the
   first product's own questions, location, photos** (Mitra, with phone screenshots of /onboarding;
   `documentation/vendor-onboarding-tweaks-plan-2026-12-09.md`).
   - Business type picks several (`vendor_profiles.business_types`; Business Profile's sheet too). Business categories and
