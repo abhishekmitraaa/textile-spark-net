@@ -55,6 +55,8 @@ export interface RegistrationPayload {
   address: { line: string | null; area: string; city: string; state: string | null; postal_code: string; landmark: string | null };
   owner: { name: string; email: string };
   primary_type: string;
+  /** Every type picked, first = primary_type (2026-12-09). An older app sent primary_type alone. */
+  business_types?: string[];
   capabilities: string[];
   categories: string[];
   premises_photos: string[];
@@ -76,6 +78,11 @@ export interface RegistrationPayload {
   product: {
     name: string; price: number; unit: string; moq: number | null; category_id: string | null;
     fabric: string | null; gsm: string | null; sizes: string[]; colour: string | null; images: string[];
+    /** The listing form's other columns and answers (2026-12-09), as Upload writes them. */
+    fit_type?: string | null; gender?: string | null; neck_type?: string | null; sleeve_type?: string | null;
+    collar_type?: string | null; country_of_origin?: string | null; location?: string | null;
+    pattern?: string[]; occasion?: string[]; waist_sizes?: string[]; lengths?: string[];
+    attributes?: Record<string, unknown>;
   } | null;
   contract: { signed_name: string; signature_path: string | null; agreement_version: string };
 }
@@ -141,10 +148,14 @@ export function validateRegistration(p: RegistrationPayload): RegistrationProble
     if (text(p.address.state).length > 80) return bad("address.state", "invalid_state");
     if (!/^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$/.test(text(p.address.postal_code))) return bad("address.postal_code", "invalid_postal_code");
   }
-  if (!PRIMARY_TYPES.some((t) => t.value === p.primary_type)) return bad("primary_type", "invalid_primary_type");
+  const types = Array.isArray(p.business_types) ? [...new Set(p.business_types)] : p.primary_type ? [p.primary_type] : [];
+  if (types.length < 1 || types.length > 6 || types.some((t) => !PRIMARY_TYPES.some((k) => k.value === t))) {
+    return bad("primary_type", "invalid_primary_type");
+  }
   if (p.capabilities.some((c) => !CAPABILITIES.some((k) => k.value === c))) return bad("capabilities", "invalid_capability");
   const cats = p.categories.map(text).filter(Boolean);
-  if (cats.length < 1 || cats.length > 20 || cats.some((c) => c.length > 80)) return bad("categories", "invalid_categories");
+  // None is fine (2026-12-09): categories can be added on Business Profile later.
+  if (cats.length > 20 || cats.some((c) => c.length > 80)) return bad("categories", "invalid_categories");
   if (p.premises_photos.length === 0) return bad("premises_photos", "missing_premises_photo");
   if (p.premises_photos.length > 12) return bad("premises_photos", "premises_photo_limit");
 
@@ -184,8 +195,15 @@ export function validateRegistration(p: RegistrationPayload): RegistrationProble
         || pr.images.length < 1 || pr.images.length > 6 || pr.sizes.length > 40) {
       return bad("product", "invalid_product");
     }
+    const texts = [pr.fit_type, pr.gender, pr.neck_type, pr.sleeve_type, pr.collar_type, pr.country_of_origin, pr.location];
+    const lists = [pr.pattern, pr.occasion, pr.waist_sizes, pr.lengths];
+    if (texts.some((t) => t != null && (typeof t !== "string" || t.length > 80))
+        || lists.some((l) => l != null && (!Array.isArray(l) || l.length > 40))
+        || (pr.attributes != null && (typeof pr.attributes !== "object" || Array.isArray(pr.attributes)))) {
+      return bad("product", "invalid_product");
+    }
   }
-  if (!p.product && d.catalogue.length === 0 && !d.catalogue_pdf) return bad("product", "missing_document");
+  // Neither a first product nor a catalogue is needed (2026-12-09).
   if (!len(p.contract.signed_name, 2, 120) || p.contract.agreement_version !== REGISTRATION_AGREEMENT_VERSION) {
     return bad("contract", "invalid_contract");
   }

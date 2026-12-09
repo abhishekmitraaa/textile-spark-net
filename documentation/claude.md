@@ -75,7 +75,7 @@ Rules decided before or outside of Claude Code sessions.
   rule "The documents step can be skipped"): PAN card;
   GST certificate when registered for GST (registering without GST is allowed); a business
   registration (Udyam/MSME, incorporation certificate, shop licence, partnership deed or
-  other); the owner's masked Aadhaar; a product catalogue, or a first product instead.
+  other); the owner's masked Aadhaar; a product catalogue, or a first product instead (both optional since 2026-12-09).
   **Outside India** (Mitra, 2026-11-13): the business's registration certificate and its number, its tax ID when it
   has one, the owner's passport or national ID, and a catalogue or a first product; Cosora approves the registration
   before the seller can publish. Rules: "Seller registration" below.
@@ -1414,7 +1414,9 @@ undocumented. Deep technical rationale for each lives in
   - **Marketing consent is its own record, apart from `contact_consent`** (consent to service messages). Offers by
     WhatsApp and email need a yes in `marketing_consent`, given through `set_marketing_consent()` (sources signup,
     checkout, settings; the server takes the address and the words shown); `admin.marketing_consent_log` keeps every
-    change as proof. The boxes (`<MarketingOptIn>`) are never ticked for you, an unticked box never withdraws a yes,
+    change as proof. The boxes (`<MarketingOptIn>`) are never ticked for you
+    (one exception, Mitra's decision of 2026-12-09: seller registration starts them and Cosora's WhatsApp updates ticked;
+    accepted risk in `securityflags.md`), an unticked box never withdraws a yes,
     and withdrawing is a switch in settings (`<MarketingConsentSwitches>`), saved at once. A deleted account's consent
     goes and its log keeps no address. Anything that sends marketing reads `marketing_consent` first, and honours
     WhatsApp's "Stop promotions" / STOP and an unsubscribe link in email: none of that is built yet, and nothing sends
@@ -2148,7 +2150,8 @@ Migrations `20261113100000`–`100400` and `100900` (the last one ships after bo
   `admin.viewer_trade_buyer()`) see those sellers a little higher: ×1.10 in search (`match_products`), +1.0 in the
   trending feed. Bounded on purpose; don't widen it without Mitra.
 - **The buyer's Call reaches the business number; the mobile is WhatsApp only when the seller opted in** (D8).
-  Cosora's own WhatsApp messages need the separate opt-in (`set_contact_consent()`), never pre-ticked.
+  Cosora's own WhatsApp messages need the separate opt-in (`set_contact_consent()`); at registration it starts ticked
+  since 2026-12-09 (Mitra), with the offers boxes, and the seller can untick it.
 - **The documents step can be skipped** (Mitra, 2026-12-08: "skip the document upload for now"; "Everything allowed",
   "Overseas too"; migration `20261208171205`). `documents.skipped = true` sends no identity document, and none may ride
   with it (`invalid_registration`). An Indian seller who skips is registered with every right; an overseas one waits, and
@@ -2159,6 +2162,26 @@ Migrations `20261113100000`–`100400` and `100900` (the last one ships after bo
   sellers with no identity document can list and quote (`securityflags.md`, 2026-12-08).
 - **Registration asks for the business type (and optional capabilities) only;** states served and capacity are
   asked for on Business Profile (D4).
+- **A seller may be several business types; categories and the first product can wait** (Mitra, 2026-12-09; migration
+  `20261209100000`, `documentation/vendor-onboarding-tweaks-plan-2026-12-09.md`).
+  - `vendor_profiles.business_types` holds every type picked, in order; `primary_type` is the first and `business_type`
+    the labels joined, kept in step by `trg_vendor_profiles_business_types` for every writer (an older writer of
+    `primary_type` alone gets a one-item list). A new reader of "what kind of business" reads `business_types`.
+  - `submit_vendor_registration()` takes no categories, and neither a first product nor a catalogue ("Skip categories for
+    now", "Skip the product for now"). Neither changes what a registered seller may do.
+  - The registration's first product asks its sub-category's own questions (`getFieldsForCategory` with the vocabulary,
+    as Upload does; MOQ asked once) and is stored as Upload stores a listing: `listingColumns()` (`src/lib/listingColumns.ts`)
+    for the columns, the rest in `attributes`, checked by `attributes_problem('product', …)`.
+  - Colour questions offer `COLOUR_PALETTE` (30 colours; `attribute_definitions` the same, change both together); garments
+    have a colour question on the apparel common layer.
+- **A seller's pictures have no size limit** (Mitra, 2026-12-09, "remove the 5mb limit"): premises, product, banner and
+  office photos are shrunk in the browser to 1600 px before upload, so `pictureProblem()` checks the type only. KYC
+  documents keep their limits.
+- **"Use current location" at registration finds the business address precisely** (2026-12-09; `src/lib/sellerLocation.ts`):
+  the most precise of several readings over up to 8 s, OpenStreetMap's reverse geocoder (road, locality, town; BigDataCloud
+  if it fails), and the map at the exact point. It fills blank fields and ones an earlier tap filled, never a typed value.
+  The Privacy Policy names OpenStreetMap and the CSP allows `nominatim.openstreetmap.org`. Street-level addresses as good as
+  Google Maps' would need a Google Geocoding API key. Buyers' location stays approximate (`reverseGeocode.ts`).
 - **A file a seller's row points at must be in Cosora's own Storage** (2026-11-13 review). Check it with
   `public.own_storage_object(url, bucket, owner)`, which reads the project's address from `admin.storage_origin`
   (a local stack sets its own row). Matching only the path lets another host serve different content after review.

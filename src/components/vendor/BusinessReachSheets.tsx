@@ -35,35 +35,36 @@ function SaveButton({ saving, onClick }: { saving: boolean; onClick: () => void 
 export function BusinessTypeSheet({
   isOpen,
   onClose,
-  initialType,
+  initialTypes,
   initialCapabilities,
   onSave,
 }: {
   isOpen: boolean;
   onClose: () => void;
-  initialType: string | null;
+  /** Every type the seller picked, first = the main one (2026-12-09: several, as at registration). */
+  initialTypes: string[];
   initialCapabilities: string[];
-  onSave: (type: string, capabilities: string[]) => Promise<boolean>;
+  onSave: (types: string[], capabilities: string[]) => Promise<boolean>;
 }) {
-  const [type, setType] = useState("");
+  const [types, setTypes] = useState<string[]>([]);
   const [caps, setCaps] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     if (isOpen) {
-      setType(initialType ?? "");
+      setTypes(initialTypes);
       setCaps(initialCapabilities);
     }
-  }, [isOpen, initialType, initialCapabilities]);
+  }, [isOpen, initialTypes, initialCapabilities]);
   if (!isOpen) return null;
 
   const submit = async () => {
-    if (!type) {
+    if (types.length === 0) {
       toast.error("Pick your business type");
       return;
     }
     setSaving(true);
     try {
-      if (await onSave(type, caps)) onClose();
+      if (await onSave(types, caps)) onClose();
     } finally {
       setSaving(false);
     }
@@ -72,10 +73,14 @@ export function BusinessTypeSheet({
   return (
     <EditSheet title="Business Type" onClose={onClose} footer={<SaveButton saving={saving} onClick={submit} />}>
       <fieldset className="space-y-2">
-        <legend className={legendClass}>What your business mainly is</legend>
+        <legend className={legendClass}>What your business is (pick every one that fits; the first is shown first)</legend>
         {PRIMARY_TYPES.map((t) => (
           <label key={t.value} className={optionClass}>
-            <input type="radio" name="primary-type" checked={type === t.value} onChange={() => setType(t.value)} />
+            <input
+              type="checkbox"
+              checked={types.includes(t.value)}
+              onChange={(e) => setTypes((prev) => (e.target.checked ? [...prev, t.value] : prev.filter((v) => v !== t.value)))}
+            />
             {t.label}
           </label>
         ))}

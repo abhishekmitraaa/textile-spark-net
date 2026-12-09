@@ -60,7 +60,7 @@ const good = {
   website: null, whatsapp_updates: false,
   address: { line: "12", area: "Udhna", city: "Surat", state: "Gujarat", postal_code: "394210", landmark: null },
   owner: { name: "Happy Owner", email: "owner@happy.example" },
-  primary_type: "manufacturer", capabilities: ["private_label"], categories: ["Garment Manufacturer"],
+  primary_type: "manufacturer", business_types: ["manufacturer"], capabilities: ["private_label"], categories: ["Garment Manufacturer"],
   premises_photos: ["pending"],
   documents: {
     pan: { number: "ABCPE1234F", holder_name: "Happy Owner", address: "12 Udhna, Surat", path: "pending" },
@@ -80,7 +80,14 @@ eq("price -50", v.validateRegistration(set(good, "product.price", -50))?.key, "i
 eq("moq 2.5", v.validateRegistration(set(good, "product.moq", 2.5))?.key, "invalid_product");
 eq("no product image", v.validateRegistration(set(good, "product.images", []))?.key, "invalid_product");
 eq("no premises photo", v.validateRegistration(set(good, "premises_photos", []))?.key, "missing_premises_photo");
-eq("no categories", v.validateRegistration(set(good, "categories", []))?.key, "invalid_categories");
+// Categories and the first product can wait (2026-12-09, migration 20261209100000).
+eq("no categories", v.validateRegistration(set(good, "categories", [])), null);
+eq("two business types", v.validateRegistration(set(good, "business_types", ["job_worker", "manufacturer"])), null);
+eq("an unknown business type", v.validateRegistration(set(good, "business_types", ["manufacturer", "astronaut"]))?.key, "invalid_primary_type");
+eq("no business type", v.validateRegistration(set(good, "business_types", []))?.key, "invalid_primary_type");
+eq("primary_type alone (older app)", v.validateRegistration(set(good, "business_types", undefined)), null);
+eq("product attributes not an object", v.validateRegistration(set(good, "product.attributes", ["x"]))?.key, "invalid_product");
+eq("product answer over 80", v.validateRegistration(set(good, "product.neck_type", "x".repeat(81)))?.key, "invalid_product");
 eq("bad capability", v.validateRegistration(set(good, "capabilities", ["abc"]))?.key, "invalid_capability");
 eq("bad PAN", v.validateRegistration(set(good, "documents.pan.number", "ABCDE12345"))?.key, "invalid_pan");
 eq("GSTIN of another PAN", v.validateRegistration(set(good, "documents.gst", { number: "27AAPFU0939F1ZV", path: "pending" }))?.key, "gstin_pan_mismatch");
@@ -95,7 +102,7 @@ eq("skipped (overseas)", v.validateRegistration(skipped("AE")), null);
 eq("skipped with a PAN", v.validateRegistration({ ...skipped("IN"), documents: { ...skipped("IN").documents, pan: good.documents.pan } })?.key, "invalid_registration");
 eq("skipped with an owner ID", v.validateRegistration({ ...skipped("AE"), documents: { ...skipped("AE").documents, owner_id: { kind: "passport", path: "pending" } } })?.key, "invalid_registration");
 eq("skipped false still needs them", v.validateRegistration(set(set(good, "documents.skipped", false), "documents.pan", null))?.key, "missing_document");
-eq("no product and no catalogue", v.validateRegistration(set(good, "product", null))?.key, "missing_document");
+eq("no product and no catalogue", v.validateRegistration(set(good, "product", null)), null);
 
 // The database's keys reach the seller as sentences.
 eq("errorMessage maps invalid_email", errorMessage({ message: "invalid_email" }) !== "invalid_email", true);

@@ -26,7 +26,8 @@ function png(width: number, height: number): Buffer {
   ]);
 }
 
-test("premises photos: a GIF and a 6 MB file are refused by name, a large photo is shrunk to 1600 px", async ({ browser }) => {
+// No 5 MB limit since 2026-12-09 (Mitra): a big photo is taken and shrunk like any other.
+test("premises photos: a GIF is refused by name, a 6 MB photo is taken, and large photos are shrunk to 1600 px", async ({ browser }) => {
   test.setTimeout(90_000);
   const who = await freshAccount("pp-rules", { seller: true });
   const ctx = await contextWithSession(browser, who.session);
@@ -37,22 +38,23 @@ test("premises photos: a GIF and a 6 MB file are refused by name, a large photo 
 
   await photos.setInputFiles([
     { name: "spinner.gif", mimeType: "image/gif", buffer: Buffer.from("GIF89a") },
-    { name: "huge.png", mimeType: "image/png", buffer: Buffer.alloc(6 * 1024 * 1024, 1) },
+    { name: "huge.png", mimeType: "image/png", buffer: Buffer.concat([png(2400, 1800), Buffer.alloc(6 * 1024 * 1024)]) },
     { name: "floor.png", mimeType: "image/png", buffer: png(2400, 1800) },
   ]);
   await expect(page.getByText("Use a JPEG, PNG or WebP picture")).toBeVisible();
-  await expect(page.getByText("huge.png is over 5 MB")).toBeVisible();
-  await expect(page.getByText("Photo sent for review")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/is over 5 MB/)).toHaveCount(0);
+  await expect(page.getByText(/sent for review/).first()).toBeVisible({ timeout: 20_000 });
+  await expect.poll(() => sql(`select count(*) from public.vendor_premises_photos where vendor_id = '${who.id}';`), { timeout: 20_000 }).toBe("2");
 
-  expect(sql(`select count(*) from public.vendor_premises_photos where vendor_id = '${who.id}';`)).toBe("1");
-  const url = sql(`select url from public.vendor_premises_photos where vendor_id = '${who.id}';`);
-  const width = await page.evaluate(async (u) => {
-    const img = new Image();
-    img.src = u;
-    await img.decode();
-    return img.naturalWidth;
-  }, url);
-  expect(width).toBe(1600);
+  for (const url of sql(`select url from public.vendor_premises_photos where vendor_id = '${who.id}';`).split("\n")) {
+    const width = await page.evaluate(async (u) => {
+      const img = new Image();
+      img.src = u;
+      await img.decode();
+      return img.naturalWidth;
+    }, url);
+    expect(width).toBe(1600);
+  }
   await ctx.close();
 });
 

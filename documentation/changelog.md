@@ -1,3 +1,19 @@
+- 2026-12-09 (not released; migration `20261209100000` not applied) **Seller registration: business types, skips, the
+  first product's own questions, location, photos** (Mitra, with phone screenshots of /onboarding;
+  `documentation/vendor-onboarding-tweaks-plan-2026-12-09.md`).
+  - Business type picks several (`vendor_profiles.business_types`; Business Profile's sheet too). Business categories and
+    the first product can be skipped ("Skip categories for now", "Skip the product for now").
+  - The first product asks for its category, sub-category and that sub-category's questions, as the listing form does:
+    a machine is asked machine questions, never Fabric or GSM; answers are stored as Upload stores them.
+  - Colour questions offer 30 colours, and garments now have one.
+  - Step 3 has one "Save business address" button. "Use current location" takes the phone's best reading, maps that exact
+    point, and reads the address from OpenStreetMap (BigDataCloud as the fallback); the Privacy Policy names it.
+  - No 5 MB limit on a seller's photos: they are shrunk before upload anyway.
+  - "Send me Cosora updates on WhatsApp" and the offers by WhatsApp and email start ticked at registration (Mitra: "pre
+    tick the promotions tick boxes", after the consent risk was explained; securityflags.md). The other two boxes already
+    were.
+  - Checks: `scripts/onboarding/registration-tweaks.sql` 15/15 (each failing first), `registration-validation-check` 43/43,
+    `tests/local/onboarding-tweaks.spec.ts` 4/4 and the registration specs it touches; tsc, i18n 8402, rls 0, build.
 - 2026-12-08 (**LIVE on the database 2026-12-08**, Mitra: "release"; migration `20261208171205` applied to Mumbai through the
   Supabase connector, ledger statements md5-equal to the file; `seller_home_summary()` checked as a registered seller
   (documents_missing 3); 30 of 37 registered sellers have no identity document on file and will see the alert; app merged

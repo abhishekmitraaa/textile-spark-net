@@ -4556,6 +4556,7 @@ export type Database = {
           plan_expires_at: string | null
           plan_id: string | null
           postal_code: string | null
+          business_types: string[]
           primary_type: string | null
           profile_score: number
           rating_avg: number
@@ -4608,6 +4609,7 @@ export type Database = {
           plan_expires_at?: string | null
           plan_id?: string | null
           postal_code?: string | null
+          business_types?: string[]
           primary_type?: string | null
           profile_score?: number
           rating_avg?: number
@@ -4660,6 +4662,7 @@ export type Database = {
           plan_expires_at?: string | null
           plan_id?: string | null
           postal_code?: string | null
+          business_types?: string[]
           primary_type?: string | null
           profile_score?: number
           rating_avg?: number

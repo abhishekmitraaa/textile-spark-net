@@ -12,6 +12,15 @@ short list of things someone has to *decide*.
 
 ## High priority
 
+- **Seller registration: two answers from Mitra (added 2026-12-09).**
+  - A Google Maps Platform API key with the Geocoding API (restricted to cosora.in), for street-level addresses on "Use
+    current location". Today it uses OpenStreetMap, then BigDataCloud (`src/lib/sellerLocation.ts`): Mitra, "i'll give
+    you the key later". Wire it in as the first lookup, keep OpenStreetMap as the fallback, and add Google to the
+    Privacy Policy and the CSP.
+  - Whether the business photos step (step 6) can be skipped like the categories and the product: Mitra, "i'll also give
+    later". Today at least one entrance photo is required, by the form and by `submit_vendor_registration()`
+    (`missing_premises_photo`).
+
 - **Bunny: the account's free period ended on 2026-12-06 and its balance is 0 (found 2026-12-06).** Bunny's
   account API says free use ran to 2026-12-06 08:49 UTC. Since then its Stream API refuses Cosora's key (401, the key
   itself is right), so a seller's video upload will fail (the same key creates the video), and the picture CDN zone `cosora-img` is switched off (403).

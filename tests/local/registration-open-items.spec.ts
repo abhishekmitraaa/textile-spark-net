@@ -4,6 +4,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { BUYER_URL, contextWithSession, freshAccount } from "./stack";
+import { fillMannequin } from "./registrationForm";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 const png = (name: string) => ({ name, mimeType: "image/png", buffer: PNG });
@@ -28,12 +29,11 @@ async function throughOwner(page: Page) {
   await page.getByPlaceholder("City").fill("Surat");
   await page.locator("#onboarding-state").selectOption({ label: "Gujarat" });
   await page.getByPlaceholder("6-digit pincode").fill("394210");
-  await page.getByRole("button", { name: "Add business address" }).click();
   await page.getByRole("button", { name: "Save business address" }).click();
   await page.getByPlaceholder("Full name").fill("Spec Owner");
   await page.getByPlaceholder("name@company.com").fill("owner@spec.example");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#business-type")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole("group", { name: /Business type/ })).toBeVisible({ timeout: 10_000 });
 }
 
 test("a signed-in seller sees no Login button; the documents list's Okay closes it; the overview row opens step 2", async ({ browser }) => {
@@ -96,7 +96,7 @@ test("the PAN step says the format looks right, not that anything was submitted;
   test.setTimeout(120_000);
   const { ctx, page } = await open(browser, "oi-sign");
   await throughOwner(page);
-  await page.locator("#business-type").selectOption("manufacturer");
+  await page.getByRole("group", { name: /Business type/ }).getByRole("button", { name: "Manufacturer", exact: true }).click();
   await page.getByRole("button", { name: "Add business categories" }).click();
   await page.getByRole("button", { name: "+ Add New Category" }).click();
   await page.getByText("Garment Manufacturer", { exact: true }).click();
@@ -122,8 +122,9 @@ test("the PAN step says the format looks right, not that anything was submitted;
   await page.getByRole("button", { name: "Next", exact: true }).click();
 
   await page.getByLabel("Product images").setInputFiles([png("kurta.png")]);
-  await page.locator("#product-name").fill("Spec Cotton Kurta");
+  await page.locator("#product-name").fill("Spec Display Mannequin");
   await page.locator("#product-price").fill("450");
+  await fillMannequin(page);
   await expect(page.getByRole("button", { name: "Submit", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByText("First product added. It's sent with your registration.")).toBeVisible();

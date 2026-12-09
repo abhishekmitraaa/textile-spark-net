@@ -17,6 +17,11 @@ export interface RegisterOpts {
   stopBeforeSubmit?: boolean;
   /** Skip the documents step (2026-12-08) instead of filling it in. */
   skipDocuments?: boolean;
+  /** Skip the business categories and the first product (2026-12-09). */
+  skipCategories?: boolean;
+  skipProduct?: boolean;
+  /** Business types to pick (2026-12-09: several); default Manufacturer. */
+  businessTypes?: string[];
 }
 
 async function pasteInto(page: Page, selector: string, text: string) {
@@ -29,6 +34,21 @@ async function pasteInto(page: Page, selector: string, text: string) {
     el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
   }, [selector, text] as const);
   await page.keyboard.insertText(text);
+}
+
+async function pick(page: Page, id: string, option: string) {
+  await page.locator(`#${id}`).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+}
+
+/** Machinery & Equipment › Mannequins & Display, with its required answers. */
+export async function fillMannequin(page: Page) {
+  await page.getByRole("button", { name: /Machinery & Equipment/ }).click();
+  await page.getByRole("button", { name: /Mannequins & Display/ }).click();
+  await pick(page, "type", "Full Body");
+  await pick(page, "leadTime", "1-7 days");
+  await page.locator("#location").fill("Surat");
+  await pick(page, "originCountry", "India");
 }
 
 /** Walks the whole form as a new seller would. */
@@ -51,22 +71,27 @@ export async function register(page: Page, o: RegisterOpts = {}) {
     await page.locator("#onboarding-state").selectOption({ label: "Gujarat" });
     await page.getByPlaceholder("6-digit pincode").fill("394210");
   }
-  await page.getByRole("button", { name: "Add business address" }).click();
+  // One button since 2026-12-09.
   await page.getByRole("button", { name: "Save business address" }).click();
   // Step 4: owner.
   await page.getByPlaceholder("Full name").fill("Spec Owner");
   await page.getByPlaceholder("name@company.com").fill("owner@spec.example");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   // Step 5: what the business is.
-  await expect(page.locator("#business-type")).toBeVisible({ timeout: 10_000 });
-  await page.locator("#business-type").selectOption("manufacturer");
-  await page.getByRole("button", { name: "Add business categories" }).click();
-  await page.getByRole("button", { name: "+ Add New Category" }).click();
-  await page.getByText("Garment Manufacturer", { exact: true }).click();
-  await page.getByRole("button", { name: /Done \(1\)/ }).click();
-  const proceed = page.getByRole("button", { name: "Proceed", exact: true });
-  if (await proceed.isVisible().catch(() => false)) await proceed.click();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
+  const types = page.getByRole("group", { name: /Business type/ });
+  await expect(types).toBeVisible({ timeout: 10_000 });
+  for (const t of o.businessTypes ?? ["Manufacturer"]) await types.getByRole("button", { name: t, exact: true }).click();
+  if (o.skipCategories) {
+    await page.getByRole("button", { name: "Skip categories for now", exact: true }).click();
+  } else {
+    await page.getByRole("button", { name: "Add business categories" }).click();
+    await page.getByRole("button", { name: "+ Add New Category" }).click();
+    await page.getByText("Garment Manufacturer", { exact: true }).click();
+    await page.getByRole("button", { name: /Done \(1\)/ }).click();
+    const proceed = page.getByRole("button", { name: "Proceed", exact: true });
+    if (await proceed.isVisible().catch(() => false)) await proceed.click();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+  }
   // Step 6: premises photos (held until submit).
   await page.getByLabel("Business images").setInputFiles([png("front.png")]);
   await page.getByRole("button", { name: "Next", exact: true }).click();
@@ -93,10 +118,16 @@ export async function register(page: Page, o: RegisterOpts = {}) {
   if (!o.skipDocuments) await page.getByRole("button", { name: "Next", exact: true }).click();
   // Step 8: first product.
   await expect(page.getByLabel("Product images")).toBeAttached({ timeout: 10_000 });
-  await page.getByLabel("Product images").setInputFiles([png("kurta.png")]);
-  await page.locator("#product-name").fill("Spec Cotton Kurta");
-  await page.locator("#product-price").fill("450");
-  await page.getByRole("button", { name: "Next", exact: true }).click();  // step 8 adds the product; nothing is sent until step 9
+  if (o.skipProduct) {
+    await page.getByRole("button", { name: "Skip the product for now", exact: true }).click();
+  } else {
+    await page.getByLabel("Product images").setInputFiles([png("kurta.png")]);
+    await page.locator("#product-name").fill("Spec Display Mannequin");
+    await page.locator("#product-price").fill("450");
+    // The category's own questions (2026-12-09): a mannequin asks its type, lead time, location and origin.
+    await fillMannequin(page);
+    await page.getByRole("button", { name: "Next", exact: true }).click();  // step 8 adds the product; nothing is sent until step 9
+  }
   // Step 9: the agreement.
   await page.getByRole("button", { name: "Open the contract", exact: true }).click({ timeout: 10_000 });
   await page.locator("#contract-name").fill("Spec Owner");

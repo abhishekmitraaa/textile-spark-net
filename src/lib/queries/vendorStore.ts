@@ -108,6 +108,8 @@ export interface VendorStoreData {
   /** ISO country code ('IN' for India); a seller outside India types a region instead of picking a state (SH-042). */
   countryCode: string;
   primaryType: string | null;
+  /** Every business type the seller picked, first = primaryType (2026-12-09). */
+  businessTypes: string[];
   capabilities: string[];
   servedStates: string[];
 }
@@ -118,7 +120,7 @@ export interface VendorStoreData {
 const MY_STORE_COLUMNS = `id, brand_name, about, city, state, country, business_type, website, logo_url, banner_url,
   owner_name, gstin, cin, is_verified, plan_expires_at, ad_verified_until, followers_count, rating_avg, reviews_count,
   onboarding_complete, category, office_photos, year_established, employee_count, annual_turnover,
-  capacity, social, recommended_product_ids, created_at, state_code, country_code, primary_type, capabilities, served_states`;
+  capacity, social, recommended_product_ids, created_at, state_code, country_code, primary_type, business_types, capabilities, served_states`;
 
 /** The vendor's eight private fields. */
 export type VendorPrivate = Database["public"]["Functions"]["my_vendor_private"]["Returns"][number];
@@ -185,6 +187,7 @@ async function fetchMyVendorProfile(id: string): Promise<VendorStoreData | null>
     stateCode: data.state_code ?? null,
     countryCode: data.country_code ?? "IN",
     primaryType: data.primary_type ?? null,
+    businessTypes: (data.business_types as string[] | null) ?? (data.primary_type ? [data.primary_type] : []),
     capabilities: data.capabilities ?? [],
     servedStates: data.served_states ?? [],
   };
@@ -272,6 +275,7 @@ export interface VendorStorePatch {
   social?: Record<string, string[]>;
   recommendedProductIds?: string[];
   primaryType?: string | null;
+  businessTypes?: string[];
   capabilities?: string[];
   servedStates?: string[];
 }
@@ -306,6 +310,8 @@ export async function saveVendorProfile(id: string, p: VendorStorePatch): Promis
   if (p.social !== undefined) row.social = p.social;
   if (p.recommendedProductIds !== undefined) row.recommended_product_ids = p.recommendedProductIds;
   if (p.primaryType !== undefined) row.primary_type = p.primaryType;
+  // The database keeps primary_type and the label in step with it (trg_vendor_profiles_business_types).
+  if (p.businessTypes !== undefined) row.business_types = p.businessTypes;
   if (p.capabilities !== undefined) row.capabilities = p.capabilities;
   if (p.servedStates !== undefined) row.served_states = p.servedStates;
   await writeOwnVendorRow(row);

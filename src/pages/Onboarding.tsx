@@ -42,7 +42,13 @@ import {
 import { fetchMySellerRegistration, useSellerRegistration } from "@/lib/queries/sellerRegistration";
 import { useFeatureFlag } from "@/lib/queries/featureFlags";
 import { useMyVendorProfile } from "@/lib/queries/vendorStore";
-import { resolveCategoryId } from "@/lib/queries/products";
+import { resolveCategoryId, resolveSubcategoryId } from "@/lib/queries/products";
+import { SubCategorySelector } from "@/components/upload/SubCategorySelector";
+import { DynamicFormFields } from "@/components/upload/DynamicFormFields";
+import { useVocabulary } from "@/lib/queries/attributeDefinitions";
+import { getCategoryById, getFieldsForCategory, getOptionalCategoryFields } from "@/data/sellerCategories";
+import { isAnswered, listOf } from "@/lib/uploadForm";
+import { listingColumns } from "@/lib/listingColumns";
 import { COUNTRIES } from "@/data/countries";
 import { dialCodeFor, flagFor, nationalNumberInput, withDialCode } from "@/data/dialCodes";
 import { PRIMARY_TYPES, CAPABILITIES } from "@/data/vendorTypes";
@@ -53,7 +59,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { finishAuthFlow, hasAuthStart } from "@/lib/authHistory";
 import { MarketingOptIn } from "@/components/MarketingOptIn";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { NO_CHOICE, saveMarketingOptIns, type MarketingChoice } from "@/lib/marketingConsent";
+import { saveMarketingOptIns, type MarketingChoice } from "@/lib/marketingConsent";
+import { addressAt, bestPosition, type GpsFix } from "@/lib/sellerLocation";
 
 // The help button reaches Cosora Support's number, SUPPORT_PHONE (the company's since 2026-11-24); it used to open
 // wa.me/918821826465, which isn't Cosora's support line.
@@ -74,9 +81,7 @@ interface StepEntry { onboardingVisit: string; onboardingStep: number; contract?
 // · 7 documents · 8 product · 9 contract
 const TOTAL_STEPS = 9;
 
-const FABRICS = ["Cotton", "Linen", "Silk", "Polyester", "Wool", "Denim", "Rayon", "Blend"];
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "Free Size"];
-const COLORS = ["Black", "White", "Red", "Blue", "Green", "Yellow", "Pink", "Beige", "Navy", "Grey"];
 const UNITS = ["pieces", "kg", "meters", "sets", "pairs"];
 
 const onboardingMenuLinks = [
@@ -196,11 +201,12 @@ export default function Onboarding() {
   const [mobile, setMobile] = useState("");
   // "Buyers can WhatsApp me": the mobile becomes the store's WhatsApp number (what buyers tap).
   const [whatsappOptIn, setWhatsappOptIn] = useState(true);
-  // Cosora's own WhatsApp updates need a recorded opt-in, never a pre-ticked one (set_contact_consent).
-  const [whatsappUpdates, setWhatsappUpdates] = useState(false);
-  // Offers by WhatsApp and email (Mitra, 2026-11-24): marketing, apart from the updates above; never ticked for you,
-  // saved with "signup" once the registration is.
-  const [offers, setOffers] = useState<MarketingChoice>(NO_CHOICE);
+  // Cosora's own WhatsApp updates and the offers by WhatsApp and email start ticked at registration (Mitra, 2026-12-09:
+  // "pre tick the promotions tick boxes", after being told that India's DPDP Act and WhatsApp's opt-in policy count only
+  // a tick the person gives; accepted risk in securityflags.md). The seller can untick each; what is submitted is
+  // recorded (set_contact_consent, saveMarketingOptIns with "signup"). Checkout and Settings still start unticked.
+  const [whatsappUpdates, setWhatsappUpdates] = useState(true);
+  const [offers, setOffers] = useState<MarketingChoice>({ whatsapp: true, email: true });
   const [sameContact, setSameContact] = useState(true);
   const [primaryContact, setPrimaryContact] = useState("");
   const [hasWebsite, setHasWebsite] = useState(false);
@@ -214,8 +220,9 @@ export default function Onboarding() {
   const [state, setState] = useState("");
   const [pincode, setPincode] = useState("");
   const [landmark, setLandmark] = useState("");
-  const [addressConfirmed, setAddressConfirmed] = useState(false);
   const [locLoading, setLocLoading] = useState(false);
+  // Where the phone said the seller is (Use current location), shown on the map until the address is typed over.
+  const [gpsPoint, setGpsPoint] = useState<GpsFix | null>(null);
 
   // Step 4
   const [ownerName, setOwnerName] = useState("");
@@ -227,7 +234,9 @@ export default function Onboarding() {
   const [businessCategories, setBusinessCategories] = useState<string[]>([]);
   const [categoriesModalOpen, setCategoriesModalOpen] = useState(false);
   // What the business is (Ranking F2): one type, any capabilities.
-  const [businessType, setBusinessType] = useState("");
+  // Several, in the order picked; the first is the primary type (Mitra, 2026-12-09: "the business type should multi
+  // select").
+  const [businessTypes, setBusinessTypes] = useState<string[]>([]);
   const [capabilities, setCapabilities] = useState<string[]>([]);
 
   // Step 6 — premises photos. Holds PUBLIC STORAGE URLS, not blob: URLs:
@@ -292,11 +301,16 @@ export default function Onboarding() {
   const [price, setPrice] = useState("");
   const [unit, setUnit] = useState("pieces");
   const [moq, setMoq] = useState("");
+  // The listing form's own questions (Mitra, 2026-12-09: "make sure the category I am selecting I only get all the
+  // attributes of that product category"): the category, its sub-category, and that sub-category's questions.
   const [category, setCategory] = useState<string | null>(null);
-  const [fabric, setFabric] = useState("");
-  const [gsm, setGsm] = useState("");
-  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
-  const [selectedColors, setSelectedColors] = useState<string[]>([]);
+  const [subCategory, setSubCategory] = useState<string | null>(null);
+  const [subType, setSubType] = useState<string | null>(null);
+  const [productValues, setProductValues] = useState<Record<string, string | string[]>>({});
+  // Skipped (Mitra, 2026-12-09: "Adding a product is also skipable"): no first product, catalogue or not.
+  const [productSkipped, setProductSkipped] = useState(false);
+  // The questions super admins edit (public.attribute_definitions), or the code list if they can't be read: Upload's.
+  const { vocabulary } = useVocabulary();
   const [productSuccess, setProductSuccess] = useState(false);
 
   // Step 9
@@ -675,56 +689,57 @@ export default function Onboarding() {
       setMobile(dial ? myStore.phone.replace(new RegExp(`^\\+${dial}`), "") : myStore.phone);
     }
     setWhatsappOptIn(Boolean(myStore.whatsapp));
-    if (myStore.primaryType) setBusinessType(myStore.primaryType);
+    if (myStore.businessTypes.length) setBusinessTypes(myStore.businessTypes);
+    else if (myStore.primaryType) setBusinessTypes([myStore.primaryType]);
     if (myStore.capabilities?.length) setCapabilities(myStore.capabilities);
     if (myStore.category?.length) setBusinessCategories(myStore.category);
     if (myStore.pan) setPan(myStore.pan.toUpperCase());
     if (myStore.gstin) { setHasGstin(true); setGstin(myStore.gstin.toUpperCase()); }
   }, [rejected, myStore, overseasOn, overseasFlag]);
 
-  // Real geolocation → reverse-geocode (BigDataCloud, keyless + CORS-friendly) to fill the address step.
-  // It fills only what is blank (a typed city stays), and a state only when it is one of the list's: a name the
-  // list doesn't know used to be saved behind a "Select state" box, with no state code (onboarding audit #9).
-  const handleUseCurrentLocation = () => {
+  // The phone's position, as precise as it gets, and the address at it (src/lib/sellerLocation.ts, 2026-12-09):
+  // OpenStreetMap's road and locality, else BigDataCloud's town. It fills area, city, state and PIN where they are
+  // blank or still hold what an earlier tap filled in (a typed city stays), a state only when it is one of the list's
+  // (onboarding audit #9), and the map shows the exact point until the address is typed over.
+  const autoFilled = useRef<{ area?: string; city?: string; state?: string; pincode?: string }>({});
+  const handleUseCurrentLocation = async () => {
     if (!("geolocation" in navigator)) {
       toast.error("Location isn't supported on this device");
       return;
     }
     setLocLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      async ({ coords }) => {
-        try {
-          const res = await fetch(
-            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${coords.latitude}&longitude=${coords.longitude}&localityLanguage=en`
-          );
-          const data = await res.json();
-          const detectedCity = data.city || data.locality || "";
-          const detectedArea = data.locality || data.city || "";
-          const matchedState = stateByCode(stateCodeFor(data.principalSubdivision || ""));
-          const detectedPostcode = (data.postcode || "").replace(/\D/g, "").slice(0, 6);
-          if (detectedCity) setCity((v) => v || detectedCity);
-          if (detectedArea) setArea((v) => v || detectedArea);
-          if (matchedState) setState((v) => v || matchedState.name);
-          if (detectedPostcode.length === 6) setPincode((v) => v || detectedPostcode);
-          toast.success(detectedCity ? `Location set — ${detectedCity}` : "Location detected", {
-            description: matchedState ? undefined : "Choose your state from the list.",
-          });
-        } catch {
-          toast.error("Couldn't look up your location details");
-        } finally {
-          setLocLoading(false);
-        }
-      },
-      (err) => {
-        setLocLoading(false);
-        toast.error(
-          err.code === err.PERMISSION_DENIED
-            ? "Location permission denied — allow it or enter your address"
-            : "Couldn't get your location"
-        );
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
+    try {
+      const fix = await bestPosition();
+      setGpsPoint(fix);
+      const found = await addressAt(fix.lat, fix.lng);
+      const matchedState = found ? stateByCode(stateCodeFor(found.state)) : null;
+      const postcode = (found?.postcode ?? "").replace(/\D/g, "").slice(0, 6);
+      const mine = (key: keyof typeof autoFilled.current, value: string) => (current: string) =>
+        !current.trim() || current === autoFilled.current[key] ? value : current;
+      if (found?.area) setArea(mine("area", found.area));
+      if (found?.city) setCity(mine("city", found.city));
+      if (matchedState) setState(mine("state", matchedState.name));
+      if (postcode.length === 6) setPincode(mine("pincode", postcode));
+      autoFilled.current = {
+        area: found?.area, city: found?.city, state: matchedState?.name, pincode: postcode.length === 6 ? postcode : undefined,
+      };
+     
+      const metres = Math.max(1, Math.round(fix.accuracy));
+      if (found) {
+        toast.success(`Location set: ${[found.area, found.city].filter(Boolean).join(", ")}`, {
+          description: matchedState
+            ? `Accurate to about ${metres} m. Check the address and add your shop or building number.`
+            : `Accurate to about ${metres} m. Choose your state from the list.`,
+        });
+      } else {
+        toast.error("Couldn't look up your address", { description: `Accurate to about ${metres} m. The map shows where you are; type the address below.` });
+      }
+    } catch (err) {
+      const denied = typeof err === "object" && err !== null && (err as GeolocationPositionError).code === 1;
+      toast.error(denied ? "Location permission denied: allow it or enter your address" : "Couldn't get your location");
+    } finally {
+      setLocLoading(false);
+    }
   };
 
   // ── The submit ────────────────────────────────────────────────
@@ -753,7 +768,8 @@ export default function Onboarding() {
         landmark: landmark.trim() || null,
       },
       owner: { name: ownerName.trim(), email: ownerEmail.trim() },
-      primary_type: businessType,
+      primary_type: businessTypes[0] ?? "",
+      business_types: businessTypes,
       capabilities,
       categories: businessCategories,
       premises_photos: up ? up.premises : businessImages.map(() => "pending"),
@@ -782,10 +798,7 @@ export default function Onboarding() {
             unit,
             moq: moq.trim() ? Number(moq) : null,
             category_id: categoryId,
-            fabric: fabric || null,
-            gsm: gsm.trim() || null,
-            sizes: [],
-            colour: selectedColors[0] ?? null,
+            ...productColumns,
             images: up ? up.productImages : productImages.map(() => "pending"),
           }
         : null,
@@ -912,7 +925,11 @@ export default function Onboarding() {
         fail(REGISTRATION_ERROR_TEXT[problem.key] ?? problem.key);
         return;
       }
-      const categoryId = hasProduct ? await resolveCategoryId(category, productName) : null;
+      // The sub-category picked, as Upload resolves it; the old name match only when that row isn't seeded.
+      const categoryId = hasProduct
+        ? (await resolveSubcategoryId(productCategory?.name, productSub?.name))
+          ?? (await resolveCategoryId(productSub?.name, productCategory?.name, productName))
+        : null;
       // Skipped documents: none of the identity files is uploaded, whatever was picked before skipping.
       const docs = !documentsSkipped;
       const files = {
@@ -1111,7 +1128,9 @@ export default function Onboarding() {
   const pincodeValid = india ? /^[1-9]\d{5}$/.test(pincode) : /^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$/.test(pincode.trim());
   // What the embedded map should actually point at. Pincode first — it is the
   // most precise thing this form has — then the city/state the vendor typed.
-  const mapQuery = pincodeValid
+  const mapQuery = gpsPoint
+    ? `${gpsPoint.lat.toFixed(6)},${gpsPoint.lng.toFixed(6)}`
+    : pincodeValid
     ? [pincode, city, state].filter(Boolean).join(", ")
     : [city, state].filter((v) => v && v.trim()).join(", ");
   const canAddAddress =
@@ -1121,7 +1140,9 @@ export default function Onboarding() {
     pincodeValid;
   const ownerEmailInvalid = ownerEmail.trim().length > 0 && !isValidEmail(ownerEmail);
   const canSaveOwner = ownerName.trim().length >= 2 && isValidEmail(ownerEmail);
-  const canContinueCategories = businessType !== "" && businessCategories.length > 0;
+  // Categories can be skipped for now (Mitra, 2026-12-09); a business type can't.
+  const canSkipCategories = businessTypes.length > 0;
+  const canContinueCategories = canSkipCategories && businessCategories.length > 0;
   const canUploadBusinessImages = businessImages.length > 0;
   // Step 7 can be skipped as a whole (Mitra, 2026-12-08: skipDocuments); filled in, it needs everything. India: the Seller Registration FAQ's documents (2026-10-02): the PAN card with the name
   // and address on it; the GST certificate when registered for GST; a business registration, with its number where
@@ -1142,12 +1163,31 @@ export default function Onboarding() {
   // and a photo. Half a product is never saved: a name without a photo used to become a photo-less listing in review.
   const priceValid = price.trim() !== "" && Number(price) > 0 && Number(price) <= 10_000_000;
   const moqValid = moq.trim() === "" || (Number.isInteger(Number(moq)) && Number(moq) >= 1);
-  const productStarted = productName.trim() !== "" || productImages.length > 0 || price.trim() !== "" || moq.trim() !== "";
-  const hasProduct = productName.trim().length >= 2 && productImages.length > 0 && priceValid && moqValid;
-  const productProblem = productStarted && !hasProduct
-    ? "Finish the product (a name, a price above zero, a whole-number MOQ and a photo), or clear it to use your catalogue."
+  const productCategory = category ? getCategoryById(category, vocabulary) : null;
+  const productSub = productCategory && subCategory ? productCategory.subCategories.find((s) => s.id === subCategory) ?? null : null;
+  // MOQ is asked above with the price, so the category's own MOQ question isn't asked twice.
+  const productFields = category && subCategory
+    ? getFieldsForCategory(category, subCategory, vocabulary).filter((f) => f.id !== "moq")
+    : [];
+  const productOptionalFields = category && subCategory
+    ? getOptionalCategoryFields(category, subCategory, vocabulary).filter((f) => f.id !== "moq")
+    : [];
+  const productMissing = productFields.filter((f) => f.required && !isAnswered(productValues[f.id])).map((f) => f.label);
+  const productColumns = listingColumns(productValues, [...productFields, ...productOptionalFields].map((f) => f.id), { subType });
+  const productStarted = productName.trim() !== "" || productImages.length > 0 || price.trim() !== "" || moq.trim() !== ""
+    || category !== null || Object.values(productValues).some((v) => isAnswered(v));
+  const productReady = productName.trim().length >= 2 && productImages.length > 0 && priceValid && moqValid
+    && subCategory !== null && productMissing.length === 0;
+  // A skipped product is never sent, whatever was filled in; Next on a finished one undoes the skip.
+  const hasProduct = !productSkipped && productReady;
+  const productProblem = productStarted && !productReady
+    ? subCategory === null
+      ? "Choose the product's category and sub-category."
+      : productMissing.length > 0
+        ? `Answer ${listOf(productMissing)}.`
+        : "Finish the product (a name, a price above zero, a whole-number MOQ and a photo), or skip it for now."
     : null;
-  const canFinishProducts = hasProduct || (catalogueFiles.length > 0 && !productStarted);
+  const canFinishProducts = productReady || (catalogueFiles.length > 0 && !productStarted);
 
   if (showPendingResult) return <RegistrationPending />;
 
@@ -2046,7 +2086,7 @@ export default function Onboarding() {
                       <iframe
                         title="Business location"
                         className="h-56 w-full"
-                        src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=&z=13&ie=UTF8&iwloc=&output=embed`}
+                        src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=&z=${gpsPoint ? 17 : 13}&ie=UTF8&iwloc=&output=embed`}
                         loading="lazy"
                       />
                     ) : (
@@ -2060,7 +2100,7 @@ export default function Onboarding() {
                     <div className="pointer-events-none absolute inset-0">
                       <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                         <div className="mb-2 rounded-full bg-white px-3 py-1 text-[10px] font-medium text-brand-ink shadow">
-                          Your business area, from the address below
+                          {gpsPoint ? "Where you are now" : "Your business area, from the address below"}
                         </div>
                         <div className="flex items-center justify-center">
                           <div className="h-10 w-10 rounded-full bg-brand-vendor/15 flex items-center justify-center">
@@ -2090,7 +2130,7 @@ export default function Onboarding() {
                       className="text-brand-ink/70"
                       onClick={() => {
                         setBuilding(""); setArea(""); setLandmark(""); setCity(""); setState(""); setPincode("");
-                        setAddressConfirmed(false);
+                        setGpsPoint(null);
                       }}
                     >
                       <X className="h-4 w-4" />
@@ -2118,7 +2158,7 @@ export default function Onboarding() {
                     <Label className="text-sm font-medium text-brand-ink">Area / Sector / Locality*</Label>
                     <Input
                       value={area}
-                      onChange={(e) => { setArea(e.target.value); setAddressConfirmed(false); }}
+                      onChange={(e) => { setArea(e.target.value); setGpsPoint(null); }}
                       placeholder="Area / Sector / Locality*"
                       className="rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor"
                     />
@@ -2128,7 +2168,7 @@ export default function Onboarding() {
                       <Label className="text-sm font-medium text-brand-ink">City*</Label>
                       <Input
                         value={city}
-                        onChange={(e) => { setCity(e.target.value); setAddressConfirmed(false); }}
+                        onChange={(e) => { setCity(e.target.value); setGpsPoint(null); }}
                         placeholder="City"
                         className="rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor"
                       />
@@ -2140,7 +2180,7 @@ export default function Onboarding() {
                         <StateSelect
                           id="onboarding-state"
                           value={state}
-                          onChange={(v) => { setState(v); setAddressConfirmed(false); }}
+                          onChange={(v) => { setState(v); }}
                           className="flex h-10 w-full rounded-xl border border-brand-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:border-brand-vendor focus-visible:ring-1 focus-visible:ring-brand-vendor"
                         />
                       </div>
@@ -2150,7 +2190,7 @@ export default function Onboarding() {
                         <Input
                           id="onboarding-region"
                           value={state}
-                          onChange={(e) => { setState(e.target.value.slice(0, 80)); setAddressConfirmed(false); }}
+                          onChange={(e) => { setState(e.target.value.slice(0, 80)); }}
                           placeholder="State, province or region"
                           className="rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor"
                         />
@@ -2163,7 +2203,8 @@ export default function Onboarding() {
                       value={pincode}
                       onChange={(e) => {
                         setPincode(india ? e.target.value.replace(/\D/g, "").slice(0, 6) : e.target.value.slice(0, 10));
-                        setAddressConfirmed(false);
+                       
+                        setGpsPoint(null);
                       }}
                       placeholder={india ? "6-digit pincode" : "Postal code"}
                       inputMode={india ? "numeric" : "text"}
@@ -2185,27 +2226,24 @@ export default function Onboarding() {
                   <p className="text-xs text-brand-vendor">
                     Please ensure that this address is the same as mentioned on your licence
                   </p>
+                  {/* One button (Mitra, 2026-12-09): it checks the address, keeps it and moves on. It was "Add business address",
+                      then "Save business address". */}
                   <Button
                     type="button"
                     onClick={() => {
                       if (!canAddAddress) return;
-                      setAddressConfirmed(true);
-                      toast.success("Business address added");
+                      goNext();
                     }}
                     disabled={!canAddAddress}
                     className="w-full rounded-full bg-brand-vendor text-white font-semibold hover:bg-brand-vendor-deep disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Add business address
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={goNext}
-                    disabled={!addressConfirmed}
-                    className="w-full rounded-full border border-brand-vendor text-brand-vendor disabled:cursor-not-allowed disabled:opacity-50"
-                  >
                     Save business address
                   </Button>
+                  {gpsPoint && (
+                    <p className="text-[11px] text-brand-ink/60" data-no-translate>
+                      Address lookup © OpenStreetMap contributors
+                    </p>
+                  )}
                 </div>
               </div>
             )}
@@ -2282,16 +2320,27 @@ export default function Onboarding() {
                 {/* Ranking F2's type and capabilities: the storefront's "Business Type" reads the type, and ranking
                     will. States served and monthly capacity are added on Business Profile. */}
                 <div className="space-y-2">
-                  <Label htmlFor="business-type" className="text-sm font-medium text-brand-ink">Business type*</Label>
-                  <select
-                    id="business-type"
-                    value={businessType}
-                    onChange={(e) => setBusinessType(e.target.value)}
-                    className="flex h-10 w-full rounded-xl border border-brand-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:border-brand-vendor focus-visible:ring-1 focus-visible:ring-brand-vendor"
-                  >
-                    <option value="">Choose one</option>
-                    {PRIMARY_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-                  </select>
+                  <p id="business-type" className="text-sm font-medium text-brand-ink">Business type*</p>
+                  <p className="text-xs text-brand-ink/70">Pick every one that fits. The first you pick is shown first on your store.</p>
+                  <div role="group" aria-labelledby="business-type" className="flex flex-wrap gap-2">
+                    {PRIMARY_TYPES.map((t) => {
+                      const on = businessTypes.includes(t.value);
+                      return (
+                        <button
+                          key={t.value}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => toggleChip(t.value, businessTypes, setBusinessTypes)}
+                          className={cn(
+                            "rounded-full border px-3 py-1.5 text-sm",
+                            on ? "border-brand-vendor bg-brand-vendor text-white" : "border-brand-border bg-white text-brand-ink",
+                          )}
+                        >
+                          {t.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="space-y-2">
@@ -2365,6 +2414,21 @@ export default function Onboarding() {
                 >
                   Next
                 </Button>
+                {/* Mitra, 2026-12-09: categories can wait; Business Profile asks for them later. */}
+                {businessCategories.length === 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => goToStep(6)}
+                    disabled={!canSkipCategories}
+                    className="w-full rounded-full border border-brand-vendor text-brand-vendor disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Skip categories for now
+                  </Button>
+                )}
+                {businessCategories.length === 0 && !canSkipCategories && (
+                  <p className="text-xs text-brand-ink/70">Choose your business type first.</p>
+                )}
 
                 <AddBusinessCategoriesModal
                   isOpen={categoriesModalOpen}
@@ -2401,7 +2465,7 @@ export default function Onboarding() {
                 >
                   <UploadIcon className="mx-auto h-10 w-10 text-brand-vendor" />
                   <p className="mt-3 font-semibold text-brand-vendor">Add business images</p>
-                  <p className="mt-1 text-xs text-brand-ink/70">jpeg, png or webp up to 5MB, up to 12 photos</p>
+                  <p className="mt-1 text-xs text-brand-ink/70">JPEG, PNG or WebP, up to 12 photos. Large photos are made smaller for you.</p>
                 </button>
 
                 <Dialog open={businessImagePickerOpen} onOpenChange={setBusinessImagePickerOpen}>
@@ -3117,54 +3181,78 @@ export default function Onboarding() {
                   </div>
                 </div>
                 <div className="space-y-2"><Label htmlFor="product-moq">MOQ (Minimum Order Qty, optional)</Label><Input id="product-moq" type="number" min="1" step="1" inputMode="numeric" value={moq} onChange={(e) => setMoq(e.target.value)} /></div>
+                {/* The listing form's own steps, shortened (Mitra, 2026-12-09): the category, its sub-category, then only
+                    that sub-category's questions. A machine is asked machine questions; Fabric and GSM only where the
+                    category asks them. */}
                 <div className="space-y-2">
                   <Label>Category</Label>
-                  <CategorySelector selectedCategory={category} onSelectCategory={setCategory} />
+                  <CategorySelector
+                    selectedCategory={category}
+                    onSelectCategory={(id) => {
+                      if (id === category) return;
+                      setCategory(id); setSubCategory(null); setSubType(null); setProductValues({});
+                    }}
+                  />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                {category && (
                   <div className="space-y-2">
-                    <Label>Fabric</Label>
-                    <Select value={fabric} onValueChange={setFabric}>
-                      <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                      <SelectContent>{FABRICS.map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent>
-                    </Select>
+                    <Label>Sub-category</Label>
+                    <SubCategorySelector
+                      categoryId={category}
+                      selectedSubCategory={subCategory ?? ""}
+                      onSelectSubCategory={(id) => {
+                        if (id === subCategory) return;
+                        setSubCategory(id); setSubType(null); setProductValues({});
+                      }}
+                      selectedSubType={subType}
+                      onSelectSubType={setSubType}
+                    />
                   </div>
-                  <div className="space-y-2"><Label htmlFor="product-gsm">GSM</Label><Input id="product-gsm" value={gsm} onChange={(e) => setGsm(e.target.value)} /></div>
-                </div>
-                {/* No sizes here: each garment type has its own size set (2026-10-17), and this short form only
-                    knows the top-level category. Sizes are added on the full listing form. */}
-                <p className="text-xs text-brand-ink/70">Sizes are added later on the full listing form, from your product's own size chart.</p>
-                <div className="space-y-2">
-                  <Label>Colors</Label>
-                  <div className="flex flex-wrap gap-2">
-                    {COLORS.map((c) => (
-                      <button key={c} onClick={() => toggleChip(c, selectedColors, setSelectedColors)} className={cn("px-3 py-1.5 rounded-full text-sm border", selectedColors.includes(c) ? "bg-brand-vendor text-white border-brand-vendor" : "bg-white hover:bg-brand-vendor/10 border border-brand-border")}>{c}</button>
-                    ))}
-                  </div>
-                  {/* `products.colour` is a single text column across this
-                      codebase (Upload.tsx truncates the same way and warns the
-                      same way). Say so rather than accepting four picks and
-                      quietly storing one. */}
-                  {selectedColors.length > 1 && (
-                    <p className="text-xs text-brand-ink/70">
-                      A listing carries one colour, so <span className="font-semibold">{selectedColors[0]}</span> will be saved.
-                      Add the others as separate listings from your catalogue later.
+                )}
+                {productFields.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium text-brand-ink">
+                      {productCategory?.type === "service" ? "Service details" : productCategory?.type === "freelancer" ? "Profile details" : "Specifications"}
                     </p>
-                  )}
-                </div>
+                    <DynamicFormFields
+                      fields={productFields}
+                      values={productValues}
+                      onChange={(id, v) => setProductValues((prev) => ({ ...prev, [id]: v }))}
+                    />
+                  </div>
+                )}
+                {productOptionalFields.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium text-brand-ink">More details (optional)</p>
+                    <DynamicFormFields
+                      fields={productOptionalFields}
+                      values={productValues}
+                      onChange={(id, v) => setProductValues((prev) => ({ ...prev, [id]: v }))}
+                    />
+                  </div>
+                )}
                 {productProblem ? (
                   <p className="text-xs text-brand-vendor">{productProblem}</p>
                 ) : !canFinishProducts && (
                   <p className="text-xs text-brand-ink/70">
-                    Add your first product with a name, a price and a photo, or go back and upload a product catalogue.
+                    Add your first product with a name, a price, its category and a photo, or skip it for now.
                   </p>
                 )}
                 <Button
-                  onClick={goNext}
+                  onClick={() => { setProductSkipped(false); goNext(); }}
                   disabled={!canFinishProducts}
                   className="w-full bg-brand-vendor text-white rounded-full font-semibold hover:bg-brand-vendor-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
+                </Button>
+                {/* Mitra, 2026-12-09: the first product can wait; it is added later from Products. */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => { setProductSkipped(true); goToStep(TOTAL_STEPS); }}
+                  className="w-full rounded-full border border-brand-vendor text-brand-vendor"
+                >
+                  Skip the product for now
                 </Button>
               </div>
             )}
@@ -3184,7 +3272,7 @@ export default function Onboarding() {
             and accepted any six digits — see the phone field in step 2. */}
 
         {/* Nav. The documents (step 7) have their own "Skip documents for now" (2026-12-08); the product (step 8)
-            can't be skipped unless a catalogue stands in for it (2026-10-02). */}
+            has its own "Skip the product for now" (2026-12-09). */}
         {currentStep > 4 && currentStep < TOTAL_STEPS && !documentsSuccess && !productSuccess && (
           <div className="flex items-center justify-between mt-8">
             <Button variant="outline" onClick={goPrev}><ArrowLeft className="w-4 h-4 mr-1" /> Previous</Button>

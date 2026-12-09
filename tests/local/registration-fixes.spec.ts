@@ -195,6 +195,8 @@ test("location: an unknown state stays unpicked and blocks the address; a typed 
   await ctx.grantPermissions(["geolocation"]);
   await ctx.setGeolocation({ latitude: 21.17, longitude: 72.83 });
   const page = await ctx.newPage();
+  // OpenStreetMap first since 2026-12-09: unavailable here, so BigDataCloud's answer is the one used.
+  await page.route("**/nominatim.openstreetmap.org/**", (r) => r.abort());
   await page.route("**/api.bigdatacloud.net/**", (r) => r.fulfill({
     status: 200, contentType: "application/json",
     body: JSON.stringify({ city: "Surat", locality: "Athwa", principalSubdivision: "Gujarat State", postcode: "395001" }),
@@ -209,15 +211,16 @@ test("location: an unknown state stays unpicked and blocks the address; a typed 
   await expect(page.getByPlaceholder("6-digit pincode")).toHaveValue("395001", { timeout: 10_000 });
   await expect(page.getByPlaceholder("City")).toHaveValue("Typed City");
   await expect(page.locator("#onboarding-state")).toHaveValue("");
-  await expect(page.getByRole("button", { name: "Add business address" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Save business address" })).toBeDisabled();
   await page.getByPlaceholder("City").fill("");
   await page.locator("#onboarding-state").selectOption({ label: "Gujarat" });
   await page.getByPlaceholder("Area / Sector / Locality*").fill("Athwa");
-  await expect(page.getByRole("button", { name: "Add business address" })).toBeDisabled();   // City is required
+  await expect(page.getByRole("button", { name: "Save business address" })).toBeDisabled();   // City is required
   await ctx.close();
 });
 
-test("steps 5 and 6 can't be skipped, and the owner email must be real", async ({ browser }) => {
+// Since 2026-12-09 the business categories can be skipped once a type is picked (Mitra); step 6 still can't.
+test("step 5 skips only with a business type, and the owner email must be real", async ({ browser }) => {
   const who = await freshAccount("rf-skip");
   const ctx = await contextWithSession(browser, who.session);
   const page = await ctx.newPage();
@@ -230,16 +233,20 @@ test("steps 5 and 6 can't be skipped, and the owner email must be real", async (
   await page.getByPlaceholder("City").fill("Surat");
   await page.locator("#onboarding-state").selectOption({ label: "Gujarat" });
   await page.getByPlaceholder("6-digit pincode").fill("394210");
-  await page.getByRole("button", { name: "Add business address" }).click();
   await page.getByRole("button", { name: "Save business address" }).click();
   await page.getByPlaceholder("Full name").fill("Skip Owner");
   await page.getByPlaceholder("name@company.com").fill("a");
   await expect(page.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
   await page.getByPlaceholder("name@company.com").fill("owner@skip.example");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#business-type")).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByRole("button", { name: /Skip/ })).toHaveCount(0);
+  await expect(page.getByRole("group", { name: /Business type/ })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole("button", { name: "Skip categories for now" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+  await page.getByRole("group", { name: /Business type/ }).getByRole("button", { name: "Manufacturer", exact: true }).click();
+  await page.getByRole("button", { name: "Skip categories for now" }).click();
+  await expect(page.getByText("Add business images").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();   // a premises photo is still needed
+  await expect(page.getByRole("button", { name: /Skip/ })).toHaveCount(0);
   await ctx.close();
 });
 

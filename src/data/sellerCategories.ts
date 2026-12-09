@@ -66,6 +66,19 @@ const fashionCertificationOptions = [
   "OCS (Organic Content)", "None",
 ];
 
+/**
+ * The colours a multi-select colour question offers (Mitra, 2026-12-09: "add more colour options for categories for
+ * which colours is an attribute"). Migration 20261209100000 gives public.attribute_definitions the same 30, in the same
+ * order: change both together.
+ */
+export const COLOUR_PALETTE = [
+  "Black", "White", "Off-white", "Cream", "Beige", "Brown", "Tan", "Khaki", "Olive", "Green", "Mint",
+  "Teal", "Turquoise", "Sky blue", "Blue", "Navy", "Purple", "Lavender", "Maroon", "Red", "Pink", "Peach",
+  "Coral", "Orange", "Mustard", "Yellow", "Gold", "Silver", "Grey", "Multicolour",
+];
+/** A question's own colour words first, then the rest of the palette. */
+const withPalette = (own: string[]) => [...own, ...COLOUR_PALETTE.filter((c) => !own.includes(c))];
+
 // ── apparel-home subcategory groups ───────────────────────────────────────────
 // The category's commonFields are fallbacks for subcategories that don't ask a
 // question themselves. They used to be offered to all 11 subcategories, which is
@@ -126,7 +139,7 @@ export const sellerCategories: SellerCategory[] = [
           { id: "dimensions", label: "Dimensions (LxWxH)", type: "text", placeholder: "e.g., 40x30x15 cm" },
           { id: "closure", label: "Closure Type", type: "select", options: ["Zipper", "Magnetic", "Buckle", "Drawstring", "Flap", "Open"] },
           { id: "compartments", label: "No. of Compartments", type: "number", placeholder: "e.g., 3" },
-          { id: "colors", label: "Available Colors", type: "multiselect", options: ["Black", "Brown", "Tan", "Navy", "Grey", "Beige", "White", "Red", "Pink", "Green"], fullWidth: true },
+          { id: "colors", label: "Available Colors", type: "multiselect", options: COLOUR_PALETTE, fullWidth: true },
         ]
       },
       { 
@@ -137,14 +150,14 @@ export const sellerCategories: SellerCategory[] = [
           { id: "buckleType", label: "Buckle Type", type: "select", options: ["Pin Buckle", "Auto Lock", "Plate Buckle", "Box Frame", "Slide Buckle"], required: true },
           { id: "width", label: "Width (mm)", type: "select", options: ["25", "30", "35", "40", "45"] },
           { id: "sizes", label: "Available Sizes (waist, in)", type: "size-selector", options: BELT_SIZES },
-          { id: "colors", label: "Available Colors", type: "multiselect", options: ["Black", "Brown", "Tan", "Cognac", "Navy", "Burgundy"] },
+          { id: "colors", label: "Available Colors", type: "multiselect", options: withPalette(["Black", "Brown", "Tan", "Cognac", "Navy", "Burgundy"]), fullWidth: true },
         ]
       },
       { id: "caps-hats", name: "Caps & Hats", fields: [
         { id: "type", label: "Type", type: "select", options: ["Baseball Cap", "Beanie", "Fedora", "Bucket Hat", "Visor", "Snapback", "Trucker", "Sun Hat"] },
         { id: "material", label: "Material", type: "select", options: ["Cotton", "Polyester", "Wool", "Acrylic", "Straw", "Denim"] },
         { id: "sizes", label: "Sizes (head)", type: "size-selector", options: CAP_SIZES },
-        { id: "colors", label: "Colors", type: "multiselect", options: ["Black", "White", "Navy", "Grey", "Beige", "Red", "Blue", "Green"] },
+        { id: "colors", label: "Colors", type: "multiselect", options: COLOUR_PALETTE, fullWidth: true },
       ]},
       { id: "scarves-stoles", name: "Scarves & Stoles", fields: [
         { id: "material", label: "Material", type: "select", options: ["Silk", "Wool", "Cashmere", "Cotton", "Linen", "Chiffon", "Pashmina"] },
@@ -155,7 +168,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "frameType", label: "Frame Type", type: "select", options: ["Aviator", "Wayfarer", "Round", "Square", "Cat Eye", "Rectangular", "Oversized"] },
         { id: "frameMaterial", label: "Frame Material", type: "select", options: ["Metal", "Plastic", "Acetate", "Titanium", "TR90"] },
         { id: "lensType", label: "Lens Type", type: "select", options: ["Polarized", "UV Protected", "Gradient", "Mirrored", "Photochromic"] },
-        { id: "colors", label: "Frame Colors", type: "multiselect", options: ["Black", "Gold", "Silver", "Tortoise", "Brown", "White", "Transparent"] },
+        { id: "colors", label: "Frame Colors", type: "multiselect", options: withPalette(["Black", "Gold", "Silver", "Tortoise", "Brown", "White", "Transparent"]), fullWidth: true },
       ]},
       { id: "watches", name: "Watches", fields: [
         { id: "watchType", label: "Type", type: "select", options: ["Analog", "Digital", "Smart Watch", "Chronograph", "Automatic", "Quartz"] },
@@ -757,6 +770,8 @@ export const sellerCategories: SellerCategory[] = [
       // textiles alike. The subcategories that ask for it themselves (tees,
       // shirts, tops, home textiles) drop this copy via the de-dup below.
       { id: "pattern", label: "Pattern", type: "multiselect", options: ["Solid", "Striped", "Checked", "Printed", "Floral", "Geometric", "Abstract", "Polka Dot", "Camo", "Color Block", "Tie-Dye", "Graphic", "Embroidered", "Self Textured"] },
+      // Garments' colours (2026-12-09): a sub-category that asks its own (footwear, the T-shirts) keeps its own.
+      { id: "colors", label: "Colours", type: "multiselect", options: COLOUR_PALETTE, fullWidth: true },
       { id: "fit", label: "Fit Type", type: "select", appliesTo: GARMENTS, options: ["Regular", "Slim", "Relaxed", "Oversized", "Tailored", "Boxy", "A-Line", "Bodycon", "Straight", "Muscle Fit"] },
       // Still `apparelGender`, deliberately: this is a multiselect but every
       // subcategory `gender` field is a single select and products.gender is a

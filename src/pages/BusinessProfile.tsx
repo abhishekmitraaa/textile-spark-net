@@ -570,7 +570,7 @@ const BusinessProfile = () => {
   const handlePhotoFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const picked = Array.from(e.target.files ?? []);
     e.target.value = ""; // let the same file be picked again after a failure
-    // The registration's rule (JPEG, PNG or WebP up to 5 MB): a file that breaks it is named and skipped.
+    // The registration's rule (JPEG, PNG or WebP, any size, shrunk before upload): a file that breaks it is named and skipped.
     const files = picked.filter((f) => {
       const problem = pictureProblem(f);
       if (problem) toast.error(problem.title, { description: problem.description });
@@ -752,7 +752,7 @@ const BusinessProfile = () => {
   // review cards show.
   const lang = useLang();
   const { data: capacityRows = EMPTY_CAPACITY } = useVendorCapacity(user?.id);
-  const typeSummary = [primaryTypeLabel(store?.primaryType), ...(store?.capabilities ?? []).map(capabilityLabel)]
+  const typeSummary = [...(store?.businessTypes?.length ? store.businessTypes : [store?.primaryType]).map(primaryTypeLabel), ...(store?.capabilities ?? []).map(capabilityLabel)]
     .filter(Boolean).join(" · ");
   const servedSummary = (store?.servedStates ?? [])
     .map((code) => stateByCode(code))
@@ -761,8 +761,9 @@ const BusinessProfile = () => {
   const capacitySummary = capacityRows
     .map((r) => `${categoryRootName(r.categoryRoot)}: ${r.monthlyCapacity.toLocaleString("en-IN")} ${r.unit}`)
     .join("; ");
-  const saveType = (type: string, capabilities: string[]) =>
-    persist({ primaryType: type, capabilities, businessType: primaryTypeLabel(type) }, "Business type updated");
+  // The database sets primary_type (the first) and the joined labels from business_types.
+  const saveType = (types: string[], capabilities: string[]) =>
+    persist({ businessTypes: types, capabilities }, "Business type updated");
   const saveServedStates = (servedStates: string[]) => persist({ servedStates }, "States updated");
   // Registration asks only for the business type (Mitra, 2026-11-13, D4); where a seller delivers and how much they
   // make are asked for here instead, until both are in.
@@ -1858,7 +1859,7 @@ const BusinessProfile = () => {
       <BusinessTypeSheet
         isOpen={showTypeSheet}
         onClose={() => setShowTypeSheet(false)}
-        initialType={store?.primaryType ?? null}
+        initialTypes={store?.businessTypes ?? EMPTY}
         initialCapabilities={store?.capabilities ?? EMPTY}
         onSave={saveType}
       />

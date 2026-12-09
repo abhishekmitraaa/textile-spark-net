@@ -41,6 +41,15 @@ Fixed and closed flags are removed from this file (pruned 2026-11-28, after chec
 
 ## Log
 
+### 2026-12-09 — Seller registration pre-ticks the WhatsApp updates and promotional offers boxes — Severity: Medium, accepted
+- Mitra asked for every tick box on Business Details to start ticked. Told that India's DPDP Act 2023 (s. 6: consent by a
+  clear affirmative action) and WhatsApp Business's opt-in policy don't count a pre-ticked box, and that claude.md said
+  these are never ticked for you, Mitra chose: "pre tick the promotions tick boxes". So "Send me Cosora updates on
+  WhatsApp" and the offers by WhatsApp and email start ticked at seller registration; the seller can untick each, and what
+  is submitted is recorded as before (`contact_consent`, `marketing_consent` with source signup). Checkout and Settings
+  still start unticked. Nothing sends marketing today. Before marketing goes out, counsel should confirm these records
+  count as consent, or the boxes go back to unticked.
+
 ### 2026-12-08 — Seller registration's documents step is skippable — Severity: Medium, accepted
 - Mitra asked for a skip on the documents step and chose, when asked, to let a seller who skips keep every right a
   registered seller has (listings, videos, catalogues, quotes), India and overseas. So a business with no PAN, business
