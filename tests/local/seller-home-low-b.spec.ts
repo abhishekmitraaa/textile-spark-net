@@ -69,9 +69,9 @@ test("a direct request and its chat are one touch; a blocked buyer's requirement
        values ('${b.id}', '${s.id}', 'LB ${tag} direct', 10, 'active', now() + interval '7 days')`);
   conversation(s.id, b.id);
   const p = await open(browser, s.session, "/analytics");
-  const card = p.locator("div", { has: p.getByText("Repeat Buyers", { exact: true }) }).filter({ hasText: "came back" }).last();
+  const card = p.locator("section", { has: p.getByText("Repeat Buyers", { exact: true }) });
   await expect(card).toContainText("of 1 buyer came back more than once", { timeout: 30_000 });
-  await expect(card.locator("p.text-2xl")).toHaveText("0");
+  await expect(card.getByTestId("repeat-buyers-count")).toHaveText("0");
   await p.context().close();
 
   // SH-084: an alert about the buyer's open requirement, then a block.

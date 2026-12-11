@@ -55,3 +55,6 @@ jobs:
 
       - name: Phone numbers read the way people write them (offline)
         run: node scripts/phone-check.mjs
+
+      - name: Seller Analytics calculations (offline)
+        run: node scripts/analytics-check.mjs

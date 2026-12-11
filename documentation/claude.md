@@ -1459,6 +1459,16 @@ undocumented. Deep technical rationale for each lives in
   visitors used it, never the seller or Cosora staff (`20261117110100`, after the push security review: a guest is a
   session id a script can invent). Browser roles can't read `engagement_events.viewer_id`, `session_id` or
   `query_text` (`20261117100300`).
+- **Seller Analytics counts buyers, and its funnel counts what a seller could quote on** (2026-12-12; migration
+  `20261212100000`, `documentation/analytics-test-plan-2026-12-12.md`). `log_engagement_event()` records nothing a seller
+  does about their own business, and `vendor_engagement_summary`, `vendor_buyer_geography` and the daily rollup leave out
+  what was recorded before; Button Performance shows buyers' buttons only (Message, View Reviews, Call Now). Lead to Order
+  reads `vendor_lead_funnel()` (every requirement quotable when it was posted, closed and lapsed ones included), never
+  `rfqs` through `rfqs_select`, which hides a requirement once it lapses. Day axes are India days. A repeat buyer got in
+  touch on more than one India day. Sources: the store page records a store visit; ad surfaces mark 'ad', search results
+  'organic_search' (no words typed: 'category_browse'), For You and "You might also like" 'recommendation', a visit's first
+  page from another site 'external'. Tests: `tests/local/analytics-synthetic.spec.ts` (synthetic seller, removed after the
+  run) and `node scripts/analytics-check.mjs`.
 - **Raw visits and clicks are kept 90 days; older days are daily totals** (Mitra, 2026-12-05, "90 days + daily totals";
   review AR2-H2; migration `20261205110000`). `engagement_events` grows by every view, search impression and click, so
   the job `engagement-retention` (03:15 India time) rolls each finished India day into `admin.engagement_daily` /

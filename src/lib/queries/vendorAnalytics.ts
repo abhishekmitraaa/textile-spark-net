@@ -292,28 +292,18 @@ async function fetchLeadFunnel(vendorId: string): Promise<{
   rfqs: { id: string; vendorId: string | null; createdAt: string }[];
   quotes: { id: string; status: string; createdAt: string }[];
 }> {
-  // Leads this vendor could act on: active open requirements and ones sent to them, from the widest window
-  // (a year). Filtered here, not left to RLS (2026-10-21): rfqs_select also shows the vendor their own
-  // requirements and requests to other sellers (as a buyer), and an admin every requirement. Paged, since
-  // PostgREST returns at most 1,000 rows a request.
-  const since = windowStart(365).toISOString();
-  const rfqRows: { id: string; vendor_id: string | null; created_at: string }[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase.from("rfqs").select("id, vendor_id, created_at")
-      .eq("status", "active").neq("buyer_id", vendorId).or(`vendor_id.is.null,vendor_id.eq.${vendorId}`)
-      // Past its deadline a requirement takes no quotes (SH-078): 128 of 249 counted locally were expired.
-      .gt("expires_at", new Date().toISOString())
-      .gte("created_at", since).order("created_at").order("id").range(from, from + 999);
-    if (error) throw error;
-    rfqRows.push(...((data ?? []) as typeof rfqRows));
-    if ((data ?? []).length < 1000) break;
-  }
+  // Every requirement the seller could quote on when it was posted, over the last year, from vendor_lead_funnel()
+  // (2026-12-12, analytics test plan): read through rfqs_select, a requirement vanished once its 7 days ran out and
+  // the lapse job closed it, so 30 days, 90 days and a year counted only the open ones and showed more quotes sent
+  // than requirements. Times and a "sent to me" flag only; one jsonb value, so no 1,000-row cap.
+  const { data: leadRows, error: lErr } = await supabase.rpc("vendor_lead_funnel" as never);
+  if (lErr) throw lErr;
   const { data: quoteRows, error: qErr } = await supabase
     .from("quotes").select("id, status, created_at").eq("vendor_id", vendorId);
   if (qErr) throw qErr;
   return {
-    rfqs: ((rfqRows ?? []) as { id: string; vendor_id: string | null; created_at: string }[]).map((r) => ({
-      id: r.id, vendorId: r.vendor_id, createdAt: r.created_at,
+    rfqs: ((leadRows ?? []) as unknown as [number, boolean][]).map(([at, direct], i) => ({
+      id: String(i), vendorId: direct ? vendorId : null, createdAt: new Date(at * 1000).toISOString(),
     })),
     quotes: ((quoteRows ?? []) as { id: string; status: string; created_at: string }[]).map((q) => ({
       id: q.id, status: q.status, createdAt: q.created_at,
@@ -362,33 +352,40 @@ export interface RepeatBuyers {
 async function fetchRepeatBuyers(vendorId: string): Promise<RepeatBuyers> {
   const [{ data: callRows }, { data: convRows }, { data: rfqRows }] = await Promise.all([
     supabase.from("calls").select("buyer_id, created_at").eq("vendor_id", vendorId),
-    supabase.from("conversations").select("user_a, user_b").or(`user_a.eq.${vendorId},user_b.eq.${vendorId}`),
-    supabase.from("rfqs").select("buyer_id").eq("vendor_id", vendorId),
+    supabase.from("conversations").select("user_a, user_b, created_at").or(`user_a.eq.${vendorId},user_b.eq.${vendorId}`),
+    supabase.from("rfqs").select("buyer_id, created_at").eq("vendor_id", vendorId),
   ]);
 
-  const touches = new Map<string, number>();
-  const bump = (id: string | null | undefined) => {
-    if (!id || id === vendorId) return;
-    touches.set(id, (touches.get(id) ?? 0) + 1);
+  // A buyer "came back" when they got in touch on more than one India day (2026-12-12, analytics test plan). Counting
+  // touches made a buyer who called and then chatted about the same thing a minute later a repeat buyer: the synthetic
+  // seller showed 4 of 4 buyers as repeat buyers, 2 of whom had been in touch on a single day.
+  const days = new Map<string, Set<string>>();
+  const touch = (id: string | null | undefined, at: string | null | undefined) => {
+    if (!id || id === vendorId || !at) return;
+    const day = indiaDay(at);
+    if (!days.has(id)) days.set(id, new Set());
+    days.get(id)!.add(day);
   };
 
-  // A direct request opens a conversation too, so one request used to count twice and made its buyer a "repeat"
-  // (SH-083). Requests and calls count each; a conversation counts only for a buyer who sent no request.
-  const requested = new Set(((rfqRows ?? []) as { buyer_id: string }[]).map((r) => r.buyer_id));
-  for (const c of (callRows ?? []) as { buyer_id: string }[]) bump(c.buyer_id);
-  for (const c of (convRows ?? []) as { user_a: string; user_b: string }[]) {
-    const other = c.user_a === vendorId ? c.user_b : c.user_a;
-    if (!requested.has(other)) bump(other);
+  for (const c of (callRows ?? []) as { buyer_id: string; created_at: string }[]) touch(c.buyer_id, c.created_at);
+  for (const c of (convRows ?? []) as { user_a: string; user_b: string; created_at: string }[]) {
+    touch(c.user_a === vendorId ? c.user_b : c.user_a, c.created_at);
   }
-  for (const r of (rfqRows ?? []) as { buyer_id: string }[]) bump(r.buyer_id);
+  for (const r of (rfqRows ?? []) as { buyer_id: string; created_at: string }[]) touch(r.buyer_id, r.created_at);
 
-  const totalBuyers = touches.size;
-  const repeatBuyers = Array.from(touches.values()).filter((n) => n > 1).length;
+  const totalBuyers = days.size;
+  const repeatBuyers = Array.from(days.values()).filter((d) => d.size > 1).length;
   return {
     totalBuyers,
     repeatBuyers,
     repeatPct: totalBuyers ? Math.round((repeatBuyers / totalBuyers) * 100) : null,
   };
+}
+
+const indiaDayFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
+/** YYYY-MM-DD of the India day a timestamp falls on. */
+export function indiaDay(iso: string): string {
+  return indiaDayFmt.format(new Date(iso));
 }
 
 export function useRepeatBuyers(vendorId: string | undefined) {

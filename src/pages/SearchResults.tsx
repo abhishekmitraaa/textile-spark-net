@@ -197,7 +197,7 @@ const ProductCard = memo(function ProductCard({ p, compact, query, featured, tie
   // and the marker ProductDetail consumes to label the view 'organic_search'
   // instead of 'direct'. The picture and the text under it both open the product.
   const openFromSearch = () => {
-    markNavSource("organic_search");
+    markNavSource(query?.trim() ? "organic_search" : "category_browse");
     if (query?.trim()) {
       void logEngagement({
         eventType: "search_click", vendorId: p.vendorId, productId: p.id,

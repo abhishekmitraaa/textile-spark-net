@@ -84,7 +84,7 @@ test("#7 Open Leads counts what Leads lists", async ({ browser }) => {
   await page.context().close();
 });
 
-test("#8 the lead funnel counts open requirements and requests to this seller only", async ({ browser }) => {
+test("#8 the lead funnel counts requirements the seller could quote on and requests to this seller only", async ({ browser }) => {
   test.setTimeout(120_000);
   const seller = await freshAccount(`v8s${tag}`, { seller: true });
   const other = await freshAccount(`v8o${tag}`, { seller: true });
@@ -93,10 +93,14 @@ test("#8 the lead funnel counts open requirements and requests to this seller on
   requirement(seller.id, `V8 ${tag} own direct`, { vendor: other.id });
   requirement(buyer.id, `V8 ${tag} to me`, { vendor: seller.id });
   requirement(buyer.id, `V8 ${tag} open`);
-  const expected = asAccount(seller.id, `select count(*) from public.rfqs
-    where status = 'active' and buyer_id <> '${seller.id}' and (vendor_id is null or vendor_id = '${seller.id}')
-      and created_at >= now() - interval '7 days'
-      and expires_at > now()`); // past its deadline a requirement takes no quotes (SH-078, 2026-11-17)
+  // Every requirement posted in the window that the seller could quote on when it was posted, closed or lapsed since
+  // included (2026-12-12, vendor_lead_funnel(): counting only the ones still open let quotes outnumber requirements).
+  const expected = sql(`select count(*) from public.rfqs r
+    where r.buyer_id <> '${seller.id}' and r.removed_at is null and not r.overseas
+      and (r.vendor_id is null or r.vendor_id = '${seller.id}')
+      and r.created_at >= now() - interval '7 days'
+      and not exists (select 1 from public.chat_blocks b where b.unblocked_at is null
+                       and ((b.blocker_id = r.buyer_id and b.blocked_id = '${seller.id}') or (b.blocker_id = '${seller.id}' and b.blocked_id = r.buyer_id)))`);
   const page = await openAs(browser, seller.session, "/analytics");
   const value = page.getByText("Buyer requirements you could quote on", { exact: true }).locator("xpath=..").locator("p").nth(1);
   await expect(value).toHaveText(expected, { timeout: 30_000 });

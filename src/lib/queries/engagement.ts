@@ -130,6 +130,28 @@ export function consumeNavSource(): EngagementSource | null {
   }
 }
 
+/**
+ * The source of a visit no surface marked (2026-12-12, analytics test plan): another site, when this is the first page
+ * of the visit and the browser came from a different address; otherwise 'direct'. `document.referrer` keeps the page
+ * the visit started from for the whole session, so it only means something on the first page.
+ */
+export function unmarkedSource(): EngagementSource {
+  if (typeof window === "undefined") return "direct";
+  try {
+    const first = ((window.history.state as { idx?: number } | null)?.idx ?? 0) === 0;
+    const from = document.referrer ? new URL(document.referrer).origin : null;
+    return first && from && from !== window.location.origin ? "external" : "direct";
+  } catch {
+    return "direct";
+  }
+}
+
+/** Marks the next product visit as coming from a recommendation, when a tap inside `e` opens a listing. */
+export function markRecommendationClick(e: { target: EventTarget | null }): void {
+  const el = e.target instanceof Element ? e.target : null;
+  if (el?.closest('a[href^="/product/"]')) markNavSource("recommendation");
+}
+
 export interface LogEngagementInput {
   eventType: EngagementEventType;
   /** Only needed for events with no product or ad to derive the vendor from. */
@@ -301,16 +323,18 @@ export interface DayPoint {
 const DAY_MS = 86_400_000;
 
 /** One bucket per day across the whole window, including days with no events —
- *  a gap-free axis, so a quiet Sunday reads as zero rather than disappearing. */
+ *  a gap-free axis, so a quiet Sunday reads as zero rather than disappearing.
+ *  India days, whatever the browser's clock (2026-12-12): the database counts India days, and buckets keyed by the
+ *  browser's own date dropped today's figures for a seller in Los Angeles. */
 export function dailySeries(win: EngagementWindow | undefined, days: number): DayPoint[] {
   const buckets = new Map<string, DayPoint>();
   const now = new Date();
   const labelFmt: Intl.DateTimeFormatOptions =
-    days <= 7 ? { weekday: "short" } : { day: "numeric", month: "short" };
+    days <= 7 ? { weekday: "short", timeZone: INDIA } : { day: "numeric", month: "short", timeZone: INDIA };
 
   for (let i = days - 1; i >= 0; i--) {
     const d = new Date(now.getTime() - i * DAY_MS);
-    const key = localDateKey(d);
+    const key = indiaDateKey(d);
     buckets.set(key, { date: key, name: d.toLocaleDateString("en-IN", labelFmt), views: 0, adClicks: 0 });
   }
 
@@ -325,8 +349,11 @@ export function dailySeries(win: EngagementWindow | undefined, days: number): Da
   return Array.from(buckets.values());
 }
 
-function localDateKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const INDIA = "Asia/Kolkata";
+const indiaKeyFmt = new Intl.DateTimeFormat("en-CA", { timeZone: INDIA, year: "numeric", month: "2-digit", day: "2-digit" });
+/** YYYY-MM-DD of the India day `d` falls on. */
+function indiaDateKey(d: Date): string {
+  return indiaKeyFmt.format(d);
 }
 
 export const SOURCE_LABELS: Record<EngagementSource, string> = {
@@ -449,10 +476,14 @@ export interface CtaRow { name: string; label: string; count: number }
  * CTA before this table existed, and splitting the picture across two surfaces
  * is what made it easy to miss that nothing else was tracked at all.
  */
+/** The buttons a BUYER presses about a seller. The rest of CtaName are the seller's own buttons (Promote Product, Add
+ *  Product…), which were listed here as if buyers had tapped them (2026-12-12, analytics test plan). */
+const BUYER_CTAS = new Set<string>(["message", "view_reviews"]);
+
 export function ctaPerformance(win: EngagementWindow | undefined, callCount: number): CtaRow[] {
   const counts = new Map<string, number>();
   for (const r of win?.summary?.ctas ?? []) {
-    if (!r.name) continue;
+    if (!r.name || !BUYER_CTAS.has(r.name)) continue;
     counts.set(r.name, (counts.get(r.name) ?? 0) + r.count);
   }
   const rows: CtaRow[] = Array.from(counts, ([name, count]) => ({

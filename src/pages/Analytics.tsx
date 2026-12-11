@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -19,20 +19,19 @@ import { useAdPerformance, campaignEconomics, REVENUE_PER_LEAD_LABEL } from "@/l
 import { useBuyerGeography, coverageSentence, coveragePct } from "@/lib/queries/buyerGeography";
 import {
   useEngagementWindow, dailySeries, trafficSources, visitorCounts,
-  queryPerformance, adAttribution, ctaPerformance, logEngagement, ENGAGEMENT_RAW_DAYS,
+  queryPerformance, adAttribution, ctaPerformance, ENGAGEMENT_RAW_DAYS,
 } from "@/lib/queries/engagement";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Eye, MessageSquare, Target, Package, ArrowUpRight, ArrowDownRight,
-  Activity, BarChart3, Sparkles, Star, Wallet, CheckCircle2, Clock,
-  Phone, PhoneIncoming, Users, Megaphone, Info, ChevronRight, Minus, MapPin, Home,
-  Search, MousePointerClick, UserCircle,
+  Activity, BarChart3, Star, CheckCircle2, Clock, Phone, PhoneIncoming, Megaphone, Info, ChevronRight,
+  MapPin, Home, Search, MousePointerClick, UserCircle, Package, ArrowUpRight, ArrowDownRight, Minus, TrendingUp,
 } from "lucide-react";
 import { Recharts } from "@/components/vendor/Recharts";
+import { brandHex } from "@/lib/brand";
+import { entrance } from "@/lib/entrance";
+import { cn } from "@/lib/utils";
 
 // ─────────────────────────────────────────────────────────────
 // Vendor Analytics.
@@ -46,87 +45,195 @@ import { Recharts } from "@/components/vendor/Recharts";
 //                        category_name, weighted by real views_count.
 //   Traffic Sources    → rebuilt on engagement_events.source, populated at each
 //                        call site (search results → 'organic_search', an ad →
-//                        'ad', …). It was deleted outright first, because
-//                        increment_product_view(p) takes only the product id and
-//                        records no referrer at all — there was nothing to fix,
-//                        only something to build.
+//                        'ad', …).
 //   Ratings Snapshot   → useVendorReviews + per-product ratings, with a real
 //                        window-over-window trend off reviews.created_at.
 //   Performance Trends /
 //   Weekly Views       → rebuilt on engagement_events' real per-event
 //                        timestamps, so the range filter drives them.
 //   Inquiries & Conversions
-//                      → not restored. The Lead to Order funnel above is the
-//                        same question answered from rows that actually exist.
+//                      → not restored. The Lead to Order funnel answers the
+//                        same question from rows that actually exist.
 //
-// THE TIME FILTER IS HONEST. Each card carries either the active window label
-// or a "Lifetime" pill explaining why a date range cannot apply to it. A filter
+// THE TIME FILTER IS HONEST. Figures the range filter narrows sit under the
+// window's name; running totals that store no per-event date sit together
+// under "Lifetime", and every card elsewhere names which kind it is. A filter
 // click must never appear to do something it did not do.
 //
-// THREE STATES, NOT TWO, for every engagement_events panel: the table missing
-// (migration not applied) is reported differently from the table being empty.
-// Collapsing them is how a broken page passes for an empty one.
+// THREE STATES, NOT TWO, for every engagement_events panel: the function
+// missing (migration not applied) is reported differently from an empty window.
+//
+// The look (2026-12-12, Mitra: "remake the UI … without changing any
+// functionality"): one calm system on the seller colour. Surfaces are plain
+// cards with a hairline border; a summary is one hairline grid, not a row of
+// tinted tiles; every ranked list is the same bar list; charts are one style.
+// Phone first: 360 px is the design width, and nothing scrolls sideways.
 // ─────────────────────────────────────────────────────────────
 
-const categoryColors = ["#E11D48", "#2563EB", "#F97316", "#A855F7", "#14B8A6", "#0EA5E9", "#F59E0B"];
-
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
-const TAP = { scale: 0.97 };
-const TAP_T = { duration: 0.13, ease: E };
-
-const page = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.07, delayChildren: 0.04 } },
-};
+const page = { hidden: {}, show: { transition: { staggerChildren: 0.05, delayChildren: 0.02 } } };
 const section = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { ease: E, duration: 0.38 } },
-};
-const listContainer = {
-  show: { transition: { staggerChildren: 0.055 } },
-};
-const listItem = {
   hidden: { opacity: 0, y: 10 },
-  show: { opacity: 1, y: 0, transition: { ease: E, duration: 0.26 } },
+  show: { opacity: 1, y: 0, transition: { ease: E, duration: 0.32 } },
+};
+
+// Two series on one count axis: the seller colour, and an amber that passes the colour-blind checks against it
+// (dataviz validate_palette: CVD ΔE 31.6, normal 36.9). Ad clicks also draw dashed, so colour is never the only cue.
+const AD_CLICKS = "#d97706";
+const GRID = "hsl(220 13% 91%)";
+const AXIS = "hsl(220 9% 46%)";
+const tooltipStyle = {
+  backgroundColor: "hsl(0 0% 100%)", border: `1px solid ${GRID}`, borderRadius: 12,
+  boxShadow: "0 8px 24px -12px rgb(16 24 40 / 0.25)", fontSize: 12, padding: "8px 10px",
 };
 
 const fmtNum = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K` : String(n));
 
-// ── Scope pill ───────────────────────────────────────────────────────────
-// The whole point of the time filter fix: a card says which of the two kinds
-// of metric it is, so a filter click is never silently ignored.
+// ── Building blocks ──────────────────────────────────────────────────────
+
+/** Which kind of figure a card is: narrowed by the range filter, or a lifetime total. Quiet text, never a chip that
+ *  competes with the title. */
 function ScopePill({ window, lifetime, reason }: { window?: TimeWindowLabel; lifetime?: boolean; reason?: string }) {
   if (lifetime) {
     return (
-      <span
-        title={reason ?? METRIC_SCOPE_NOTE}
-        className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
-      >
-        <Info className="h-2.5 w-2.5" /> Lifetime
+      <span title={reason ?? METRIC_SCOPE_NOTE}
+        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-medium text-muted-foreground">
+        <Info className="h-3 w-3" aria-hidden /> Lifetime
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">
-      Last {window}
+    <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-brand-vendor">
+      <span className="h-1.5 w-1.5 rounded-full bg-brand-vendor" aria-hidden /> Last {window}
     </span>
   );
 }
 
-// A metric that has no backing data at all, said plainly rather than drawn.
-function UnavailablePanel({ title, reason }: { title: string; reason: string }) {
+/** A card: title, what it covers, then its content. */
+function Panel({
+  title, icon: Icon, scope, description, children, className, muted = false, bodyClassName,
+}: {
+  title: ReactNode; icon?: typeof Info; scope?: ReactNode; description?: ReactNode; children: ReactNode;
+  className?: string; muted?: boolean; bodyClassName?: string;
+}) {
   return (
-    <Card className="rounded-xl border-dashed">
-      <CardHeader className="pb-2 pt-4 px-4">
-        <CardTitle className="text-base text-muted-foreground">{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="px-4 pb-4">
-        <div className="flex items-start gap-2 rounded-lg bg-muted/40 p-3">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-          <p className="text-xs leading-relaxed text-muted-foreground">{reason}</p>
-        </div>
-      </CardContent>
-    </Card>
+    <section
+      className={cn(
+        "min-w-0 overflow-hidden rounded-2xl border bg-card shadow-[0_1px_2px_rgb(16_24_40/0.04)]",
+        muted ? "border-dashed border-brand-border" : "border-brand-border/70",
+        className,
+      )}
+    >
+      <header className="flex items-start justify-between gap-3 px-4 pt-4 lg:px-5 lg:pt-5">
+        <h2 className={cn("flex min-w-0 items-center gap-2 text-[15px] font-semibold leading-tight", muted ? "text-muted-foreground" : "text-foreground")}>
+          {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
+          <span className="min-w-0">{title}</span>
+        </h2>
+        {scope && <div className="pt-0.5">{scope}</div>}
+      </header>
+      {description && <div className="mt-1.5 px-4 text-xs leading-relaxed text-muted-foreground lg:px-5">{description}</div>}
+      <div className={cn("px-4 pb-4 pt-3 lg:px-5 lg:pb-5", bodyClassName)}>{children}</div>
+    </section>
+  );
+}
+
+/** A note set apart from figures: an icon and small text. */
+function Note({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={cn("flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground", className)}>
+      <Info className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
+      <span className="min-w-0">{children}</span>
+    </p>
+  );
+}
+
+/** One figure in a hairline grid. */
+function Stat({ label, value, note, valueClassName, title }: {
+  label: ReactNode; value: ReactNode; note?: ReactNode; valueClassName?: string; title?: string;
+}) {
+  return (
+    <div className="min-w-0 bg-card px-4 py-3.5 lg:px-5 lg:py-4" title={title}>
+      <p className="text-xs font-medium leading-snug text-muted-foreground">{label}</p>
+      <p className={cn("mt-1 text-[22px] font-semibold leading-none tracking-tight tabular-nums text-foreground lg:text-2xl", valueClassName)}>
+        {value}
+      </p>
+      {note && <div className="mt-1.5 text-[11px] leading-snug text-muted-foreground">{note}</div>}
+    </div>
+  );
+}
+
+/** Figures divided by 1 px lines (the grid's gap shows the border colour through), running to the card's edges, so
+ *  it reads as part of the card rather than a box inside it. `last`: the card's final block, no line under it. */
+function StatGrid({ children, className, last = false }: { children: ReactNode; className?: string; last?: boolean }) {
+  return (
+    <div className={cn(
+      "-mx-4 grid gap-px border-t border-brand-border/70 bg-brand-border/70 lg:-mx-5",
+      last ? "-mb-4 lg:-mb-5" : "border-b",
+      className,
+    )}>
+      {children}
+    </div>
+  );
+}
+
+/** A ranked list: label and value on one line, a thin bar under it in the seller colour. */
+function BarList({ rows, className }: {
+  rows: { key: string; label: ReactNode; value: number; display?: ReactNode; note?: ReactNode; muted?: boolean }[];
+  className?: string;
+}) {
+  const max = Math.max(...rows.map((r) => r.value), 1);
+  return (
+    <ul className={cn("space-y-3", className)}>
+      {rows.map((r) => (
+        <li key={r.key} className="min-w-0">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="min-w-0 truncate text-sm text-foreground">{r.label}</p>
+            <p className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{r.display ?? r.value}</p>
+          </div>
+          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              className={cn("h-full rounded-full", r.muted ? "bg-muted-foreground/35" : "bg-brand-vendor")}
+              style={{ width: `${r.value > 0 ? Math.max((r.value / max) * 100, 3) : 0}%` }}
+            />
+          </div>
+          {r.note && <p className="mt-1 text-[11px] text-muted-foreground">{r.note}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A row that goes somewhere: icon, text, chevron. */
+function ActionRow({ icon: Icon, children, onClick, tone = "neutral" }: {
+  icon: typeof Info; children: ReactNode; onClick: () => void; tone?: "neutral" | "attention";
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-vendor",
+        tone === "attention"
+          ? "border-amber-200 bg-amber-50 font-medium text-amber-900 hover:bg-amber-100"
+          : "border-brand-border/70 bg-background text-foreground hover:bg-muted/50",
+      )}
+    >
+      <span className="flex min-w-0 items-center gap-2.5">
+        <Icon className={cn("h-4 w-4 shrink-0", tone === "attention" ? "text-amber-600" : "text-muted-foreground")} aria-hidden />
+        <span className="min-w-0">{children}</span>
+      </span>
+      <ChevronRight className={cn("h-4 w-4 shrink-0", tone === "attention" ? "text-amber-600" : "text-muted-foreground")} aria-hidden />
+    </button>
+  );
+}
+
+/** A figure that changed against the period before. */
+function Delta({ pct, children }: { pct: number; children: ReactNode }) {
+  const Icon = pct === 0 ? Minus : pct > 0 ? ArrowUpRight : ArrowDownRight;
+  return (
+    <span className={cn("inline-flex items-center gap-0.5 font-medium", pct >= 0 ? "text-emerald-700" : "text-red-600")}>
+      <Icon className="h-3 w-3 shrink-0" aria-hidden />
+      {children}
+    </span>
   );
 }
 
@@ -140,55 +247,38 @@ const NO_EVENT_HISTORY =
 const NO_EVENTS_IN_WINDOW = (range: string) =>
   `No tracked activity in the last ${range}. This fills in as buyers browse, search and tap your listings.`;
 
+const Empty = ({ children }: { children: ReactNode }) => (
+  <p className="text-sm leading-relaxed text-muted-foreground">{children}</p>
+);
+
 // A panel over engagement_events. Keeps "not switched on" and "nothing
 // happened" visibly distinct instead of rendering one for the other.
 function EventPanel({
-  title, ready, hasData, range, scope, children,
+  title, icon, ready, hasData, range, scope, description, children,
 }: {
-  title: string; ready: boolean; hasData: boolean; range: string;
-  scope?: React.ReactNode; children: React.ReactNode;
+  title: string; icon?: typeof Info; ready: boolean; hasData: boolean; range: string;
+  scope?: ReactNode; description?: ReactNode; children: ReactNode;
 }) {
   return (
-    <Card className={`rounded-xl${ready ? "" : " border-dashed"}`}>
-      <CardHeader className="pb-2 pt-4 px-4">
-        <div className="flex items-center justify-between gap-2">
-          <CardTitle className={`text-base${ready ? "" : " text-muted-foreground"}`}>{title}</CardTitle>
-          {ready && scope}
-        </div>
-      </CardHeader>
-      <CardContent className="px-2 pb-4">
-        {!ready ? (
-          <div className="mx-2 flex items-start gap-2 rounded-lg bg-muted/40 p-3">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-            <p className="text-xs leading-relaxed text-muted-foreground">{NO_EVENT_HISTORY}</p>
-          </div>
-        ) : hasData ? (
-          children
-        ) : (
-          <p className="px-2 text-sm text-muted-foreground">{NO_EVENTS_IN_WINDOW(range)}</p>
-        )}
-      </CardContent>
-    </Card>
+    <Panel title={title} icon={icon} muted={!ready} scope={ready ? scope : undefined} description={ready && hasData ? description : undefined}>
+      {!ready ? (
+        <Note>{NO_EVENT_HISTORY}</Note>
+      ) : hasData ? (
+        children
+      ) : (
+        <Empty>{NO_EVENTS_IN_WINDOW(range)}</Empty>
+      )}
+    </Panel>
   );
 }
 
 // ── 3.8 Where your buyers are ────────────────────────────────────────────
 //
 // NO MAP YET, AND THAT IS A DELIBERATE STOP RATHER THAN AN OVERSIGHT.
-// The spec called for MapLibre GL JS "so no new dependency" — true of
-// Cosora-Admin, which is a SEPARATE REPO. `maplibre-gl` is not in this
-// project's package.json and is not installed. Adding it here would mean
-// editing package.json/package-lock.json, which a concurrent session is
-// actively changing, plus ~800 KB on a bundle already at 745 KB gzipped and a
-// runtime tile-provider dependency on a page that otherwise needs no network
-// beyond Supabase. The alternative — hand-drawing Indian state boundaries as
-// inline SVG — would mean inventing geography, which is the exact class of
-// fabrication the rest of this page was built to remove.
-//
-// So this ships the half that is genuinely useful and genuinely honest: the
-// ranked list plus the coverage line. The data shape below is already what a
-// choropleth needs (`states`, each with a name and a count), so the map is an
-// additive change to this component, not a rewrite.
+// `maplibre-gl` is not in this project, and hand-drawing Indian state
+// boundaries as inline SVG would mean inventing geography. So this ships the
+// ranked list plus the coverage line; the data shape (`states`, each with a
+// name and a count) is already what a choropleth needs.
 function BuyerGeographyCard({ vendorId, days, rangeLabel }: { vendorId: string | undefined; days: number; rangeLabel: string }) {
   // isLoading, not isPending: with no vendor (signed out) the query never runs, and a query that
   // never runs is "pending" for ever, which showed "Loading…" for good (subscriptions sweep, 2026-10-09).
@@ -197,18 +287,16 @@ function BuyerGeographyCard({ vendorId, days, rangeLabel }: { vendorId: string |
   const pct = coveragePct(geo);
 
   const body = () => {
-    if (isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+    if (isLoading) return <Empty>Loading…</Empty>;
     // A refusal is not an empty result. Kept distinct on purpose.
-    if (!geo || geo.denied) {
-      return <p className="text-sm text-muted-foreground">This breakdown is only visible to the vendor it describes.</p>;
-    }
+    if (!geo || geo.denied) return <Empty>This breakdown is only visible to the vendor it describes.</Empty>;
     // Genuinely empty: nobody visited in this window.
     if (!geo.hasData) {
       return (
-        <p className="text-sm text-muted-foreground">
+        <Empty>
           No buyer visits in the last {rangeLabel} yet. Product views, storefront visits and search
           clicks all count towards this.
-        </p>
+        </Empty>
       );
     }
     // Visits happened, but not one of them carried a location. Different
@@ -216,62 +304,49 @@ function BuyerGeographyCard({ vendorId, days, rangeLabel }: { vendorId: string |
     if (geo.coverage.eventsWithLocation === 0) {
       return (
         <div className="space-y-2">
-          <p className="text-sm text-muted-foreground">
+          <Empty>
             {geo.coverage.totalEvents} buyer visit{geo.coverage.totalEvents === 1 ? "" : "s"} in the last {rangeLabel},
             but none of those buyers has a saved location yet — so there is nothing to place on a map.
-          </p>
-          <p className="text-xs text-muted-foreground">
+          </Empty>
+          <Note>
             Buyers who signed up before location was stored have none on file, and it cannot be recovered
             after the fact. This fills in as new buyers complete their profile.
-          </p>
+          </Note>
         </div>
       );
     }
-
-    const maxEvents = Math.max(...geo.states.map((x) => x.events), ...geo.cities.map((x) => x.events), 1);
 
     return (
       <div className="space-y-4">
         {/* Vendor's own registered location, marked distinctly from demand. */}
         {geo.homeLocation?.city || geo.homeLocation?.state ? (
-          <div className="flex items-center gap-2 rounded-xl border border-accent/30 bg-accent/5 px-3 py-2">
-            <Home className="h-3.5 w-3.5 shrink-0 text-accent" />
-            <p className="text-xs text-foreground">
+          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Home className="h-3.5 w-3.5 shrink-0 text-brand-vendor" aria-hidden />
+            <span className="min-w-0">
               You are registered in{" "}
-              <span className="font-semibold">
+              <span className="font-semibold text-foreground">
                 {[geo.homeLocation.city, geo.homeLocation.state].filter(Boolean).join(", ")}
               </span>
-            </p>
-          </div>
+            </span>
+          </p>
         ) : null}
 
         {geo.states.length > 0 && (
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">By state</p>
-            <div className="space-y-2">
-              {geo.states.map((st) => (
-                <div key={st.state}>
-                  <div className="flex items-baseline justify-between gap-2">
-                    <p className="truncate text-sm text-foreground">{st.state}</p>
-                    <p className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                      {st.events} visit{st.events === 1 ? "" : "s"} · {st.viewers} buyer{st.viewers === 1 ? "" : "s"}
-                    </p>
-                  </div>
-                  <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-accent" style={{ width: `${(st.events / maxEvents) * 100}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
+            <p className="mb-2 text-xs font-medium text-muted-foreground">By state</p>
+            <BarList rows={geo.states.map((st) => ({
+              key: st.state, label: st.state, value: st.events,
+              display: <>{st.events} visit{st.events === 1 ? "" : "s"} · {st.viewers} buyer{st.viewers === 1 ? "" : "s"}</>,
+            }))} />
           </div>
         )}
 
         {geo.cities.length > 0 && (
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">By city</p>
-            <div className="space-y-1.5">
+            <p className="mb-2 text-xs font-medium text-muted-foreground">By city</p>
+            <ul className="divide-y divide-brand-border/60 rounded-xl border border-brand-border/70">
               {geo.cities.map((c) => (
-                <div key={`${c.city}-${c.state ?? ""}`} className="flex items-baseline justify-between gap-2 rounded-lg bg-muted/30 px-2.5 py-1.5">
+                <li key={`${c.city}-${c.state ?? ""}`} className="flex items-baseline justify-between gap-3 px-3 py-2">
                   <p className="min-w-0 truncate text-sm text-foreground">
                     {c.city}
                     {c.state && <span className="text-muted-foreground">, {c.state}</span>}
@@ -279,50 +354,116 @@ function BuyerGeographyCard({ vendorId, days, rangeLabel }: { vendorId: string |
                   <p className="shrink-0 text-xs tabular-nums text-muted-foreground">
                     {c.events} · {c.viewers} buyer{c.viewers === 1 ? "" : "s"}
                   </p>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         )}
 
         {/* Suppressed places. Shown, never silently dropped, so the totals add up. */}
         {geo.other.places > 0 && (
-          <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
-            <Info className="mt-0.5 h-3 w-3 shrink-0" />
+          <Note>
             {geo.other.events} visit{geo.other.events === 1 ? "" : "s"} from {geo.other.places} other
             place{geo.other.places === 1 ? "" : "s"} are grouped together — a place is only named once at
             least {geo.minViewers} different buyers there have visited, so no individual buyer can be
             identified from this.
-          </p>
+          </Note>
         )}
       </div>
     );
   };
 
   return (
-    <Card className="rounded-xl">
-      <CardHeader className="pb-2 pt-4 px-4">
-        <div className="flex items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-1.5 text-base">
-            <MapPin className="h-4 w-4 text-muted-foreground" /> Where your buyers are
-          </CardTitle>
-          <ScopePill window={rangeLabel as never} />
-        </div>
-        {/* Always rendered when there is any traffic — a caveat that only shows
-            up when the news is bad trains the reader to ignore it. */}
-        {coverage && (
-          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-            {coverage}
-            {pct != null && pct < 50 && (
-              <span className="text-orange-600"> That is {pct}% of recent visits — treat this as a partial picture.</span>
-            )}
-          </p>
-        )}
-      </CardHeader>
-      <CardContent className="px-4 pb-4">{body()}</CardContent>
-    </Card>
+    <Panel
+      title="Where your buyers are"
+      icon={MapPin}
+      scope={<ScopePill window={rangeLabel as never} />}
+      // Always rendered when there is any traffic — a caveat that only shows up when the news is bad trains the
+      // reader to ignore it.
+      description={coverage ? (
+        <>
+          {coverage}
+          {pct != null && pct < 50 && (
+            <span className="text-amber-700"> That is {pct}% of recent visits — treat this as a partial picture.</span>
+          )}
+        </>
+      ) : undefined}
+    >
+      {body()}
+    </Panel>
   );
 }
+
+// ── Charts ───────────────────────────────────────────────────────────────
+
+type SeriesPoint = { name: string; views: number; adClicks: number };
+
+/** Visits per day, with ad clicks beside them: one count axis, light grid, labels that never clip. */
+function TrendChart({ series }: { series: SeriesPoint[] }) {
+  const vendor = brandHex("vendor"); // an SVG attribute can't read var(--brand-vendor)
+  const showAds = series.some((d) => d.adClicks > 0);
+  return (
+    <div>
+      <div className="h-[200px] lg:h-[240px]">
+        <Recharts>{(R) => (
+          <R.ResponsiveContainer width="100%" height="100%">
+            <R.ComposedChart data={series} margin={{ top: 6, right: 6, left: -22, bottom: 0 }}>
+              <defs>
+                <linearGradient id="analytics-views" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={vendor} stopOpacity={0.18} />
+                  <stop offset="100%" stopColor={vendor} stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <R.CartesianGrid vertical={false} stroke={GRID} />
+              <R.XAxis dataKey="name" stroke={AXIS} fontSize={11} tickLine={false} axisLine={false}
+                interval="preserveStartEnd" minTickGap={18} tickMargin={8} />
+              <R.YAxis stroke={AXIS} fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} width={44} />
+              <R.Tooltip contentStyle={tooltipStyle} cursor={{ stroke: GRID }} />
+              <R.Area type="monotone" dataKey="views" name="Views" stroke={vendor} strokeWidth={2}
+                fill="url(#analytics-views)" dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: "#fff" }} />
+              {showAds && (
+                <R.Line type="monotone" dataKey="adClicks" name="Ad clicks" stroke={AD_CLICKS} strokeWidth={2}
+                  strokeDasharray="4 3" dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: "#fff" }} />
+              )}
+            </R.ComposedChart>
+          </R.ResponsiveContainer>
+        )}</Recharts>
+      </div>
+      {/* The legend is HTML, so it wraps on a phone instead of running into the axis. */}
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-0.5 w-4 rounded-full bg-brand-vendor" aria-hidden /> Views
+        </span>
+        {showAds && (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-0 w-4 border-t-2 border-dashed" style={{ borderColor: AD_CLICKS }} aria-hidden /> Ad clicks
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function DailyBars({ series }: { series: SeriesPoint[] }) {
+  return (
+    <div className="h-[200px] lg:h-[220px]">
+      <Recharts>{(R) => (
+        <R.ResponsiveContainer width="100%" height="100%">
+          <R.BarChart data={series} margin={{ top: 6, right: 6, left: -22, bottom: 0 }}>
+            <R.CartesianGrid vertical={false} stroke={GRID} />
+            <R.XAxis dataKey="name" stroke={AXIS} fontSize={11} tickLine={false} axisLine={false}
+              interval="preserveStartEnd" minTickGap={18} tickMargin={8} />
+            <R.YAxis stroke={AXIS} fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} width={44} />
+            <R.Tooltip contentStyle={tooltipStyle} cursor={{ fill: "hsl(220 14% 96%)" }} />
+            <R.Bar dataKey="views" fill={brandHex("vendor")} radius={[4, 4, 0, 0]} maxBarSize={18} name="Views" />
+          </R.BarChart>
+        </R.ResponsiveContainer>
+      )}</Recharts>
+    </div>
+  );
+}
+
+// ── The page ─────────────────────────────────────────────────────────────
 
 const Analytics = () => {
   const navigate = useNavigate();
@@ -344,7 +485,6 @@ const Analytics = () => {
   const [sortBy, setSortBy] = useState<"views" | "inquiries">("views");
   const days = WINDOW_DAYS[activeTime];
 
-
   // ── Lifetime KPIs (counter-backed — see ScopePill lifetime) ──
   const totalViews = myProducts.reduce((s, p) => s + p.views, 0);
   const liveCount = myProducts.filter((p) => p.status === "active").length;
@@ -353,29 +493,9 @@ const Analytics = () => {
   const convRate = totalViews > 0 ? (inquiries / totalViews) * 100 : 0;
   // views_count and enquiries_count are two independent counters that were not
   // necessarily incremented over the same period, so their ratio can exceed
-  // 100% — this vendor sits at 15,425%. A four-figure "conversion rate" is not
-  // a conversion rate, and printing one would undermine every honest figure
-  // beside it. Above 100% the card shows the two counts it is built from and
-  // says why, rather than a percentage that cannot mean what it claims.
+  // 100%. Above 100% the card shows the two counts it is built from and says
+  // why, rather than a percentage that cannot mean what it claims.
   const convRateMeaningful = convRate > 0 && convRate <= 100;
-
-  const stats = [
-    { title: "Total Views", value: fmtNum(totalViews), change: `${liveCount} live product${liveCount === 1 ? "" : "s"}`, positive: true, icon: Eye, lifetime: true },
-    { title: "Inquiries", value: fmtNum(inquiries), change: "From interested buyers", positive: true, icon: MessageSquare, lifetime: true },
-    {
-      title: "Conversion",
-      value: convRateMeaningful ? `${convRate.toFixed(1)}%` : "—",
-      change: convRateMeaningful
-        ? "inquiries ÷ views"
-        : totalViews === 0
-          ? "no views recorded yet"
-          : `${fmtNum(inquiries)} inquiries vs ${fmtNum(totalViews)} views — counters not comparable`,
-      positive: convRateMeaningful,
-      icon: Target,
-      lifetime: true,
-    },
-    { title: "Active Products", value: String(liveCount), change: inactiveCount > 0 ? `${inactiveCount} not live` : "all live", positive: inactiveCount === 0, icon: Package, lifetime: true },
-  ];
 
   // ── 1.4 Total Order Value (windowed; shared with the Quotes page) ──
   const tovWindow = orderValueSince(orderValue, days);
@@ -422,10 +542,7 @@ const Analytics = () => {
   const calls = callAnalyticsForWindow(callRows, days);
 
   // ── Phase 3: the visit-level event log ──
-  // `installed` is a THIRD state, distinct from "no events yet": until the
-  // 20260907170000 migration is applied PostgREST answers PGRST205, and a panel
-  // that rendered "no data" for a table that does not exist would be a broken
-  // page passing for an empty one.
+  // `installed` is a THIRD state, distinct from "no events yet".
   const { data: events } = useEngagementWindow(user?.id, days);
   const eventsReady = events?.installed === true;
   const series = dailySeries(events, days);
@@ -465,336 +582,267 @@ const Analytics = () => {
     );
   }
 
+  const visitorsNote = visitors.includesDailyTotals
+    ? "beyond the last 90 days, each day's visitors are added up"
+    : visitors.signedOutViews > 0
+      ? "a lower bound — signed-out visitors are deduped per session only"
+      : "distinct signed-in buyers";
+
   return (
     <DashboardLayout>
-      <motion.div variants={reduced ? {} : page} initial="hidden" animate="show" className="space-y-4 pb-24">
-        {/* Header */}
-        <motion.div variants={section}>
-          <h1 className="text-2xl font-bold text-foreground">Analytics</h1>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Every figure here is counted from your real rows. Cards marked{" "}
-            <span className="inline-flex items-center gap-0.5 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium">
-              <Info className="h-2.5 w-2.5" /> Lifetime
-            </span>{" "}
-            are backed by running totals that store no per-event date, so the range filter cannot narrow them yet.
-          </p>
-          <div className="flex gap-2 mt-3 overflow-x-auto no-scrollbar">
-            {TIME_WINDOWS.map((f) => (
-              <motion.button
-                key={f}
-                whileTap={TAP}
-                transition={TAP_T}
-                onClick={() => setActiveTime(f)}
-                className={`rounded-full px-3 py-1 text-sm whitespace-nowrap transition-colors ${
-                  activeTime === f
-                    ? "bg-accent/10 text-accent border border-accent/30"
-                    : "bg-muted text-muted-foreground"
-                }`}
-              >
-                {f}
-              </motion.button>
-            ))}
+      <motion.div
+        variants={reduced ? {} : page}
+        initial={reduced ? false : entrance()}
+        animate="show"
+        className="mx-auto max-w-6xl space-y-4 pb-24 lg:space-y-5"
+      >
+        {/* ── Header and the one control that scopes the page ── */}
+        <motion.header variants={section} className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <div className="min-w-0">
+              <h1 className="text-[26px] font-bold leading-tight tracking-tight text-foreground lg:text-3xl">Analytics</h1>
+              <p className="mt-1 max-w-xl text-sm text-muted-foreground">How buyers find, contact and order from you.</p>
+            </div>
+            <div
+              role="group"
+              aria-label="Time range"
+              className="grid w-full grid-cols-4 gap-1 rounded-xl border border-brand-border/70 bg-muted/60 p-1 sm:w-auto"
+            >
+              {TIME_WINDOWS.map((f) => (
+                <button
+                  key={f}
+                  aria-pressed={activeTime === f}
+                  onClick={() => setActiveTime(f)}
+                  className={cn(
+                    "h-9 whitespace-nowrap rounded-lg px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-vendor",
+                    activeTime === f
+                      ? "bg-card text-brand-vendor shadow-[0_1px_3px_rgb(16_24_40/0.12)]"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
           </div>
-        </motion.div>
+        </motion.header>
 
-        {/* Stats */}
-        <motion.div variants={listContainer} className="grid grid-cols-2 gap-3">
-          {stats.map((s) => {
-            const Icon = s.icon;
-            return (
-              <motion.div key={s.title} variants={listItem}>
-                <Card className="rounded-xl bg-gradient-to-br from-accent/10 to-accent/5 border-accent/20">
-                  <CardContent className="p-3">
-                    <div className="flex items-start justify-between">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <p className="text-xs text-muted-foreground">{s.title}</p>
-                          <ScopePill lifetime />
-                        </div>
-                        <p className="text-xl font-bold text-foreground mt-0.5">{s.value}</p>
-                        <div className={`flex items-center gap-0.5 mt-1 text-xs font-medium ${s.positive ? "text-green-600" : "text-red-500"}`}>
-                          {s.positive ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                          {s.change}
-                        </div>
-                      </div>
-                      <div className="rounded-lg bg-accent/10 p-2 shrink-0">
-                        <Icon className="w-4 h-4 text-accent" />
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-
-        {/* ── 1.4 Total Order Value + 1.6 Quote acceptance rate ── */}
-        <motion.div variants={listContainer} className="grid grid-cols-2 gap-3">
-          <motion.div variants={listItem}>
-            <Card className="rounded-xl border-brand-vendor/20 bg-gradient-to-br from-brand-vendor/10 to-transparent">
-              <CardContent className="p-3">
-                <div className="flex items-start justify-between">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <p className="text-xs text-muted-foreground">Total Order Value</p>
-                      <ScopePill window={activeTime} />
-                    </div>
-                    <p className="mt-0.5 text-xl font-bold text-brand-vendor">{formatInrCompact(tovWindow)}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {tovDelta != null ? (
-                        <span className={tovDelta >= 0 ? "text-green-600" : "text-red-500"}>
-                          {tovDelta >= 0 ? "+" : ""}{tovDelta}% vs previous {activeTime}
-                        </span>
-                      ) : (
-                        `${formatInrCompact(orderValue?.total ?? 0)} won all time`
-                      )}
-                    </p>
-                    {(orderValue?.unpriced ?? 0) > 0 && (
-                      <p className="mt-1 text-[10px] leading-tight text-muted-foreground">
-                        {orderValue?.unpriced} accepted quote{orderValue?.unpriced === 1 ? "" : "s"} had no quantity on the RFQ and count as ₹0.
-                      </p>
+        {/* ── This period: what the range filter narrows ── */}
+        <motion.div variants={section}>
+          <Panel title={<>Last {activeTime}</>} icon={TrendingUp} bodyClassName="pt-3">
+            <StatGrid last className="grid-cols-2 lg:grid-cols-4">
+              <Stat
+                label="Total Order Value"
+                value={<span className="text-brand-vendor">{formatInrCompact(tovWindow)}</span>}
+                note={
+                  <>
+                    {tovDelta != null ? (
+                      <Delta pct={tovDelta}>{tovDelta >= 0 ? "+" : ""}{tovDelta}% vs previous {activeTime}</Delta>
+                    ) : (
+                      `${formatInrCompact(orderValue?.total ?? 0)} won all time`
                     )}
-                  </div>
-                  <div className="rounded-lg bg-brand-vendor/10 p-2 shrink-0">
-                    <Wallet className="w-4 h-4 text-brand-vendor" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          <motion.div variants={listItem}>
-            <Card className="rounded-xl border-green-200 bg-gradient-to-br from-green-50 to-transparent">
-              <CardContent className="p-3">
-                <div className="flex items-start justify-between">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <p className="text-xs text-muted-foreground">Quote Acceptance</p>
-                      <ScopePill lifetime reason="Counted over every quote you have ever sent." />
-                    </div>
-                    <p className="mt-0.5 text-xl font-bold text-green-600">
-                      {acceptanceRate != null ? `${acceptanceRate.toFixed(0)}%` : "—"}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {quotesSent > 0
-                        ? `${quotesAccepted} accepted of ${quotesSent} sent`
-                        : "Send your first quote to start this"}
-                    </p>
-                  </div>
-                  <div className="rounded-lg bg-green-100 p-2 shrink-0">
-                    <CheckCircle2 className="w-4 h-4 text-green-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+                    {(orderValue?.unpriced ?? 0) > 0 && (
+                      <span className="mt-1 block">
+                        {orderValue?.unpriced} accepted quote{orderValue?.unpriced === 1 ? "" : "s"} had no quantity on the RFQ and count as ₹0.
+                      </span>
+                    )}
+                  </>
+                }
+              />
+              <Stat
+                label="Product views"
+                value={eventsReady ? visitors.totalViews : "—"}
+                note="every view, including repeats"
+              />
+              <Stat
+                label="Unique visitors"
+                value={eventsReady ? visitors.uniqueVisitors : "—"}
+                note={visitorsNote}
+              />
+              <Stat
+                label="Call Volume"
+                value={calls.total}
+                note={calls.trendPct != null ? (
+                  <Delta pct={calls.trendPct}>{calls.trendPct >= 0 ? "+" : ""}{calls.trendPct}% vs the previous {activeTime}</Delta>
+                ) : `${calls.today} today`}
+              />
+            </StatGrid>
+          </Panel>
         </motion.div>
 
-        {/*
-          Performance Trends. Was a seven-point views/inquiries line chart with
-          invented values (Jan 1200 … Jul 3800); it is now one point per day
-          across the selected range, counted from engagement_events. The
-          "Inquiries & Conversions" chart that shared its fixture shape is not
-          restored — the Lead to Order card below answers the same question from
-          rows that actually exist.
-        */}
+        {/* ── Running totals: the range filter can't narrow these ── */}
+        <motion.div variants={section}>
+          <Panel
+            title="Lifetime"
+            scope={<ScopePill lifetime />}
+            description="These are backed by running totals that store no per-event date, so the range filter cannot narrow them yet."
+            bodyClassName="pt-3"
+          >
+            <StatGrid last className="grid-cols-2 lg:grid-cols-5">
+              <Stat label="Total Views" value={fmtNum(totalViews)} note={`${liveCount} live product${liveCount === 1 ? "" : "s"}`} />
+              <Stat label="Inquiries" value={fmtNum(inquiries)} note="From interested buyers" />
+              <Stat
+                label="Conversion"
+                value={convRateMeaningful ? `${convRate.toFixed(1)}%` : "—"}
+                note={convRateMeaningful
+                  ? "inquiries ÷ views"
+                  : totalViews === 0
+                    ? "no views recorded yet"
+                    : `${fmtNum(inquiries)} inquiries vs ${fmtNum(totalViews)} views — counters not comparable`}
+              />
+              <Stat
+                label="Active Products"
+                value={liveCount}
+                note={inactiveCount > 0 ? <span className="text-amber-700">{`${inactiveCount} not live`}</span> : "all live"}
+              />
+              <div className="col-span-2 lg:col-span-1">
+                <Stat
+                  label="Quote Acceptance"
+                  title="Counted over every quote you have ever sent."
+                  value={<span className="text-emerald-700">{acceptanceRate != null ? `${acceptanceRate.toFixed(0)}%` : "—"}</span>}
+                  note={quotesSent > 0 ? `${quotesAccepted} accepted of ${quotesSent} sent` : "Send your first quote to start this"}
+                />
+              </div>
+            </StatGrid>
+          </Panel>
+        </motion.div>
+
+        {/* ── Performance Trends: one point per India day across the range ── */}
         <motion.div variants={section}>
           <EventPanel
             title="Performance Trends"
+            icon={Activity}
             ready={eventsReady}
             hasData={hasSeriesData}
             range={activeTime}
             scope={<ScopePill window={activeTime} />}
           >
-            <div className="h-[240px]">
-              <Recharts>{(R) => (
-              <R.ResponsiveContainer width="100%" height="100%">
-                <R.LineChart data={series}>
-                  <R.CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 12%, 87%)" />
-                  <R.XAxis dataKey="name" stroke="hsl(0, 0%, 45%)" fontSize={11} tickLine={false}
-                    interval={Math.max(0, Math.floor(series.length / 7) - 1)} />
-                  <R.YAxis stroke="hsl(0, 0%, 45%)" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
-                  <R.Tooltip contentStyle={{ backgroundColor: "hsl(0,0%,100%)", border: "1px solid hsl(220,12%,87%)", borderRadius: "8px" }} />
-                  <R.Legend />
-                  <R.Line type="monotone" dataKey="views" stroke="hsl(352, 85%, 62%)" strokeWidth={2} dot={false} name="Views" />
-                  <R.Line type="monotone" dataKey="adClicks" stroke="hsl(220, 70%, 55%)" strokeWidth={2} dot={false} name="Ad clicks" />
-                </R.LineChart>
-              </R.ResponsiveContainer>
-              )}</Recharts>
-            </div>
-            {/* 3.4 — unique visitors ALONGSIDE total views, never instead of it. */}
-            <div className="mt-3 grid grid-cols-2 gap-2 px-2">
-              <div className="rounded-xl border border-border bg-muted/20 p-3">
-                <p className="text-xs text-muted-foreground">Product views</p>
-                <p className="mt-0.5 text-xl font-bold text-foreground tabular-nums">{visitors.totalViews}</p>
-                <p className="mt-0.5 text-[10px] text-muted-foreground">every view, including repeats</p>
-              </div>
-              <div className="rounded-xl border border-border bg-muted/20 p-3">
-                <p className="text-xs text-muted-foreground">Unique visitors</p>
-                <p className="mt-0.5 text-xl font-bold text-foreground tabular-nums">{visitors.uniqueVisitors}</p>
-                <p className="mt-0.5 text-[10px] leading-tight text-muted-foreground">
-                  {visitors.includesDailyTotals
-                    ? "beyond the last 90 days, each day's visitors are added up"
-                    : visitors.signedOutViews > 0
-                      ? "a lower bound — signed-out visitors are deduped per session only"
-                      : "distinct signed-in buyers"}
-                </p>
-              </div>
-            </div>
+            <TrendChart series={series} />
           </EventPanel>
         </motion.div>
 
-        {/* ── 1.7 + 2.2 Responsiveness: one query, headline + action list ── */}
-        <motion.div variants={section}>
-          <Card className="rounded-xl">
-            <CardHeader className="pb-2 pt-4 px-4">
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle className="text-base">Buyer Responsiveness</CardTitle>
-                <ScopePill lifetime reason="Measured across every buyer thread you have, not a date range." />
-              </div>
-            </CardHeader>
-            <CardContent className="px-4 pb-4 space-y-3">
+        <motion.div variants={section} className="grid gap-4 lg:grid-cols-2 lg:gap-5">
+          {/* ── 1.7 + 2.2 Responsiveness: one query, headline + action list ── */}
+          <Panel
+            title="Buyer Responsiveness"
+            icon={Clock}
+            scope={<ScopePill lifetime reason="Measured across every buyer thread you have, not a date range." />}
+          >
+            <div className="space-y-4">
               {responsiveness && responsiveness.measured > 0 ? (
-                <>
-                  <div>
-                    <p className="text-2xl font-bold text-foreground">
+                <div>
+                  <p className="text-sm text-muted-foreground">
+                    <span className="mr-1.5 text-[34px] font-semibold leading-none tracking-tight tabular-nums text-foreground">
                       {responsiveness.within24hPct}%
-                      <span className="ml-1.5 text-sm font-normal text-muted-foreground">
-                        of buyer messages get a first reply within 24 hours
-                      </span>
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Across {responsiveness.measured} thread{responsiveness.measured === 1 ? "" : "s"} ·{" "}
-                      {responsiveness.avgHours != null ? (
-                        <>
-                          average first reply{" "}
-                          <span className="font-medium text-foreground">{formatDelay(responsiveness.avgHours)}</span>
-                          {responsiveness.medianHours != null && (
-                            <> · median <span className="font-medium text-foreground">{formatDelay(responsiveness.medianHours)}</span></>
-                          )}
-                        </>
-                      ) : (
-                        <>no thread has been answered yet, so there is no average to show</>
-                      )}
-                    </p>
-                  </div>
-                </>
+                    </span>
+                    of buyer messages get a first reply within 24 hours
+                  </p>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Across {responsiveness.measured} thread{responsiveness.measured === 1 ? "" : "s"} ·{" "}
+                    {responsiveness.avgHours != null ? (
+                      <>
+                        average first reply{" "}
+                        <span className="font-medium text-foreground">{formatDelay(responsiveness.avgHours)}</span>
+                        {responsiveness.medianHours != null && (
+                          <> · median <span className="font-medium text-foreground">{formatDelay(responsiveness.medianHours)}</span></>
+                        )}
+                      </>
+                    ) : (
+                      <>no thread has been answered yet, so there is no average to show</>
+                    )}
+                  </p>
+                </div>
               ) : (
-                <p className="text-sm text-muted-foreground">
+                <Empty>
                   No first-reply times to measure yet — a buyer has to open a thread before a response time exists.
-                </p>
+                </Empty>
               )}
 
-              {/* Action list — the page's AI-Insight-CTA idiom, not a bare stat */}
               <div className="space-y-2">
                 {(responsiveness?.awaitingReply ?? 0) > 0 ? (
-                  <button
-                    onClick={() => navigate("/chat")}
-                    className="flex w-full items-center justify-between gap-2 rounded-xl border border-orange-200 bg-orange-50 p-3 text-left transition-colors hover:bg-orange-100"
-                  >
-                    <span className="flex items-center gap-2 text-sm font-medium text-orange-800">
-                      <Clock className="h-4 w-4 shrink-0" />
-                      {responsiveness?.awaitingReply} buyer{responsiveness?.awaitingReply === 1 ? " is" : "s are"} waiting on a reply
-                    </span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-orange-500" />
-                  </button>
+                  <ActionRow icon={Clock} tone="attention" onClick={() => navigate("/chat")}>
+                    {responsiveness?.awaitingReply} buyer{responsiveness?.awaitingReply === 1 ? " is" : "s are"} waiting on a reply
+                  </ActionRow>
                 ) : (
-                  <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 p-3 text-sm font-medium text-green-800">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" /> Every buyer thread has your reply
-                  </div>
+                  <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm font-medium text-emerald-800">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden /> Every buyer thread has your reply
+                  </p>
                 )}
-
-                <button
-                  onClick={() => navigate("/chat")}
-                  className="flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-muted/30 p-3 text-left transition-colors hover:bg-muted/60"
-                >
-                  <span className="flex items-center gap-2 text-sm text-foreground">
-                    <PhoneIncoming className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    {calls.total} call{calls.total === 1 ? "" : "s"} from buyers in the last {activeTime}
-                  </span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                </button>
-
-                {/* Missed calls is deliberately absent as a number. See
-                    MISSED_CALLS_UNAVAILABLE in queries/callAnalytics.ts. */}
-                <p className="flex items-start gap-1.5 px-1 text-[11px] leading-relaxed text-muted-foreground">
-                  <Info className="mt-0.5 h-3 w-3 shrink-0" />
-                  Missed calls: {MISSED_CALLS_UNAVAILABLE}
-                </p>
+                <ActionRow icon={PhoneIncoming} onClick={() => navigate("/chat")}>
+                  {calls.total} call{calls.total === 1 ? "" : "s"} from buyers in the last {activeTime}
+                </ActionRow>
+                {/* Missed calls is deliberately absent as a number. See MISSED_CALLS_UNAVAILABLE. */}
+                <Note className="px-1">Missed calls: {MISSED_CALLS_UNAVAILABLE}</Note>
               </div>
-            </CardContent>
-          </Card>
-        </motion.div>
+            </div>
+          </Panel>
 
-        {/* ── 2.1 Lead → order funnel ── */}
-        <motion.div variants={section}>
-          <Card className="rounded-xl">
-            <CardHeader className="pb-2 pt-4 px-4">
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle className="text-base">Lead to Order</CardTitle>
-                <ScopePill window={activeTime} />
-              </div>
-            </CardHeader>
-            <CardContent className="px-4 pb-4">
-              {funnel.leads === 0 && funnel.quotesSent === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  No buyer requirements or quotes in the last {activeTime}. Try a wider range.
-                </p>
-              ) : (
-                <div className="space-y-2">
+          {/* ── 2.1 Lead → order funnel ── */}
+          <Panel title="Lead to Order" icon={TrendingUp} scope={<ScopePill window={activeTime} />}>
+            {funnel.leads === 0 && funnel.quotesSent === 0 ? (
+              <Empty>No buyer requirements or quotes in the last {activeTime}. Try a wider range.</Empty>
+            ) : (
+              <div className="space-y-4">
+                <ol className="space-y-3">
                   {[
-                    { label: "Buyer requirements you could quote on", value: funnel.leads, note: funnel.directLeads > 0 ? `${funnel.directLeads} sent to you directly` : null, color: "bg-blue-500" },
-                    { label: "Quotes sent", value: funnel.quotesSent, note: null, color: "bg-indigo-500" },
-                    { label: "Quotes accepted", value: funnel.quotesAccepted, note: null, color: "bg-green-500" },
+                    { label: "Buyer requirements you could quote on", value: funnel.leads, note: funnel.directLeads > 0 ? `${funnel.directLeads} sent to you directly` : null, opacity: 1 },
+                    { label: "Quotes sent", value: funnel.quotesSent, note: null, opacity: 0.75 },
+                    { label: "Quotes accepted", value: funnel.quotesAccepted, note: null, opacity: 0.55 },
                   ].map((stage) => {
                     const pct = funnel.leads > 0 ? Math.min(100, Math.round((stage.value / funnel.leads) * 100)) : 0;
                     return (
-                      <div key={stage.label}>
-                        <div className="flex items-baseline justify-between gap-2">
-                          <p className="text-xs text-muted-foreground">{stage.label}</p>
-                          <p className="text-sm font-bold text-foreground tabular-nums">{stage.value}</p>
+                      <li key={stage.label}>
+                        <div className="flex items-baseline justify-between gap-3">
+                          <p className="min-w-0 text-sm text-foreground">{stage.label}</p>
+                          <p className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{stage.value}</p>
                         </div>
-                        <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-muted">
-                          <div className={`h-full rounded-full ${stage.color}`} style={{ width: `${Math.max(pct, stage.value > 0 ? 4 : 0)}%` }} />
+                        <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-muted">
+                          <div className="h-full rounded-full bg-brand-vendor"
+                            style={{ width: `${Math.max(pct, stage.value > 0 ? 4 : 0)}%`, opacity: stage.opacity }} />
                         </div>
-                        {stage.note && <p className="mt-0.5 text-[10px] text-muted-foreground">{stage.note}</p>}
-                      </div>
+                        {stage.note && <p className="mt-1 text-[11px] text-muted-foreground">{stage.note}</p>}
+                      </li>
                     );
                   })}
-                  <div className="mt-3 flex items-center justify-between rounded-xl border border-brand-vendor/20 bg-brand-vendor/5 p-3">
-                    <span className="text-xs font-medium text-muted-foreground">Total Order Value won</span>
-                    <span className="text-lg font-bold text-brand-vendor">{formatInrCompact(tovWindow)}</span>
-                  </div>
+                </ol>
+                <div className="flex items-center justify-between gap-3 border-t border-brand-border/70 pt-3">
+                  <span className="text-xs font-medium text-muted-foreground">Total Order Value won</span>
+                  <span className="text-lg font-semibold tabular-nums text-brand-vendor">{formatInrCompact(tovWindow)}</span>
                 </div>
-              )}
-            </CardContent>
-          </Card>
+              </div>
+            )}
+          </Panel>
         </motion.div>
 
-        {/* Tab Sections */}
-        <Tabs defaultValue="overview">
-          <TabsList className="w-full justify-start overflow-x-auto">
-            <TabsTrigger value="overview" className="gap-1 text-xs"><Activity className="w-3.5 h-3.5" />Overview</TabsTrigger>
-            <TabsTrigger value="views" className="gap-1 text-xs"><BarChart3 className="w-3.5 h-3.5" />Views</TabsTrigger>
-            <TabsTrigger value="search" className="gap-1 text-xs"><Search className="w-3.5 h-3.5" />Search</TabsTrigger>
-            <TabsTrigger value="calls" className="gap-1 text-xs"><Phone className="w-3.5 h-3.5" />Actions</TabsTrigger>
-            <TabsTrigger value="ads" className="gap-1 text-xs"><Megaphone className="w-3.5 h-3.5" />Ads</TabsTrigger>
-            <TabsTrigger value="products" className="gap-1 text-xs"><Package className="w-3.5 h-3.5" />Products</TabsTrigger>
-          </TabsList>
+        {/* ── Sections ── */}
+        <motion.div variants={section}>
+          <Tabs defaultValue="overview">
+            {/* Three a row on a phone, so every section is in sight; one row from a tablet up. */}
+            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl border border-brand-border/70 bg-muted/60 p-1 sm:grid-cols-6">
+              {[
+                { value: "overview", label: "Overview", icon: Activity },
+                { value: "views", label: "Views", icon: BarChart3 },
+                { value: "search", label: "Search", icon: Search },
+                { value: "calls", label: "Actions", icon: Phone },
+                { value: "ads", label: "Ads", icon: Megaphone },
+                { value: "products", label: "Products", icon: Package },
+              ].map((t) => (
+                <TabsTrigger
+                  key={t.value}
+                  value={t.value}
+                  className="h-9 gap-1.5 rounded-lg px-2 text-[13px] text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-brand-vendor data-[state=active]:shadow-[0_1px_3px_rgb(16_24_40/0.12)]"
+                >
+                  <t.icon className="h-3.5 w-3.5 shrink-0" aria-hidden />{t.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
 
-          {/* ── Overview: benchmarks + repeat buyers ── */}
-          <TabsContent value="overview" className="mt-3 space-y-3">
-            {/* 2.6 You vs category average — reuses the CompetitorAds hook */}
-            <Card className="rounded-xl">
-              <CardHeader className="pb-2 pt-4 px-4">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">You vs Category Average</CardTitle>
-                  <ScopePill lifetime reason="Anonymised aggregate across every seller in your categories." />
-                </div>
-              </CardHeader>
-              <CardContent className="px-4 pb-4">
+            {/* ── Overview: benchmarks, repeat buyers, geography, profile score ── */}
+            <TabsContent value="overview" className="mt-4 data-[state=inactive]:hidden grid gap-4 lg:grid-cols-2 lg:gap-5">
+              {/* 2.6 You vs category average — reuses the CompetitorAds hook */}
+              <Panel title="You vs Category Average" scope={<ScopePill lifetime reason="Anonymised aggregate across every seller in your categories." />}>
                 {benchmarks?.has_data ? (
-                  <div className="space-y-3">
+                  <div className="space-y-4">
                     {[
                       { label: "Buyer reviews", yours: benchmarks.reviews.yours, peer: benchmarks.reviews.peer_avg },
                       { label: "Profile photos", yours: benchmarks.photos.yours, peer: benchmarks.photos.peer_avg },
@@ -803,673 +851,479 @@ const Analytics = () => {
                       const max = Math.max(row.yours, row.peer, 1);
                       return (
                         <div key={row.label}>
-                          <div className="flex items-baseline justify-between gap-2">
-                            <p className="text-xs text-muted-foreground">{row.label}</p>
-                            <p className={`text-xs font-semibold ${ahead ? "text-green-600" : "text-orange-600"}`}>
+                          <div className="flex items-baseline justify-between gap-3">
+                            <p className="text-sm text-foreground">{row.label}</p>
+                            <p className={cn("shrink-0 text-xs font-semibold", ahead ? "text-emerald-700" : "text-amber-700")}>
                               {row.yours} vs {row.peer} category avg
                             </p>
                           </div>
-                          <div className="mt-1 space-y-1">
-                            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                              <div className={`h-full rounded-full ${ahead ? "bg-green-500" : "bg-orange-400"}`} style={{ width: `${(row.yours / max) * 100}%` }} />
+                          <div className="mt-1.5 space-y-1">
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                              <div className="h-full rounded-full bg-brand-vendor" style={{ width: `${(row.yours / max) * 100}%` }} />
                             </div>
-                            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                              <div className="h-full rounded-full bg-muted-foreground/40" style={{ width: `${(row.peer / max) * 100}%` }} />
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                              <div className="h-full rounded-full bg-muted-foreground/35" style={{ width: `${(row.peer / max) * 100}%` }} />
                             </div>
                           </div>
                         </div>
                       );
                     })}
-                    <p className="text-[11px] text-muted-foreground">
+                    <Note>
                       Across {benchmarks.peer_vendor_count} seller{benchmarks.peer_vendor_count === 1 ? "" : "s"} in your categories.
                       No individual competitor is identified.
-                    </p>
+                    </Note>
                     <Button variant="outline" size="sm" className="text-xs" onClick={() => navigate("/competitor-ads")}>
                       Full benchmarks
                     </Button>
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground">
-                    No category benchmarks yet — list a product in a category with other sellers to unlock this.
-                  </p>
+                  <Empty>No category benchmarks yet — list a product in a category with other sellers to unlock this.</Empty>
                 )}
-              </CardContent>
-            </Card>
+              </Panel>
 
-            {/* 2.4 Repeat buyers */}
-            <Card className="rounded-xl">
-              <CardHeader className="pb-2 pt-4 px-4">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">Repeat Buyers</CardTitle>
-                  <ScopePill lifetime reason="Counted across every call, thread and direct request you have ever had." />
-                </div>
-              </CardHeader>
-              <CardContent className="px-4 pb-4">
+              {/* 2.4 Repeat buyers */}
+              <Panel title="Repeat Buyers" scope={<ScopePill lifetime reason="Counted across every call, thread and direct request you have ever had." />}>
                 {(repeat?.totalBuyers ?? 0) > 0 ? (
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-2xl font-bold text-foreground">{repeat?.repeatBuyers}</p>
-                      <p className="text-xs text-muted-foreground">
-                        of {repeat?.totalBuyers} buyer{repeat?.totalBuyers === 1 ? "" : "s"} came back more than once
-                        {repeat?.repeatPct != null && ` · ${repeat.repeatPct}%`}
-                      </p>
-                    </div>
-                    <div className="rounded-lg bg-accent/10 p-2">
-                      <Users className="h-5 w-5 text-accent" />
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">No buyers have contacted you yet.</p>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* 3.8 Where your buyers are */}
-            {/* Raw visits are kept 90 days (AR2-H2), so the map covers at most the last 90. */}
-            <BuyerGeographyCard
-              vendorId={user?.id}
-              days={Math.min(days, ENGAGEMENT_RAW_DAYS)}
-              rangeLabel={days > ENGAGEMENT_RAW_DAYS ? "90 days" : activeTime}
-            />
-
-            {/* 2.7 Profile-score gap nudge — same weights as the dashboard ring */}
-            {scoreGaps.length > 0 && (
-              <Card className="rounded-xl border-accent/20 bg-accent/5">
-                <CardHeader className="pb-2 pt-4 px-4">
-                  <CardTitle className="text-base">Close your profile score gap</CardTitle>
-                </CardHeader>
-                <CardContent className="px-4 pb-4 space-y-2">
-                  <p className="text-xs text-muted-foreground">
-                    You are at <span className="font-semibold text-foreground">{dash?.profileScore ?? 0}/100</span>. The
-                    two biggest wins left:
+                  <p className="text-sm text-muted-foreground">
+                    <span data-testid="repeat-buyers-count" className="mr-1.5 text-[34px] font-semibold leading-none tracking-tight tabular-nums text-foreground">{repeat?.repeatBuyers}</span>
+                    of {repeat?.totalBuyers} buyer{repeat?.totalBuyers === 1 ? "" : "s"} came back more than once
+                    {repeat?.repeatPct != null && ` · ${repeat.repeatPct}%`}
                   </p>
-                  {scoreGaps.map((gap) => (
-                    <button
-                      key={gap.key}
-                      onClick={() => navigate(gap.href)}
-                      className="flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-background p-3 text-left transition-colors hover:bg-muted/50"
-                    >
-                      <span className="text-sm text-foreground">{gap.label}</span>
-                      <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-accent">
-                        +{gap.points} <ChevronRight className="h-3.5 w-3.5" />
-                      </span>
-                    </button>
-                  ))}
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
-
-          {/* ── Views ── */}
-          <TabsContent value="views" className="mt-3 space-y-3">
-            <EventPanel
-              title={days <= 7 ? "Daily Views" : "Views Over Time"}
-              ready={eventsReady}
-              hasData={hasSeriesData}
-              range={activeTime}
-              scope={<ScopePill window={activeTime} />}
-            >
-              <div className="h-[220px]">
-                <Recharts>{(R) => (
-                <R.ResponsiveContainer width="100%" height="100%">
-                  <R.BarChart data={series}>
-                    <R.CartesianGrid strokeDasharray="3 3" stroke="hsl(220,12%,87%)" />
-                    <R.XAxis dataKey="name" stroke="hsl(0,0%,45%)" fontSize={11}
-                      interval={Math.max(0, Math.floor(series.length / 7) - 1)} />
-                    <R.YAxis stroke="hsl(0,0%,45%)" fontSize={11} allowDecimals={false} />
-                    <R.Tooltip contentStyle={{ backgroundColor: "hsl(0,0%,100%)", border: "1px solid hsl(220,12%,87%)", borderRadius: "8px" }} />
-                    <R.Bar dataKey="views" fill="hsl(352,85%,62%)" radius={[4, 4, 0, 0]} name="Views" />
-                  </R.BarChart>
-                </R.ResponsiveContainer>
-                )}</Recharts>
-              </div>
-            </EventPanel>
-
-            <Card className="rounded-xl">
-              <CardHeader className="pb-2 pt-4 px-4">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">Views by Category</CardTitle>
-                  <ScopePill lifetime />
-                </div>
-              </CardHeader>
-              <CardContent className="px-2 pb-4">
-                {categoryBreakdown.length >= 2 ? (
-                  <>
-                    <div className="h-[220px]">
-                      <Recharts>{(R) => (
-                      <R.ResponsiveContainer width="100%" height="100%">
-                        <R.PieChart>
-                          <R.Pie
-                            data={categoryBreakdown}
-                            dataKey="views"
-                            nameKey="name"
-                            innerRadius={58}
-                            outerRadius={86}
-                            paddingAngle={4}
-                          >
-                            {categoryBreakdown.map((entry, index) => (
-                              <R.Cell key={entry.name} fill={categoryColors[index % categoryColors.length]} />
-                            ))}
-                          </R.Pie>
-                          <R.Tooltip
-                            contentStyle={{ backgroundColor: "hsl(0,0%,100%)", border: "1px solid hsl(220,12%,87%)", borderRadius: "8px" }}
-                            formatter={(value: number, _name: string, payload: { payload?: { name?: string; percent?: number } }) => [
-                              `${value} view${value === 1 ? "" : "s"} (${payload?.payload?.percent ?? 0}%)`,
-                              payload?.payload?.name ?? "",
-                            ]}
-                          />
-                        </R.PieChart>
-                      </R.ResponsiveContainer>
-                      )}</Recharts>
-                    </div>
-                    <div className="mt-3 grid grid-cols-2 gap-2 px-2 text-xs text-muted-foreground sm:grid-cols-3">
-                      {categoryBreakdown.map((item, index) => (
-                        <div key={item.name} className="flex items-center gap-2 rounded-lg bg-muted/30 px-2 py-1.5">
-                          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: categoryColors[index % categoryColors.length] }} />
-                          <span className="min-w-0 flex-1 truncate">{item.name}</span>
-                          <span className="font-medium text-foreground">{item.percent}%</span>
-                        </div>
-                      ))}
-                    </div>
-                  </>
                 ) : (
-                  <p className="px-2 text-sm text-muted-foreground">
+                  <Empty>No buyers have contacted you yet.</Empty>
+                )}
+              </Panel>
+
+              {/* 3.8 Where your buyers are. Raw visits are kept 90 days (AR2-H2), so it covers at most the last 90. */}
+              <BuyerGeographyCard
+                vendorId={user?.id}
+                days={Math.min(days, ENGAGEMENT_RAW_DAYS)}
+                rangeLabel={days > ENGAGEMENT_RAW_DAYS ? "90 days" : activeTime}
+              />
+
+              {/* 2.7 Profile-score gap nudge — same weights as the dashboard ring */}
+              {scoreGaps.length > 0 && (
+                <Panel title="Close your profile score gap">
+                  <div className="space-y-2">
+                    <p className="text-xs text-muted-foreground">
+                      You are at <span className="font-semibold text-foreground">{dash?.profileScore ?? 0}/100</span>. The
+                      two biggest wins left:
+                    </p>
+                    {scoreGaps.map((gap) => (
+                      <button
+                        key={gap.key}
+                        onClick={() => navigate(gap.href)}
+                        className="flex w-full items-center justify-between gap-3 rounded-xl border border-brand-border/70 bg-background px-3 py-2.5 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-vendor"
+                      >
+                        <span className="min-w-0 text-sm text-foreground">{gap.label}</span>
+                        <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-brand-vendor">
+                          +{gap.points} <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </Panel>
+              )}
+            </TabsContent>
+
+            {/* ── Views ── */}
+            <TabsContent value="views" className="mt-4 data-[state=inactive]:hidden grid gap-4 lg:grid-cols-2 lg:gap-5">
+              <div className="lg:col-span-2">
+                <EventPanel
+                  title={days <= 7 ? "Daily Views" : "Views Over Time"}
+                  icon={BarChart3}
+                  ready={eventsReady}
+                  hasData={hasSeriesData}
+                  range={activeTime}
+                  scope={<ScopePill window={activeTime} />}
+                >
+                  <DailyBars series={series} />
+                </EventPanel>
+              </div>
+
+              <Panel title="Views by Category" scope={<ScopePill lifetime />}>
+                {categoryBreakdown.length >= 2 ? (
+                  <BarList rows={categoryBreakdown.map((c) => ({
+                    key: c.name, label: c.name, value: c.views,
+                    display: <>{c.percent}% <span className="font-normal text-muted-foreground">· {c.views.toLocaleString("en-IN")}</span></>,
+                  }))} />
+                ) : (
+                  <Empty>
                     {categoryBreakdown.length === 1
                       ? `All your views so far are on ${categoryBreakdown[0].name}. List products in a second category to see a split.`
                       : "No views on your products yet — this fills in as buyers browse your listings."}
-                  </p>
+                  </Empty>
                 )}
-              </CardContent>
-            </Card>
+              </Panel>
 
-            {/*
-              Traffic Sources, rebuilt. It was a fixed 40/30/20/10 split with
-              nothing behind it and was deleted outright rather than hidden;
-              this version reads engagement_events.source, which each call site
-              populates from what it actually knows (search results →
-              'organic_search', an ad tap → 'ad', a direct arrival → 'direct').
-              Never reintroduce a default breakdown for an empty window.
-            */}
-            <EventPanel
-              title="Traffic Sources"
-              ready={eventsReady}
-              hasData={sources.length > 0}
-              range={activeTime}
-              scope={<ScopePill window={activeTime} />}
-            >
-              <div className="h-[200px]">
-                <Recharts>{(R) => (
-                <R.ResponsiveContainer width="100%" height="100%">
-                  <R.BarChart data={sources} layout="vertical">
-                    <R.CartesianGrid strokeDasharray="3 3" stroke="hsl(220,12%,87%)" />
-                    <R.XAxis type="number" allowDecimals={false} stroke="hsl(0,0%,45%)" fontSize={11} />
-                    <R.YAxis dataKey="label" type="category" stroke="hsl(0,0%,45%)" fontSize={10} width={110} />
-                    <R.Tooltip
-                      contentStyle={{ backgroundColor: "hsl(0,0%,100%)", border: "1px solid hsl(220,12%,87%)", borderRadius: "8px" }}
-                      formatter={(v: number, _n: string, pl: { payload?: { percent?: number } }) => [`${v} view${v === 1 ? "" : "s"} (${pl?.payload?.percent ?? 0}%)`, "Views"]}
-                    />
-                    <R.Bar dataKey="count" fill="hsl(0,0%,21%)" radius={[0, 4, 4, 0]} />
-                  </R.BarChart>
-                </R.ResponsiveContainer>
-                )}</Recharts>
-              </div>
-            </EventPanel>
-          </TabsContent>
+              {/* Traffic Sources: engagement_events.source, set by each surface that sends a buyer. Never a default
+                  breakdown for an empty window. */}
+              <EventPanel
+                title="Traffic Sources"
+                ready={eventsReady}
+                hasData={sources.length > 0}
+                range={activeTime}
+                scope={<ScopePill window={activeTime} />}
+              >
+                <BarList rows={sources.map((s) => ({
+                  key: s.source, label: s.label, value: s.count,
+                  display: <>{s.percent}% <span className="font-normal text-muted-foreground">· {s.count}</span></>,
+                }))} />
+              </EventPanel>
+            </TabsContent>
 
-          {/* ── 3.5 Search-query performance ── */}
-          <TabsContent value="search" className="mt-3 space-y-3">
-            <EventPanel
-              title="Search Terms That Found You"
-              ready={eventsReady}
-              hasData={searchTerms.length > 0}
-              range={activeTime}
-              scope={<ScopePill window={activeTime} />}
-            >
-              <div className="px-2">
-                <p className="mb-3 text-[11px] leading-relaxed text-muted-foreground">
-                  Impressions are the searches where one of your listings appeared, counted once per search.
-                  These are <span className="font-medium text-foreground">your own impressions only</span> — they say
-                  how a term performs for you, not how it ranks across Cosora.
-                </p>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b text-xs text-muted-foreground">
-                        <th className="py-2 pr-2 text-left">Search term</th>
-                        <th className="py-2 text-right">Impressions</th>
-                        <th className="py-2 pl-2 text-right">Clicks</th>
-                        <th className="py-2 pl-2 text-right">Click rate</th>
+            {/* ── 3.5 Search-query performance ── */}
+            <TabsContent value="search" className="mt-4 data-[state=inactive]:hidden">
+              <EventPanel
+                title="Search Terms That Found You"
+                icon={Search}
+                ready={eventsReady}
+                hasData={searchTerms.length > 0}
+                range={activeTime}
+                scope={<ScopePill window={activeTime} />}
+                description={
+                  <>
+                    Impressions are the searches where one of your listings appeared, counted once per search.
+                    These are <span className="font-medium text-foreground">your own impressions only</span> — they say
+                    how a term performs for you, not how it ranks across Cosora.
+                  </>
+                }
+              >
+                <table className="w-full table-fixed text-sm">
+                  <thead>
+                    <tr className="border-b border-brand-border/70 text-[11px] font-medium text-muted-foreground">
+                      <th className="pb-2 pr-2 text-left font-medium">Search term</th>
+                      <th className="w-[70px] pb-2 text-right font-medium sm:w-24">Impressions</th>
+                      <th className="w-[52px] pb-2 pl-2 text-right font-medium sm:w-20">Clicks</th>
+                      <th className="w-[62px] pb-2 pl-2 text-right font-medium sm:w-24">Click rate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {searchTerms.slice(0, 12).map((t) => (
+                      <tr key={t.term} className="border-b border-brand-border/50 last:border-0">
+                        <td className="truncate py-2.5 pr-2 font-medium text-foreground" title={t.term}>{t.term}</td>
+                        <td className="py-2.5 text-right tabular-nums text-muted-foreground">{t.impressions}</td>
+                        <td className="py-2.5 pl-2 text-right tabular-nums text-muted-foreground">{t.clicks}</td>
+                        <td className="py-2.5 pl-2 text-right font-medium tabular-nums text-brand-vendor">{t.ctr != null ? `${t.ctr}%` : "—"}</td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {searchTerms.slice(0, 12).map((t) => (
-                        <tr key={t.term} className="border-b last:border-0">
-                          <td className="max-w-[180px] truncate py-2 pr-2 font-medium text-foreground">{t.term}</td>
-                          <td className="py-2 text-right tabular-nums text-muted-foreground">{t.impressions}</td>
-                          <td className="py-2 pl-2 text-right tabular-nums text-muted-foreground">{t.clicks}</td>
-                          <td className="py-2 pl-2 text-right tabular-nums text-accent">{t.ctr != null ? `${t.ctr}%` : "—"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </EventPanel>
-          </TabsContent>
+                    ))}
+                  </tbody>
+                </table>
+              </EventPanel>
+            </TabsContent>
 
-          {/* ── 2.3 Calls + 3.7 CTA performance ── */}
-          <TabsContent value="calls" className="mt-3 space-y-3">
-            <Card className="rounded-xl">
-              <CardHeader className="pb-2 pt-4 px-4">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">Call Volume</CardTitle>
-                  <ScopePill window={activeTime} />
+            {/* ── 2.3 Calls + 3.7 CTA performance ── */}
+            <TabsContent value="calls" className="mt-4 data-[state=inactive]:hidden grid gap-4 lg:grid-cols-2 lg:gap-5">
+              <Panel title="Call Volume" icon={Phone} scope={<ScopePill window={activeTime} />} className="lg:col-span-2">
+                <div className="space-y-3">
+                  <StatGrid className="grid-cols-3">
+                    <Stat label="Inbound" value={calls.inbound} note="Buyers calling you" />
+                    <Stat label="Outbound" value={calls.outbound} note="Calls you placed" />
+                    <Stat label="Total" value={calls.total} note={`${calls.today} today`} />
+                  </StatGrid>
+                  {calls.trendPct != null ? (
+                    <p className="text-xs">
+                      <Delta pct={calls.trendPct}>
+                        {calls.trendPct >= 0 ? "+" : ""}{calls.trendPct}% vs the previous {activeTime} ({calls.priorTotal} call{calls.priorTotal === 1 ? "" : "s"})
+                      </Delta>
+                    </p>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">No calls in the previous {activeTime} to compare against.</p>
+                  )}
+                  {calls.outbound === 0 && calls.inbound > 0 && (
+                    <Note>
+                      Only buyer-initiated calls are logged today — a call you place from a quote is not recorded, so
+                      Outbound stays at zero.
+                    </Note>
+                  )}
                 </div>
-              </CardHeader>
-              <CardContent className="px-4 pb-4 space-y-3">
-                <div className="grid grid-cols-3 gap-3">
-                  {[
-                    { label: "Inbound", value: calls.inbound, hint: "Buyers calling you" },
-                    { label: "Outbound", value: calls.outbound, hint: "Calls you placed" },
-                    { label: "Total", value: calls.total, hint: `${calls.today} today` },
-                  ].map((c) => (
-                    <div key={c.label} className="rounded-xl border border-border bg-muted/20 p-3">
-                      <p className="text-xs text-muted-foreground">{c.label}</p>
-                      <p className="mt-0.5 text-xl font-bold text-foreground tabular-nums">{c.value}</p>
-                      <p className="mt-0.5 text-[10px] text-muted-foreground">{c.hint}</p>
-                    </div>
-                  ))}
-                </div>
+              </Panel>
 
-                {calls.trendPct != null ? (
-                  <p className={`flex items-center gap-1 text-xs font-medium ${calls.trendPct >= 0 ? "text-green-600" : "text-red-500"}`}>
-                    {calls.trendPct === 0 ? <Minus className="h-3 w-3" /> : calls.trendPct > 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-                    {calls.trendPct >= 0 ? "+" : ""}{calls.trendPct}% vs the previous {activeTime} ({calls.priorTotal} call{calls.priorTotal === 1 ? "" : "s"})
-                  </p>
-                ) : (
-                  <p className="text-xs text-muted-foreground">No calls in the previous {activeTime} to compare against.</p>
-                )}
-
-                {calls.outbound === 0 && calls.inbound > 0 && (
-                  <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
-                    <Info className="mt-0.5 h-3 w-3 shrink-0" />
-                    Only buyer-initiated calls are logged today — a call you place from a quote is not recorded, so
-                    Outbound stays at zero.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-xl">
-              <CardHeader className="pb-2 pt-4 px-4">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">What Buyers Call About</CardTitle>
-                  <ScopePill window={activeTime} />
-                </div>
-              </CardHeader>
-              <CardContent className="px-2 pb-4">
+              <Panel title="What Buyers Call About" scope={<ScopePill window={activeTime} />}>
                 {calls.byContext.length > 0 ? (
-                  <div className="h-[200px]">
-                    <Recharts>{(R) => (
-                    <R.ResponsiveContainer width="100%" height="100%">
-                      <R.BarChart data={calls.byContext.slice(0, 6)} layout="vertical">
-                        <R.CartesianGrid strokeDasharray="3 3" stroke="hsl(220,12%,87%)" />
-                        <R.XAxis type="number" allowDecimals={false} stroke="hsl(0,0%,45%)" fontSize={11} />
-                        <R.YAxis dataKey="context" type="category" stroke="hsl(0,0%,45%)" fontSize={10} width={110} />
-                        <R.Tooltip
-                          contentStyle={{ backgroundColor: "hsl(0,0%,100%)", border: "1px solid hsl(220,12%,87%)", borderRadius: "8px" }}
-                          formatter={(v: number) => [`${v} call${v === 1 ? "" : "s"}`, "Calls"]}
-                        />
-                        <R.Bar dataKey="count" fill="hsl(352,85%,62%)" radius={[0, 4, 4, 0]} />
-                      </R.BarChart>
-                    </R.ResponsiveContainer>
-                    )}</Recharts>
-                  </div>
+                  <BarList rows={calls.byContext.slice(0, 6).map((c) => ({
+                    key: c.context, label: c.context, value: c.count,
+                    display: `${c.count} call${c.count === 1 ? "" : "s"}`,
+                  }))} />
                 ) : (
-                  <p className="px-2 text-sm text-muted-foreground">
+                  <Empty>
                     No calls in the last {activeTime}. The product a buyer was viewing when they tapped Call Now shows up here.
-                  </p>
+                  </Empty>
                 )}
-              </CardContent>
-            </Card>
+              </Panel>
 
-            {/*
-              3.7 — every tracked CTA in one place, Call Now included. `calls`
-              was the only button in the app with any record of being pressed;
-              reporting it on its own page is what made it easy to miss that
-              nothing else was tracked at all.
-            */}
-            <EventPanel
-              title="Button Performance"
-              ready={eventsReady}
-              hasData={ctaRows.length > 0}
-              range={activeTime}
-              scope={<ScopePill window={activeTime} />}
-            >
-              <div className="space-y-2 px-2">
-                {ctaRows.map((row) => {
-                  const max = Math.max(...ctaRows.map((r) => r.count), 1);
-                  return (
-                    <div key={row.name}>
-                      <div className="flex items-baseline justify-between gap-2">
-                        <p className="text-xs text-foreground">{row.label}</p>
-                        <p className="text-sm font-bold tabular-nums text-foreground">{row.count}</p>
-                      </div>
-                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-accent" style={{ width: `${(row.count / max) * 100}%` }} />
-                      </div>
-                    </div>
-                  );
-                })}
-                <p className="pt-1 text-[11px] leading-relaxed text-muted-foreground">
-                  Call Now is counted from the <span className="font-medium text-foreground">calls</span> table, which
-                  predates the other buttons here — so its history goes back further than theirs.
-                </p>
-              </div>
-            </EventPanel>
-          </TabsContent>
-
-          {/* ── 2.8 Per-campaign economics + 3.6 ad-attributed traffic ── */}
-          <TabsContent value="ads" className="mt-3 space-y-3">
-            {/*
-              Profile views and product views bought by ads are reported as two
-              numbers and never summed. They are different outcomes sold by
-              different campaign goals — a vendor who paid for "Visit your
-              profile" needs to see whether that is what they got, and one
-              merged figure would hide exactly that.
-            */}
-            <EventPanel
-              title="Ad-Attributed Traffic"
-              ready={eventsReady}
-              hasData={adAttrib.profileViews > 0 || adAttrib.productViews > 0}
-              range={activeTime}
-              scope={<ScopePill window={activeTime} />}
-            >
-              <div className="grid grid-cols-2 gap-3 px-2">
-                <div className="rounded-xl border border-border bg-muted/20 p-3">
-                  <div className="flex items-center gap-1.5">
-                    <UserCircle className="h-3.5 w-3.5 text-muted-foreground" />
-                    <p className="text-xs text-muted-foreground">Profile visits</p>
-                  </div>
-                  <p className="mt-0.5 text-xl font-bold tabular-nums text-foreground">{adAttrib.profileViews}</p>
-                  <p className="mt-0.5 text-[10px] leading-tight text-muted-foreground">
-                    from Store Promotion / Brand Ad placements
-                  </p>
+              {/* 3.7 — every buyer-facing button in one place, Call Now included. */}
+              <EventPanel
+                title="Button Performance"
+                icon={MousePointerClick}
+                ready={eventsReady}
+                hasData={ctaRows.length > 0}
+                range={activeTime}
+                scope={<ScopePill window={activeTime} />}
+              >
+                <div className="space-y-3">
+                  <BarList rows={ctaRows.map((row) => ({ key: row.name, label: row.label, value: row.count }))} />
+                  <Note>
+                    Call Now is counted from the <span className="font-medium text-foreground">calls</span> table, which
+                    predates the other buttons here — so its history goes back further than theirs.
+                  </Note>
                 </div>
-                <div className="rounded-xl border border-border bg-muted/20 p-3">
-                  <div className="flex items-center gap-1.5">
-                    <MousePointerClick className="h-3.5 w-3.5 text-muted-foreground" />
-                    <p className="text-xs text-muted-foreground">Product visits</p>
-                  </div>
-                  <p className="mt-0.5 text-xl font-bold tabular-nums text-foreground">{adAttrib.productViews}</p>
-                  <p className="mt-0.5 text-[10px] leading-tight text-muted-foreground">
-                    from every other placement
-                  </p>
-                </div>
-              </div>
-            </EventPanel>
+              </EventPanel>
+            </TabsContent>
 
-            <Card className="rounded-xl">
-              <CardHeader className="pb-2 pt-4 px-4">
-                <CardTitle className="text-base">Campaign Performance</CardTitle>
-                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                  Cosora ads are flat-rate prepaid placements, so there is no cost-per-click or return-on-ad-spend to
-                  report. Each row shows <span className="font-medium text-foreground">{REVENUE_PER_LEAD_LABEL}</span> —
-                  what you booked for the campaign against the buyer requirements that arrived while it was live.
-                </p>
-              </CardHeader>
-              <CardContent className="px-4 pb-4">
+            {/* ── 2.8 Per-campaign economics + 3.6 ad-attributed traffic ── */}
+            <TabsContent value="ads" className="mt-4 data-[state=inactive]:hidden grid gap-4 lg:grid-cols-2 lg:gap-5">
+              {/* Profile views and product views bought by ads are two numbers and never summed: different outcomes
+                  sold by different campaign goals. */}
+              <EventPanel
+                title="Ad-Attributed Traffic"
+                icon={Megaphone}
+                ready={eventsReady}
+                hasData={adAttrib.profileViews > 0 || adAttrib.productViews > 0}
+                range={activeTime}
+                scope={<ScopePill window={activeTime} />}
+              >
+                <StatGrid last className="grid-cols-2">
+                  <Stat
+                    label={<span className="inline-flex items-center gap-1.5"><UserCircle className="h-3.5 w-3.5" aria-hidden />Profile visits</span>}
+                    value={adAttrib.profileViews}
+                    note="from Store Promotion / Brand Ad placements"
+                  />
+                  <Stat
+                    label={<span className="inline-flex items-center gap-1.5"><MousePointerClick className="h-3.5 w-3.5" aria-hidden />Product visits</span>}
+                    value={adAttrib.productViews}
+                    note="from every other placement"
+                  />
+                </StatGrid>
+              </EventPanel>
+
+              <Panel
+                title="Campaign Performance"
+                className="lg:col-span-2"
+                description={
+                  <>
+                    Cosora ads are flat-rate prepaid placements, so there is no cost-per-click or return-on-ad-spend to
+                    report. Each row shows <span className="font-medium text-foreground">{REVENUE_PER_LEAD_LABEL}</span> —
+                    what you booked for the campaign against the buyer requirements that arrived while it was live.
+                  </>
+                }
+              >
                 {campaigns.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
+                  <Empty>
                     No campaigns yet.{" "}
-                    <button className="font-medium text-accent underline" onClick={() => navigate("/advertisements")}>
+                    <button className="font-medium text-brand-vendor underline underline-offset-2" onClick={() => navigate("/advertisements")}>
                       Run your first ad
                     </button>
                     .
-                  </p>
+                  </Empty>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                  <div className="space-y-3">
+                    {/* A stacked list, not a five-column table: it reads on a 360 px phone. */}
+                    <ul className="divide-y divide-brand-border/60 rounded-xl border border-brand-border/70">
+                      {campaigns.map((c) => (
+                        <li key={c.adId} className="px-3 py-3">
+                          <div className="flex items-baseline justify-between gap-3">
+                            <p className="min-w-0 truncate text-sm font-medium text-foreground" title={c.title}>{c.title}</p>
+                            <p className="shrink-0 text-[11px] capitalize text-muted-foreground">{c.status}</p>
+                          </div>
+                          <dl className="mt-2 grid grid-cols-4 gap-2 text-[11px]">
+                            {[
+                              { k: "Impr.", v: c.impressions.toLocaleString("en-IN") },
+                              { k: "Clicks", v: c.clicks.toLocaleString("en-IN") },
+                              { k: "Booked", v: formatInrCompact(c.revenueBooked) },
+                              { k: "Per lead", v: c.revenuePerLead != null ? formatInrCompact(c.revenuePerLead) : "—", accent: true },
+                            ].map((x) => (
+                              <div key={x.k} className="min-w-0">
+                                <dt className="text-muted-foreground">{x.k}</dt>
+                                <dd className={cn("mt-0.5 truncate text-sm font-semibold tabular-nums", x.accent ? "text-brand-vendor" : "text-foreground")}>{x.v}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </li>
+                      ))}
+                    </ul>
+                    {(adPerf?.unattributed ?? 0) > 0 && (
+                      <Note>{formatInrCompact(adPerf?.unattributed ?? 0)} booked could not be matched to a specific campaign.</Note>
+                    )}
+                    {campaigns.every((c) => c.revenueBooked === 0) && (
+                      <Note>
+                        No paid ad orders on record, so every campaign shows ₹0 booked. Campaigns published without a
+                        payment (demo mode) genuinely booked nothing.
+                      </Note>
+                    )}
+                  </div>
+                )}
+              </Panel>
+            </TabsContent>
+
+            {/* ── Products ── */}
+            <TabsContent value="products" className="mt-4 data-[state=inactive]:hidden grid gap-4 lg:grid-cols-2 lg:gap-5">
+              <Panel
+                title="Top Performing Products"
+                scope={
+                  <div className="flex items-center gap-2">
+                    <ScopePill lifetime />
+                  </div>
+                }
+              >
+                <div className="space-y-3">
+                  <div role="group" aria-label="Sort by" className="inline-grid grid-cols-2 gap-1 rounded-lg bg-muted/70 p-0.5">
+                    {(["views", "inquiries"] as const).map((k) => (
+                      <button
+                        key={k}
+                        aria-pressed={sortBy === k}
+                        onClick={() => setSortBy(k)}
+                        className={cn(
+                          "h-7 rounded-md px-3 text-xs font-medium transition-colors",
+                          sortBy === k ? "bg-card text-brand-vendor shadow-sm" : "text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {k === "views" ? "Views" : "Inquiries"}
+                      </button>
+                    ))}
+                  </div>
+                  {sorted.length === 0 ? (
+                    <Empty>Add products and they'll start collecting views and inquiries here. Running an ad boosts reach fast.</Empty>
+                  ) : (
+                    <table className="w-full table-fixed text-sm">
                       <thead>
-                        <tr className="border-b text-xs text-muted-foreground">
-                          <th className="py-2 pr-2 text-left">Campaign</th>
-                          <th className="py-2 text-right">Impr.</th>
-                          <th className="py-2 pl-2 text-right">Clicks</th>
-                          <th className="py-2 pl-2 text-right">Booked</th>
-                          <th className="py-2 pl-2 text-right">Per lead</th>
+                        <tr className="border-b border-brand-border/70 text-[11px] text-muted-foreground">
+                          <th className="w-7 pb-2 text-left font-medium">#</th>
+                          <th className="pb-2 text-left font-medium">Name</th>
+                          <th className="w-14 pb-2 text-right font-medium">Views</th>
+                          <th className="w-[72px] pb-2 pl-2 text-right font-medium">Inquiries</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {campaigns.map((c) => (
-                          <tr key={c.adId} className="border-b last:border-0">
-                            <td className="max-w-[160px] py-2 pr-2">
-                              <p className="truncate font-medium text-foreground">{c.title}</p>
-                              <p className="text-[10px] capitalize text-muted-foreground">{c.status}</p>
-                            </td>
-                            <td className="py-2 text-right tabular-nums text-muted-foreground">{c.impressions.toLocaleString("en-IN")}</td>
-                            <td className="py-2 pl-2 text-right tabular-nums text-muted-foreground">{c.clicks.toLocaleString("en-IN")}</td>
-                            <td className="py-2 pl-2 text-right tabular-nums font-medium text-foreground">{formatInrCompact(c.revenueBooked)}</td>
-                            <td className="py-2 pl-2 text-right tabular-nums text-accent">
-                              {c.revenuePerLead != null ? formatInrCompact(c.revenuePerLead) : "—"}
-                            </td>
+                        {sorted.map((p) => (
+                          <tr key={p.rank} className="border-b border-brand-border/50 last:border-0">
+                            <td className="py-2.5 tabular-nums text-muted-foreground">{p.rank}</td>
+                            <td className="py-2.5 pr-2 font-medium text-foreground" title={p.name}><span className="line-clamp-2 break-words leading-snug">{p.name}</span></td>
+                            <td className="py-2.5 text-right tabular-nums text-muted-foreground">{p.views.toLocaleString("en-IN")}</td>
+                            <td className="py-2.5 pl-2 text-right font-semibold tabular-nums text-brand-vendor">{p.inquiries}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
-                    {(adPerf?.unattributed ?? 0) > 0 && (
-                      <p className="mt-2 text-[11px] text-muted-foreground">
-                        {formatInrCompact(adPerf?.unattributed ?? 0)} booked could not be matched to a specific campaign.
-                      </p>
-                    )}
-                    {campaigns.every((c) => c.revenueBooked === 0) && (
-                      <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
-                        <Info className="mt-0.5 h-3 w-3 shrink-0" />
-                        No paid ad orders on record, so every campaign shows ₹0 booked. Campaigns published without a
-                        payment (demo mode) genuinely booked nothing.
-                      </p>
-                    )}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
+                  )}
+                </div>
+              </Panel>
 
-          {/* ── Products ── */}
-          <TabsContent value="products" className="mt-3 space-y-3">
-            <Card className="rounded-xl">
-              <CardHeader className="pb-2 pt-4 px-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <CardTitle className="text-base">Top Performing Products</CardTitle>
-                    <ScopePill lifetime />
-                  </div>
-                  <div className="flex gap-1">
-                    <motion.button whileTap={TAP} transition={TAP_T} onClick={() => setSortBy("views")} className={`text-xs px-2 py-0.5 rounded-full ${sortBy === "views" ? "bg-accent/10 text-accent" : "text-muted-foreground"}`}>Views</motion.button>
-                    <motion.button whileTap={TAP} transition={TAP_T} onClick={() => setSortBy("inquiries")} className={`text-xs px-2 py-0.5 rounded-full ${sortBy === "inquiries" ? "bg-accent/10 text-accent" : "text-muted-foreground"}`}>Inquiries</motion.button>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="px-4 pb-4">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b text-muted-foreground text-xs">
-                        <th className="text-left py-2 pr-2">#</th>
-                        <th className="text-left py-2">Name</th>
-                        <th className="text-right py-2">Views</th>
-                        <th className="text-right py-2 pl-2">Inquiries</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sorted.map((p) => (
-                        <tr key={p.rank} className="border-b last:border-0">
-                          <td className="py-2 pr-2 text-muted-foreground">{p.rank}</td>
-                          <td className="py-2 font-medium">{p.name}</td>
-                          <td className="py-2 text-right text-muted-foreground">{p.views.toLocaleString()}</td>
-                          <td className="py-2 text-right pl-2 text-accent font-medium">{p.inquiries}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* 2.5 Review-driven product insight */}
-            <Card className="rounded-xl">
-              <CardHeader className="pb-2 pt-4 px-4">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">Rated by Buyers</CardTitle>
-                  <ScopePill lifetime reason="Every review ever left on your live products." />
-                </div>
-              </CardHeader>
-              <CardContent className="px-4 pb-4 space-y-2">
+              {/* 2.5 Review-driven product insight */}
+              <Panel title="Rated by Buyers" scope={<ScopePill lifetime reason="Every review ever left on your live products." />}>
                 {productRatings.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    None of your live products have buyer reviews yet.
-                  </p>
+                  <Empty>None of your live products have buyer reviews yet.</Empty>
                 ) : (
-                  <>
+                  <div className="space-y-2">
                     {[
-                      topRated ? { ...topRated, tag: "Best rated", tone: "text-green-600" } : null,
-                      worstRated ? { ...worstRated, tag: "Needs attention", tone: "text-orange-600" } : null,
+                      topRated ? { ...topRated, tag: "Best rated", tone: "text-emerald-700" } : null,
+                      worstRated ? { ...worstRated, tag: "Needs attention", tone: "text-amber-700" } : null,
                     ]
-                      .filter(Boolean)
+                      .filter((p): p is NonNullable<typeof p> => p !== null)
                       .map((p) => (
                         <button
-                          key={(p as { productId: string }).productId}
-                          onClick={() => navigate(`/product/${(p as { productId: string }).productId}`)}
-                          className="flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-muted/20 p-3 text-left transition-colors hover:bg-muted/50"
+                          key={p.productId}
+                          onClick={() => navigate(`/product/${p.productId}`)}
+                          className="flex w-full items-center justify-between gap-3 rounded-xl border border-brand-border/70 bg-background px-3 py-2.5 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-vendor"
                         >
                           <div className="min-w-0">
-                            <p className={`text-[10px] font-semibold uppercase tracking-wider ${(p as { tone: string }).tone}`}>
-                              {(p as { tag: string }).tag}
-                            </p>
-                            <p className="truncate text-sm font-medium text-foreground">{(p as { name: string }).name}</p>
+                            <p className={cn("text-[11px] font-semibold", p.tone)}>{p.tag}</p>
+                            <p className="truncate text-sm font-medium text-foreground">{p.name}</p>
                             <p className="text-xs text-muted-foreground">
-                              {(p as { avg: number }).avg} ★ from {(p as { count: number }).count} review
-                              {(p as { count: number }).count === 1 ? "" : "s"}
+                              {p.avg} ★ from {p.count} review{p.count === 1 ? "" : "s"}
                             </p>
                           </div>
-                          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                         </button>
                       ))}
-                  </>
+                  </div>
                 )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-
-        {/* AI Insight */}
-        <motion.div variants={section}>
-          <Card className="rounded-xl bg-accent/5 border-accent/20">
-            <CardContent className="p-4">
-              <div className="flex items-start gap-3">
-                <div className="rounded-lg bg-accent/10 p-2 mt-0.5">
-                  <Sparkles className="w-4 h-4 text-accent" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm">
-                    {sorted.length > 0 ? (
-                      <>Your <span className="font-semibold">{sorted[0].name}</span> is your top listing with <span className="font-semibold text-accent">{sorted[0].views.toLocaleString("en-IN")} views</span> and {sorted[0].inquiries} inquiries. Consider running ads to maximize reach.</>
-                    ) : (
-                      <>Add products and they'll start collecting views and inquiries here. Running an ad boosts reach fast.</>
-                    )}
-                  </p>
-                  <Button
-                    size="sm"
-                    className="mt-3 bg-accent text-accent-foreground text-xs"
-                    onClick={() => {
-                      void logEngagement({
-                        eventType: "cta_click", ctaName: "promote_product",
-                        vendorId: user?.id, productId: sorted[0]?.id ?? null,
-                      });
-                      navigate("/advertisements");
-                    }}
-                  >
-                    Promote Product
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </Panel>
+            </TabsContent>
+          </Tabs>
         </motion.div>
 
-        {/* ── 1.1 Ratings scorecard (real) ── */}
-        <motion.div variants={section}>
-          <Card className="rounded-xl border-accent/20 bg-gradient-to-br from-accent/5 via-card to-transparent">
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Ratings Snapshot</p>
-                    <ScopePill lifetime reason="Your all-time rating; the trend below is windowed." />
-                  </div>
-                  <p className="mt-1 text-3xl font-bold text-foreground">
-                    {reviewData && reviewData.count > 0 ? `${reviewData.avg} / 5` : "—"}
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {reviewData && reviewData.count > 0
-                      ? `${reviewData.count} review${reviewData.count === 1 ? "" : "s"}`
-                      : "No reviews yet"}
-                  </p>
-                </div>
-                <div className="rounded-lg bg-accent/10 p-2">
-                  <Star className="h-5 w-5 fill-accent text-accent" />
-                </div>
-              </div>
+        <motion.div variants={section} className="grid gap-4 lg:grid-cols-5 lg:gap-5">
+          {/* ── 1.1 Ratings scorecard (real) ── */}
+          <Panel
+            title="Ratings Snapshot"
+            icon={Star}
+            className="lg:col-span-3"
+            scope={<ScopePill lifetime reason="Your all-time rating; the trend below is windowed." />}
+          >
+            <div className="flex items-baseline gap-3">
+              <p className="text-[34px] font-semibold leading-none tracking-tight tabular-nums text-foreground">
+                {reviewData && reviewData.count > 0 ? `${reviewData.avg} / 5` : "—"}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {reviewData && reviewData.count > 0
+                  ? `${reviewData.count} review${reviewData.count === 1 ? "" : "s"}`
+                  : "No reviews yet"}
+              </p>
+            </div>
 
-              {reviewData && reviewData.count > 0 ? (
-                <>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                    <div className="rounded-xl border border-border bg-background/70 p-3">
-                      <p className="text-xs text-muted-foreground">5-star share</p>
-                      <p className="mt-1 text-sm font-semibold text-foreground">
-                        {fiveStar?.percent ?? 0}%
-                        <span className="ml-1 font-normal text-muted-foreground">
-                          ({fiveStar?.count ?? 0} of {reviewData.count})
+            {reviewData && reviewData.count > 0 ? (
+              <>
+                <StatGrid className="mt-4 grid-cols-1 sm:grid-cols-3">
+                  <Stat
+                    label="5-star share"
+                    value={<span className="text-base">{fiveStar?.percent ?? 0}%</span>}
+                    note={`(${fiveStar?.count ?? 0} of ${reviewData.count})`}
+                  />
+                  <Stat
+                    label="Top rated live listing"
+                    value={<span className="block truncate text-base">{topRated ? `${topRated.name} (${topRated.avg} ★)` : "No product reviews yet"}</span>}
+                  />
+                  <Stat
+                    label={`Trend vs previous ${activeTime}`}
+                    value={
+                      ratingTrend != null ? (
+                        <span className={cn("text-base", ratingTrend >= 0 ? "text-emerald-700" : "text-red-600")}>
+                          {ratingTrend >= 0 ? "+" : ""}{ratingTrend.toFixed(1)} ★
                         </span>
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-border bg-background/70 p-3">
-                      <p className="text-xs text-muted-foreground">Top rated live listing</p>
-                      <p className="mt-1 truncate text-sm font-semibold text-foreground">
-                        {topRated ? `${topRated.name} (${topRated.avg} ★)` : "No product reviews yet"}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-border bg-background/70 p-3">
-                      <p className="text-xs text-muted-foreground">Trend vs previous {activeTime}</p>
-                      <p className="mt-1 text-sm font-semibold text-foreground">
-                        {ratingTrend != null ? (
-                          <span className={ratingTrend >= 0 ? "text-green-600" : "text-red-500"}>
-                            {ratingTrend >= 0 ? "+" : ""}{ratingTrend.toFixed(1)} ★
-                            <span className="ml-1 font-normal text-muted-foreground">
-                              ({windowAvg?.toFixed(1)} vs {priorAvg?.toFixed(1)})
-                            </span>
-                          </span>
-                        ) : windowReviews.length > 0 ? (
-                          <span className="font-normal text-muted-foreground">
-                            {windowReviews.length} new review{windowReviews.length === 1 ? "" : "s"}, none in the period before
-                          </span>
-                        ) : (
-                          <span className="font-normal text-muted-foreground">No reviews in this range</span>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                  <Button variant="outline" className="mt-4 border-border" onClick={() => navigate("/reviews")}>
-                    View Reviews
-                  </Button>
-                </>
+                      ) : (
+                        <span className="text-base text-muted-foreground">—</span>
+                      )
+                    }
+                    note={
+                      ratingTrend != null
+                        ? `(${windowAvg?.toFixed(1)} vs ${priorAvg?.toFixed(1)})`
+                        : windowReviews.length > 0
+                          ? `${windowReviews.length} new review${windowReviews.length === 1 ? "" : "s"}, none in the period before`
+                          : "No reviews in this range"
+                    }
+                  />
+                </StatGrid>
+                <Button variant="outline" className="mt-4" onClick={() => navigate("/reviews")}>
+                  View Reviews
+                </Button>
+              </>
+            ) : (
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                Buyers who work with you can rate your business from your profile. Reviews are also worth{" "}
+                <span className="font-medium text-foreground">11 points</span> on your profile score.
+              </p>
+            )}
+          </Panel>
+
+          {/* The page's one suggestion: the listing doing best, and the way to show it to more buyers. */}
+          <Panel title="Your top listing" icon={TrendingUp} className="lg:col-span-2">
+            <p className="text-sm leading-relaxed text-foreground">
+              {sorted.length > 0 ? (
+                <>Your <span className="font-semibold">{sorted[0].name}</span> is your top listing with <span className="font-semibold text-brand-vendor">{sorted[0].views.toLocaleString("en-IN")} views</span> and {sorted[0].inquiries} inquiries. Consider running ads to maximize reach.</>
               ) : (
-                <p className="mt-3 text-sm text-muted-foreground">
-                  Buyers who work with you can rate your business from your profile. Reviews are also worth{" "}
-                  <span className="font-medium text-foreground">11 points</span> on your profile score.
-                </p>
+                <>Add products and they'll start collecting views and inquiries here. Running an ad boosts reach fast.</>
               )}
-            </CardContent>
-          </Card>
+            </p>
+            <Button
+              size="sm"
+              className="mt-4 bg-brand-vendor text-white hover:bg-brand-vendor-deep"
+              // A seller's own taps aren't recorded (2026-12-12): Button Performance is what buyers press.
+              onClick={() => navigate("/advertisements")}
+            >
+              Promote Product
+            </Button>
+          </Panel>
         </motion.div>
       </motion.div>
     </DashboardLayout>

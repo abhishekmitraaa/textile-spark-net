@@ -9536,5 +9536,15 @@
  "Skip the product for now": "ઉત્પાદન હમણાં છોડો",
  "Choose the product's category and sub-category.": "ઉત્પાદનની શ્રેણી અને પેટા-શ્રેણી પસંદ કરો.",
  "Answer {0}.": "{0} નો જવાબ આપો.",
- "Finish the product (a name, a price above zero, a whole-number MOQ and a photo), or skip it for now.": "ઉત્પાદન પૂરું કરો (નામ, શૂન્યથી વધુ કિંમત, પૂર્ણ સંખ્યામાં MOQ અને એક ફોટો), અથવા તેને હમણાં છોડી દો."
+ "Finish the product (a name, a price above zero, a whole-number MOQ and a photo), or skip it for now.": "ઉત્પાદન પૂરું કરો (નામ, શૂન્યથી વધુ કિંમત, પૂર્ણ સંખ્યામાં MOQ અને એક ફોટો), અથવા તેને હમણાં છોડી દો.",
+ "Ad clicks": "જાહેરાત ક્લિક",
+ "How buyers find, contact and order from you.": "ખરીદદારો તમને કેવી રીતે શોધે છે, સંપર્ક કરે છે અને ઓર્ડર આપે છે.",
+ "Time range": "સમય મર્યાદા",
+ "These are backed by running totals that store no per-event date, so the range filter cannot narrow them yet.": "આ ચાલુ કુલ સંખ્યાઓ પર આધારિત છે જેમાં દરેક ઘટનાની તારીખ સાચવાતી નથી, તેથી સમય મર્યાદા ફિલ્ટર હજી તેમને મર્યાદિત કરી શકતું નથી.",
+ "Counted over every quote you have ever sent.": "તમે અત્યાર સુધી મોકલેલા દરેક ક્વોટ પર ગણાયેલું.",
+ "({0} of {1})": "({1} માંથી {0})",
+ "Trend vs previous {0}": "પાછલા {0} ની સરખામણીએ વલણ",
+ "({0} vs {1})": "({0} વિરુદ્ધ {1})",
+ "{0} new review{1}, none in the period before": "{0} નવી સમીક્ષા{1}, પાછલા સમયગાળામાં એક પણ નહીં",
+ "Your top listing": "તમારી શ્રેષ્ઠ લિસ્ટિંગ"
 }

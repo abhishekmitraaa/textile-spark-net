@@ -24,7 +24,7 @@ import { rememberPendingEnquiry } from "@/hooks/usePendingEnquiry";
 import { useCallVendor } from "@/lib/queries/calls";
 import { useFollowing } from "@/lib/queries/follows";
 import { recordView } from "@/lib/recentlyViewedStore";
-import { logEngagement, consumeNavSource } from "@/lib/queries/engagement";
+import { logEngagement, consumeNavSource, unmarkedSource, markRecommendationClick } from "@/lib/queries/engagement";
 import {
   ProductChatOptionsSheet, ProductQuoteRequestModal, ShareSheet, SizeChartSheet, WriteReviewModal, PhotoViewer,
 } from "@/components/buyer/LazyModals";
@@ -526,7 +526,7 @@ const ProductDetail = () => {
         eventType: "product_view",
         productId: row.id,
         vendorId: product.vendor.id,
-        source: consumeNavSource() ?? "direct",
+        source: consumeNavSource() ?? unmarkedSource(),
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -953,7 +953,7 @@ const ProductDetail = () => {
         {likeProducts.length > 0 && (
           <motion.div variants={sect} className="pt-2">
             <h2 className="mb-3 text-sm font-bold text-gray-900">You might also like</h2>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" onClickCapture={markRecommendationClick}>
               {likeProducts.map((p) => <ListingProductCard key={p.id} product={p} />)}
             </div>
           </motion.div>

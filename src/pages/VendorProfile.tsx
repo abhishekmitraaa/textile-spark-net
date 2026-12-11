@@ -26,7 +26,7 @@ import {
 import { errorMessage } from "@/lib/errorMessage";
 import { memberSinceLabel } from "@/lib/memberSince";
 import { messaging } from "@/lib/messaging";
-import { logEngagement } from "@/lib/queries/engagement";
+import { logEngagement, consumeNavSource, unmarkedSource } from "@/lib/queries/engagement";
 import { useAuth } from "@/contexts/AuthContext";
 import { useDragScroll } from "@/hooks/useDragScroll";
 import { cn } from "@/lib/utils";
@@ -278,6 +278,24 @@ const VendorProfile = () => {
   // The vendor's own live catalogues, or none: the section hides itself. Three demo catalogues
   // used to stand in for every vendor without one, and their "View catalogue" went nowhere (2026-10-14).
   const catalogueList = catalogues;
+
+  // A store visit, once per store per browser session, as a listing view is (2026-12-12, analytics test plan): the
+  // store page never recorded one, so Seller Analytics counted store visits only when they came from an ad. An ad tap
+  // records its own visit (source 'ad') before it navigates, so a visit it marked isn't recorded twice. The database
+  // leaves out the seller's own store and counts one visit a minute.
+  useEffect(() => {
+    if (!vendor?.id) return;
+    const key = `cosora.store-visited.${vendor.id}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      return;
+    }
+    const marked = consumeNavSource();
+    if (marked === "ad") return;
+    void logEngagement({ eventType: "profile_view", vendorId: vendor.id, source: marked ?? unmarkedSource() });
+  }, [vendor?.id]);
 
   // Scroll-aware sticky header (appears after the hero scrolls away)
   useEffect(() => {

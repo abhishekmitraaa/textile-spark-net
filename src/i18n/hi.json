@@ -9536,5 +9536,15 @@
  "Skip the product for now": "उत्पाद अभी छोड़ें",
  "Choose the product's category and sub-category.": "उत्पाद की श्रेणी और उप-श्रेणी चुनें।",
  "Answer {0}.": "{0} का उत्तर दें।",
- "Finish the product (a name, a price above zero, a whole-number MOQ and a photo), or skip it for now.": "उत्पाद पूरा करें (नाम, शून्य से अधिक मूल्य, पूर्ण संख्या में MOQ और एक फ़ोटो), या इसे अभी छोड़ दें।"
+ "Finish the product (a name, a price above zero, a whole-number MOQ and a photo), or skip it for now.": "उत्पाद पूरा करें (नाम, शून्य से अधिक मूल्य, पूर्ण संख्या में MOQ और एक फ़ोटो), या इसे अभी छोड़ दें।",
+ "Ad clicks": "विज्ञापन क्लिक",
+ "How buyers find, contact and order from you.": "खरीदार आपको कैसे ढूँढते हैं, संपर्क करते हैं और ऑर्डर देते हैं।",
+ "Time range": "समय सीमा",
+ "These are backed by running totals that store no per-event date, so the range filter cannot narrow them yet.": "ये चालू कुल संख्याओं पर आधारित हैं जिनमें हर घटना की तारीख नहीं रखी जाती, इसलिए समय सीमा फ़िल्टर अभी इन्हें सीमित नहीं कर सकता।",
+ "Counted over every quote you have ever sent.": "आपके द्वारा अब तक भेजे गए हर कोटेशन पर गिना गया।",
+ "({0} of {1})": "({1} में से {0})",
+ "Trend vs previous {0}": "पिछले {0} की तुलना में रुझान",
+ "({0} vs {1})": "({0} बनाम {1})",
+ "{0} new review{1}, none in the period before": "{0} नई समीक्षा{1}, पिछली अवधि में कोई नहीं",
+ "Your top listing": "आपकी सबसे अच्छी लिस्टिंग"
 }

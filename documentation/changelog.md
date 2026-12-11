@@ -1,3 +1,11 @@
+- 2026-12-12 (not released) **Seller Analytics tested on synthetic data, fixed and redesigned** (Mitra: "test the
+  functionality and also fix the analytics feature … remake the UI … run a synthetic test suite"). Plan, findings and runs:
+  `documentation/analytics-test-plan-2026-12-12.md`. Fixed: the seller's own visits counted as buyer activity; Lead to Order
+  past 7 days counted only still-open requirements (more quotes than requirements); the seller's own buttons in Button
+  Performance; the day axis off for sellers outside India; repeat buyers counted by channel; store visits never recorded;
+  three traffic sources never set. Migration `20261212100000_analytics_buyer_activity.sql` (not applied to production).
+  The page is redesigned phone first with every figure and state kept. Suite: 13 of 13 on the local stack, synthetic data
+  deleted afterwards. Also a phone review of every seller page (findings in the plan, not fixed).
 - 2026-12-09 (LIVE 2026-12-09, main f3a026d; migration `20261209100000` applied and in the ledger) **Seller registration: business types, skips, the
   first product's own questions, location, photos** (Mitra, with phone screenshots of /onboarding;
   `documentation/vendor-onboarding-tweaks-plan-2026-12-09.md`).

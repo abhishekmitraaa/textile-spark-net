@@ -18,7 +18,7 @@ import { useFeed, useFeedSlice } from "@/lib/queries/feed";
 import { useAuth } from "@/contexts/AuthContext";
 import { useForYouRanking, usePrefCategoryMap } from "@/lib/queries/forYou";
 import { useAdSlotBlocks, logAdClick, adDestination, type ActiveAd } from "@/lib/queries/ads";
-import { logEngagement, markNavSource } from "@/lib/queries/engagement";
+import { logEngagement, markNavSource, markRecommendationClick } from "@/lib/queries/engagement";
 import { interestLabel, OTHER_INTEREST_ID, tidyOtherInterest } from "@/lib/buyerCategories";
 import {
   usePreferences,
@@ -800,7 +800,7 @@ const ForYou = () => {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5 mt-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5 mt-4" onClickCapture={markRecommendationClick}>
               {feedItems.map((item, idx) => {
                 if (item.kind === "requirement") {
                   return <div key={`req-${idx}`} className="col-span-full lg:max-w-4xl lg:mx-auto"><SubmitRequirementCard onQuickRfq={() => setQuickRfqOpen(true)} /></div>;
