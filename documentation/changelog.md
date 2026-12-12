@@ -1,4 +1,4 @@
-- 2026-12-13 (branch `fix/vendor-feature-test-2026-12-12`, not live) **Seller side feature test on the local stack, fixes**
+- 2026-12-13 (**LIVE 2026-12-13**, Mitra: "release"; main dd2892a; Checks, E2E and Vercel green; no migration) **Seller side feature test on the local stack, fixes**
   (Mitra: "run a complete feature test of the vendor side, one feature at a time … focus on advertise, subscriptions,
   photoshoot, help connect and video closeup"). Plan, method and every bug: `vendor-feature-test-2026-12-12.md`; suites
   `tests/local/vendor-ft-{ads,subscription,video,help,rest}.spec.ts` (105 tests) with real data, the real payment
