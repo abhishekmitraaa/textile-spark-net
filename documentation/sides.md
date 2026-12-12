@@ -488,6 +488,15 @@ the demand side of India's fashion and textile supply chain.
 `src/index.css` are both the **buyer coral**, so vendor pages hardcode `#256fef`.
 **Shell:** `DashboardLayout` — sidebar + header.
 
+### Changed 2026-12-12 (seller side feature test; branch `mitra/wonderful-pasteur-k9b3gd`, not live)
+- `/seller/blogs` lists the Journal's published posts (`blog_posts`) and opens each at `/blogs/<slug>`; there are no articles
+  in the app any more. `/seller/blogs/:id` forwards to the post, or back to the list.
+- `/seller` is vendor blue throughout, with no "Limited-Time Offer", "No.1" claim or stock photo; "View existing
+  applications" opens Seller Home.
+- Budgets read "Up to / From / min–max" on Seller Home, Leads and direct requests. Old Advertisements names placements and
+  gives a campaign in review its length, not dates. Phone layout and tap-target fixes on Seller Home, Products, Upload,
+  Video Closeups, chat, Quotes, CRM, Lead alerts, Advertisements, Help (changelog 2026-12-12).
+
 ### Changed 2026-12-08 (documents can be skipped at registration; live 2026-12-08)
 - **Registration.** The documents step has "Skip documents for now" (it asks first, and clears what was typed on that
   step). An Indian seller who skips is registered at once with every right; one outside India waits for Cosora's

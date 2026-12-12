@@ -232,22 +232,22 @@ const Help = () => {
                 <span className="text-xs text-gray-500">{SUPPORT_EMAIL}</span>
               </motion.a>
             </motion.div>
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
-              <Link to="/report-fraud" className="inline-flex items-center gap-1.5 text-xs font-medium text-destructive hover:underline">
+            <div className="mt-2 flex flex-wrap gap-x-4 md:mt-3 md:gap-y-2">
+              <Link to="/report-fraud" className="inline-flex min-h-[44px] items-center gap-1.5 text-xs md:min-h-0 font-medium text-destructive hover:underline">
                 <Flag className="w-3.5 h-3.5" /> Report fraud
               </Link>
-              <Link to="/feedback" state={{ from: "/help" }} className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700 hover:underline">
+              <Link to="/feedback" state={{ from: "/help" }} className="inline-flex min-h-[44px] items-center gap-1.5 text-xs md:min-h-0 font-medium text-gray-700 hover:underline">
                 <Lightbulb className="w-3.5 h-3.5" /> App feedback
               </Link>
               {user && (
-                <Link to="/help/requests" className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700 hover:underline">
+                <Link to="/help/requests" className="inline-flex min-h-[44px] items-center gap-1.5 text-xs md:min-h-0 font-medium text-gray-700 hover:underline">
                   <ListChecks className="w-3.5 h-3.5" /> My requests
                 </Link>
               )}
-              <Link to="/contact" className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700 hover:underline">
+              <Link to="/contact" className="inline-flex min-h-[44px] items-center gap-1.5 text-xs md:min-h-0 font-medium text-gray-700 hover:underline">
                 <Building2 className="w-3.5 h-3.5" /> Contact &amp; company details
               </Link>
-              <Link to="/grievance" className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700 hover:underline">
+              <Link to="/grievance" className="inline-flex min-h-[44px] items-center gap-1.5 text-xs md:min-h-0 font-medium text-gray-700 hover:underline">
                 <ShieldCheck className="w-3.5 h-3.5" /> Grievance Officer
               </Link>
             </div>

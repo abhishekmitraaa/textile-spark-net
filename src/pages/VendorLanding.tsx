@@ -215,7 +215,7 @@ const VendorLanding = () => {
           <div className="rounded-2xl border border-brand-border bg-[#ffffff] p-4 shadow-sm">
             <h1 className="text-2xl font-bold leading-snug sm:text-3xl">
               Sell to fashion and textile buyers,{" "}
-              <span className="text-brand-buyer">directly</span>
+              <span className="text-brand-vendor">directly</span>
             </h1>
 
             <div className="mt-4 overflow-hidden rounded-2xl border border-brand-border bg-[#f5f5f5]">
@@ -247,12 +247,14 @@ const VendorLanding = () => {
                   {vendorRegistered ? "Go to seller home" : "Get Started"}
                 </Button>
               </Link>
-              <button
-                type="button"
-                className="w-full text-xs font-medium text-brand-vendor underline"
+              {/* Was a button with no action (2026-12-12). Seller Home shows where a registration stands, and asks a
+                  signed-out visitor to sign in first. */}
+              <Link
+                to="/seller-home"
+                className="flex min-h-[44px] w-full items-center justify-center text-xs font-medium text-brand-vendor underline"
               >
                 View existing applications
-              </button>
+              </Link>
             </div>
           </div>
 
@@ -270,27 +272,20 @@ const VendorLanding = () => {
             </div>
 
             <div className="overflow-hidden rounded-2xl border border-brand-border shadow-sm">
-              <div className="relative h-48">
-                <img
-                  src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=1200&h=800&fit=crop"
-                  alt="Cosora wholesale marketplace"
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-brand-ink/70" />
+              {/* No photo: the one here was hotlinked from Unsplash (2026-12-12). */}
+              <div className="relative h-48 bg-brand-ink">
                 <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center text-[#ffffff]">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ffffff]/70">Fashion Wholesale No.1: Market</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ffffff]/70">The Cosora marketplace</p>
                   <h3 className="mt-2 text-lg font-bold">Online marketplace for fashion wholesale</h3>
                   <p className="mt-2 text-xs text-[#ffffff]/80">
                     Direct access to top brands and trusted manufacturers.
                   </p>
-                  <a
-                    href="https://cosora.in"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 inline-flex items-center justify-center rounded-full bg-brand-buyer px-5 py-2 text-xs font-semibold text-[#ffffff]"
+                  <Link
+                    to="/home/new-arrivals"
+                    className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#ffffff] px-5 py-2 text-xs font-semibold text-brand-ink hover:bg-[#ffffff]/90"
                   >
                     Explore as Guest
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -396,15 +391,13 @@ const VendorLanding = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-brand-buyer p-4 text-[#ffffff] shadow-sm">
-            <span className="inline-flex items-center rounded-full bg-[#ffffff]/20 px-3 py-1 text-xs font-semibold">
-              Limited-Time Offer
-            </span>
-            <h3 className="mt-3 text-xl font-bold">Pricing</h3>
+          {/* No "Limited-Time Offer": nothing about these prices ends (no invented urgency, 2026-12-12). */}
+          <div className="rounded-2xl bg-brand-vendor p-4 text-[#ffffff] shadow-sm">
+            <h3 className="text-xl font-bold">Pricing</h3>
             <div className="mt-4 grid gap-3">
               <div className="rounded-2xl bg-[#ffffff] p-4 text-brand-ink">
                 <p className="text-sm font-semibold">Daily ads start at just</p>
-                <p className="mt-1 text-2xl font-bold text-brand-buyer">₹22/day</p>
+                <p className="mt-1 text-2xl font-bold text-brand-vendor">₹22/day</p>
                 <p className="mt-1 text-sm text-brand-ink/70">Start small and scale as you grow.</p>
               </div>
               <div className="rounded-2xl bg-[#ffffff] p-4 text-brand-ink">
@@ -414,7 +407,7 @@ const VendorLanding = () => {
               </div>
             </div>
             <Link to={startTo} className="mt-4 block">
-              <Button className="h-11 w-full rounded-full bg-brand-vendor text-sm font-semibold text-[#ffffff] hover:bg-brand-vendor/90">
+              <Button className="h-11 w-full rounded-full bg-[#ffffff] text-sm font-semibold text-brand-vendor hover:bg-[#ffffff]/90">
                 {vendorRegistered ? "Go to seller home" : "Get Started"}
               </Button>
             </Link>
@@ -503,7 +496,7 @@ const VendorLanding = () => {
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 font-medium text-brand-ink"
             >
-              <Instagram className="h-4 w-4 text-brand-buyer" /> Instagram
+              <Instagram className="h-4 w-4 text-brand-vendor" /> Instagram
             </a>
           </div>
         </div>

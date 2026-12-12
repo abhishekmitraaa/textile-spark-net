@@ -224,7 +224,7 @@ export const TIER_STYLE: Record<PlanId, TierStyle> = {
   basic:  { label: "Basic",  chip: "bg-sky-500/10 text-sky-600 dark:text-sky-400",           ring: "border-sky-500/30" },
   silver: { label: "Silver", chip: "bg-slate-400/15 text-slate-600 dark:text-slate-300",     ring: "border-slate-400/40" },
   gold:   { label: "Gold",   chip: "bg-accent/15 text-accent",                               ring: "border-accent/40" },
-  vip:    { label: "VIP",    chip: "bg-gradient-to-r from-fuchsia-500/15 to-amber-400/15 text-fuchsia-600 dark:text-fuchsia-300", ring: "border-fuchsia-500/40" },
+  vip:    { label: "VIP",    chip: "bg-fuchsia-50 bg-gradient-to-r from-fuchsia-500/15 to-amber-400/15 text-fuchsia-700 hover:bg-fuchsia-100 dark:bg-fuchsia-950 dark:text-fuchsia-300", ring: "border-fuchsia-500/40" },
 };
 
 export function tierStyle(id: string | null | undefined): TierStyle {

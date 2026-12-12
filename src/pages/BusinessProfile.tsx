@@ -14,7 +14,7 @@ import { contactChanges, checkContactChanges, type ContactForm } from "@/lib/con
 import { dialCodeFor, flagFor, nationalNumberInput, withDialCode } from "@/data/dialCodes";
 import { BusinessTypeSheet, CapacitySheet, ServedStatesSheet } from "@/components/vendor/BusinessReachSheets";
 import { capabilityLabel, categoryRootName, primaryTypeLabel } from "@/data/vendorTypes";
-import { useLang } from "@/lib/i18n";
+import { useLang, useT } from "@/lib/i18n";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -751,9 +751,11 @@ const BusinessProfile = () => {
   // Choosing a type also writes its label to business_type, which the header and
   // review cards show.
   const lang = useLang();
+  const tr = useT();
   const { data: capacityRows = EMPTY_CAPACITY } = useVendorCapacity(user?.id);
+  // Each label is translated on its own: the joined line is in no catalogue, so it stayed English in Hindi and Gujarati.
   const typeSummary = [...(store?.businessTypes?.length ? store.businessTypes : [store?.primaryType]).map(primaryTypeLabel), ...(store?.capabilities ?? []).map(capabilityLabel)]
-    .filter(Boolean).join(" · ");
+    .filter(Boolean).map((label) => tr(label as string)).join(" · ");
   const servedSummary = (store?.servedStates ?? [])
     .map((code) => stateByCode(code))
     .map((st) => (st ? (lang === "hi" ? st.hi : lang === "gu" ? st.gu : st.name) : ""))

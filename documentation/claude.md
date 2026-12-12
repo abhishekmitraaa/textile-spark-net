@@ -1,6 +1,6 @@
 # Cosora — Project Memory (read this first, every session)
 
-Last updated: 2026-12-08
+Last updated: 2026-12-12
 
 ## What Cosora Is
 
@@ -199,6 +199,11 @@ undocumented. Deep technical rationale for each lives in
 - **An open requirement has a deadline the database owns** (2026-10-19). `rfqs.expires_at` is set by `trg_rfqs_deadline` (7 days) and moved only by `extend_rfq_deadline()`. Anything that lists leads for sellers, or lets a seller quote, leaves out requirements past it.
 - **Accepting a quote checks its terms** (2026-10-19). `setQuoteStatusDb(id, "accepted", seen)` updates only if the terms are still `seen`; pass the quote's `terms`.
 - **Prices keep their paise** (2026-10-19). Show a stored price with `priceText()` (`src/lib/currency.ts`), never `Math.round`.
+- **A budget range is `budgetRangeText(min, max)`** (2026-12-12): "Up to ₹X", "From ₹X" or "₹X–₹Y", through `priceText()`;
+  null with neither, so the caller shows nothing. A missing bound never prints as ₹0.
+- **The seller side's Blogs page is the Journal** (2026-12-12): `/seller/blogs` lists published `blog_posts`
+  (`useJournalPosts()`, `src/lib/queries/journal.ts`) and opens each at `/blogs/<slug>`. No article is written into the app;
+  it held five invented ones dated before Cosora existed.
 - **Vendor analytics limits are Mitra's decision** (2026-10-20, "keep the per seller 10000 count and also add that per min only one view will be counted"). `log_engagement_event()`: one counted view per visitor per listing or store per minute; per caller 300 events per 10 minutes; signed-out events per seller per 10 minutes at most 10,000 with a Cloudflare address and 2,000 without, drops recorded in System Health. Don't change these without asking.
 - **Phone numbers take their country's length** (2026-10-19). Use `cleanPhoneDigits(raw, country)` / `isCompletePhone()` from `src/lib/auth/phone.ts`; a new country needs its `digits`. Since 2026-11-14 it also drops a country code written before a full number ("+91 99113 11001") and leading zeros, so the phone fields carry no `maxLength` (it cut a pasted number before it was cleaned). Argentina (+54) takes 10 digits however it is written (Mitra, 2026-12-07, "fix"): the mobile 9 in front, the country code, the trunk 0 and a pasted local 15 are dropped, so "+54 9 11 1234 5678" and "11 1234 5678" are one number, +541112345678. `node scripts/phone-check.mjs` (offline, in CI). Seller registration shows every country's calling code beside its
   phone fields, as India's +91 (Mitra, 2026-12-08): `src/data/dialCodes.ts`, one entry per `countries.ts` code; the seller

@@ -1,3 +1,37 @@
+- 2026-12-12 (branch `mitra/wonderful-pasteur-k9b3gd`, not live) **Seller side feature test: behaviour on production
+  (rolled back) and phone/desktop UI, fixes** (Mitra: "run a complete feature test of the vendor side, one feature at a
+  time"; registration and analytics skipped). Results in `test.md` (2026-12-12, seller side feature test).
+  - Budgets: `budgetRangeText()` (`src/lib/currency.ts`) prints "Up to ₹X", "From ₹X" or "₹X–₹Y" with `priceText()`. A
+    requirement with one bound showed "₹0–₹500", and direct requests printed raw numbers without paise rules (Seller Home,
+    `OpenRfqLeads`, `DirectQuoteRequests`, the buyer's `DirectRequestThread`).
+  - Seller Home: a lead's title isn't repeated when it equals the product; "View All" links and "Do it now" are 44 px on a
+    phone; the score button reads "Increase score".
+  - My Products: the floating "Upload New Product" button is gone on phones (it covered cards; the page's own button and the
+    bottom bar's Upload remain); status pills don't wrap. Upload's Continue buttons are vendor blue (they were yellow).
+  - Video Closeups: no empty "tag" line on a clip without a listing; the delete button is labelled and 44 px.
+  - Chat composer's attach and camera, Quotes' "View quote", CRM's back links, Help's quick links: 44 px on a phone.
+  - Lead alerts: the history header stacks on a phone; "Starting soon" stays on one line.
+  - Advertisements: a campaign row's status and action move under the title on a phone (the title was a one-letter column
+    for "Changes needed"). Old Advertisements names placements in words (`adPlacementText()`, `AD_TYPE_LABELS` in
+    `src/lib/adSlots.ts`), shows a campaign in review as "N days · starts when approved" (SH-088: no dates before
+    approval), and its status pills no longer stretch.
+  - VIP plan chip (`tierStyle`): readable (the gradient sat on the Badge's blue).
+  - Ad receipt (`/my-payments/receipt/:id`): vendor blue; its print button was buyer coral (the page renders outside
+    DashboardLayout).
+  - Business Profile: the business type line is translated label by label (it stayed English in Hindi and Gujarati).
+  - **/seller/blogs reads the Journal** (`useJournalPosts()`, `src/lib/queries/journal.ts`: published `blog_posts`) and each
+    card opens `/blogs/<slug>`; `/seller/blogs/:id` forwards there. The page listed five articles hardcoded in the app,
+    dated Nov 2024 – Jan 2025, with Unsplash photos. Removed `src/data/vendorBlogs.ts` and `src/hooks/useVendorData.ts`
+    (its quote-summary fixture, "$85,500", was unused).
+  - **/seller**: vendor blue throughout (headline word, pricing panel, price, Instagram icon were buyer coral); no
+    "Limited-Time Offer" (nothing ends: no invented urgency); "Fashion Wholesale No.1: Market" is "The Cosora marketplace";
+    the Unsplash photo is gone; "Explore as Guest" opens New Arrivals in the same tab; "View existing applications" had no
+    action and now opens Seller Home.
+  - Files: `src/lib/currency.ts`, `src/lib/adSlots.ts`, `src/lib/plan.ts`, `src/lib/queries/journal.ts`,
+    `src/pages/{SellerHome,Products,Upload,UploadVideo,ChatThread,Quotes,Crm,CrmFollowUps,CrmAnalytics,LeadAlerts,
+    Advertisements,OldAdvertisements,AdReceiptDetail,BusinessProfile,Help,VendorBlogs,VendorBlogArticle,VendorLanding}.tsx`,
+    `src/components/dashboard/{NextStepCard,BusinessProfileScore}.tsx`, `src/components/vendor/{OpenRfqLeads,
+    DirectQuoteRequests}.tsx`, `src/components/buyer/quotes/DirectRequestThread.tsx`, the i18n catalogues.
 - 2026-12-12 (**LIVE 2026-12-12**, Mitra: "release"; migration `20261212120000` via the CLI, in the ledger; main 4fbba4f;
   Checks, E2E and Vercel green) **Seller pages fixed for phones** (Mitra: "start with the fixes"; the phone review in
   `documentation/analytics-test-plan-2026-12-12.md`). The header bell no longer leaves a 360 px screen; Advertisements'

@@ -74,13 +74,13 @@ export default function AdReceiptDetail() {
   }, [orderId, user?.id]);
 
   if (loading) {
-    return <div className="flex min-h-screen items-center justify-center bg-muted/30"><Loader2 className="h-6 w-6 animate-spin text-accent" /></div>;
+    return <div className="flex min-h-screen items-center justify-center bg-muted/30"><Loader2 className="h-6 w-6 animate-spin text-brand-vendor" /></div>;
   }
   if (!receipt) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-muted/30 p-6 text-center">
         <p className="text-lg font-semibold text-foreground">Receipt not found</p>
-        <Link to="/my-payments" className="text-sm font-medium text-accent hover:underline">← Back to My Payments</Link>
+        <Link to="/my-payments" className="text-sm font-medium text-brand-vendor hover:underline">← Back to My Payments</Link>
       </div>
     );
   }
@@ -93,7 +93,7 @@ export default function AdReceiptDetail() {
           <Link to="/my-payments" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-4 w-4" /> Back to My Payments
           </Link>
-          <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground shadow-gold hover:bg-accent/90">
+          <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg bg-brand-vendor px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-vendor-deep">
             <Printer className="h-4 w-4" /> Print / Save as PDF
           </button>
         </div>
@@ -117,7 +117,7 @@ export default function AdReceiptDetail() {
         <Link to="/my-payments" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Back to My Payments
         </Link>
-        <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground shadow-gold hover:bg-accent/90">
+        <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg bg-brand-vendor px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-vendor-deep">
           <Printer className="h-4 w-4" /> Print / Save as PDF
         </button>
       </div>

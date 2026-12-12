@@ -323,6 +323,32 @@ Cosora-Admin (separate repo) additionally owns `chat-moderation-behaviour.mjs`.
 
 ## Test Run History
 
+### 2026-12-12 — Seller side feature test (production SQL rolled back; UI on a mocked backend)
+
+**How.** Behaviour: SQL against production (`fjvwzcvaycjbzazcfpkj`) as the real roles (`request.jwt.claims` + `set local
+role authenticated`), every run ending in `rollback`; nothing was written. Paid-plan cases gave the demo seller Gold inside the
+transaction. UI: the app on a Vite dev server with a fake Supabase host, every request answered by a Playwright mock built
+from production's own response shapes; phone (390×844, `isMobile`) and desktop (1366×860); a layout probe for sideways
+overflow, clipped text, overlaps, tap targets under 24 px and buyer coral on seller pages. Production and cosora.in were not
+reachable from the test machine, so no page was loaded against the live backend.
+Accounts: demo seller `2222…`, demo buyer `1111…`, Meridian Weaves `9ddda61f…` as the second seller.
+
+| Feature | Checks | Result |
+|---|---|---|
+| Seller Home | `seller_home_summary` counts vs raw tables, 40 sellers; stored profile score vs the JS formula | pass |
+| Listings | insert as live → review; seller can't set live; Free cap refuses the 11th; editing live → review; views not writable; plan pause and no delete; seller can't unpause; rejection needs a reason | 12/12 pass |
+| Videos, catalogues | insert → review; Free's second catalogue refused | pass |
+| Leads, quotes | feed has open, not closed/expired/another seller's direct; zero price, closed, past deadline, another's direct refused; seller can't accept or reprice after close | 11/11 pass |
+| Chat | a block stops messages both ways, quotes, the requirement and the phone; an image pointing at another chat's file refused | pass |
+| CRM | Free refused; add, move, note, follow-up, done; bad stage, blank name, negative value, far-past date refused; no direct insert; another Gold seller can't read, note, move, delete or follow up | 22/22 pass |
+| Lead alerts, overseas, account manager | settings saved; `my_lead_alerts`, `overseas_lead_count`, `my_account_manager` shapes; past callback refused | pass |
+| Ads, reviews | Free can't create; impressions not writable; status and dates not editable after submit; reply ≤ 2,000; seller can't edit or delete a review or review themselves; a buyer can't reply | 11/11 pass |
+| Money | seller can't change their subscription or plan columns or write an invoice; reads only own invoices and orders; checkout gate closed to browsers; upgrade/downgrade/cycle quotes follow the plan-change rule | pass (the ₹8,883 credit came from a demo yearly Silver invoice still in its period) |
+| Menu by plan | Free has no Lead alerts, Overseas, CRM, Visibility, Account manager; Gold has them | pass |
+| UI, 60 routes × 2 views | crashes, overflow, layout, colour, Hindi and Gujarati | bugs fixed as listed in changelog 2026-12-12; no page error left, no sideways overflow |
+
+Also: `i18n:check` 8363/8363 hi and gu; `tsc -p tsconfig.app.json` 0; `npm run build` passes (114 route pages).
+
 ### 2026-12-08 — Registration documents can be skipped (scratch Postgres + offline checks)
 - **Migration on a scratch Postgres 16** (no Supabase stack here): `submit_vendor_registration`,
   `admin_vendor_registration_decide` (with AR-L03 applied) and `seller_home_summary` loaded from their migration files,
