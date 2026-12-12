@@ -1,9 +1,10 @@
-- 2026-12-12 (not released) **Seller pages fixed for phones** (Mitra: "start with the fixes"; the phone review in
+- 2026-12-12 (**LIVE 2026-12-12**, Mitra: "release"; migration `20261212120000` via the CLI, in the ledger; main 4fbba4f;
+  Checks, E2E and Vercel green) **Seller pages fixed for phones** (Mitra: "start with the fixes"; the phone review in
   `documentation/analytics-test-plan-2026-12-12.md`). The header bell no longer leaves a 360 px screen; Advertisements'
   figures, chips, badge, hero and colours; My Payments' bills readable on a phone; My Store's avatar, buttons and pencil;
   Business Profile's banner buttons and Edit controls; Seller Home's carousel controls and labels; Old Advertisements' archived
   badge; Business Profile Score's wording; Blogs' placeholder. Seller Home counts a missing catalogue as /kyc does (migration
-  `20261212120000`, not applied to production).
+  `20261212120000`).
 - 2026-12-12 (**LIVE 2026-12-12**, Mitra: "release"; migration `20261212100000` via the CLI, in the ledger; main 9f0831d;
   Checks and Vercel green, E2E 35/1/17 on rerun, the 1 a page-idle wait during a slow database spell) **Seller Analytics tested on synthetic data, fixed and redesigned** (Mitra: "test the
   functionality and also fix the analytics feature … remake the UI … run a synthetic test suite"). Plan, findings and runs:
