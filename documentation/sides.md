@@ -488,7 +488,7 @@ the demand side of India's fashion and textile supply chain.
 `src/index.css` are both the **buyer coral**, so vendor pages hardcode `#256fef`.
 **Shell:** `DashboardLayout` — sidebar + header.
 
-### Changed 2026-12-12 (seller side feature test; branch `mitra/wonderful-pasteur-k9b3gd`, not live)
+### Changed 2026-12-12 (seller side feature test; live 2026-12-12, main 24874cf)
 - `/seller/blogs` lists the Journal's published posts (`blog_posts`) and opens each at `/blogs/<slug>`; there are no articles
   in the app any more. `/seller/blogs/:id` forwards to the post, or back to the list.
 - `/seller` is vendor blue throughout, with no "Limited-Time Offer", "No.1" claim or stock photo; "View existing

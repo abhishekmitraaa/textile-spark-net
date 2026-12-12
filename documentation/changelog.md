@@ -1,4 +1,4 @@
-- 2026-12-12 (branch `mitra/wonderful-pasteur-k9b3gd`, not live) **Seller side feature test: behaviour on production
+- 2026-12-12 (LIVE 2026-12-12, main 24874cf, deployed to cosora.in) **Seller side feature test: behaviour on production
   (rolled back) and phone/desktop UI, fixes** (Mitra: "run a complete feature test of the vendor side, one feature at a
   time"; registration and analytics skipped). Results in `test.md` (2026-12-12, seller side feature test).
   - Budgets: `budgetRangeText()` (`src/lib/currency.ts`) prints "Up to ₹X", "From ₹X" or "₹X–₹Y" with `priceText()`. A
