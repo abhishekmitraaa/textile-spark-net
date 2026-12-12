@@ -1568,16 +1568,19 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
           const rs = runStateOf(a, undefined, reasonLabels);
           return (
             <div key={a.id} className="rounded-xl border border-gray-100 p-3">
-              <div className="flex items-center gap-3">
+              {/* On a phone the status and its action go on their own line under the title: in one row they left the
+                  title a one-letter column. */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <div className="w-9 h-9 rounded-lg bg-brand-vendor/5 flex items-center justify-center shrink-0 overflow-hidden">
                   {a.imageUrl ? <img src={cdnUrl(a.imageUrl)} alt="" className="h-full w-full object-cover" /> : <Megaphone className="w-4 h-4 text-brand-vendor" />}
                 </div>
-                <div className="flex-1 min-w-0">
+                <div className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-0">
                   <p className="text-sm font-semibold text-gray-900 truncate">{a.title}</p>
                   <p className="text-[11px] text-gray-400">
                     {a.dailyBudget != null ? `₹${a.dailyBudget}/day · ` : ""}{a.impressions.toLocaleString("en-IN")} impressions · {a.clicks.toLocaleString("en-IN")} clicks · {ctr(a.clicks, a.impressions)}% CTR
                   </p>
                 </div>
+                <div className="ml-12 flex shrink-0 items-center gap-3 sm:ml-0">
                 <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0", toneStyle[rs.tone])}>
                   {rs.label}
                 </span>
@@ -1588,7 +1591,7 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
                 {(rs.action === "pause" || rs.action === "resume") && (
                   <button
                     onClick={() => onToggle(a.id, rs.action === "pause" ? "paused" : "active")}
-                    className="text-[11px] font-semibold text-brand-vendor hover:underline shrink-0"
+                    className="-my-3 min-h-[44px] shrink-0 px-1 text-[11px] font-semibold text-brand-vendor hover:underline sm:my-0 sm:min-h-0 sm:px-0"
                   >
                     {rs.action === "pause" ? "Pause" : "Resume"}
                   </button>
@@ -1596,7 +1599,7 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
                 {rs.action === "edit_and_resubmit" && (
                   <button
                     onClick={() => setEditing(a)}
-                    className="text-[11px] font-semibold text-brand-vendor hover:underline shrink-0"
+                    className="-my-3 min-h-[44px] shrink-0 px-1 text-[11px] font-semibold text-brand-vendor hover:underline sm:my-0 sm:min-h-0 sm:px-0"
                   >
                     Edit and resubmit
                   </button>
@@ -1608,6 +1611,7 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
                     <X className="w-4 h-4" />
                   </button>
                 )}
+                </div>
               </div>
               <p className="mt-1.5 pl-12 text-[11px] text-gray-500">{rs.reason}</p>
               {/* The part the Cosora team does by hand (Mitra, 2026-11-17). */}

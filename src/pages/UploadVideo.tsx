@@ -224,7 +224,8 @@ function VideoCloseupCard({
             </span>
             <button
               onClick={() => onDelete(closeup.id)}
-              className="p-1 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-500 transition-colors shrink-0"
+              aria-label="Delete video"
+              className="-m-1.5 p-2.5 md:m-0 md:p-1 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-500 transition-colors shrink-0"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -233,9 +234,11 @@ function VideoCloseupCard({
           <p className="text-xs font-semibold text-gray-900 mt-1.5 line-clamp-2 leading-snug">
             {closeup.caption}
           </p>
-          <p className="text-[10px] text-brand-vendor mt-0.5 flex items-center gap-1 truncate">
-            <Tag className="w-2.5 h-2.5" /> {closeup.productName}
-          </p>
+          {closeup.productName && (
+            <p className="text-[10px] text-brand-vendor mt-0.5 flex items-center gap-1 truncate" data-no-translate>
+              <Tag className="w-2.5 h-2.5 shrink-0" /> {closeup.productName}
+            </p>
+          )}
           <p className="text-[10px] text-gray-400 mt-1">{closeup.uploadedAt}</p>
 
           {closeup.status === "live" && (

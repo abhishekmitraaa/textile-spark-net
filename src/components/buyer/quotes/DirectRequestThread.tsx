@@ -1,4 +1,5 @@
 import { brand } from "@/lib/brand";
+import { budgetRangeText } from "@/lib/currency";
 import { RfqReferenceImages } from "@/components/RfqReferenceImages";
 import { ConvertedPriceNote } from "@/components/buyer/ConvertedPriceNote";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
@@ -155,7 +156,7 @@ export default function DirectRequestThread({ rfq, quote, onBack, onChat, onCall
           )}
           {(rfq.priceMin > 0 || rfq.priceMax > 0) && (
             <DetailRow label="Budget">
-              <span className="font-semibold">{showText(`₹${rfq.priceMin}–₹${rfq.priceMax}`)}</span> / unit
+              <span className="font-semibold">{showText(budgetRangeText(rfq.priceMin, rfq.priceMax) ?? "")}</span> / unit
             </DetailRow>
           )}
           {detail?.customizationRequested && (

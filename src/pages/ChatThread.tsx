@@ -503,8 +503,8 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
               // 16px on touch screens: iOS zooms the whole page when a focused
               // field's text is smaller, which threw the thread off-screen.
               className="min-w-0 flex-1 bg-transparent text-base [@media(pointer:fine)]:text-sm placeholder:text-gray-400 focus:outline-none disabled:cursor-not-allowed" />
-            <button onClick={() => docRef.current?.click()} disabled={locked || sendingFile} aria-label="Attach file" className="shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"><Paperclip className="w-4 h-4 text-gray-400" /></button>
-            <button onClick={() => cameraRef.current?.click()} disabled={locked || sendingFile} aria-label="Camera" className="shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"><Camera className="w-4 h-4 text-gray-400" /></button>
+            <button onClick={() => docRef.current?.click()} disabled={locked || sendingFile} aria-label="Attach file" className="-m-2 shrink-0 p-2 md:m-0 md:p-0 disabled:opacity-40 disabled:cursor-not-allowed"><Paperclip className="w-4 h-4 text-gray-400" /></button>
+            <button onClick={() => cameraRef.current?.click()} disabled={locked || sendingFile} aria-label="Camera" className="-m-2 shrink-0 p-2 md:m-0 md:p-0 disabled:opacity-40 disabled:cursor-not-allowed"><Camera className="w-4 h-4 text-gray-400" /></button>
           </div>
           <AnimatePresence mode="wait" initial={false}>
             {/* Opacity is driven through `animate`, not a disabled: class:

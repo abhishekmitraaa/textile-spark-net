@@ -50,7 +50,7 @@ export default function CrmAnalytics() {
       <motion.div variants={reduced ? {} : page} initial="hidden" animate="show" className="space-y-4 pb-8">
         <motion.div variants={section} className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <Link to="/crm" className="mb-1 inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-gray-700">
+            <Link to="/crm" className="-my-2.5 mb-0 inline-flex min-h-[44px] items-center gap-1 pr-3 text-xs font-semibold text-gray-500 hover:text-gray-700 md:my-0 md:mb-1 md:min-h-0">
               <ArrowLeft className="h-3.5 w-3.5" /> CRM
             </Link>
             <h1 className="text-xl font-semibold text-foreground lg:text-2xl">CRM analytics</h1>

@@ -1,15 +1,16 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { Search, ArrowRight, BookOpen } from "lucide-react";
+import { Search, ArrowRight, BookOpen, Newspaper } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { vendorBlogCategories, vendorBlogs } from "@/data/vendorBlogs";
-import { useVendorBlogFeed } from "@/hooks/useVendorData";
-import { cdnUrl } from "@/lib/imageCdn";
+import LoadFailed from "@/components/LoadFailed";
+import { useJournalPosts } from "@/lib/queries/journal";
+
+const ALL = "All Categories";
+const DATE = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const TAP = { scale: 0.97 };
@@ -33,17 +34,21 @@ const listItem = {
 
 const VendorBlogs = () => {
   const reduced = useReducedMotion();
-  const [activeCategory, setActiveCategory] = useState<(typeof vendorBlogCategories)[number]>("All Categories");
+  const [activeCategory, setActiveCategory] = useState<string>(ALL);
   const [searchQuery, setSearchQuery] = useState("");
-  const { data: blogFeed } = useVendorBlogFeed();
-  const blogs = blogFeed ?? vendorBlogs;
+  const posts = useJournalPosts();
+  const blogs = useMemo(() => posts.data ?? [], [posts.data]);
+  const categories = useMemo(
+    () => [ALL, ...Array.from(new Set(blogs.map((b) => b.category).filter((c): c is string => Boolean(c)))).sort()],
+    [blogs],
+  );
 
   const filteredBlogs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return blogs.filter((blog) => {
-      const matchesCategory = activeCategory === "All Categories" || blog.category === activeCategory;
-      const haystack = `${blog.title} ${blog.excerpt} ${blog.tags.join(" ")}`.toLowerCase();
-      const matchesSearch = haystack.includes(searchQuery.toLowerCase());
-      return matchesCategory && matchesSearch;
+      const matchesCategory = activeCategory === ALL || blog.category === activeCategory;
+      const haystack = `${blog.title} ${blog.excerpt ?? ""} ${blog.tags.join(" ")}`.toLowerCase();
+      return matchesCategory && haystack.includes(q);
     });
   }, [activeCategory, blogs, searchQuery]);
 
@@ -72,7 +77,7 @@ const VendorBlogs = () => {
             />
           </div>
           <div className="flex flex-wrap gap-2">
-            {vendorBlogCategories.map((category) => (
+            {categories.length > 1 && categories.map((category) => (
               <motion.div key={category} whileTap={TAP} transition={TAP_T}>
                 <Button
                   type="button"
@@ -88,55 +93,82 @@ const VendorBlogs = () => {
           </div>
         </div>
 
+        {posts.isError ? (
+          <LoadFailed label="We couldn't load the articles." onRetry={() => void posts.refetch()} />
+        ) : posts.isLoading ? (
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <Card key={i} className="overflow-hidden border-border/70">
+                <div className="aspect-[16/10] animate-pulse bg-muted" />
+                <CardContent className="space-y-2 p-4">
+                  <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-4/5 animate-pulse rounded bg-muted" />
+                  <div className="h-3 w-full animate-pulse rounded bg-muted" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
         <motion.div variants={listContainer} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filteredBlogs.map((blog) => (
             <motion.article
               key={blog.id}
               variants={listItem}
             >
+              {/* The post opens in the Journal (its own app at /blogs), so a plain link: a router Link would stay in this app. */}
+              <a href={blog.href} className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <Card className="group h-full overflow-hidden border-border/70 transition-shadow hover:shadow-lg">
                 <div className="aspect-[16/10] overflow-hidden bg-muted">
-                  <img src={cdnUrl(blog.image)} alt={blog.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                  {blog.image ? (
+                    <img src={blog.image} alt={blog.imageAlt ?? ""} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-muted-foreground"><Newspaper className="h-8 w-8" aria-hidden /></div>
+                  )}
                 </div>
                 <CardContent className="space-y-3 p-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary" className="text-[10px] uppercase tracking-wide">
-                      {blog.category}
-                    </Badge>
-                    <span className="text-xs text-muted-foreground">{blog.date}</span>
-                    <span className="text-xs text-muted-foreground">{blog.readTime}</span>
+                    {blog.category && (
+                      <Badge variant="secondary" className="text-[10px] uppercase tracking-wide">
+                        {blog.category}
+                      </Badge>
+                    )}
+                    <span className="text-xs text-muted-foreground">{DATE.format(new Date(blog.publishedAt))}</span>
+                    {blog.readTime && <span className="text-xs text-muted-foreground" data-no-translate>{blog.readTime}</span>}
                   </div>
-                  <div className="space-y-1">
+                  {/* The Journal is written in English; its words aren't machine-translated here. */}
+                  <div className="space-y-1" data-no-translate>
                     <h2 className="line-clamp-2 text-base font-semibold text-foreground">{blog.title}</h2>
-                    <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{blog.excerpt}</p>
+                    {blog.excerpt && <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{blog.excerpt}</p>}
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {blog.tags.map((tag) => (
-                      <span key={tag} className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                  {blog.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5" data-no-translate>
+                      {blog.tags.map((tag) => (
+                        <span key={tag} className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-xs text-muted-foreground">By {blog.author}</span>
-                    <Button asChild variant="ghost" size="sm" className="h-8 gap-1 px-2 text-accent hover:bg-accent/10">
-                      <Link to={`/seller/blogs/${blog.id}`}>
-                        Read more
-                        <motion.span whileHover={{ x: 3 }} transition={{ ease: E, duration: 0.2 }} className="inline-flex"><ArrowRight className="h-3.5 w-3.5" /></motion.span>
-                      </Link>
-                    </Button>
+                    {blog.author ? <span className="text-xs text-muted-foreground">By <span data-no-translate>{blog.author}</span></span> : <span />}
+                    <span className="inline-flex h-8 items-center gap-1 px-2 text-sm font-medium text-accent">
+                      Read more
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
                   </div>
                 </CardContent>
               </Card>
+              </a>
             </motion.article>
           ))}
         </motion.div>
+        )}
 
-        {filteredBlogs.length === 0 && (
+        {posts.isSuccess && filteredBlogs.length === 0 && (
           <motion.div variants={section}>
             <Card className="border-border/70">
               <CardContent className="py-12 text-center">
-                <p className="text-sm text-muted-foreground">No blog articles matched your search.</p>
+                <p className="text-sm text-muted-foreground">{blogs.length === 0 ? "No articles yet." : "No blog articles matched your search."}</p>
               </CardContent>
             </Card>
           </motion.div>

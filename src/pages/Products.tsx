@@ -228,10 +228,10 @@ function ProductRow({ product, onDelete, onDuplicate }: {
               <span>{product.inquiries} inquiries</span>
             </div>
           </div>
-          <div className="flex items-center gap-2 mt-1.5">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5">
             <ScoreBar value={product.profileScore} />
             {(product.status !== "active" || mod) && (
-              <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full", status.pill)}>
+              <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap", status.pill)}>
                 {status.label}
               </span>
             )}
@@ -785,18 +785,6 @@ const Products = () => {
           }}
         />
 
-        {/* ── Floating Upload button (mobile only — desktop has it in the header) ── */}
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 lg:hidden">
-          <Link to="/upload">
-            <motion.button
-              whileTap={TAP}
-              transition={TAP_T}
-              className="flex items-center gap-2 px-6 py-3 bg-brand-vendor hover:bg-brand-vendor/90 text-white text-sm font-bold rounded-full shadow-lg shadow-brand-vendor/30 transition-all hover:scale-105"
-            >
-              <Plus className="w-4 h-4" /> Upload New Product
-            </motion.button>
-          </Link>
-        </div>
       </div>
     </DashboardLayout>
   );

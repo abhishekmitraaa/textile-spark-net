@@ -1,3 +1,4 @@
+import { adPlacementText } from "@/lib/adSlots";
 import { errorMessage } from "@/lib/errorMessage";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -52,6 +53,11 @@ function formatNum(n: number): string {
   return n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
 }
 function fmtDateRange(a: AdRow): string {
+  // Until Cosora approves it a campaign has a length, not dates: its paid days start at approval (SH-088).
+  if ((a.status === "pending_review" || a.status === "changes_requested") && a.startsAt && a.endsAt) {
+    const days = Math.max(1, Math.round((new Date(a.endsAt).getTime() - new Date(a.startsAt).getTime()) / 86_400_000));
+    return days === 1 ? `${days} day · starts when approved` : `${days} days · starts when approved`;
+  }
   const f = (iso: string | null) => iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
   return `${f(a.startsAt ?? a.createdAt)} – ${f(a.endsAt)}`;
 }
@@ -81,7 +87,7 @@ function CampaignCard({ ad, status, onToggle }: { ad: AdRow; status: EffStatus; 
             <div className="w-9 h-9 rounded-xl bg-brand-vendor/5 flex items-center justify-center shrink-0 overflow-hidden">
               {ad.imageUrl ? <img src={cdnUrl(ad.imageUrl)} alt="" className="h-full w-full object-cover" /> : <Megaphone className="w-4 h-4 text-brand-vendor" />}
             </div>
-            <div className="flex flex-col gap-0.5 min-w-0">
+            <div className="flex flex-col items-start gap-0.5 min-w-0">
               <StatusBadge status={status} archived={ad.status === "archived"} />
               <p className="text-[10px] text-gray-400 leading-none truncate">{fmtDateRange(ad)}</p>
             </div>
@@ -101,7 +107,7 @@ function CampaignCard({ ad, status, onToggle }: { ad: AdRow; status: EffStatus; 
 
         <div>
           <h3 className="text-sm font-bold text-gray-900 leading-snug truncate">{ad.title}</h3>
-          {ad.placement && <p className="text-xs text-gray-500 mt-0.5">Placement: {ad.placement.split(",").join(", ")}</p>}
+          {ad.placement && <p className="text-xs text-gray-500 mt-0.5">Placement: {adPlacementText(ad.placement)}</p>}
           {status !== "Active" && <p className="mt-1.5 text-xs leading-relaxed text-gray-600" data-testid="campaign-reason">{run.reason}</p>}
           {run.action === "edit_and_resubmit" && (
             <Link to="/advertisements" className="mt-1.5 inline-block text-xs font-semibold text-brand-vendor hover:underline">Edit and resubmit</Link>

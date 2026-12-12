@@ -64,7 +64,7 @@ export const BusinessProfileScore = ({ score: scoreOverride }: BusinessProfileSc
             onClick={() => navigate("/business-profile-score")}
             className="bg-accent text-accent-foreground text-xs px-4 py-1.5 rounded-full h-auto hover:bg-accent/90"
           >
-            INCREASE SCORE
+            Increase score
           </Button>
         </div>
       </div>

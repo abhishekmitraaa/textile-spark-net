@@ -173,7 +173,7 @@ export default function Crm() {
         <motion.div variants={section} className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[200px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden />
-            <input aria-label="Search leads" className={`${input} pl-9`} placeholder="Search by name, buyer or tag" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input aria-label="Search leads" className={`${input} pl-9`} placeholder="Search name, buyer, tag" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <div className="inline-flex rounded-lg border border-gray-200 p-0.5" role="group" aria-label="View">
             <button type="button" aria-pressed={shown === "board"} onClick={() => setView("board")}

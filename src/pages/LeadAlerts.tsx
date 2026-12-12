@@ -123,7 +123,7 @@ export default function LeadAlerts() {
                         <li key={c} className="flex items-center gap-3 text-sm" data-testid={`lead-channel-${c}`} data-live={live.has(c)}>
                           <Icon className="h-4 w-4 shrink-0 text-brand-vendor" />
                           <span className="text-foreground">{CHANNEL[c].label}</span>
-                          {!live.has(c) && <Badge variant="outline" className="text-muted-foreground">Starting soon</Badge>}
+                          {!live.has(c) && <Badge variant="outline" className="shrink-0 whitespace-nowrap text-muted-foreground">Starting soon</Badge>}
                         </li>
                       );
                     })}
@@ -223,12 +223,12 @@ export default function LeadAlerts() {
             <motion.div variants={section}>
               <Card data-testid="lead-alert-history">
                 <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
                       <CardTitle className="text-base">What you've been told</CardTitle>
                       <CardDescription>The latest requirements matched to you.</CardDescription>
                     </div>
-                    <Button asChild variant="outline" size="sm">
+                    <Button asChild variant="outline" size="sm" className="h-11 self-start sm:h-9 sm:self-auto">
                       <Link to="/leads">Open my leads<ArrowRight className="ml-1 h-4 w-4" /></Link>
                     </Button>
                   </div>

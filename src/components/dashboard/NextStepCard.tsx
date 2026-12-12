@@ -26,7 +26,7 @@ export function NextStepCard({ signals, waiting = {} }: {
         <p className="mt-0.5 text-xs text-muted-foreground">+{next.points} points to your profile score</p>
         <Link
           to={next.href}
-          className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-vendor hover:underline"
+          className="mt-2 inline-flex min-h-[44px] -mb-3 md:min-h-0 md:mb-0 items-center gap-1 text-xs font-semibold text-brand-vendor hover:underline"
         >
           Do it now <ArrowRight className="h-3.5 w-3.5" />
         </Link>

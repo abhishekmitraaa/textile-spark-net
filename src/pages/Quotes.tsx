@@ -380,7 +380,7 @@ function SubmittedQuotesList({ quotes, onSwitchToRequests }: { quotes: MySubmitt
                 {/* Every other card can open its quote too (SH-082). */}
                 {(q.status === "in_negotiation" || q.status === "not_selected" || (q.status === "accepted" && !q.image)) && (
                   <button type="button" onClick={() => setViewing(q)}
-                    className="mt-2 block text-xs font-semibold text-gray-600 underline-offset-2 hover:underline lg:text-sm">
+                    className="mt-1 flex min-h-[44px] items-center text-xs font-semibold text-gray-600 underline-offset-2 hover:underline lg:mt-2 lg:block lg:min-h-0 lg:text-sm">
                     View quote
                   </button>
                 )}

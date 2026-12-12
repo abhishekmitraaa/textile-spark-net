@@ -1,4 +1,5 @@
 import { brand } from "@/lib/brand";
+import { budgetRangeText } from "@/lib/currency";
 import { RfqReferenceImages } from "@/components/RfqReferenceImages";
 import { quotePrice, quoteMoq } from "@/lib/quotePrice";
 import { errorMessage } from "@/lib/errorMessage";
@@ -114,10 +115,10 @@ export default function DirectQuoteRequests({ focusRfqId = null }: { focusRfqId?
                   <dd className="font-semibold text-gray-900">{r.colors.join(", ")}</dd>
                 </div>
               )}
-              {(r.budgetMin > 0 || r.budgetMax > 0) && (
+              {budgetRangeText(r.budgetMin, r.budgetMax) && (
                 <div className="flex gap-2">
                   <dt className="w-20 shrink-0 text-gray-500">Budget</dt>
-                  <dd className="font-semibold text-gray-900">₹{r.budgetMin}–₹{r.budgetMax} / unit</dd>
+                  <dd className="font-semibold text-gray-900">{budgetRangeText(r.budgetMin, r.budgetMax)} / unit</dd>
                 </div>
               )}
               {r.customizationRequested && (

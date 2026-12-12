@@ -1427,7 +1427,7 @@ const Upload = () => {
                 <motion.button type="button" onClick={() => handleSubmit("draft")} whileTap={TAP} transition={TAP_T} disabled={submitting} className="inline-flex items-center justify-center rounded-md border border-border bg-background px-6 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent/5 disabled:opacity-60">
                   {submitting ? "Saving…" : "Save as Draft"}
                 </motion.button>
-                <motion.button type="submit" whileTap={TAP} transition={TAP_T} disabled={submitting} className="inline-flex items-center justify-center gap-2 rounded-md bg-yellow-500 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-yellow-600 disabled:opacity-60">
+                <motion.button type="submit" whileTap={TAP} transition={TAP_T} disabled={submitting} className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-vendor px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-vendor-deep disabled:opacity-60">
                   <Check className="h-4 w-4" />
                   {mediaProgress ?? (isEdit ? (submitting ? "Saving…" : "Save Changes") : submitting ? "Publishing…" : "Publish")}
                 </motion.button>
@@ -1439,7 +1439,7 @@ const Upload = () => {
                 transition={TAP_T}
                 onClick={goToNextStep}
                 disabled={currentStep === "category" ? !selectedCategory : currentStep === "subcategory" ? !selectedSubCategory : false}
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-yellow-500 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-yellow-600 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-vendor px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-vendor-deep disabled:opacity-50"
               >
                 Continue
                 <motion.span whileHover={{ x: 3 }} transition={{ ease: E, duration: 0.2 }}>

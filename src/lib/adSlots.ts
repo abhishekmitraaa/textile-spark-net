@@ -22,6 +22,21 @@ export const AD_TYPES = [
 
 export type AdType = (typeof AD_TYPES)[number];
 
+/** What a seller reads for each ad type. `advertisements.placement` stores the ids, comma-joined. */
+export const AD_TYPE_LABELS: Record<AdType, string> = {
+  openListing: "Open Listing", searchListing: "Search Listing", featuredProduct: "Featured Product",
+  storePromotion: "Store Promotion", directBroadcast: "Direct Broadcast", wholesalerPick: "Wholesaler Pick",
+  brandAd: "Brand Ad", websiteBanner: "Website Banner", mobileBanner: "Mobile Banner", webMobileCombo: "Web + Mobile Combo",
+  fbInsta: "Facebook / Instagram", googleProduct: "Google Product", socialCombo: "Social Combo",
+  trustedSeal: "Trusted Seal", verifiedCertificate: "Verified Certificate",
+};
+
+/** A placement CSV in words ("searchListing,openListing" → "Search Listing, Open Listing"); an unknown id stays as stored. */
+export function adPlacementText(placement: string | null | undefined): string {
+  return (placement ?? "").split(",").map((p) => p.trim()).filter(Boolean)
+    .map((p) => AD_TYPE_LABELS[p as AdType] ?? p).join(", ");
+}
+
 /**
  * How a slot repeats down its page.
  *

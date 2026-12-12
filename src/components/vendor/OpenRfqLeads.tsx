@@ -15,7 +15,7 @@ import { useVendorEntitlements } from "@/lib/queries/entitlements";
 import { trackRequirement, useTrackedRfqIds } from "@/lib/queries/crm";
 import RfqThumb from "@/components/RfqThumb";
 import { useFocusLead } from "@/lib/useFocusLead";
-import { priceText } from "@/lib/currency";
+import { priceText, budgetRangeText } from "@/lib/currency";
 import { cdnUrl } from "@/lib/imageCdn";
 
 // ─────────────────────────────────────────────────────────────
@@ -221,7 +221,7 @@ export default function OpenRfqLeads({ overseasOnly = false, focusRfqId = null, 
                 <p data-no-translate className="text-sm font-bold text-gray-900 truncate lg:text-[15px]">{r.title}</p>
                 <p className="text-xs text-gray-500 mt-0.5 lg:text-[13px]">
                   {r.units ? `${r.units.toLocaleString("en-IN")} units · ` : ""}
-                  {r.priceMin || r.priceMax ? `${priceText("₹", r.priceMin)}–${priceText("₹", r.priceMax)}/unit · ` : ""}{r.date}
+                  {budgetRangeText(r.priceMin, r.priceMax) ? `${budgetRangeText(r.priceMin, r.priceMax)}/unit · ` : ""}{r.date}
                   {r.expiresAt ? ` · Closes ${new Date(r.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}
                 </p>
                 {r.details.length > 0 && <LeadDetails details={r.details} />}

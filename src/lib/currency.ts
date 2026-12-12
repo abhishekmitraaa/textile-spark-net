@@ -48,6 +48,21 @@ export function priceText(currency: string, value: number): string {
 }
 
 /**
+ * A requirement's budget per unit, without the "/unit" (2026-12-12). One end missing or 0 reads "Up to ₹200" /
+ * "From ₹100"; equal ends read as one price ("₹25", never "₹25–₹25"); neither reads null, so the caller shows nothing.
+ * "Up to {0}" and "From {0}" are in external-strings.json → computed.
+ */
+export function budgetRangeText(min: number | null | undefined, max: number | null | undefined, currency = "₹"): string | null {
+  const lo = min != null && min > 0 ? Number(min) : null;
+  const hi = max != null && max > 0 ? Number(max) : null;
+  if (lo == null && hi == null) return null;
+  if (lo == null) return `Up to ${priceText(currency, hi!)}`;
+  if (hi == null) return `From ${priceText(currency, lo)}`;
+  if (lo === hi) return priceText(currency, lo);
+  return `${priceText(currency, Math.min(lo, hi))}–${priceText(currency, Math.max(lo, hi))}`;
+}
+
+/**
  * An amount in `currency`. INR is formatINR's exact shape (en-IN grouping, no
  * paise), and formatINR now calls this. Other currencies show cents, since a
  * converted unit price is often a few dollars.

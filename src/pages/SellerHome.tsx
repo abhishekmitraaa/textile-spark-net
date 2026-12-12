@@ -15,7 +15,7 @@ import { useVendorEntitlements } from "@/lib/queries/entitlements";
 import { NextStepCard } from "@/components/dashboard/NextStepCard";
 import { DocumentsMissingAlert, GettingStartedCard } from "@/components/dashboard/GettingStartedCard";
 import { SellerPromoBanner } from "@/components/dashboard/SellerPromoBanner";
-import { priceText } from "@/lib/currency";
+import { priceText, budgetRangeText } from "@/lib/currency";
 import { SellerHomeState } from "@/components/dashboard/SellerHomeState";
 import { useProfileScoreState } from "@/lib/queries/vendorDashboard";
 import { useLeadAlerts, type LeadAlertChannel } from "@/lib/queries/leadAlerts";
@@ -196,7 +196,7 @@ const SellerHome = () => {
               ))}
             </motion.div>
 
-            <Link to="/analytics" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-accent transition-colors">
+            <Link to="/analytics" className="mb-4 inline-flex min-h-[44px] -my-3 md:min-h-0 md:my-0 items-center gap-1 text-sm font-medium text-gray-600 hover:text-accent transition-colors">
               View All <ArrowRight className="w-4 h-4" />
             </Link>
 
@@ -280,7 +280,7 @@ const SellerHome = () => {
                 </p>
               )}
             </motion.div>
-            <Link to="/products" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-accent transition-colors">
+            <Link to="/products" className="mt-3 inline-flex min-h-[44px] -my-3 md:min-h-0 md:my-0 items-center gap-1 text-sm font-medium text-gray-600 hover:text-accent transition-colors">
               View All <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -349,7 +349,7 @@ const SellerHome = () => {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 lg:p-5">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base font-bold text-gray-900">Recent Leads</h3>
-              <Link to="/leads" className="text-xs font-medium text-accent hover:underline">View All</Link>
+              <Link to="/leads" className="-my-3 inline-flex min-h-[44px] items-center text-xs font-medium text-accent hover:underline md:my-0 md:min-h-0">View All</Link>
             </div>
             <motion.div variants={listContainer} initial="hidden" animate="show" className="space-y-3">
               {recentLeads.map((lead) => (
@@ -372,7 +372,9 @@ const SellerHome = () => {
                             {lead.quoted ? "Quoted" : lead.direct ? "For you" : "New"}
                           </span>
                         </div>
-                        <p className="text-xs text-gray-500 truncate" data-no-translate>{lead.title}</p>
+                        {lead.title.trim() !== lead.productName.trim() && (
+                          <p className="text-xs text-gray-500 truncate" data-no-translate>{lead.title}</p>
+                        )}
                       </div>
                     </div>
                     <ArrowRight className="w-4 h-4 text-gray-300 shrink-0 mt-1" />
@@ -382,9 +384,9 @@ const SellerHome = () => {
                     {(lead.quantity ?? 0) > 0 && (
                       <span className="bg-gray-100 px-2 py-0.5 rounded-full">📦 {`${(lead.quantity ?? 0).toLocaleString("en-IN")} units`}</span>
                     )}
-                    {(lead.budgetMax ?? 0) > 0 && (
+                    {budgetRangeText(lead.budgetMin, lead.budgetMax) && (
                       <span className="bg-gray-100 px-2 py-0.5 rounded-full">
-                        {`${priceText("₹", lead.budgetMin ?? 0)}–${priceText("₹", lead.budgetMax ?? 0)}/unit`}
+                        {`${budgetRangeText(lead.budgetMin, lead.budgetMax)}/unit`}
                       </span>
                     )}
                     <span className="text-gray-400">🕐 {new Date(lead.createdAt).toLocaleDateString("en-IN", { year: "numeric", month: "long", day: "numeric" })}</span>
@@ -449,7 +451,7 @@ const SellerHome = () => {
                 <p className="py-6 text-center text-sm text-gray-400">No messages yet. Buyer conversations will show up here.</p>
               )}
             </motion.div>
-            <Link to="/chat" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-accent transition-colors">
+            <Link to="/chat" className="mt-3 inline-flex min-h-[44px] -my-3 md:min-h-0 md:my-0 items-center gap-1 text-sm font-medium text-gray-600 hover:text-accent transition-colors">
               View All Messages <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
