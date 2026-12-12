@@ -323,6 +323,25 @@ Cosora-Admin (separate repo) additionally owns `chat-moderation-behaviour.mjs`.
 
 ## Test Run History
 
+### 2026-12-13 — Seller side feature test on the local stack (synthetic sellers, real payment functions)
+
+Local stack (functions checked equal to production's but thumbnail/revalidate plumbing), switches set to production's,
+app :8095, Cosora-Admin :5185, payment functions in f3_edge_runtime with a Razorpay mock. Synthetic sellers
+`vft-*@cosora.test`, removed after every run (`scripts/vendor-feature-test/cleanup.sql`). Each page measured on a 390 px
+touch phone and a 1366 px laptop by `tests/local/vendor-ui-probe.ts` and looked at.
+
+| Suite | Tests | Result |
+|---|---|---|
+| vendor-ft-ads (buy, goal, state cap, Free, KYC gate, pause/resume, history, benchmarks, looks) | 15 | pass after A1–A9 |
+| vendor-ft-subscription (yearly + code through Razorpay, refused code, invoice, looks) | 10 | pass after S1–S4 |
+| vendor-ft-video (upload, review, rejection note, delete with files, looks) | 5 | pass after V1–V3 |
+| vendor-ft-help (rollout off and all, chat with photo, guides, Studio, looks) | 18 | pass after H1–H3 |
+| vendor-ft-rest (plan menu, status filter, leads, review reply, Hindi, 26 pages × 2) | 57 | pass after R1–R8 |
+| Existing local specs touching the seller side | 200 | pass (rfq-review wording updated; 2 load timeouts passed alone) |
+| Subscription SQL harnesses | 283 cases | pass |
+
+Also: `tsc` 0, `i18n:check` 8360/8360, `rls:check` 0, ad-pricing and notification-kinds checks, full build within budget.
+
 ### 2026-12-12 — Seller side feature test (production SQL rolled back; UI on a mocked backend)
 
 **How.** Behaviour: SQL against production (`fjvwzcvaycjbzazcfpkj`) as the real roles (`request.jwt.claims` + `set local

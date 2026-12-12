@@ -273,7 +273,7 @@ const Help = () => {
           <motion.div variants={section} className="flex items-center gap-2 text-sm text-gray-700">
             <Mail className="w-4 h-4 shrink-0" />
             <span className="font-medium">Email -</span>
-            <a href={supportMailto("Help request")} className="text-blue-600 hover:underline">
+            <a href={supportMailto("Help request")} className="inline-flex min-h-10 items-center text-brand-side hover:underline md:min-h-0">
               {SUPPORT_EMAIL}
             </a>
           </motion.div>

@@ -131,7 +131,6 @@ import { SaveToFolderModal, CallNumberModal } from "./components/buyer/LazyModal
 import { PendingEnquiry } from "./hooks/usePendingEnquiry";
 import AutoTranslate from "./components/i18n/AutoTranslate";
 import LanguageSync from "./components/i18n/LanguageSync";
-const AdvertisementSlideshow = lazyPage(() => import("./pages/AdvertisementSlideshow"));
 const UploadCatalogue = lazyPage(() => import("./pages/UploadCatalogue"));
 const UploadVideo = lazyPage(() => import("./pages/UploadVideo"));
 const Notifications = lazyPage(() => import("./pages/Notifications"));
@@ -343,7 +342,7 @@ const App = ({ router: Router = BrowserRouter }: { router?: ComponentType<{ chil
             <Route path="/requirement/post-requirement/form" element={<Navigate to="/requirement/post-requirement" replace />} />
             <Route path="/requirement/post-requirement/success" element={<Navigate to="/requirement/my-quotes" replace />} />
             <Route path="/add-social-links" element={<AddSocialLinks />} />
-            <Route path="/advertisement-slideshow" element={<AdvertisementSlideshow />} />
+            <Route path="/advertisement-slideshow" element={<Navigate to="/advertisements" replace />} />
             <Route path="/upload-catalogue" element={<UploadCatalogue />} />
             <Route path="/upload-video" element={<UploadVideo />} />
             <Route path="/business-profile-score" element={<BusinessProfileScorePage />} />

@@ -376,9 +376,12 @@ export default function Subscription() {
             </p>
           </div>
           <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-sm">
-            <span className={`text-sm font-medium ${!isYearly ? "text-foreground" : "text-muted-foreground"}`}>Monthly</span>
-            <Switch checked={isYearly} onCheckedChange={setIsYearly} />
-            <span className={`text-sm font-medium ${isYearly ? "text-foreground" : "text-muted-foreground"}`}>Yearly</span>
+            {/* The words choose too, and the switch has a name (2026-12-12: a screen reader heard an unnamed switch). */}
+            <button type="button" onClick={() => setIsYearly(false)} aria-pressed={!isYearly}
+              className={`min-h-10 text-sm font-medium ${!isYearly ? "text-foreground" : "text-muted-foreground"}`}>Monthly</button>
+            <Switch checked={isYearly} onCheckedChange={setIsYearly} aria-label="Bill yearly" />
+            <button type="button" onClick={() => setIsYearly(true)} aria-pressed={isYearly}
+              className={`min-h-10 text-sm font-medium ${isYearly ? "text-foreground" : "text-muted-foreground"}`}>Yearly</button>
             {isYearly && savingsMax > 0 && (
               <Badge className="ml-1 bg-green-500/10 text-green-600 hover:bg-green-500/20" data-testid="yearly-savings">
                 <Percent className="mr-1 h-3 w-3" /> {savingsSame ? `Save ${savingsMax}%` : `Save up to ${savingsMax}%`}

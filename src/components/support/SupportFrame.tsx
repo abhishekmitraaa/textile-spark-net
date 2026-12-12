@@ -40,7 +40,7 @@ export function SupportFrame({ title, children, back }: { title: string; childre
       <DashboardLayout>
         <div className="max-w-2xl mx-auto pb-8">
           <div className="mb-4 flex items-center gap-2">
-            <button onClick={goBack} aria-label="Back" className="-ml-1 p-1 rounded-full hover:bg-gray-100">
+            <button onClick={goBack} aria-label="Back" className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full hover:bg-gray-100">
               <ArrowLeft className="w-5 h-5 text-gray-700" />
             </button>
             <h1 className="text-lg font-bold text-gray-900">{title}</h1>

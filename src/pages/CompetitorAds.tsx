@@ -98,7 +98,7 @@ const CompetitorAds = () => {
               <Package className="w-10 h-10 text-gray-300 mx-auto mb-3" />
               <p className="text-sm font-bold text-gray-900">No benchmarks yet</p>
               <p className="text-xs text-gray-500 mt-1 mb-4">Add products with a category so we can compare you to peers in those categories.</p>
-              <Link to="/upload" className="inline-flex items-center gap-1.5 rounded-xl bg-brand-vendor px-4 py-2 text-xs font-bold text-white hover:bg-brand-vendor/90 transition-colors">
+              <Link to="/upload" className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-vendor px-4 py-2 text-xs font-bold text-white hover:bg-brand-vendor/90 transition-colors">
                 Add a product
               </Link>
             </motion.div>
@@ -153,24 +153,20 @@ const CompetitorAds = () => {
               {/* Reviews + photos benchmarks (real) */}
               <motion.div variants={section} className="space-y-3">
                 <BenchmarkBar label="Reviews — you vs. category average" yours={b?.reviews.yours ?? 0} peer={Math.round(b?.reviews.peer_avg ?? 0)} />
-                <div className="bg-orange-50 border border-orange-100 rounded-xl p-3 flex items-center justify-between gap-3">
+                <div className="bg-brand-vendor/5 border border-brand-vendor/15 rounded-xl p-3 flex items-center justify-between gap-3">
                   <p className="text-xs text-gray-700 flex-1">Businesses with more reviews get more views and leads.</p>
-                  <Link to="/reviews">
-                    {/* Additive: the link still does exactly what it did. */}
-                    <motion.button whileTap={TAP} transition={TAP_T}
-                      onClick={() => void logEngagement({ eventType: "cta_click", ctaName: "ask_more_reviews", vendorId: user?.id })}
-                      className="shrink-0 px-4 py-2 bg-brand-vendor text-white text-xs font-bold rounded-lg hover:bg-brand-vendor/90 transition-colors">Ask for Reviews</motion.button>
-                  </Link>
+                  {/* One link, not a button inside a link (2026-12-12): nested controls, and 32 px on a phone. */}
+                  <Link to="/reviews"
+                    onClick={() => void logEngagement({ eventType: "cta_click", ctaName: "ask_more_reviews", vendorId: user?.id })}
+                    className="inline-flex min-h-10 shrink-0 items-center rounded-lg bg-brand-vendor px-4 text-xs font-bold text-white transition-colors hover:bg-brand-vendor/90">Ask for Reviews</Link>
                 </div>
 
                 <BenchmarkBar label="Catalogue photos — you vs. category average" yours={b?.photos.yours ?? 0} peer={Math.round(b?.photos.peer_avg ?? 0)} />
-                <div className="bg-orange-50 border border-orange-100 rounded-xl p-3 flex items-center justify-between gap-3">
+                <div className="bg-brand-vendor/5 border border-brand-vendor/15 rounded-xl p-3 flex items-center justify-between gap-3">
                   <p className="text-xs text-gray-700 flex-1">More product photos strengthen your listings.</p>
-                  <Link to="/products">
-                    <motion.button whileTap={TAP} transition={TAP_T}
-                      onClick={() => void logEngagement({ eventType: "cta_click", ctaName: "upload_more_photos", vendorId: user?.id })}
-                      className="shrink-0 px-4 py-2 bg-brand-vendor text-white text-xs font-bold rounded-lg hover:bg-brand-vendor/90 transition-colors">Add Photos</motion.button>
-                  </Link>
+                  <Link to="/products"
+                    onClick={() => void logEngagement({ eventType: "cta_click", ctaName: "upload_more_photos", vendorId: user?.id })}
+                    className="inline-flex min-h-10 shrink-0 items-center rounded-lg bg-brand-vendor px-4 text-xs font-bold text-white transition-colors hover:bg-brand-vendor/90">Add Photos</Link>
                 </div>
               </motion.div>
 
@@ -186,10 +182,8 @@ const CompetitorAds = () => {
 
           {/* Advertise Now */}
           <motion.div variants={section}>
-            <Link to="/advertisements">
-              <motion.button whileTap={TAP} transition={TAP_T} className="w-full py-3.5 bg-brand-vendor hover:bg-brand-vendor/90 text-white text-sm font-bold rounded-xl transition-colors inline-flex items-center justify-center gap-2">
-                <ShieldCheck className="w-4 h-4" /> Advertise to get ahead
-              </motion.button>
+            <Link to="/advertisements" className="w-full py-3.5 bg-brand-vendor hover:bg-brand-vendor/90 text-white text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-2">
+              <ShieldCheck className="w-4 h-4" /> Advertise to get ahead
             </Link>
           </motion.div>
 

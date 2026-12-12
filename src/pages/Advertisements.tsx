@@ -21,7 +21,7 @@ const listItem = {
   hidden: { opacity: 0, y: 10 },
   show: { opacity: 1, y: 0, transition: { ease: E, duration: 0.26 } },
 };
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supportChatHref } from "@/lib/supportContact";
 import { useQueryClient } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -31,6 +31,7 @@ import { useFeatureFlag } from "@/lib/queries/featureFlags";
 import { INDIA_STATES } from "@/data/indiaStates";
 import { useLang } from "@/lib/i18n";
 import { runStateOf, moderationReasonText } from "@/lib/campaignRunState";
+import { AdTypeArt } from "@/components/vendor/AdTypeArt";
 import { EditCampaignDialog } from "@/components/vendor/EditCampaignDialog";
 import { paidAdOutcome, freeAdOutcome, type AdCheckoutMessage } from "@/lib/adPaymentOutcome";
 import { useMyProducts, type VendorProductRow } from "@/lib/queries/products";
@@ -61,6 +62,7 @@ import {
   Factory, Shirt, Boxes, ShieldCheck, PauseCircle,
 } from "lucide-react";
 import { cdnUrl } from "@/lib/imageCdn";
+import { priceText } from "@/lib/currency";
 
 // ─────────────────────────────────────────────────────────────
 // TYPES
@@ -72,7 +74,6 @@ interface AdType {
   price: string;
   period: string;
   description: string;
-  image: string;
   Icon: React.ElementType;
 }
 
@@ -86,21 +87,21 @@ interface AdType {
 const ADS_STATS_WINDOW_DAYS = 30;
 
 const AD_TYPES: AdType[] = [
-  { id: "openListing",          name: "Open Listing Ad",             price: "₹22",  period: "/day", Icon: Megaphone,    description: "Boost your visibility in the open marketplace. Your products will be showcased to a wider audience browsing the general listings.", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800&auto=format&fit=crop" },
-  { id: "searchListing",        name: "Search Listing Ad",           price: "₹35",  period: "/day", Icon: Search,       description: "Appear at the top of search results when buyers look for products in your category. Targeted visibility for intent-driven buyers.", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop" },
-  { id: "featuredProduct",      name: "Featured Product",            price: "₹55",  period: "/day", Icon: Star,         description: "Premium placement for your key products on category pages. The highest-visibility position for serious buyers.", image: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=800&auto=format&fit=crop" },
-  { id: "storePromotion",       name: "Store Promotion",             price: "₹99",  period: "/day", Icon: Store,        description: "Promote your entire store for maximum brand exposure. Best for building long-term relationships with bulk buyers.", image: "https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=800&auto=format&fit=crop" },
-  { id: "directBroadcast",      name: "Direct Broadcast",            price: "₹15",  period: "/msg", Icon: Radio,        description: "Cosora's team sends a message about your listing to buyers in its category. You choose how many messages, at ₹15 each.", image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=800&auto=format&fit=crop" },
-  { id: "wholesalerPick",       name: "Wholesaler Pick Ad",          price: "₹59",  period: "/day",     Icon: ShoppingBag,  description: "Get featured in the exclusive Wholesaler Pick section. 72-hour guaranteed exposure with bumps.", image: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=800&auto=format&fit=crop" },
-  { id: "brandAd",              name: "Brand Ad",                    price: "₹69",  period: "/day",     Icon: Award,        description: "Showcase your entire brand story and collection. Drives visits via store and key product exposures.", image: "https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=800&auto=format&fit=crop" },
-  { id: "websiteBanner",        name: "Website Banner Ad",           price: "₹89",  period: "/day", Icon: Globe,        description: "Large scale visibility on the Cosora desktop website. Maximum impact for site-wide brand awareness.", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800&auto=format&fit=crop" },
-  { id: "mobileBanner",         name: "Mobile Banner Ad",            price: "₹99",  period: "/day", Icon: Smartphone,   description: "Optimized banners for the Cosora mobile app. Reach on-the-go buyers with high-converting mobile placements.", image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=800&auto=format&fit=crop" },
-  { id: "webMobileCombo",       name: "Web & Mobile Combo",          price: "₹129", period: "/day",     Icon: Monitor,      description: "The ultimate visibility package. Reach buyers across all devices with synchronized desktop and mobile banners.", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop" },
-  { id: "fbInsta",              name: "Facebook & Instagram Ad",     price: "₹59",  period: "/day",     Icon: Facebook,     description: "Cosora's team promotes your listing on Facebook and Instagram, with a link back to it on Cosora.", image: "https://images.unsplash.com/photo-1611162617263-435d74236edc?q=80&w=800&auto=format&fit=crop" },
-  { id: "googleProduct",        name: "Google Product Ad",           price: "₹59",  period: "/day",     Icon: BarChart3,    description: "Cosora's team lists your product on Google Shopping, with a link back to it on Cosora.", image: "https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?q=80&w=800&auto=format&fit=crop" },
-  { id: "socialCombo",          name: "Social Media Combo",          price: "₹99",  period: "/day",     Icon: Megaphone,    description: "Facebook, Instagram and Google Shopping together: Cosora's team sets up all three for your listing.", image: "https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?q=80&w=800&auto=format&fit=crop" },
-  { id: "trustedSeal",          name: "Trusted Seal & Verified Badge",price: "₹44", period: "",     Icon: Shield,       description: "Boost conversion with a trusted seller badge on your profile and all product cards.", image: "https://images.unsplash.com/photo-1560179707-f14e90ef3623?q=80&w=800&auto=format&fit=crop" },
-  { id: "verifiedCertificate",  name: "Cosora Verified Certificate", price: "₹199", period: "",     Icon: BadgeCheck,   description: "Official premium trust signal. Verified certificate displayed on your full profile.", image: "https://images.unsplash.com/photo-1523240715639-99a86501111b?q=80&w=800&auto=format&fit=crop" },
+  { id: "openListing",          name: "Open Listing Ad",             price: "₹22",  period: "/day", Icon: Megaphone,    description: "Boost your visibility in the open marketplace. Your products will be showcased to a wider audience browsing the general listings." },
+  { id: "searchListing",        name: "Search Listing Ad",           price: "₹35",  period: "/day", Icon: Search,       description: "Appear at the top of search results when buyers look for products in your category. Targeted visibility for intent-driven buyers." },
+  { id: "featuredProduct",      name: "Featured Product",            price: "₹55",  period: "/day", Icon: Star,         description: "Premium placement for your key products on category pages. The highest-visibility position for serious buyers." },
+  { id: "storePromotion",       name: "Store Promotion",             price: "₹99",  period: "/day", Icon: Store,        description: "Promote your entire store for maximum brand exposure. Best for building long-term relationships with bulk buyers." },
+  { id: "directBroadcast",      name: "Direct Broadcast",            price: "₹15",  period: "/msg", Icon: Radio,        description: "Cosora's team sends a message about your listing to buyers in its category. You choose how many messages, at ₹15 each." },
+  { id: "wholesalerPick",       name: "Wholesaler Pick Ad",          price: "₹59",  period: "/day",     Icon: ShoppingBag,  description: "Get featured in the exclusive Wholesaler Pick section. 72-hour guaranteed exposure with bumps." },
+  { id: "brandAd",              name: "Brand Ad",                    price: "₹69",  period: "/day",     Icon: Award,        description: "Showcase your entire brand story and collection. Drives visits via store and key product exposures." },
+  { id: "websiteBanner",        name: "Website Banner Ad",           price: "₹89",  period: "/day", Icon: Globe,        description: "Large scale visibility on the Cosora desktop website. Maximum impact for site-wide brand awareness." },
+  { id: "mobileBanner",         name: "Mobile Banner Ad",            price: "₹99",  period: "/day", Icon: Smartphone,   description: "Optimized banners for the Cosora mobile app. Reach on-the-go buyers with high-converting mobile placements." },
+  { id: "webMobileCombo",       name: "Web & Mobile Combo",          price: "₹129", period: "/day",     Icon: Monitor,      description: "The ultimate visibility package. Reach buyers across all devices with synchronized desktop and mobile banners." },
+  { id: "fbInsta",              name: "Facebook & Instagram Ad",     price: "₹59",  period: "/day",     Icon: Facebook,     description: "Cosora's team promotes your listing on Facebook and Instagram, with a link back to it on Cosora." },
+  { id: "googleProduct",        name: "Google Product Ad",           price: "₹59",  period: "/day",     Icon: BarChart3,    description: "Cosora's team lists your product on Google Shopping, with a link back to it on Cosora." },
+  { id: "socialCombo",          name: "Social Media Combo",          price: "₹99",  period: "/day",     Icon: Megaphone,    description: "Facebook, Instagram and Google Shopping together: Cosora's team sets up all three for your listing." },
+  { id: "trustedSeal",          name: "Trusted Seal & Verified Badge",price: "₹44", period: "",     Icon: Shield,       description: "Boost conversion with a trusted seller badge on your profile and all product cards." },
+  { id: "verifiedCertificate",  name: "Cosora Verified Certificate", price: "₹199", period: "",     Icon: BadgeCheck,   description: "Official premium trust signal. Verified certificate displayed on your full profile." },
 ];
 
 // Ad types that grant a time-bound trust seal (mirrors the edge function).
@@ -113,7 +114,7 @@ const BUILDER_AD_TYPES = AD_TYPES.filter((a) => SELLABLE.has(a.id) && !SEAL_AD_T
 const MANUAL = new Set<string>(MANUAL_AD_TYPES);
 function ManualTag() {
   return (
-    <span className="mt-1 inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-inset ring-amber-200">
+    <span className="mt-0.5 block text-[11px] font-semibold leading-snug text-amber-700">
       Set up by hand by the Cosora team
     </span>
   );
@@ -272,19 +273,19 @@ function StatsGrid() {
       subtext: calls.trendPct != null
         ? `${calls.trendPct >= 0 ? "+" : ""}${calls.trendPct}% vs previous 30 days`
         : `${calls.today} today · last 30 days`,
-      trend: trendWord(calls.trendPct), color: "text-red-600", bg: "bg-red-50",
+      trend: trendWord(calls.trendPct), color: "text-brand-vendor", bg: "bg-brand-vendor/10",
     },
     {
-      Icon: Eye, value: profileViews.toLocaleString("en-IN"), label: "Business Profile Views",
-      subtext: "lifetime — a view carries no date", trend: "flat",
-      color: "text-green-600", bg: "bg-green-50",
+      Icon: Eye, value: profileViews.toLocaleString("en-IN"), label: "Listing Views",
+      subtext: "lifetime, across your listings", trend: "flat",
+      color: "text-brand-vendor", bg: "bg-brand-vendor/10",
     },
     {
-      Icon: Users, value: String(funnel.leads), label: "Leads Generated",
+      Icon: Users, value: String(funnel.leads), label: "Open Leads",
       subtext: funnel.directLeads > 0
         ? `${funnel.directLeads} sent to you directly · last 30 days`
-        : "last 30 days",
-      trend: funnel.leads > 0 ? "up" : "flat", color: "text-purple-600", bg: "bg-purple-50",
+        : "requirements you could quote · last 30 days",
+      trend: "flat", color: "text-brand-vendor", bg: "bg-brand-vendor/10",
     },
     {
       Icon: TrendingUp,
@@ -293,7 +294,7 @@ function StatsGrid() {
       subtext: revenueBooked > 0
         ? `${formatInrCompact(revenueBooked)} booked over ${funnel.leads} lead${funnel.leads === 1 ? "" : "s"}`
         : "no paid ad orders in the last 30 days",
-      trend: "flat", color: "text-orange-600", bg: "bg-orange-50",
+      trend: "flat", color: "text-brand-vendor", bg: "bg-brand-vendor/10",
       unavailable: !(funnel.leads > 0 && revenueBooked > 0),
     },
     {
@@ -304,7 +305,7 @@ function StatsGrid() {
     {
       Icon: MousePointerClick, value: counters.clicks.toLocaleString("en-IN"), label: "Ad Clicks",
       subtext: `lifetime across ${campaignCount} campaign${campaignCount === 1 ? "" : "s"}`,
-      trend: "flat", color: "text-green-600", bg: "bg-green-50",
+      trend: "flat", color: "text-brand-vendor", bg: "bg-brand-vendor/10",
     },
   ];
 
@@ -356,13 +357,13 @@ function CompetitorAdsLink({ inRail }: { inRail: boolean }) {
       {/* Competitor Ads */}
       <div>
         <div className="flex items-center gap-3 mb-2">
-          <Building2 className="w-5 h-5 text-gray-600" />
-          <h3 className="text-sm font-semibold text-gray-900">Competitor's Advertisements</h3>
+          <Building2 className="w-5 h-5 text-brand-vendor" />
+          <h3 className="text-sm font-semibold text-gray-900">Category Benchmarks</h3>
         </div>
-        <p className="text-xs text-gray-600 mb-3">See what your competitors are doing</p>
+        <p className="text-xs text-gray-600 mb-1">How your listings compare with sellers in your categories. No seller is named.</p>
         <button onClick={() => navigate("/competitor-ads")}
-          className="flex items-center gap-1 text-xs text-brand-vendor font-semibold hover:underline">
-          View Competitor Ads <ChevronRight className="w-3 h-3" />
+          className="flex min-h-[44px] items-center gap-1 text-xs text-brand-vendor font-semibold hover:underline">
+          View benchmarks <ChevronRight className="w-3 h-3" />
         </button>
       </div>
 
@@ -371,12 +372,12 @@ function CompetitorAdsLink({ inRail }: { inRail: boolean }) {
       {/* Old Advertisements */}
       <div>
         <div className="flex items-center gap-3 mb-2">
-          <BarChart3 className="w-5 h-5 text-gray-600" />
+          <BarChart3 className="w-5 h-5 text-brand-vendor" />
           <h3 className="text-sm font-semibold text-gray-900">Old Advertisements</h3>
         </div>
-        <p className="text-xs text-gray-600 mb-3">View and manage your past ad campaigns</p>
+        <p className="text-xs text-gray-600 mb-1">View and manage your past ad campaigns</p>
         <button onClick={() => navigate("/old-advertisements")}
-          className="flex items-center gap-1 text-xs text-brand-vendor font-semibold hover:underline">
+          className="flex min-h-[44px] items-center gap-1 text-xs text-brand-vendor font-semibold hover:underline">
           View Old Advertisements <ChevronRight className="w-3 h-3" />
         </button>
       </div>
@@ -389,7 +390,7 @@ function PricingHeader() {
   return (
     <div className="bg-white rounded-xl p-6 border border-gray-200 lg:py-10">
       <div className="text-center">
-        <div className="text-orange-600 text-sm font-semibold mb-2 lg:tracking-[0.18em] lg:uppercase lg:text-xs">PAY PER AD</div>
+        <div className="text-brand-vendor text-xs font-semibold mb-2 tracking-[0.18em] uppercase">Pay per ad</div>
         <h2 className="text-2xl font-bold text-gray-900 mb-2 lg:text-3xl">Simple, Transparent Pricing</h2>
         <p className="text-sm text-gray-600 leading-relaxed lg:max-w-2xl lg:mx-auto lg:text-base">
           Choose your listings, how long the campaign runs and who sees it. You pay once for each campaign, at the price shown before you pay.
@@ -547,7 +548,7 @@ function AdCreationSteps({
                       on ? "border-brand-vendor bg-brand-vendor/5" : "border-gray-100 bg-white hover:border-gray-200"
                     )}>
                     <div className="relative h-28 w-full overflow-hidden bg-gray-100">
-                      <img src={cdnUrl(ad.image)} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                      <AdTypeArt id={ad.id} className="h-full w-full pt-6" />
                       <span className="absolute left-3 top-3 flex h-7 w-7 items-center justify-center rounded-lg bg-white/95 shadow-sm">
                         <ad.Icon className="h-4 w-4 text-brand-vendor" />
                       </span>
@@ -621,19 +622,18 @@ function AdCreationSteps({
                   {expandedId === ad.id && (
                     <div className="mx-1 overflow-hidden bg-white border border-brand-vendor/20 rounded-2xl shadow-sm">
                       <div className="flex flex-col md:flex-row">
-                        <div className="w-full md:w-48 h-40 md:h-auto overflow-hidden">
-                          <img src={cdnUrl(ad.image)} alt={ad.name} className="w-full h-full object-cover" />
+                        <div className="w-full md:w-48 h-32 md:h-auto overflow-hidden">
+                          <AdTypeArt id={ad.id} className="h-full w-full py-4" />
                         </div>
                         <div className="flex-1 p-5 flex flex-col justify-between bg-gradient-to-br from-white to-brand-vendor/5">
                           <div>
                             <h5 className="text-sm font-bold text-gray-900 mb-2">{ad.name}</h5>
                             <p className="text-xs text-gray-600 leading-relaxed font-medium">{ad.description}</p>
                           </div>
-                          <div className="flex items-center justify-between mt-4">
-                            <span className="text-[10px] font-bold text-brand-vendor uppercase tracking-wider">Premium Placement</span>
+                          <div className="mt-3 flex justify-end">
                             <button onClick={() => setExpandedId(null)}
-                              className="flex items-center gap-2 px-4 py-1.5 bg-gray-900 text-white rounded-full text-xs font-bold hover:bg-black transition-all">
-                              Collapse
+                              className="inline-flex min-h-[44px] items-center rounded-full border border-brand-vendor/30 px-5 text-xs font-bold text-brand-vendor transition-colors hover:bg-brand-vendor/5">
+                              Close
                             </button>
                           </div>
                         </div>
@@ -715,7 +715,7 @@ function AdCreationSteps({
                 </div>
               ) : (
                 <>
-                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mb-3">
+                  <div className="grid grid-cols-2 gap-3 mb-3 sm:grid-cols-3 md:grid-cols-4">
                     {products.map(p => {
                       const on = selectedProducts.includes(p.id);
                       return (
@@ -732,9 +732,9 @@ function AdCreationSteps({
                               <Check className="w-3 h-3" strokeWidth={4} />
                             </span>
                           )}
-                          <div className="p-1.5">
-                            <p className="text-[11px] font-semibold text-gray-800 truncate">{p.name}</p>
-                            <p className="text-[10px] text-gray-500">₹{p.price}</p>
+                          <div className="p-2">
+                            <p className="line-clamp-2 text-xs font-semibold leading-snug text-gray-800" title={p.name}>{p.name}</p>
+                            <p className="mt-0.5 text-[11px] text-gray-500">{priceText("₹", Number(p.price))}</p>
                           </div>
                         </button>
                       );
@@ -801,7 +801,7 @@ function AdCreationSteps({
                     {vendorCats.map(c => (
                       <button key={c.id} onClick={() => toggleCategory(c.id)}
                         className={cn(
-                          "px-4 py-2 rounded-xl text-sm font-bold transition-all",
+                          "min-h-10 px-4 py-2 rounded-xl text-sm font-bold transition-all",
                           selectedCategories.includes(c.id)
                             ? "bg-brand-vendor text-white shadow-md"
                             : "bg-white text-gray-600 border border-gray-100 hover:border-gray-200"
@@ -836,7 +836,7 @@ function AdCreationSteps({
                       <button key={st.code} onClick={() => toggleCity(st.code)} data-no-translate
                         aria-pressed={selectedCities.includes(st.code)} data-testid={`ad-state-${st.code}`}
                         className={cn(
-                          "px-3 py-2 rounded-lg text-xs font-bold transition-all",
+                          "min-h-10 px-3 py-2 rounded-lg text-xs font-bold transition-all",
                           selectedCities.includes(st.code)
                             ? "bg-brand-vendor text-white shadow-md"
                             : "bg-white text-gray-600 border border-gray-100 hover:border-gray-200"
@@ -856,7 +856,7 @@ function AdCreationSteps({
                           <button key={code} onClick={() => toggleCountry(code)} data-no-translate
                             aria-pressed={selectedCountries.includes(code)}
                             className={cn(
-                              "px-3 py-2 rounded-lg text-xs font-bold transition-all",
+                              "min-h-10 px-3 py-2 rounded-lg text-xs font-bold transition-all",
                               selectedCountries.includes(code)
                                 ? "bg-brand-vendor text-white shadow-md"
                                 : "bg-white text-gray-600 border border-gray-100 hover:border-gray-200"
@@ -888,7 +888,7 @@ function AdCreationSteps({
                   {CITIES.map(c => (
                     <button key={c} onClick={() => toggleCity(c)}
                       className={cn(
-                        "px-3 py-2 rounded-lg text-xs font-bold transition-all",
+                        "min-h-10 px-3 py-2 rounded-lg text-xs font-bold transition-all",
                         selectedCities.includes(c)
                           ? "bg-brand-vendor text-white shadow-md"
                           : "bg-white text-gray-600 border border-gray-100 hover:border-gray-200"
@@ -1442,14 +1442,15 @@ function WhyCosoraSection() {
 // ── ManufacturersSection ──
 function ManufacturersSection() {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-gray-800">
+    // In the seller blue, two to a row on a phone (2026-12-12): a near-black block four screens tall sat in a blue page.
+    <div className="bg-brand-vendor/5 border border-brand-vendor/15 rounded-2xl grid grid-cols-2 gap-2 p-2 lg:grid-cols-4 lg:gap-0 lg:p-0 lg:divide-x lg:divide-brand-vendor/15">
       {MANUFACTURERS_CARDS.map((c, i) => (
-        <div key={i} className="p-5 flex flex-col items-center justify-center text-center lg:px-6 lg:py-10">
-          <div className="w-12 h-12 bg-brand-vendor/20 rounded-full flex items-center justify-center mb-4">
-            <c.Icon className="w-6 h-6 text-blue-300" />
+        <div key={i} className="p-3 flex flex-col items-center justify-center text-center sm:p-5 lg:px-6 lg:py-10">
+          <div className="w-10 h-10 bg-brand-vendor/10 rounded-full flex items-center justify-center mb-3 sm:w-12 sm:h-12 sm:mb-4">
+            <c.Icon className="w-5 h-5 text-brand-vendor sm:w-6 sm:h-6" />
           </div>
-          <h3 className="text-lg font-bold text-white mb-2">{c.title}</h3>
-          <p className="text-sm text-gray-400">{c.desc}</p>
+          <h3 className="text-sm font-bold text-gray-900 mb-1 sm:text-lg sm:mb-2">{c.title}</h3>
+          <p className="text-xs text-gray-600 sm:text-sm">{c.desc}</p>
         </div>
       ))}
     </div>
@@ -1459,7 +1460,7 @@ function ManufacturersSection() {
 // ── CTASection ──
 function CTASection() {
   return (
-    <div className="bg-gray-200 rounded-2xl p-8 text-center lg:py-16">
+    <div className="bg-brand-vendor/5 border border-brand-vendor/15 rounded-2xl p-6 text-center sm:p-8 lg:py-16">
       <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3 lg:text-5xl lg:text-balance lg:max-w-3xl lg:mx-auto">
         Your Products Deserve{" "}
         <span className="text-brand-vendor">the Right Buyers.</span>
@@ -1468,50 +1469,11 @@ function CTASection() {
         Stop waiting for buyers to find you. Start advertising on the platform built for manufacturers like you.
       </p>
       <a href="#adCreationSteps"
-        className="inline-flex items-center gap-2 bg-brand-vendor hover:bg-brand-vendor-deep text-white font-bold py-4 px-8 rounded-2xl text-lg transition-all shadow-lg hover:shadow-xl">
+        className="inline-flex items-center gap-2 whitespace-nowrap bg-brand-vendor hover:bg-brand-vendor-deep text-white font-bold py-4 px-6 rounded-2xl text-base sm:px-8 sm:text-lg transition-all shadow-lg hover:shadow-xl">
         Advertise on Cosora
         <ChevronRight className="w-5 h-5" />
       </a>
       <p className="text-gray-500 text-sm mt-6">From ₹22/day • No long-term commitment • Pause anytime</p>
-    </div>
-  );
-}
-
-// ── AdvertiseCards ──
-// Featured ad types — generated from the REAL AD_TYPES/AD_PRICE catalog (same
-// prices you actually pay in the builder), not a second invented price list.
-// "Buy Now" jumps to the builder where the ad is selected + paid for.
-function AdvertiseCards() {
-  const featured = AD_TYPES.slice(0, 4);
-  return (
-    <div className="rounded-xl mt-12 mb-12">
-      <h2 className="text-lg font-bold text-gray-900 mb-4 lg:text-2xl lg:mb-6">Popular ad types</h2>
-      <motion.div variants={listContainer} className="grid grid-cols-1 md:grid-cols-2 gap-6 xl:grid-cols-4">
-        {featured.map((ad) => (
-          <motion.div key={ad.id} variants={listItem}
-            className="bg-white rounded-xl p-4 text-left flex gap-4 shadow-sm hover:shadow-2xl transition-all duration-500 group overflow-hidden border border-gray-100 xl:flex-col xl:gap-3">
-            <div className="h-full w-[120px] shrink-0 flex items-center justify-center xl:h-auto xl:w-full">
-              <div className="w-full h-24 rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center xl:h-36">
-                <img src={cdnUrl(ad.image)} alt={ad.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-              </div>
-            </div>
-            <div className="mt-1 flex flex-col gap-2 flex-1 min-w-0 xl:mt-0">
-              <h3 className="text-base font-black text-gray-900 leading-tight">{ad.name}</h3>
-              <p className="text-xs text-gray-500 line-clamp-2">{ad.description}</p>
-              <div className="mt-auto">
-                <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-black text-gray-900 tracking-tighter">{ad.price}</span>
-                  <span className="text-gray-500 text-sm font-bold">{ad.period || " one-time"}</span>
-                </div>
-                <a href="#adCreationSteps"
-                  className="mt-2 inline-flex bg-gray-950 hover:bg-brand-vendor text-white px-4 py-2 rounded-xl items-center gap-2 font-black text-[12px] transition-all shadow-lg">
-                  Buy Now <ChevronRight className="w-4 h-4" />
-                </a>
-              </div>
-            </div>
-          </motion.div>
-        ))}
-      </motion.div>
     </div>
   );
 }
@@ -1525,6 +1487,17 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
   const { data: manualWork } = useMyAdManualWork(user?.id);
   // The campaign open in "Edit and resubmit" (SH-089): "changes needed" used to be a dead end.
   const [editing, setEditing] = useState<AdRow | null>(null);
+  // Old Advertisements' "Edit and resubmit" links here with ?edit=<id> (2026-12-12): it used to open this page at the
+  // top, with nothing saying which campaign to change. The campaign must be the seller's and waiting for changes.
+  const [params, setParams] = useSearchParams();
+  const editParam = params.get("edit");
+  useEffect(() => {
+    if (!editParam) return;
+    const match = ads.find((a) => a.id === editParam);
+    if (!match) return;
+    if (runStateOf(match, undefined, reasonLabels).action === "edit_and_resubmit") setEditing(match);
+    setParams((p) => { p.delete("edit"); return p; }, { replace: true });
+  }, [editParam, ads, reasonLabels, setParams]);
   if (ads.length === 0) return null;
   // Tone per run state, not per raw status: the states a vendor needs to tell
   // apart are "running", "waiting on Cosora", "needs your attention" and
@@ -1634,7 +1607,7 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
               {rs.tone === "attention" && (
                 <Link
                   to={supportChatHref({ category: "vendor_ads", entityType: "ad", entityId: a.id })}
-                  className="mt-1 ml-12 inline-block text-[11px] font-semibold text-brand-vendor underline"
+                  className="-mb-2 ml-12 inline-flex min-h-[44px] items-center text-[11px] font-semibold text-brand-vendor underline sm:mb-0 sm:mt-1 sm:min-h-0"
                 >
                   Contact support
                 </Link>
@@ -1999,9 +1972,6 @@ const Advertisements = () => {
             </motion.div>
             <motion.div variants={section}>
               <CTASection />
-            </motion.div>
-            <motion.div variants={section}>
-              <AdvertiseCards />
             </motion.div>
           </div>
         </motion.div>

@@ -217,14 +217,16 @@ export interface TierStyle {
   label: string;
   chip: string;   // tailwind classes for a small badge/chip
   ring: string;   // ring/border accent for cards
+  /** The chip on the dark sidebar (2026-12-12: Silver's slate-on-slate chip couldn't be read there). */
+  onDark: string;
 }
 
 export const TIER_STYLE: Record<PlanId, TierStyle> = {
-  free:   { label: "Free",   chip: "bg-muted text-muted-foreground",                         ring: "border-border" },
-  basic:  { label: "Basic",  chip: "bg-sky-500/10 text-sky-600 dark:text-sky-400",           ring: "border-sky-500/30" },
-  silver: { label: "Silver", chip: "bg-slate-400/15 text-slate-600 dark:text-slate-300",     ring: "border-slate-400/40" },
-  gold:   { label: "Gold",   chip: "bg-accent/15 text-accent",                               ring: "border-accent/40" },
-  vip:    { label: "VIP",    chip: "bg-fuchsia-50 bg-gradient-to-r from-fuchsia-500/15 to-amber-400/15 text-fuchsia-700 hover:bg-fuchsia-100 dark:bg-fuchsia-950 dark:text-fuchsia-300", ring: "border-fuchsia-500/40" },
+  free:   { label: "Free",   chip: "bg-muted text-muted-foreground",                         ring: "border-border",        onDark: "bg-white/10 text-white/70" },
+  basic:  { label: "Basic",  chip: "bg-sky-500/10 text-sky-600 dark:text-sky-400",           ring: "border-sky-500/30",    onDark: "bg-sky-400/20 text-sky-100" },
+  silver: { label: "Silver", chip: "bg-slate-400/15 text-slate-600 dark:text-slate-300",     ring: "border-slate-400/40", onDark: "bg-slate-200/20 text-slate-50" },
+  gold:   { label: "Gold",   chip: "bg-accent/15 text-accent",                               ring: "border-accent/40",     onDark: "bg-brand-vendor/40 text-white" },
+  vip:    { label: "VIP",    chip: "bg-fuchsia-50 bg-gradient-to-r from-fuchsia-500/15 to-amber-400/15 text-fuchsia-700 hover:bg-fuchsia-100 dark:bg-fuchsia-950 dark:text-fuchsia-300", ring: "border-fuchsia-500/40", onDark: "bg-gradient-to-r from-fuchsia-500/40 to-amber-400/40 text-white" },
 };
 
 export function tierStyle(id: string | null | undefined): TierStyle {

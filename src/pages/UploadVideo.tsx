@@ -5,6 +5,7 @@ import { useStepBack } from "@/hooks/useStepBack";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMyStoreName } from "@/lib/queries/vendorStore";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyProducts } from "@/lib/queries/products";
@@ -16,7 +17,7 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
   ChevronLeft, Video, Upload, X, CheckCircle2, Clock,
-  Play, Heart, MessageCircle, Share2, Bookmark,
+  Play, Heart, Share2, Bookmark,
   AlertCircle, Sparkles, Tag, Image, Eye,
   Trash2, TrendingUp, ChevronDown, ChevronRight,
   Volume2, ShoppingBag,
@@ -84,12 +85,16 @@ function VideoCloseupPhoneMockup({
   productName,
   thumbnail,
   hasVideo,
+  storeName,
 }: {
   caption: string;
   productName: string;
   thumbnail: string | null;
   hasVideo: boolean;
+  /** The seller's own store name, as buyers see it on the reel. */
+  storeName: string;
 }) {
+  const initials = storeName.split(/\s+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const displayCaption = caption || "Your caption will appear here…";
   const displayProduct = productName || "Tag a product";
   const bgImage = thumbnail || THUMB_PLACEHOLDER;
@@ -128,13 +133,13 @@ function VideoCloseupPhoneMockup({
           <Volume2 className="w-3 h-3 text-white" />
         </div>
 
-        {/* Right action buttons */}
+        {/* Right action buttons: the reel's own (like, share, save), with no counts. It showed 312 likes and 48
+            comments on every seller's preview, and the reel has no comments (2026-12-12). */}
         <div className="absolute right-2 bottom-20 flex flex-col items-center gap-3 z-10">
           {[
-            { Icon: Heart,         label: "312"  },
-            { Icon: MessageCircle, label: "48"   },
+            { Icon: Heart,         label: "Like"  },
             { Icon: Share2,        label: "Share" },
-            { Icon: Bookmark,      label: ""     },
+            { Icon: Bookmark,      label: "Save"  },
           ].map(({ Icon, label }) => (
             <div key={label} className="flex flex-col items-center gap-0.5">
               <div className="w-7 h-7 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center">
@@ -150,10 +155,9 @@ function VideoCloseupPhoneMockup({
           {/* Vendor row */}
           <div className="flex items-center gap-1.5 mb-1.5">
             <div className="w-5 h-5 rounded-full bg-brand-vendor border border-white flex items-center justify-center">
-              <span className="text-[6px] font-bold text-white">TM</span>
+              <span className="text-[6px] font-bold text-white">{initials}</span>
             </div>
-            <span className="text-[9px] font-bold text-white">Textile Mfr.</span>
-            <span className="text-[8px] text-white/60 ml-auto">{hasVideo ? "Now" : "2h ago"}</span>
+            <span className="min-w-0 truncate text-[9px] font-bold text-white" data-no-translate>{storeName || "Your store"}</span>
           </div>
 
           {/* Caption */}
@@ -290,6 +294,7 @@ const UploadVideo = () => {
   // left buyers a card that couldn't open it (2026-10-17: production's one video showed a rejected listing).
   const myProducts = allMyProducts.filter((p) => p.status === "active" || p.status === "pending");
   const { data: myVideos = [] } = useMyVideos(user?.id);
+  const storeName = useMyStoreName(user?.id).data?.brandName ?? "";
 
   const [dragActive, setDragActive]           = useState(false);
   const [selectedFile, setSelectedFile]       = useState<File | null>(null);
@@ -574,7 +579,7 @@ const UploadVideo = () => {
         </motion.div>
 
         {/* ── Two-column layout: form + phone preview ── */}
-        <div className="flex flex-col lg:flex-row gap-5 items-start">
+        <div className="flex flex-col lg:flex-row gap-5 items-stretch lg:items-start">
 
           {/* LEFT — Upload form */}
           <motion.div variants={section} className="flex-1 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
@@ -655,7 +660,7 @@ const UploadVideo = () => {
             {/* Caption */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-gray-700">
+                <label htmlFor="video-caption" className="text-xs font-semibold text-gray-700">
                   Caption <span className="text-red-400">*</span>
                 </label>
                 <span className={cn("text-[10px]", caption.length > 150 ? "text-red-400" : "text-gray-400")}>
@@ -663,6 +668,7 @@ const UploadVideo = () => {
                 </span>
               </div>
               <textarea
+                id="video-caption"
                 rows={3}
                 maxLength={150}
                 placeholder="Describe your product video closeup — what it's made of, MOQ, why buyers love it…"
@@ -835,10 +841,11 @@ const UploadVideo = () => {
           </motion.div>
 
           {/* RIGHT — Phone mockup preview */}
-          <motion.div variants={section} className="lg:sticky lg:top-6 self-start">
+          <motion.div variants={section} className="lg:sticky lg:top-6 lg:self-start">
             <VideoCloseupPhoneMockup
               caption={caption}
               productName={selectedProductObj?.name ?? ""}
+              storeName={storeName}
               thumbnail={thumbnailUrl}
               hasVideo={!!selectedFile}
             />

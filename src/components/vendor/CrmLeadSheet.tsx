@@ -229,7 +229,7 @@ export default function CrmLeadSheet({ lead, onClose }: { lead: CrmLead | null; 
               <textarea aria-label="New note" className={input} rows={2} maxLength={2000} placeholder="Add a note" value={note} onChange={(e) => setNote(e.target.value)} />
               <button type="button" disabled={!note.trim() || busy === "note"}
                 onClick={async () => { if (await run("note", () => addNote(lead.id, note.trim()))) setNote(""); }}
-                className="self-end rounded-lg bg-gray-900 px-3 py-2 text-xs font-bold text-white hover:bg-gray-800 disabled:opacity-40"
+                className="self-end rounded-lg bg-brand-vendor px-3 py-2 text-xs font-bold text-white hover:bg-brand-vendor-deep disabled:opacity-40"
                 data-testid="crm-add-note">
                 Add
               </button>

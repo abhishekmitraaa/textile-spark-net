@@ -69,7 +69,7 @@ function StatusBadge({ status, archived = false }: { status: EffStatus; archived
     Active: "bg-green-100 text-green-700",
     Scheduled: "bg-blue-100 text-blue-700",
     "In review": "bg-blue-100 text-blue-700",
-    "Needs attention": "bg-red-100 text-red-700",
+    "Needs attention": "bg-orange-100 text-orange-700",
     Paused: "bg-amber-100 text-amber-700",
     Ended: "bg-gray-100 text-gray-500",
   };
@@ -96,7 +96,7 @@ function CampaignCard({ ad, status, onToggle }: { ad: AdRow; status: EffStatus; 
           {(run.action === "pause" || run.action === "resume") && (
             <button
               onClick={() => onToggle(ad)}
-              className="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors active:scale-95"
+              className="w-10 h-10 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors active:scale-95"
               title={run.action === "pause" ? "Pause" : "Resume"}
               aria-label={run.action === "pause" ? "Pause" : "Resume"}
             >
@@ -110,14 +110,14 @@ function CampaignCard({ ad, status, onToggle }: { ad: AdRow; status: EffStatus; 
           {ad.placement && <p className="text-xs text-gray-500 mt-0.5">Placement: {adPlacementText(ad.placement)}</p>}
           {status !== "Active" && <p className="mt-1.5 text-xs leading-relaxed text-gray-600" data-testid="campaign-reason">{run.reason}</p>}
           {run.action === "edit_and_resubmit" && (
-            <Link to="/advertisements" className="mt-1.5 inline-block text-xs font-semibold text-brand-vendor hover:underline">Edit and resubmit</Link>
+            <Link to={`/advertisements?edit=${ad.id}`} className="-mb-2 inline-flex min-h-[44px] items-center text-xs font-semibold text-brand-vendor hover:underline sm:mb-0 sm:min-h-0 sm:mt-1.5">Edit and resubmit</Link>
           )}
         </div>
 
         <div className="grid grid-cols-3 gap-x-4 gap-y-3">
-          <StatItem icon={Eye} iconClass="text-gray-400" value={formatNum(ad.impressions)} label="Views" />
+          <StatItem icon={Eye} iconClass="text-gray-400" value={formatNum(ad.impressions)} label="Impressions" />
           <StatItem icon={MousePointerClick} iconClass="text-blue-400" value={formatNum(ad.clicks)} label="Clicks" />
-          <StatItem icon={TrendingUp} iconClass="text-orange-400" value={`${ctr}%`} label="CTR" valueClass="text-orange-500" />
+          <StatItem icon={TrendingUp} iconClass="text-brand-vendor" value={`${ctr}%`} label="CTR" valueClass="text-gray-900" />
         </div>
 
         {ad.dailyBudget != null && (
@@ -183,7 +183,7 @@ export default function OldAdvertisements() {
       <motion.div variants={reduced ? {} : page} initial="hidden" animate="show" className="space-y-5">
         {/* Title */}
         <motion.div variants={section} className="flex items-center gap-3">
-          <motion.button onClick={() => navigate(-1)} whileTap={TAP} transition={TAP_T} className="p-1.5 rounded-full hover:bg-gray-100 transition-colors shrink-0 -ml-1">
+          <motion.button onClick={() => navigate(-1)} whileTap={TAP} transition={TAP_T} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-gray-100 transition-colors shrink-0 -ml-2">
             <ChevronLeft className="w-5 h-5 text-gray-600" />
           </motion.button>
           <div>

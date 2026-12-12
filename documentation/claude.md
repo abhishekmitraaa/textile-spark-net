@@ -201,6 +201,12 @@ undocumented. Deep technical rationale for each lives in
 - **Prices keep their paise** (2026-10-19). Show a stored price with `priceText()` (`src/lib/currency.ts`), never `Math.round`.
 - **A budget range is `budgetRangeText(min, max)`** (2026-12-12): "Up to ₹X", "From ₹X" or "₹X–₹Y", through `priceText()`;
   null with neither, so the caller shows nothing. A missing bound never prints as ₹0.
+- **A seller page shows Cosora's own pictures, in the seller blue** (2026-12-13, seller feature test): no stock photos (the
+  ad types carried Unsplash office photos; they are `AdTypeArt`, a wireframe of where the ad shows) and never another
+  company's screens (the ad slideshow showed a Korean marketplace's app; removed, `/advertisement-slideshow` redirects to
+  `/advertisements`). Tiles and menu icons are `brand-vendor` on `brand-vendor/10`, not one hue each.
+- **"Documents missing" is one count** (2026-12-13): `seller_home_summary().review.documents_missing`, which Seller Home,
+  KYC and My Business all show; a tile never says Verified while a required document is missing.
 - **The seller side's Blogs page is the Journal** (2026-12-12): `/seller/blogs` lists published `blog_posts`
   (`useJournalPosts()`, `src/lib/queries/journal.ts`) and opens each at `/blogs/<slug>`. No article is written into the app;
   it held five invented ones dated before Cosora existed.

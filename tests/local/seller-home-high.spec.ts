@@ -51,12 +51,12 @@ async function open(browser: Browser, session: Parameters<typeof contextWithSess
 
 // ─────────────────────────── Task 1: the slideshow and Back (SH-086) ───────────────────────────
 
-test("Back from Advertise skips the slideshow", async ({ browser }) => {
+// The slideshow showed another marketplace's app screenshots and was removed (2026-12-12): Advertise opens the page
+// itself, and an old link to /advertisement-slideshow lands there without an entry of its own.
+test("Back from Advertise returns to Seller Home", async ({ browser }) => {
   const who = await seller("hi-slides");
   const page = await open(browser, who.session, "/seller-home");
-  await page.locator('[data-testid="builtin-banner"] a[href="/advertisement-slideshow"]').first().click({ timeout: 20_000 });
-  await page.waitForURL("**/advertisement-slideshow");
-  await page.getByRole("button", { name: "Skip" }).click();
+  await page.locator('[data-testid="builtin-banner"] a[href="/advertisements"]').first().click({ timeout: 20_000 });
   await page.waitForURL("**/advertisements");
   await page.goBack();
   await expect.poll(() => new URL(page.url()).pathname).toBe("/seller-home");

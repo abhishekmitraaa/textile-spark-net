@@ -73,7 +73,7 @@ export function InvoiceSheet({ invoice, planName, legacyBillTo }: {
           <p className="mt-0.5 text-xl font-bold text-foreground" data-testid="invoice-title">{TITLES[doc]}</p>
           {notice && <p className="mt-2 text-sm font-semibold text-amber-700" data-testid="invoice-notice">{notice}</p>}
         </div>
-        <div className="text-right">
+        <div className="sm:text-right">
           <p className="font-mono text-base font-bold text-foreground">{invoice.invoiceNumber ?? `#${invoice.id.slice(0, 8)}`}</p>
           <p className="text-sm text-muted-foreground">Issued: <span className="text-foreground">{fmtDate(invoice.createdAt)}</span></p>
           <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${invoice.status === "paid" ? "bg-green-500/10 text-green-700" : "bg-amber-500/10 text-amber-700"}`}>
@@ -118,7 +118,7 @@ export function InvoiceSheet({ invoice, planName, legacyBillTo }: {
         </div>
       </div>
 
-      <dl className="grid grid-cols-[minmax(0,11rem)_1fr] gap-x-4 gap-y-1.5 border-t border-border py-4 text-sm">
+      <dl className="grid grid-cols-[minmax(0,7.5rem)_1fr] gap-x-4 sm:grid-cols-[minmax(0,11rem)_1fr] gap-y-1.5 border-t border-border py-4 text-sm">
         {posLabel && (<><dt className="text-muted-foreground">Place of supply</dt><dd className="text-foreground">{posLabel}</dd></>)}
         {doc === "tax_invoice" && (
           <>

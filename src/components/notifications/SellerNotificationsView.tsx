@@ -175,13 +175,14 @@ function NotificationCard({
       />
 
       {/* Hover controls (above the stretched target). */}
-      <div className="pointer-events-none absolute right-2.5 top-2.5 z-20 flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+      {/* A touch screen has no hover: the controls stay visible there, or a phone could never dismiss a notice (2026-12-12). */}
+      <div className="pointer-events-none absolute right-2.5 top-2.5 z-20 flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:bottom-1.5 [@media(hover:none)]:right-1.5 [@media(hover:none)]:top-auto [@media(hover:none)]:opacity-100">
         {!n.read && (
           <button
             onClick={() => onRead(n.id)}
             aria-label="Mark as read"
             title="Mark as read"
-            className="pointer-events-auto rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-brand-vendor"
+            className="pointer-events-auto rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-brand-vendor [@media(pointer:coarse)]:p-3"
           >
             <Check className="h-4 w-4" strokeWidth={2.2} />
           </button>
@@ -190,13 +191,13 @@ function NotificationCard({
           onClick={() => onDismiss(n.id)}
           aria-label="Dismiss notification"
           title="Dismiss"
-          className="pointer-events-auto rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+          className="pointer-events-auto rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 [@media(pointer:coarse)]:p-3"
         >
           <X className="h-4 w-4" strokeWidth={2.2} />
         </button>
       </div>
 
-      <div className="pointer-events-none relative z-10 flex gap-3.5 p-4">
+      <div className="pointer-events-none relative z-10 flex gap-3.5 p-4 [@media(hover:none)]:pb-14">
         {/* Unread marker + icon tile */}
         <div className="relative shrink-0">
           {!n.read && (
@@ -208,16 +209,17 @@ function NotificationCard({
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
+          {/* On a phone the time goes under the title: "less than a minute ago" beside it left the title a narrow column. */}
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
             <h3
               className={cn(
-                "min-w-0 pr-10 text-sm leading-snug",
+                "min-w-0 text-sm leading-snug sm:pr-10",
                 n.read ? "font-semibold text-gray-800" : "font-bold text-gray-900",
               )}
             >
               <NoticeTitle title={n.title} />
             </h3>
-            <time className="mt-0.5 shrink-0 text-xs font-medium text-gray-400">
+            <time className="shrink-0 text-xs font-medium text-gray-400 sm:mt-0.5">
               {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
             </time>
           </div>

@@ -169,7 +169,7 @@ const Chat = () => {
                 {/* Both roles: the hub is a destination you navigate INTO, so
                     it needs a way out. Hidden at `lg`, where both sides now
                     have surrounding chrome to navigate from. */}
-                <button onClick={goBack} aria-label="Back" className="-ml-1 p-1 rounded-full hover:bg-gray-100 lg:hidden">
+                <button onClick={goBack} aria-label="Back" className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full hover:bg-gray-100 lg:hidden">
                   <ArrowLeft className="w-5 h-5 text-gray-700" />
                 </button>
                 <div>
@@ -216,7 +216,7 @@ const Chat = () => {
               <div className="flex gap-2 pb-3" role="tablist" aria-label="Show chats">
                 {CHAT_VIEWS.map((v) => (
                   <button key={v.id} role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)}
-                    className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
+                    className={cn("inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
                       view === v.id ? "border-brand-side bg-brand-side/10 text-brand-side" : "border-gray-200 text-gray-500 hover:bg-gray-50")}>
                     {v.id === "starred" && <Star className="w-3 h-3" />}
                     {v.id === "archived" && <Archive className="w-3 h-3" />}

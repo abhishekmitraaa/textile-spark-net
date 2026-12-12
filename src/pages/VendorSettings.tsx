@@ -224,7 +224,7 @@ const VendorSettings = () => {
         {/* Header */}
         <motion.div variants={section} className="flex items-center gap-3 mb-5">
           <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate(-1)}
-            className="p-1.5 hover:bg-gray-100 rounded-full transition-colors -ml-1">
+            aria-label="Back" className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-gray-100">
             <ChevronLeft className="w-5 h-5 text-gray-600" />
           </motion.button>
           <div>

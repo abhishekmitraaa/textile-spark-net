@@ -1,3 +1,21 @@
+- 2026-12-13 (branch `fix/vendor-feature-test-2026-12-12`, not live) **Seller side feature test on the local stack, fixes**
+  (Mitra: "run a complete feature test of the vendor side, one feature at a time … focus on advertise, subscriptions,
+  photoshoot, help connect and video closeup"). Plan, method and every bug: `vendor-feature-test-2026-12-12.md`; suites
+  `tests/local/vendor-ft-{ads,subscription,video,help,rest}.spec.ts` (105 tests) with real data, the real payment
+  functions and a Razorpay mock; 303 of 305 local specs passed in one run, the 2 timeouts passed alone.
+  - **Ad slideshow removed**: `/advertisement-slideshow` showed five screenshots of another company's marketplace app; the
+    Seller Home tile and banner open `/advertisements`, and the old address redirects there.
+  - Advertisements: Unsplash office photos → `AdTypeArt` (where the ad shows, in seller blue); the repeated "Popular ad
+    types" removed; honest stat labels (Listing Views, Open Leads); "Category Benchmarks" link; Old Advertisements' Edit
+    and resubmit opens that campaign (`?edit=<id>`); phone tap targets, product picker, chips, CTA.
+  - Subscription: the billing switch is named "Bill yearly" and the words choose; a readable plan chip on the dark sidebar
+    (`TierStyle.onDark`); invoice and ad receipt laid out for a phone; My Payments' tabs 44 px.
+  - Video Closeups: the preview no longer prints 312 likes, 48 comments and "Textile Mfr."; the seller's own store name.
+  - Help: My requests shows the CS- number; support, callback and legal-footer controls 40 px; the e-mail link in the side's
+    colour.
+  - Everything else: My Business's KYC tile counts missing documents (it said Verified with two missing); notice controls
+    reachable on a phone; Seller Home's banner controls, alerts card and one-colour quick actions; CRM wording and seller-blue
+    toggles; named 40 px back buttons; Reviews' "100 %".
 - 2026-12-12 (LIVE 2026-12-12, main 24874cf, deployed to cosora.in) **Seller side feature test: behaviour on production
   (rolled back) and phone/desktop UI, fixes** (Mitra: "run a complete feature test of the vendor side, one feature at a
   time"; registration and analytics skipped). Results in `test.md` (2026-12-12, seller side feature test).

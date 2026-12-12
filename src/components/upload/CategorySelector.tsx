@@ -72,7 +72,7 @@ export const CategorySelector = ({ selectedCategory, onSelectCategory, includeBu
               {typeLabels[type]}
             </Badge>
             <span className="text-xs text-muted-foreground">
-              {groupedCategories[type]?.length || 0} categories
+              {(groupedCategories[type]?.length || 0) === 1 ? <>1 category</> : <>{groupedCategories[type]?.length || 0} categories</>}
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -107,7 +107,7 @@ export const CategorySelector = ({ selectedCategory, onSelectCategory, includeBu
                   </div>
                   <span
                     className={cn(
-                      "text-[10px] font-medium leading-tight sm:text-xs lg:text-sm line-clamp-2 px-0.5",
+                      "text-[11px] font-medium leading-tight sm:text-xs lg:text-sm line-clamp-3 sm:line-clamp-2 px-0.5",
                       isSelected ? "text-accent" : "text-foreground"
                     )}
                   >

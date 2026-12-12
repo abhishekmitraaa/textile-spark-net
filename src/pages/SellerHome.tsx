@@ -202,7 +202,7 @@ const SellerHome = () => {
 
             {/* Lead alerts are a plan feature (subscriptions P6): only a seller it belongs to is sent there. Nobody is
                 promised a channel that isn't running (claude.md). */}
-            <div data-testid="alerts-card" className="rounded-xl border border-accent/20 bg-accent/5 p-3 flex items-center justify-between">
+            <div data-testid="alerts-card" className="rounded-xl border border-accent/20 bg-accent/5 p-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-2.5">
                 <Bell className="w-5 h-5 text-accent mt-0.5 shrink-0" />
                 <div>
@@ -233,7 +233,7 @@ const SellerHome = () => {
               </div>
               <Link
                 to={alertsEntitled ? "/lead-alerts" : "/leads"}
-                className="ml-3 shrink-0 px-4 py-2 rounded-lg border border-accent text-accent text-xs font-bold hover:bg-accent/10 transition-colors"
+                className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-accent px-4 py-2 text-xs font-bold text-accent transition-colors hover:bg-accent/10 sm:ml-3"
               >
                 {alertsEntitled ? "Set up lead alerts" : "View Leads"}
               </Link>

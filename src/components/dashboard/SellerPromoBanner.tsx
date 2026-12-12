@@ -11,7 +11,7 @@ import { isBannerLive, useSiteConfig } from "@/lib/siteConfig";
 // marketplace's app. Text here is translated like the rest of the page and says only what Cosora does.
 const SLIDES = [
   {
-    Icon: Megaphone, to: "/advertisement-slideshow", cta: "See ad options",
+    Icon: Megaphone, to: "/advertisements", cta: "See ad options",
     title: "Get seen by more buyers",
     body: "Promote a listing or your store on Cosora's pages. A campaign starts once Cosora approves it.",
   },
@@ -60,7 +60,7 @@ function BuiltInBanner() {
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false); }}
-      className="relative aspect-[3/1] w-full overflow-hidden rounded-xl bg-muted lg:aspect-auto lg:h-full lg:min-h-[12rem]"
+      className="relative min-h-[10.5rem] w-full overflow-hidden rounded-xl bg-muted sm:aspect-[3/1] sm:min-h-0 lg:aspect-auto lg:h-full lg:min-h-[12rem]"
     >
       {SLIDES.map((s, i) => (
         <Link
@@ -73,7 +73,7 @@ function BuiltInBanner() {
           className="absolute inset-0 block bg-white transition-opacity duration-500 motion-reduce:transition-none"
           style={{ opacity: i === current ? 1 : 0 }}
         >
-          <span className="flex h-full w-full items-center gap-4 bg-gradient-to-br from-brand-vendor/10 via-white to-brand-vendor/5 px-5 py-4 lg:px-7">
+          <span className="flex h-full w-full items-center gap-4 bg-gradient-to-br from-brand-vendor/10 via-white to-brand-vendor/5 px-5 pb-12 pt-4 sm:pb-4 lg:px-7">
             <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-vendor/10 sm:flex">
               <s.Icon className="h-6 w-6 text-brand-vendor" aria-hidden />
             </span>
@@ -88,7 +88,7 @@ function BuiltInBanner() {
         </Link>
       ))}
 
-      <div className="absolute bottom-2 right-2 flex items-center gap-0.5 rounded-full bg-black/30 px-1.5 py-0.5">
+      <div className="absolute bottom-2 right-2 flex items-center gap-0.5 rounded-full bg-white/90 px-1.5 py-0.5 shadow-sm ring-1 ring-brand-vendor/15">
         {SLIDES.map((_, i) => (
           <button
             key={i}
@@ -98,7 +98,7 @@ function BuiltInBanner() {
             onClick={() => setCurrent(i)}
             className="flex h-8 w-8 items-center justify-center"
           >
-            <span className={`h-2 w-2 rounded-full ${i === current ? "bg-white" : "bg-white/50"}`} />
+            <span className={`h-2 w-2 rounded-full ${i === current ? "bg-brand-vendor" : "bg-brand-vendor/30"}`} />
           </button>
         ))}
         {!reduced && (
@@ -106,7 +106,7 @@ function BuiltInBanner() {
             type="button"
             aria-label={paused ? "Play slideshow" : "Pause slideshow"}
             onClick={() => setPaused((p) => !p)}
-            className="flex h-8 w-8 items-center justify-center text-white"
+            className="flex h-8 w-8 items-center justify-center text-brand-vendor"
           >
             {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
           </button>

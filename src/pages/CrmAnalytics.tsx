@@ -59,7 +59,7 @@ export default function CrmAnalytics() {
           <div className="inline-flex rounded-lg border border-gray-200 p-0.5" role="group" aria-label="Period">
             {PERIODS.map((p) => (
               <button key={p} type="button" aria-pressed={days === p} onClick={() => setDays(p)}
-                className={`rounded-md px-2.5 py-1.5 text-xs font-semibold ${days === p ? "bg-gray-900 text-white" : "text-gray-600"}`}>
+                className={`min-h-9 rounded-md px-2.5 py-1.5 text-xs font-semibold ${days === p ? "bg-brand-vendor text-white" : "text-gray-600"}`}>
                 {p === 365 ? "12 months" : `${p} days`}
               </button>
             ))}

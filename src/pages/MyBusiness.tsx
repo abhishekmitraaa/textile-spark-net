@@ -79,6 +79,7 @@ const MyBusiness = () => {
     const unmet = dashboard ? profileScoreSignals(dashboard.scoreInput).filter((s) => !s.met).length : 0;
     const catalogueCount = catalogues?.length ?? 0;
     const kyc = kycStatusOf(documents);
+    const docsMissing = dashboard?.home.review.documentsMissing ?? 0;
     // Reviews the vendor has not answered yet — the one genuinely "pending"
     // number behind the Business Tools tile.
     const awaitingReply = (reviewData?.reviews ?? []).filter((r) => !r.replyBody).length;
@@ -88,19 +89,19 @@ const MyBusiness = () => {
       {
         icon: Megaphone, title: "Advertise", subtitle: "Boost visibility with targeted ads",
         route: "/advertisements", badge: null, badgeTone: "info",
-        iconBg: "bg-blue-50", iconColor: "text-blue-600",
+        iconBg: "bg-brand-vendor/10", iconColor: "text-brand-vendor",
       },
       {
         icon: Users, title: "Leads", subtitle: "Buyer requirements you can quote on",
         route: "/leads",
         badge: openLeads > 0 ? `${openLeads} open` : null, badgeTone: "info",
-        iconBg: "bg-green-50", iconColor: "text-green-600",
+        iconBg: "bg-brand-vendor/10", iconColor: "text-brand-vendor",
       },
       {
         icon: User, title: "Business Profile", subtitle: "Complete your profile to attract buyers",
         route: "/business-profile",
         badge: unmet > 0 ? `${unmet} to add` : null, badgeTone: "warn",
-        iconBg: "bg-purple-50", iconColor: "text-purple-600",
+        iconBg: "bg-brand-vendor/10", iconColor: "text-brand-vendor",
       },
       {
         // Was /products — the product LIST, not the catalogue uploader. A
@@ -110,37 +111,40 @@ const MyBusiness = () => {
         route: "/upload-catalogue",
         badge: catalogueCount > 0 ? `${catalogueCount}` : "None yet",
         badgeTone: catalogueCount > 0 ? "good" : "warn",
-        iconBg: "bg-indigo-50", iconColor: "text-indigo-600",
+        iconBg: "bg-brand-vendor/10", iconColor: "text-brand-vendor",
       },
       {
         icon: Wrench, title: "Business Tools", subtitle: "Reviews and review-link sharing",
         route: "/my-store/business/tools",
         badge: awaitingReply > 0 ? `${awaitingReply} to reply` : null, badgeTone: "warn",
-        iconBg: "bg-yellow-50", iconColor: "text-yellow-600",
+        iconBg: "bg-brand-vendor/10", iconColor: "text-brand-vendor",
       },
       {
         // Split out of the old "KYC & Payments" row. One row cannot go to two
         // places, and /subscription — where it went — does no KYC at all.
         icon: ShieldCheck, title: "KYC", subtitle: "Verify your business documents",
         route: "/kyc",
-        badge: kyc === "verified" ? "Verified" : kyc === "in_review" ? "In review" : "Missing",
-        badgeTone: kyc === "verified" ? "good" : kyc === "in_review" ? "info" : "warn",
-        iconBg: "bg-pink-50", iconColor: "text-pink-600",
+        // A required document not yet added outranks "every one added is verified" (2026-12-12: the tile said Verified
+        // while KYC and Seller Home said two were missing). The count is seller_home_summary's, as Seller Home's is.
+        badge: docsMissing > 0 ? (docsMissing === 1 ? "1 missing" : `${docsMissing} missing`)
+          : kyc === "verified" ? "Verified" : kyc === "in_review" ? "In review" : kyc === "rejected" ? "Action needed" : "Missing",
+        badgeTone: docsMissing > 0 || kyc === "rejected" || kyc === "none" ? "warn" : kyc === "verified" ? "good" : "info",
+        iconBg: "bg-brand-vendor/10", iconColor: "text-brand-vendor",
       },
       {
         icon: CreditCard, title: "Payments", subtitle: "Manage your plan and billing",
         route: "/subscription", badge: null, badgeTone: "info",
-        iconBg: "bg-rose-50", iconColor: "text-rose-600",
+        iconBg: "bg-brand-vendor/10", iconColor: "text-brand-vendor",
       },
       {
         icon: Info, title: "Additional Info", subtitle: "Add extra details to your listing",
         route: "/business-profile?focus=detailed-information", badge: null, badgeTone: "info",
-        iconBg: "bg-teal-50", iconColor: "text-teal-600",
+        iconBg: "bg-brand-vendor/10", iconColor: "text-brand-vendor",
       },
       {
         icon: Headphones, title: "Support", subtitle: "Get help from the Cosora team",
         route: "/help", badge: null, badgeTone: "info",
-        iconBg: "bg-cyan-50", iconColor: "text-cyan-600",
+        iconBg: "bg-brand-vendor/10", iconColor: "text-brand-vendor",
       },
     ];
   }, [dashboard, catalogues, documents, reviewData]);
@@ -159,7 +163,7 @@ const MyBusiness = () => {
       >
         {/* Header */}
         <motion.div variants={section} className="flex items-center gap-3 mb-4">
-          <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate(-1)} className="p-1.5 hover:bg-gray-100 rounded-full transition-colors -ml-1">
+          <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate(-1)} aria-label="Back" className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-gray-100">
             <ChevronLeft className="w-5 h-5 text-gray-600" />
           </motion.button>
           <div>

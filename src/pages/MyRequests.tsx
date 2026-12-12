@@ -70,7 +70,7 @@ export default function MyRequests() {
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium text-gray-900" data-no-translate>{r.subject}</span>
                           <span className="block text-[11px] text-gray-500">
-                            {labelIn(r.category_label)} · {STATUS_TEXT[r.status]} · {istFormat(new Date(r.last_message_at), { day: "numeric", month: "short", year: "numeric" })}
+                            <span data-no-translate>{r.ticket_no}</span> · {labelIn(r.category_label)} · {STATUS_TEXT[r.status]} · {istFormat(new Date(r.last_message_at), { day: "numeric", month: "short", year: "numeric" })}
                           </span>
                         </span>
                         {r.unread && <span className={cn("w-2 h-2 shrink-0 rounded-full", accent.bg)} aria-label="New reply" />}

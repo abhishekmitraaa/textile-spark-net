@@ -55,7 +55,7 @@ export default function Visibility() {
           <div className="inline-flex rounded-lg border border-gray-200 p-0.5" role="group" aria-label="Period">
             {[7, 30, 90].map((d) => (
               <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}
-                className={`rounded-md px-2.5 py-1.5 text-xs font-semibold ${days === d ? "bg-gray-900 text-white" : "text-gray-600"}`}>
+                className={`min-h-9 rounded-md px-2.5 py-1.5 text-xs font-semibold ${days === d ? "bg-brand-vendor text-white" : "text-gray-600"}`}>
                 {`${d} days`}
               </button>
             ))}

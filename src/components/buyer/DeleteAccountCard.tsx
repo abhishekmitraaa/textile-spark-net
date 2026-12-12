@@ -153,7 +153,7 @@ export function DeleteAccountCard() {
         <p className="text-xs text-gray-500 mb-2">Do you want to delete your account?</p>
         <button
           onClick={openDialog}
-          className="text-sm font-medium text-red-600 hover:text-red-700"
+          className="-my-2 inline-flex min-h-10 items-center text-sm font-medium text-red-600 hover:text-red-700 md:my-0 md:min-h-0"
         >
           Delete my account
         </button>

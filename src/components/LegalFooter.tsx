@@ -14,12 +14,12 @@ import { LEGAL_LINKS } from "@/lib/legalLinks";
 export function LegalFooter({ className }: { className?: string }) {
   return (
     <footer className={cn("border-t border-gray-200 pt-5 pb-2 text-xs text-gray-500", className)}>
-      <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-2">
+      <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-0 sm:gap-y-2">
         {LEGAL_LINKS.map((l) =>
           "external" in l ? (
-            <a key={l.href} href={l.href} className="font-medium text-gray-700 hover:text-gray-900 hover:underline">{l.label}</a>
+            <a key={l.href} href={l.href} className="inline-flex min-h-10 items-center font-medium text-gray-700 hover:text-gray-900 hover:underline sm:min-h-0">{l.label}</a>
           ) : (
-            <Link key={l.href} to={l.href} className="font-medium text-gray-700 hover:text-gray-900 hover:underline">{l.label}</Link>
+            <Link key={l.href} to={l.href} className="inline-flex min-h-10 items-center font-medium text-gray-700 hover:text-gray-900 hover:underline sm:min-h-0">{l.label}</Link>
           ),
         )}
       </nav>

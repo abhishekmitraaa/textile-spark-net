@@ -144,6 +144,7 @@ export default function Crm() {
   const openValue = leads.filter((l) => OPEN_STAGES.includes(l.stage)).reduce((s, l) => s + (l.valueInr ?? 0), 0);
   const listRows = stage === "open" ? filtered.filter((l) => OPEN_STAGES.includes(l.stage)) : byStage[stage];
 
+  const openCount = leads.filter((l) => OPEN_STAGES.includes(l.stage)).length;
   return (
     <DashboardLayout>
       <motion.div variants={reduced ? {} : page} initial="hidden" animate="show" className="space-y-4 pb-8">
@@ -151,7 +152,12 @@ export default function Crm() {
           <div>
             <h1 className="text-xl font-semibold text-foreground lg:text-2xl">CRM</h1>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              {`${leads.filter((l) => OPEN_STAGES.includes(l.stage)).length} open leads worth ${formatLeadValue(openValue)}. Quotes you send and the buyer's answers move them for you.`}
+              {/* One lead is a lead, and a value nobody has entered isn't "worth ₹0" (2026-12-12). */}
+              {openCount === 1
+                ? (openValue > 0 ? `1 open lead worth ${formatLeadValue(openValue)}. Quotes you send and the buyer's answers move it for you.` : "1 open lead. Quotes you send and the buyer's answers move it for you.")
+                : openValue > 0
+                  ? `${openCount} open leads worth ${formatLeadValue(openValue)}. Quotes you send and the buyer's answers move them for you.`
+                  : `${openCount} open leads. Quotes you send and the buyer's answers move them for you.`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -177,11 +183,11 @@ export default function Crm() {
           </div>
           <div className="inline-flex rounded-lg border border-gray-200 p-0.5" role="group" aria-label="View">
             <button type="button" aria-pressed={shown === "board"} onClick={() => setView("board")}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold ${shown === "board" ? "bg-gray-900 text-white" : "text-gray-600"}`}>
+              className={`inline-flex min-h-9 items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold ${shown === "board" ? "bg-brand-vendor text-white" : "text-gray-600"}`}>
               <Columns3 className="h-3.5 w-3.5" /> Board
             </button>
             <button type="button" aria-pressed={shown === "list"} onClick={() => setView("list")}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold ${shown === "list" ? "bg-gray-900 text-white" : "text-gray-600"}`}>
+              className={`inline-flex min-h-9 items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold ${shown === "list" ? "bg-brand-vendor text-white" : "text-gray-600"}`}>
               <List className="h-3.5 w-3.5" /> List
             </button>
           </div>
@@ -223,7 +229,7 @@ export default function Crm() {
                   const n = s === "open" ? filtered.filter((l) => OPEN_STAGES.includes(l.stage)).length : byStage[s].length;
                   return (
                     <button key={s} type="button" role="tab" aria-selected={stage === s} onClick={() => setStage(s)}
-                      className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${stage === s ? "bg-brand-vendor text-white" : "bg-gray-100 text-gray-700"}`}>
+                      className={`min-h-9 shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${stage === s ? "bg-brand-vendor text-white" : "bg-gray-100 text-gray-700"}`}>
                       {s === "open" ? "All open" : STAGE_LABEL[s]} <span className="opacity-70">{n}</span>
                     </button>
                   );

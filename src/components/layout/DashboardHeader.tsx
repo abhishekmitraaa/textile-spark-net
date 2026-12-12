@@ -46,7 +46,7 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
           <button
             onClick={onMenuClick}
             aria-label="Open menu"
-            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden"
+            className="-ml-1.5 rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden"
           >
             <Menu size={22} />
           </button>
@@ -97,12 +97,12 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           {/* Mobile search */}
           <button
             onClick={openSearch}
             aria-label={role === "buyer" ? "Search for items or brands" : "Search your products"}
-            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:hidden"
+            className="rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:hidden"
           >
             <Search size={20} />
           </button>
@@ -138,7 +138,7 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
           <button
             onClick={() => navigate("/notifications")}
             aria-label={`Notifications${unread > 0 ? `, ${unread} unread` : ""}`}
-            className="relative rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            className="relative -mr-1.5 rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
             <Bell size={20} />
             {/* The real unread count on either side; the buyer side used to show a dot that was always there. */}

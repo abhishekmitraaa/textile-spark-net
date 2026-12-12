@@ -99,7 +99,7 @@ function ShareButton({ id, className }: { id: string; className?: string }) {
     <button
       onClick={() => { navigator.clipboard.writeText(window.location.origin + "/product/" + id); toast.success("Link copied!"); }}
       aria-label="Copy product link"
-      className={cn("p-1.5 hover:bg-gray-100 rounded-lg transition-colors", className)}
+      className={cn("p-1.5 hover:bg-gray-100 rounded-lg transition-colors [@media(pointer:coarse)]:p-3", className)}
     >
       <Share2 className="w-4 h-4 text-gray-500" />
     </button>
@@ -119,7 +119,7 @@ function RowMenu({ id, open, onOpenChange, onDelete, onDuplicate }: {
         onClick={() => onOpenChange(!open)}
         aria-label="More actions"
         aria-expanded={open}
-        className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
+        className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors [@media(pointer:coarse)]:p-3"
       >
         <MoreVertical className="w-4 h-4 text-gray-500" />
       </button>

@@ -398,7 +398,7 @@ const Reviews = () => {
                     <div className="flex-1 bg-gray-100 rounded-full h-2">
                       <div className="bg-green-500 h-2 rounded-full transition-all" style={{ width: `${b.percent}%` }} />
                     </div>
-                    <span className="text-xs text-gray-500 w-7 text-right">{b.percent}%</span>
+                    <span className="w-9 shrink-0 whitespace-nowrap text-right text-xs tabular-nums text-gray-500">{b.percent}%</span>
                   </div>
                 ))}
               </div>

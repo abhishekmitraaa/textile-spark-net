@@ -138,7 +138,7 @@ export default function MyPayments() {
                 aria-selected={tab === key}
                 onClick={() => setTab(key)}
                 className={cn(
-                  "relative pb-2.5 text-sm font-bold transition-colors",
+                  "relative min-h-11 pb-2.5 pt-2 text-sm font-bold transition-colors",
                   tab === key ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >

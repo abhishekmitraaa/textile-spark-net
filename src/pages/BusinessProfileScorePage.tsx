@@ -182,7 +182,7 @@ const BusinessProfileScorePage = () => {
             transition={TAP_T}
             onClick={back}
             aria-label="Back"
-            className="rounded-full p-1.5 transition-colors hover:bg-muted"
+            className="-ml-1 rounded-full p-2.5 transition-colors hover:bg-muted"
           >
             <ArrowLeft className="h-5 w-5 text-foreground" />
           </motion.button>

@@ -36,7 +36,7 @@ async function postOthers(page: Page, what: string) {
   await field(page, /^Quantity/).fill("40 pieces");
   await page.getByRole("button", { name: /Submit Quote Request/ }).click();
   await expect(page.getByTestId("rfq-sent-for-review")).toHaveText("Sent for review", { timeout: 30_000 });
-  await expect(page.getByText(/usually takes 3–5 minutes/)).toBeVisible();
+  await expect(page.getByText(/usually takes a few hours on working days/)).toBeVisible();
 }
 
 test("a requirement waits for review; not approved with a reason, or approved for every seller", async ({ browser }) => {

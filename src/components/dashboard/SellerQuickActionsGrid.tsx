@@ -31,29 +31,31 @@ interface QuickActionItem {
   doneKey?: "website" | "email";
 }
 
+// Every tile in the seller blue (2026-12-12, seller feature test): twelve hues (purple, rose, cyan, pink…) read as
+// clip art beside the rest of the seller side.
 const primaryActions: QuickActionItem[] = [
-  { name: "Business Profile", icon: Building2, href: "/business-profile", color: "text-brand-vendor", bgColor: "bg-[#f0f4ff]" },
-  { name: "Advertise", icon: Megaphone, href: "/advertisement-slideshow", color: "text-purple-600", bgColor: "bg-purple-100" },
-  { name: "Add Products", icon: Package, href: "/upload", color: "text-emerald-600", bgColor: "bg-emerald-100" },
-  { name: "Reviews", icon: Star, href: "/reviews", color: "text-amber-600", bgColor: "bg-amber-100" },
+  { name: "Business Profile", icon: Building2, href: "/business-profile", color: "text-brand-vendor", bgColor: "bg-brand-vendor/10" },
+  { name: "Advertise", icon: Megaphone, href: "/advertisements", color: "text-brand-vendor", bgColor: "bg-brand-vendor/10" },
+  { name: "Add Products", icon: Package, href: "/upload", color: "text-brand-vendor", bgColor: "bg-brand-vendor/10" },
+  { name: "Reviews", icon: Star, href: "/reviews", color: "text-brand-vendor", bgColor: "bg-brand-vendor/10" },
 ];
 
 const secondaryActions: QuickActionItem[] = [
-  { name: "My Quotes", icon: FileText, href: "/quotes", color: "text-rose-600", bgColor: "bg-rose-100" },
+  { name: "My Quotes", icon: FileText, href: "/quotes", color: "text-brand-vendor", bgColor: "bg-brand-vendor/10" },
   // Website and email are both fields of Business Profile's Contact Details
   // section, not My Store — `?focus=` scrolls to and highlights it, the same
   // deep link the Profile Score checklist uses for these two tasks.
-  { name: "Add Website", icon: Globe, href: "/business-profile?focus=contact-details", color: "text-cyan-600", bgColor: "bg-cyan-100", doneKey: "website" },
-  { name: "Add Social Links", icon: Share2, href: "/add-social-links", color: "text-orange-600", bgColor: "bg-orange-100" },
+  { name: "Add Website", icon: Globe, href: "/business-profile?focus=contact-details", color: "text-brand-vendor", bgColor: "bg-brand-vendor/10", doneKey: "website" },
+  { name: "Add Social Links", icon: Share2, href: "/add-social-links", color: "text-brand-vendor", bgColor: "bg-brand-vendor/10" },
   // No "FREE" badge (review L-78): every action here is included, so it singled one out for nothing.
-  { name: "Upload Catalogue", icon: Upload, href: "/upload-catalogue", color: "text-green-600", bgColor: "bg-green-100" },
+  { name: "Upload Catalogue", icon: Upload, href: "/upload-catalogue", color: "text-brand-vendor", bgColor: "bg-brand-vendor/10" },
 ];
 
 const tertiaryActions: QuickActionItem[] = [
-  { name: "Help/Connect", icon: HelpCircle, href: "/help", color: "text-indigo-600", bgColor: "bg-indigo-100" },
-  { name: "Photo Studio", icon: Camera, href: "/cosora-studio", color: "text-pink-600", bgColor: "bg-pink-100" },
-  { name: "Add Email", icon: Mail, href: "/business-profile?focus=contact-details", color: "text-teal-600", bgColor: "bg-teal-100", doneKey: "email" },
-  { name: "Video Closeup", icon: Video, href: "/upload-video", color: "text-red-600", bgColor: "bg-red-100" },
+  { name: "Help/Connect", icon: HelpCircle, href: "/help", color: "text-brand-vendor", bgColor: "bg-brand-vendor/10" },
+  { name: "Photo Studio", icon: Camera, href: "/cosora-studio", color: "text-brand-vendor", bgColor: "bg-brand-vendor/10" },
+  { name: "Add Email", icon: Mail, href: "/business-profile?focus=contact-details", color: "text-brand-vendor", bgColor: "bg-brand-vendor/10", doneKey: "email" },
+  { name: "Video Closeup", icon: Video, href: "/upload-video", color: "text-brand-vendor", bgColor: "bg-brand-vendor/10" },
 ];
 
 // Which quick actions are worth reporting as a CTA. Keyed by the visible name

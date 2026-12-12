@@ -182,7 +182,7 @@ export default function LeadAlerts() {
                           const on = chosen !== null && chosen.includes(c.id);
                           return (
                             <button key={c.id} type="button" onClick={() => toggleCategory(c.id)} disabled={saving} aria-pressed={on}
-                              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${on ? "border-brand-vendor bg-brand-vendor text-white" : "border-border bg-background text-foreground hover:bg-muted"}`}>
+                              className={`min-h-10 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${on ? "border-brand-vendor bg-brand-vendor text-white" : "border-border bg-background text-foreground hover:bg-muted"}`}>
                               {c.name}
                             </button>
                           );
