@@ -14,7 +14,7 @@ test.describe("F2: one state picker", () => {
     const page = await ctx.newPage();
     try {
       await page.goto(`${BUYER_URL}/business-profile`);
-      await page.locator("#contact-details").getByRole("button", { name: /Edit profile/ }).click();
+      await page.locator("#contact-details").getByRole("button", { name: /Edit contact details/ }).click();
       // Nothing changed, nothing to save: only changed fields are judged and sent (SH-041, 2026-11-17).
       await expect(page.getByRole("button", { name: "No changes" })).toBeDisabled();
       expect(sql(`select coalesce(state, '-') from public.vendor_profiles where id = '${who.id}'`)).toBe("-");

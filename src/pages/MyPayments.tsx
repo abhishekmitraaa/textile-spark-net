@@ -92,7 +92,8 @@ export default function MyPayments() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-5xl space-y-6 p-4 lg:p-6">
+      {/* DashboardLayout already pads the page; a second p-4 made this page narrower than every other (2026-12-12). */}
+      <div className="mx-auto max-w-5xl space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground lg:text-3xl">My Payments</h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -221,7 +222,38 @@ function PaymentsTable({ payments, loading, error, reduced }: {
         <CardDescription>Newest first. Every bill opens as a printable page — use Print / Save as PDF.</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="overflow-x-auto">
+        {/* On a phone each bill is a stacked row: the table is 38rem wide, and its amount, status and bill sat off-screen
+            behind a sideways scroll nothing pointed to (2026-12-12). */}
+        <ul className="divide-y divide-border/60 md:hidden">
+          {payments.map((p) => (
+            <li key={`${p.kind}-${p.id}`} className="py-3.5">
+              <div className="flex items-start justify-between gap-3">
+                <p className="flex min-w-0 items-start gap-1.5 text-sm text-foreground">
+                  {p.kind === "ad"
+                    ? <Megaphone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                    : <Crown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />}
+                  <span className="min-w-0 break-words">{p.description}</span>
+                </p>
+                <p className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{formatINR(p.amountRupees)}</p>
+              </div>
+              <p className="mt-1 truncate text-xs text-muted-foreground">
+                {fmtDate(p.paidAt ?? p.createdAt)} · <span className="font-mono">{p.reference}</span>
+              </p>
+              <div className="mt-2 flex items-center justify-between gap-3">
+                <StatusPill status={p.status} />
+                <div className="flex items-center gap-2">
+                  {p.documentPath ? (
+                    <Button asChild variant="outline" size="sm" className="h-8">
+                      <Link to={p.documentPath}><Download className="mr-1 h-4 w-4" /> Bill</Link>
+                    </Button>
+                  ) : null}
+                  {p.kind === "subscription" && p.status === "refunded" && <CreditNoteLinks invoiceId={p.id} />}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[38rem]">
             <thead>
               <tr className="border-b border-border">

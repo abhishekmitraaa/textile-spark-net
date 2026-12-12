@@ -56,7 +56,9 @@ function fmtDateRange(a: AdRow): string {
   return `${f(a.startsAt ?? a.createdAt)} – ${f(a.endsAt)}`;
 }
 
-function StatusBadge({ status }: { status: EffStatus }) {
+/** `archived`: an archived campaign is filed under Ended, but its badge says Archived, since its end date can still be
+ *  to come (2026-12-12: "Ended" over "8 Dec – 22 Dec" read as wrong). */
+function StatusBadge({ status, archived = false }: { status: EffStatus; archived?: boolean }) {
   const styles: Record<EffStatus, string> = {
     Active: "bg-green-100 text-green-700",
     Scheduled: "bg-blue-100 text-blue-700",
@@ -65,7 +67,7 @@ function StatusBadge({ status }: { status: EffStatus }) {
     Paused: "bg-amber-100 text-amber-700",
     Ended: "bg-gray-100 text-gray-500",
   };
-  return <span className={cn("inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0", styles[status])}>{status}</span>;
+  return <span className={cn("inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0", styles[status])}>{archived ? "Archived" : status}</span>;
 }
 
 function CampaignCard({ ad, status, onToggle }: { ad: AdRow; status: EffStatus; onToggle: (a: AdRow) => void }) {
@@ -80,7 +82,7 @@ function CampaignCard({ ad, status, onToggle }: { ad: AdRow; status: EffStatus; 
               {ad.imageUrl ? <img src={cdnUrl(ad.imageUrl)} alt="" className="h-full w-full object-cover" /> : <Megaphone className="w-4 h-4 text-brand-vendor" />}
             </div>
             <div className="flex flex-col gap-0.5 min-w-0">
-              <StatusBadge status={status} />
+              <StatusBadge status={status} archived={ad.status === "archived"} />
               <p className="text-[10px] text-gray-400 leading-none truncate">{fmtDateRange(ad)}</p>
             </div>
           </div>

@@ -113,7 +113,7 @@ test("premises photos in review show In review on the score page", async ({ brow
   sql(`insert into public.vendor_premises_photos (vendor_id, url, status)
        values ('${who.id}', 'http://127.0.0.1:54321/storage/v1/object/public/product-images/${who.id}/premises/a.jpg', 'under_review');`);
   const page = await open(browser, who.session, "/business-profile-score", true);
-  const tile = page.getByRole("link", { name: /Business Picture add 5 hd Photos/ });
+  const tile = page.getByRole("link", { name: /Upload 5 photos of your premises/ });
   await expect(tile).toContainText("In review");
   await expect(tile).not.toContainText("Missing");
   await expect(page.getByRole("link", { name: /Get a listing approved/ })).toBeVisible();

@@ -306,30 +306,34 @@ const MyStore = () => {
                     onClick={() => logoInputRef.current?.click()}
                     disabled={uploadingLogo}
                     aria-label={t("Change logo")}
-                    className="relative w-14 h-14 rounded-full overflow-hidden shrink-0 disabled:opacity-60"
+                    className="relative w-14 h-14 shrink-0 disabled:opacity-60"
                   >
-                    {store.logoUrl ? (
-                      <img src={cdnUrl(store.logoUrl)} alt={brandName || "Store logo"} className="w-full h-full object-cover" />
-                    ) : (
-                      /* Initials on the vendor blue tint. Never a stock photo:
-                         a picsum portrait reads as "this is your logo". */
-                      <span className="flex h-full w-full items-center justify-center bg-brand-vendor/10 text-base font-bold text-brand-vendor">
-                        {initialsOf(brandName)}
-                      </span>
-                    )}
-                    <span className="absolute inset-x-0 bottom-0 bg-black/45 py-0.5 text-[9px] font-medium text-white">
-                      {uploadingLogo ? "…" : t("Edit")}
+                    <span className="block h-full w-full overflow-hidden rounded-full">
+                      {store.logoUrl ? (
+                        <img src={cdnUrl(store.logoUrl)} alt={brandName || "Store logo"} className="w-full h-full object-cover" />
+                      ) : (
+                        /* Initials on the vendor blue tint. Never a stock photo:
+                           a picsum portrait reads as "this is your logo". */
+                        <span className="flex h-full w-full items-center justify-center bg-brand-vendor/10 text-base font-bold text-brand-vendor">
+                          {initialsOf(brandName)}
+                        </span>
+                      )}
+                    </span>
+                    {/* A badge beside the logo, not a bar across it: the bar covered the initials (2026-12-12). */}
+                    <span aria-hidden className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-white text-gray-700 shadow ring-1 ring-gray-200">
+                      {uploadingLogo ? <span className="text-[10px]">…</span> : <Pencil className="h-3 w-3" />}
                     </span>
                   </button>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-base font-semibold text-gray-900 px-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start gap-1 mb-1">
+                      <span className="min-w-0 break-words text-base font-semibold text-gray-900 px-2">
                         {brandName || t("Add your business name")}
                       </span>
+                      {/* A 32 px tap target around a 16 px pencil (it was 16 × 16). */}
                       <button
                         onClick={() => navigate("/business-profile?focus=contact-details")}
                         aria-label={t("Edit business details")}
-                        className="text-gray-600 hover:text-gray-900"
+                        className="-my-1.5 shrink-0 rounded-lg p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
@@ -403,9 +407,9 @@ const MyStore = () => {
                 { icon: HelpCircle, label: t("Help"),         onClick: () => navigate("/help") },
               ].map(item => (
                 <motion.button variants={listItem} whileTap={TAP} transition={TAP_T} key={item.label} onClick={item.onClick}
-                  className="flex items-center gap-2 px-4 py-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                  <item.icon className="w-5 h-5 text-gray-700" />
-                  <span className="text-sm font-medium text-gray-900">{item.label}</span>
+                  className="flex min-w-0 items-center gap-2 px-3 py-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                  <item.icon className="w-5 h-5 shrink-0 text-gray-700" />
+                  <span className="min-w-0 truncate whitespace-nowrap text-sm font-medium text-gray-900">{item.label}</span>
                 </motion.button>
               ))}
             </motion.div>

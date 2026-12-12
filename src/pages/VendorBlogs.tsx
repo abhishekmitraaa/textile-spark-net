@@ -67,7 +67,7 @@ const VendorBlogs = () => {
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search articles, categories, or keywords"
+              placeholder="Search articles"
               className="pl-9"
             />
           </div>

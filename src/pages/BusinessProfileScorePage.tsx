@@ -37,24 +37,26 @@ const listItem = {
 // null — identical for every vendor, so someone who had written their About Us,
 // picked their categories and listed twenty products still saw a red "Missing"
 // on all three, and "12 essential details are still missing" underneath.
+// The tiles use the same words as the score's suggestions on Analytics and Seller Home (profileScoreSignals, 2026-12-12):
+// they read "Business Picture add 5 hd Photos", "Add Upto 10 Products with Price & Image", "Send upto 2 quotations".
 const scoreItems = [
   { key: "contactDetails",  label: "Check your contact details", href: "/business-profile?focus=contact-details", Icon: ClipboardList },
-  { key: "aboutUs",         label: "Add about us", href: "/business-profile?focus=about-us", Icon: Building2 },
+  { key: "aboutUs",         label: "Write an About Us section", href: "/business-profile?focus=about-us", Icon: Building2 },
   // Met by a listing Cosora approved and buyers can see (SH-046: it said "Complete product details").
   { key: "liveProduct",     label: "Get a listing approved", href: "/products", Icon: Package },
-  { key: "category",        label: "Add category", href: "/business-profile?focus=business-category", Icon: Tag },
-  { key: "officePhotos",    label: "Business Picture add 5 hd Photos", href: "/business-profile?focus=office-pictures", Icon: Image },
-  { key: "tenProducts",     label: "Add Upto 10 Products with Price & Image", href: "/upload", Icon: FileText },
-  { key: "email",           label: "Add Email Address", href: "/business-profile?focus=contact-details", Icon: Mail },
-  { key: "reviews",         label: "Get up to 20 Reviews", href: "/reviews", Icon: Star },
-  { key: "social",          label: "Add Social Media Channels", href: "/add-social-links", Icon: Share2 },
-  { key: "website",         label: "Add Business Website", href: "/business-profile?focus=contact-details", Icon: Globe },
-  { key: "twoQuotes",       label: "Send upto 2 quotations", href: "/quotes", Icon: Send },
-  { key: "yearEstablished", label: "Add Year of Establishment", href: "/business-profile?focus=year-established", Icon: Calendar },
-  { key: "employeeCount",   label: "Add Number of Employees", href: "/business-profile?focus=employees", Icon: Users },
-  { key: "annualTurnover",  label: "Add Annual Turnover", href: "/business-profile?focus=turnover", Icon: IndianRupee },
+  { key: "category",        label: "Pick the categories you sell in", href: "/business-profile?focus=business-category", Icon: Tag },
+  { key: "officePhotos",    label: "Upload 5 photos of your premises", href: "/business-profile?focus=office-pictures", Icon: Image },
+  { key: "tenProducts",     label: "List 10 products", href: "/upload", Icon: FileText },
+  { key: "email",           label: "Add a business email", href: "/business-profile?focus=contact-details", Icon: Mail },
+  { key: "reviews",         label: "Collect 20 buyer reviews", href: "/reviews", Icon: Star },
+  { key: "social",          label: "Link a social profile", href: "/add-social-links", Icon: Share2 },
+  { key: "website",         label: "Add your website", href: "/business-profile?focus=contact-details", Icon: Globe },
+  { key: "twoQuotes",       label: "Send 2 quotes to buyers", href: "/quotes", Icon: Send },
+  { key: "yearEstablished", label: "Add the year you were established", href: "/business-profile?focus=year-established", Icon: Calendar },
+  { key: "employeeCount",   label: "Add your team size", href: "/business-profile?focus=employees", Icon: Users },
+  { key: "annualTurnover",  label: "Add your annual turnover", href: "/business-profile?focus=turnover", Icon: IndianRupee },
   // The Capacity bands, the field the score reads (SH-049), not Detailed information's Monthly Capacity.
-  { key: "capacity",        label: "State Production Capacity", href: "/business-profile?focus=capacity", Icon: Factory },
+  { key: "capacity",        label: "State your production capacity", href: "/business-profile?focus=capacity", Icon: Factory },
 ] as const satisfies ReadonlyArray<{ key: keyof typeof PROFILE_SCORE_WEIGHTS; label: string; href: string; Icon: LucideIcon }>;
 
 /**

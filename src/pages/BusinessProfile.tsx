@@ -831,7 +831,9 @@ const BusinessProfile = () => {
                 an ad-bought verification window). It used to render
                 unconditionally, so every vendor saw themselves as verified,
                 including the ones buyers see no seal for at all. */}
-            <div className="absolute top-3 right-3 z-10">
+            {/* The seal and the banner button share one row at the top: stacked, the second sat over the store name's
+                faded wordmark, which the banner draws just below the top row (2026-12-12). */}
+            <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
               {isTrusted ? (
                 <span className="rounded-md bg-[#f59e0b] px-2.5 py-1 text-[10px] font-bold text-white tracking-wide italic">
                   TrustedSEAL
@@ -844,7 +846,6 @@ const BusinessProfile = () => {
                   Get verified
                 </button>
               )}
-            </div>
 
             {/* Banner edit — replaces a 3-dot menu that opened nothing. */}
             <button
@@ -852,11 +853,12 @@ const BusinessProfile = () => {
               disabled={uploadingBanner}
               aria-label={store?.bannerUrl ? "Change banner" : "Add banner"}
               title="Best at 1600 × 600 px. Phones show the middle of it, so keep your logo and text there."
-              className="absolute right-3 top-12 z-10 flex h-7 items-center gap-1 rounded-full bg-white/20 px-2.5 text-white backdrop-blur hover:bg-white/30 transition-colors disabled:opacity-60"
+              className="flex h-7 items-center gap-1 rounded-full bg-white/20 px-2.5 text-white backdrop-blur hover:bg-white/30 transition-colors disabled:opacity-60"
             >
               <Pencil className="h-3 w-3" />
               <span className="text-[10px] font-semibold">{uploadingBanner ? "Uploading…" : "Banner"}</span>
             </button>
+            </div>
 
             {/* All text content — bottom left */}
             <div className="absolute bottom-0 left-0 right-0 px-4 pb-4 z-10">
@@ -976,8 +978,8 @@ const BusinessProfile = () => {
         <motion.section id="about-us" variants={section} className={`rounded-2xl border bg-white p-4 transition-colors duration-500 ${highlight === "about-us" ? "border-blue-400 ring-2 ring-blue-200" : "border-gray-200"}`}>
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-sm font-bold text-gray-900">About Us</h2>
-            <motion.button whileTap={TAP} transition={TAP_T} onClick={() => setShowAboutModal(true)} className="flex items-center gap-1.5 text-xs font-bold text-white bg-blue-600 px-3 py-1.5 rounded-full hover:bg-blue-700 transition-colors">
-              Edit profile <Pencil className="h-3 w-3" />
+            <motion.button whileTap={TAP} transition={TAP_T} onClick={() => setShowAboutModal(true)} aria-label="Edit About Us" className="-my-1.5 -mr-2 flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50">
+              Edit <Pencil className="h-3 w-3" />
             </motion.button>
           </div>
           {store?.about?.trim() ? (
@@ -995,8 +997,8 @@ const BusinessProfile = () => {
         <motion.section id="contact-details" variants={section} className={`rounded-2xl border bg-white p-4 transition-colors duration-500 ${highlight === "contact-details" ? "border-blue-400 ring-2 ring-blue-200" : "border-gray-200"}`}>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-bold text-gray-900">Contact Details</h2>
-            <motion.button whileTap={TAP} transition={TAP_T} onClick={() => setShowContactModal(true)} className="flex items-center gap-1 text-xs font-semibold text-blue-600">
-              Edit profile <Pencil className="h-3 w-3" />
+            <motion.button whileTap={TAP} transition={TAP_T} onClick={() => setShowContactModal(true)} aria-label="Edit contact details" className="-my-1.5 -mr-2 flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50">
+              Edit <Pencil className="h-3 w-3" />
             </motion.button>
           </div>
           <div className="space-y-0 divide-y divide-gray-100">
@@ -1261,7 +1263,7 @@ const BusinessProfile = () => {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-sm font-bold text-gray-900">Business Category</p>
-                  <button onClick={() => setShowCategoriesModal(true)} className="text-xs font-semibold text-blue-600">Edit</button>
+                  <button onClick={() => setShowCategoriesModal(true)} className="-my-1.5 -mr-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50">Edit</button>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {businessCategories.length === 0 ? (
@@ -1348,7 +1350,7 @@ const BusinessProfile = () => {
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-bold text-gray-900">Brand's Categories</h2>
             {businessCategories.length > 0 && (
-              <button onClick={() => setShowCategoriesModal(true)} className="text-xs font-semibold text-blue-600">Edit</button>
+              <button onClick={() => setShowCategoriesModal(true)} className="-my-1.5 -mr-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50">Edit</button>
             )}
           </div>
           {/* The real text[] the vendor sets through the shared category picker.

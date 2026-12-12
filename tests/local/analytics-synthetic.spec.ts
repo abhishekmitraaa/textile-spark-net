@@ -251,7 +251,14 @@ test("the page: each tab, 7 days", async ({ browser }) => {
   t = await text(page);
   expect(t).toMatch(/SYN Kurta Spotlight/);
   expect(t).toContain("₹1.5K");
-  expect(t).toContain("₹500"); // ₹1,500 over the 3 requirements posted while it ran
+  // ₹1,500 over the requirements posted while it ran: the 3 synthetic ones, plus any other spec's on the shared stack.
+  const [start, end] = sql(`select extract(epoch from starts_at)::bigint * 1000 || ' ' || extract(epoch from ends_at)::bigint * 1000
+    from public.advertisements where id = md5('${vendor.id}:a1')::uuid`).split(" ").map(Number);
+  const leads = ((await asVendor().rpc("vendor_lead_funnel")).data as [number, boolean][])
+    .filter(([at]) => at * 1000 >= start && at * 1000 <= end).length;
+  expect(leads, "the 3 synthetic requirements posted while the campaign ran").toBeGreaterThanOrEqual(3);
+  const perLead = 1500 / leads;
+  expect(t).toContain(perLead >= 1000 ? `₹${(perLead / 1000).toFixed(1).replace(/\.0$/, "")}K` : `₹${Math.round(perLead).toLocaleString("en-IN")}`);
   expect(t).toContain("₹600 booked could not be matched");
   await tab(page, /Products/);
   t = await text(page);

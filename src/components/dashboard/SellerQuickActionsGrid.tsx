@@ -80,7 +80,7 @@ const QuickActionButton = ({ item, index, done }: { item: QuickActionItem; index
         to={item.href}
         onClick={cta ? () => void logEngagement({ eventType: "cta_click", ctaName: cta, vendorId: user?.id }) : undefined}
         data-done={isDone === undefined ? undefined : isDone ? "true" : "false"}
-        className="group flex flex-col items-center gap-2 rounded-xl p-3 transition-all hover:bg-muted/50 sm:p-4"
+        className="group flex flex-col items-center gap-2 rounded-xl px-1 py-3 transition-all hover:bg-muted/50 sm:p-4"
       >
         <div className="relative">
           <div
@@ -102,7 +102,7 @@ const QuickActionButton = ({ item, index, done }: { item: QuickActionItem; index
             </Badge>
           )}
         </div>
-        <span className="text-center text-xs font-medium text-muted-foreground group-hover:text-foreground sm:text-sm">
+        <span className="text-center text-xs font-medium leading-tight text-muted-foreground group-hover:text-foreground sm:text-sm">
           {item.name}
         </span>
       </Link>

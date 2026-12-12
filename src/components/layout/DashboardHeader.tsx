@@ -39,8 +39,9 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
   return (
     <header className="sticky top-0 z-30 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
       {/* Main header row */}
-      <div className="flex h-14 items-center justify-between px-4 lg:h-16 lg:px-6">
-        <div className="flex items-center gap-3">
+      <div className="flex h-14 items-center justify-between gap-2 px-4 lg:h-16 lg:px-6">
+        {/* min-w-0 + flex-1: a long store name truncates instead of pushing the bell off a 360 px screen (2026-12-12). */}
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           {/* Mobile menu button */}
           <button
             onClick={onMenuClick}
@@ -52,7 +53,7 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
 
           {/* Mobile logo + vendor info */}
           {isMobile && (
-            <div>
+            <div className="min-w-0">
               <button
                 type="button"
                 onClick={() => navigate(homeHref)}
@@ -69,8 +70,8 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
               {/* The seller's own name and city; nothing while loading or when the store has no name yet. */}
               {role === "seller" && store?.brandName && (
                 <div className="flex min-w-0 items-center gap-1" data-no-translate>
-                  <span className="truncate text-sm font-medium text-foreground leading-none">{store.brandName}</span>
-                  {store.city && <span className="truncate text-xs text-muted-foreground">• {store.city}</span>}
+                  <span className="min-w-0 truncate text-sm font-medium text-foreground leading-none">{store.brandName}</span>
+                  {store.city && <span className="shrink-0 text-xs text-muted-foreground">• {store.city}</span>}
                 </div>
               )}
             </div>
@@ -96,7 +97,7 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {/* Mobile search */}
           <button
             onClick={openSearch}

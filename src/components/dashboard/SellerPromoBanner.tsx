@@ -96,7 +96,7 @@ function BuiltInBanner() {
             aria-label={`Show slide ${i + 1}`}
             aria-current={i === current}
             onClick={() => setCurrent(i)}
-            className="flex h-6 w-6 items-center justify-center"
+            className="flex h-8 w-8 items-center justify-center"
           >
             <span className={`h-2 w-2 rounded-full ${i === current ? "bg-white" : "bg-white/50"}`} />
           </button>
@@ -106,7 +106,7 @@ function BuiltInBanner() {
             type="button"
             aria-label={paused ? "Play slideshow" : "Pause slideshow"}
             onClick={() => setPaused((p) => !p)}
-            className="flex h-6 w-6 items-center justify-center text-white"
+            className="flex h-8 w-8 items-center justify-center text-white"
           >
             {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
           </button>

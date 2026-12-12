@@ -57,7 +57,8 @@ import {
   MousePointerClick, ChevronLeft, ChevronRight, X, Plus, Check,
   Building2, ShoppingBag, List, Zap, Shield, BadgeCheck,
   Globe, Smartphone, Monitor, Facebook, BarChart3, Award, Radio,
-  Search, Star, Store, Megaphone, Minus,
+  Search, Star, Store, Megaphone,
+  Factory, Shirt, Boxes, ShieldCheck, PauseCircle,
 } from "lucide-react";
 import { cdnUrl } from "@/lib/imageCdn";
 
@@ -133,19 +134,19 @@ const GOAL_PLACEMENTS: Record<string, string[]> = Object.fromEntries(
 // Every line is something a vendor can check on Cosora (2026-11-14). It used to say every buyer is vetted, that
 // ads reach millions and that thousands of suppliers had joined: none of it was measured.
 const WHY_FEATURES = [
-  { title: "Built for Business Buying",   desc: "Buyers post requirements and ask for quotes in bulk, by MOQ.",                         bg: "bg-pink-50",   color: "text-pink-600"   },
-  { title: "Fashion & Sourcing Focus",    desc: "Built specifically for fashion, textiles, and related industries.",                   bg: "bg-orange-50", color: "text-orange-600" },
-  { title: "Built for Suppliers",         desc: "Manufacturers, wholesalers, job workers and service providers sell here.",            bg: "bg-pink-50",   color: "text-pink-600"   },
-  { title: "India & Overseas Buyers",     desc: "Buyers in India and abroad post requirements on the same platform.",                  bg: "bg-blue-50",   color: "text-blue-600"   },
-  { title: "Reviewed Before It Runs",     desc: "Cosora checks every ad's picture, text and products before buyers see it.",           bg: "bg-orange-50", color: "text-orange-600" },
-  { title: "You See the Numbers",         desc: "Impressions, clicks and click-through rate for every campaign, on this page.",       bg: "bg-pink-50",   color: "text-pink-600"   },
+  { title: "Built for Business Buying",   desc: "Buyers post requirements and ask for quotes in bulk, by MOQ.",                         Icon: Boxes },
+  { title: "Fashion & Sourcing Focus",    desc: "Built specifically for fashion, textiles, and related industries.",                   Icon: Shirt },
+  { title: "Built for Suppliers",         desc: "Manufacturers, wholesalers, job workers and service providers sell here.",            Icon: Factory },
+  { title: "India & Overseas Buyers",     desc: "Buyers in India and abroad post requirements on the same platform.",                  Icon: Globe },
+  { title: "Reviewed Before It Runs",     desc: "Cosora checks every ad's picture, text and products before buyers see it.",           Icon: ShieldCheck },
+  { title: "You See the Numbers",         desc: "Impressions, clicks and click-through rate for every campaign, on this page.",       Icon: BarChart3 },
 ];
 
 const MANUFACTURERS_CARDS = [
-  { title: "For Suppliers",       desc: "Manufacturers to job workers"  },
-  { title: "Export + Domestic",   desc: "Buyers in India and abroad"    },
-  { title: "Reviewed Ads",        desc: "Checked before they run"       },
-  { title: "Pause Anytime",       desc: "Stop or resume a campaign"     },
+  { title: "For Suppliers",       desc: "Manufacturers to job workers", Icon: Factory      },
+  { title: "Export + Domestic",   desc: "Buyers in India and abroad",   Icon: Globe        },
+  { title: "Reviewed Ads",        desc: "Checked before they run",      Icon: ShieldCheck  },
+  { title: "Pause Anytime",       desc: "Stop or resume a campaign",    Icon: PauseCircle  },
 ];
 
 // What happens after "Create": replaces the "Success Stories" carousel of six invented advertisers and
@@ -193,7 +194,7 @@ function AdvHeader() {
 function HeroSection() {
   return (
     <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm lg:p-10">
-      <div className="flex items-start justify-between mb-4 lg:mb-0 lg:items-center lg:gap-10">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between lg:items-center lg:gap-10">
         <div className="lg:max-w-2xl">
           {/* On desktop this eyebrow carries the page title the hidden back-bar used to. */}
           <div className="hidden lg:block text-[11px] font-bold uppercase tracking-[0.18em] text-brand-vendor mb-3">
@@ -217,7 +218,7 @@ function HeroSection() {
           </div>
         </div>
         <a href="#adCreationSteps"
-          className="bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-orange-700 transition-colors whitespace-nowrap lg:shrink-0 lg:rounded-xl lg:px-7 lg:py-3.5 lg:text-base lg:shadow-lg lg:shadow-orange-600/20">
+          className="bg-brand-vendor text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-brand-vendor-deep transition-colors whitespace-nowrap shrink-0 lg:rounded-xl lg:px-7 lg:py-3.5 lg:text-base lg:shadow-lg lg:shadow-brand-vendor/20">
           Start Advertising
         </a>
       </div>
@@ -326,7 +327,7 @@ function StatsGrid() {
               ? <TrendingUp className="w-4 h-4 text-green-500" />
               : s.trend === "down"
                 ? <TrendingDown className="w-4 h-4 text-red-500" />
-                : <Minus className="w-4 h-4 text-gray-300" />}
+                : null}
           </div>
           <div className="text-xs text-gray-600 mb-1">{s.label}</div>
           <div className={cn(
@@ -595,20 +596,22 @@ function AdCreationSteps({
                         : "border-gray-100 bg-white hover:border-gray-200"
                     )}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className={cn("w-5 h-5 rounded-full border-2 flex items-center justify-center",
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className={cn("w-5 h-5 shrink-0 rounded-full border-2 flex items-center justify-center",
                         selectedAdTypes.includes(ad.id) ? "border-brand-vendor" : "border-gray-300")}>
                         {selectedAdTypes.includes(ad.id) && <div className="w-3 h-3 bg-brand-vendor rounded-full" />}
                       </div>
-                      <span className="text-sm font-bold text-gray-800">{ad.name}</span>
-                      {MANUAL.has(ad.id) && <ManualTag />}
+                      <div className="min-w-0 text-left">
+                        <span className="block text-sm font-bold text-gray-800">{ad.name}</span>
+                        {MANUAL.has(ad.id) && <ManualTag />}
+                      </div>
                     </div>
                     {SEAL_AD_TYPES.has(ad.id) && planGrantsSeal ? (
                       <span className="rounded-full bg-green-100 text-green-700 text-[10px] font-bold px-2 py-1 whitespace-nowrap">
                         Included in {planName}
                       </span>
                     ) : (
-                      <div className="text-right flex items-center gap-1">
+                      <div className="ml-3 flex shrink-0 items-center gap-1 text-right">
                         <span className="text-base font-bold text-gray-900">{ad.price}</span>
                         <span className="text-xs text-gray-500 font-medium">{ad.period}</span>
                       </div>
@@ -762,7 +765,7 @@ function AdCreationSteps({
                         : "bg-white text-gray-700 border-gray-100 hover:border-gray-200"
                     )}>
                     <div className="text-xl">{d.label}</div>
-                    <div className="text-[10px] uppercase tracking-wider opacity-80">Days</div>
+                    <div className="whitespace-nowrap text-[10px] uppercase tracking-wide opacity-80">Days</div>
                   </button>
                 ))}
               </div>
@@ -1343,7 +1346,7 @@ function CostSummary({
             approval — the checkout panel should not promise otherwise. */}
         {["No minimum spend", "Start from ₹22/day", "Reviewed before it runs", "Pause or stop anytime"].map(b => (
           <div key={b} className="flex items-center gap-2">
-            <div className="w-2 h-2 bg-pink-500 rounded-full shrink-0" />
+            <div className="w-2 h-2 bg-brand-vendor rounded-full shrink-0" />
             <span className="text-sm text-gray-600 min-[1400px]:text-xs">{b}</span>
           </div>
         ))}
@@ -1364,12 +1367,12 @@ function CostSummary({
 // ── HowAdvertisingWorks ──
 function HowAdvertisingWorks() {
   return (
-    <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-6 border border-purple-100 mt-10 lg:p-8">
+    <div className="bg-brand-vendor/5 rounded-2xl p-6 border border-brand-vendor/15 mt-10 lg:p-8">
       <h2 className="text-2xl font-bold text-gray-900 mb-6 lg:text-3xl lg:mb-8">How Advertising Works</h2>
       <ol className="grid gap-4 md:grid-cols-3">
         {HOW_IT_WORKS.map((h, i) => (
           <li key={h.title} className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-700">{i + 1}</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-vendor/10 text-sm font-bold text-brand-vendor">{i + 1}</span>
             <h3 className="mt-3 text-base font-bold text-gray-900">{h.title}</h3>
             <p className="mt-1 text-sm text-gray-600">{h.desc}</p>
           </li>
@@ -1413,9 +1416,9 @@ function FAQSection() {
 // ── WhyCosoraSection ──
 function WhyCosoraSection() {
   return (
-    <div className="p-6 lg:px-0 lg:py-10">
+    <div className="py-6 lg:py-10">
       <div className="text-center mb-8 lg:mb-10">
-        <div className="text-pink-600 text-sm font-bold mb-2 uppercase tracking-wide lg:text-xs lg:tracking-[0.18em]">WHY COSORA</div>
+        <div className="text-brand-vendor text-sm font-bold mb-2 uppercase tracking-wide lg:text-xs lg:tracking-[0.18em]">WHY COSORA</div>
         <h2 className="text-3xl font-bold text-gray-900 mb-3 lg:text-4xl lg:text-balance">Why Advertise on Cosora</h2>
         <p className="text-gray-600 text-sm leading-relaxed max-w-2xl mx-auto">
           We understand what manufacturers need. That's why every feature is designed to connect you with serious buyers.
@@ -1424,8 +1427,8 @@ function WhyCosoraSection() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {WHY_FEATURES.map((f, i) => (
           <div key={i} className="bg-white border border-gray-200 rounded-2xl p-5 hover:shadow-lg transition-shadow">
-            <div className={cn("w-12 h-12 rounded-full flex items-center justify-center mb-4", f.bg)}>
-              <Shield className={cn("w-6 h-6", f.color)} />
+            <div className="w-12 h-12 rounded-full flex items-center justify-center mb-4 bg-brand-vendor/10">
+              <f.Icon className="w-6 h-6 text-brand-vendor" />
             </div>
             <h3 className="text-lg font-bold text-gray-900 mb-2">{f.title}</h3>
             <p className="text-sm text-gray-600">{f.desc}</p>
@@ -1442,8 +1445,8 @@ function ManufacturersSection() {
     <div className="bg-gray-900 border border-gray-800 rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-gray-800">
       {MANUFACTURERS_CARDS.map((c, i) => (
         <div key={i} className="p-5 flex flex-col items-center justify-center text-center lg:px-6 lg:py-10">
-          <div className="w-12 h-12 bg-orange-900/30 rounded-full flex items-center justify-center mb-4">
-            <Building2 className="w-6 h-6 text-orange-500" />
+          <div className="w-12 h-12 bg-brand-vendor/20 rounded-full flex items-center justify-center mb-4">
+            <c.Icon className="w-6 h-6 text-blue-300" />
           </div>
           <h3 className="text-lg font-bold text-white mb-2">{c.title}</h3>
           <p className="text-sm text-gray-400">{c.desc}</p>
@@ -1459,15 +1462,13 @@ function CTASection() {
     <div className="bg-gray-200 rounded-2xl p-8 text-center lg:py-16">
       <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3 lg:text-5xl lg:text-balance lg:max-w-3xl lg:mx-auto">
         Your Products Deserve{" "}
-        <span className="bg-gradient-to-r from-[#f74d61] to-[#ff6d59] bg-clip-text text-transparent">
-          the Right Buyers.
-        </span>
+        <span className="text-brand-vendor">the Right Buyers.</span>
       </h2>
       <p className="text-gray-600 text-base sm:text-lg mb-8 max-w-2xl mx-auto">
         Stop waiting for buyers to find you. Start advertising on the platform built for manufacturers like you.
       </p>
       <a href="#adCreationSteps"
-        className="inline-flex items-center gap-2 bg-[#f85b6f] hover:bg-[#f85b6f]/80 text-white font-bold py-4 px-8 rounded-2xl text-lg transition-all shadow-lg hover:shadow-xl">
+        className="inline-flex items-center gap-2 bg-brand-vendor hover:bg-brand-vendor-deep text-white font-bold py-4 px-8 rounded-2xl text-lg transition-all shadow-lg hover:shadow-xl">
         Advertise on Cosora
         <ChevronRight className="w-5 h-5" />
       </a>
@@ -1503,7 +1504,7 @@ function AdvertiseCards() {
                   <span className="text-gray-500 text-sm font-bold">{ad.period || " one-time"}</span>
                 </div>
                 <a href="#adCreationSteps"
-                  className="mt-2 inline-flex bg-gray-950 hover:bg-[#f74d61] text-white px-4 py-2 rounded-xl items-center gap-2 font-black text-[12px] transition-all shadow-lg">
+                  className="mt-2 inline-flex bg-gray-950 hover:bg-brand-vendor text-white px-4 py-2 rounded-xl items-center gap-2 font-black text-[12px] transition-all shadow-lg">
                   Buy Now <ChevronRight className="w-4 h-4" />
                 </a>
               </div>
@@ -1543,7 +1544,7 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
       <h3 className="text-sm font-bold text-gray-900 mb-3 lg:text-base lg:mb-4">Your Campaigns ({ads.length})</h3>
 
       {/* Analytics summary across all campaigns */}
-      <div className="grid grid-cols-4 gap-2 mb-4 lg:gap-3 lg:mb-5">
+      <div className="grid grid-cols-2 gap-2 mb-4 sm:grid-cols-4 lg:gap-3 lg:mb-5">
         {[
           { label: "Active", value: String(activeCount) },
           { label: "Impressions", value: totalImpr.toLocaleString("en-IN") },
@@ -1551,7 +1552,7 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
           { label: "CTR", value: `${ctr(totalClicks, totalImpr)}%` },
         ].map((s) => (
           <div key={s.label} className="rounded-xl bg-brand-vendor/5 border border-brand-vendor/15 p-2.5 text-center lg:p-4">
-            <p className="text-base font-extrabold text-gray-900 leading-none lg:tabular-nums lg:text-2xl">{s.value}</p>
+            <p className="whitespace-nowrap text-base font-extrabold tabular-nums text-gray-900 leading-none lg:text-2xl">{s.value}</p>
             <p className="text-[10px] text-gray-500 mt-1 uppercase tracking-wide">{s.label}</p>
           </div>
         ))}

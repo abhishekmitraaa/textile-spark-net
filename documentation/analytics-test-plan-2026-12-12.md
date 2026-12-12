@@ -78,19 +78,45 @@ Caught by the review of the redesign itself and fixed before it was kept: chart 
 
 Also passing: the existing specs that read the page (`vendor-6-10` #8 and #9, `seller-home-low-b` SH-083, `profile-score-ranking` 1, `seller-home-medium`), updated where they encoded the old funnel and repeat-buyer rules. The production E2E spec (`tests/vendor-analytics.spec.ts`) reads names the redesign keeps.
 
+## Released
+
+LIVE 2026-12-12 (Mitra: "release"): migration `20261212100000` applied to production with the CLI and recorded in the
+ledger; main `9f0831d`. Checks and Vercel green; E2E 35 passed, 17 skipped, 1 failed on rerun (`vendor-my-store` "no retired
+fixture literal", which waits for each page to go idle: production's database had statement timeouts at the time, even on
+`csp_report_ingest`; run from here afterwards, all four of its pages go idle in 2.5–4.4 s). Live: cosora.in serves the new
+page; `vendor_lead_funnel()` answers the demo seller (6 requirements) and refuses a signed-out caller (401).
+
 ## Seller pages on a phone (side task, 360 × 780 touch, the synthetic seller)
 
 35 seller routes (the seven plan-gated ones show the plans page to a Free seller). Measured for overflow, fields under 16 px, tap targets under 28 px and overlapping text, then every screenshot looked at.
 
-- **Every page, header:** at 360 px the notification bell is 14 px off the screen's right edge (338–374 px); it fits at 390.
-- **Advertisements:** "Your Campaigns" figures break mid-number ("1,70 / 0", "3.8 / %"); duration chips break "DAYS" into "DAY S"; Direct Broadcast's "Set up by hand by the Cosora team" badge is a five-line oval that squeezes its radio into a sliver; the "Boost Your Visibility" hero wraps its title to three lines beside the button with empty space on the right; the trend placeholders on the four stat cards are a stray "—"; the closing "Advertise on Cosora" button and "the Right Buyers." are the buyer coral, and "Why Cosora" is pink, on a seller page (the side-colour rule); the "Why Advertise" cards are narrower than the rest of the page; the dark block repeats one icon four times.
-- **My Payments:** each bill row is cut at the card's edge ("Advertising — no placeme…") and the amount is off-screen; the page has double side padding.
-- **Products, Quotes, Chat, Chats, Business Profile, Add Social Links, Upload Catalogue, Upload Video:** search boxes and text fields are 14 px and the filter selects 12 px, so an iPhone zooms in on tap.
-- **My Store:** the avatar's "Edit" bar sits over the initials; "My Business" wraps to two lines beside one-line "My Profile"; the pencil button is 16 × 16 px.
-- **Business Profile:** the banner's faded duplicate of the store name is cut off behind the "Get verified" and "Banner" buttons; "Edit profile" appears twice in the Contact Details card; its Edit button is 22 × 16 px.
-- **Seller Home:** the carousel's slide dots and pause button are 24 × 24 px; quick-action labels wrap to three lines.
-- **Documents (KYC):** says 4 documents are missing where Seller Home says 3 (KYC counts the product catalogue); a 16 × 16 px icon button.
-- **Old Advertisements:** an archived campaign shows "Ended" with an end date still to come.
-- **Business Profile Score:** tile copy reads "Business Picture add 5 hd Photos", "Add Upto 10 Products"; a red "Missing" badge on every tile.
-- **Blogs:** the search placeholder is cut ("…or keywor").
-- Clean at 360 px: Upload, Leads, Settings, Subscription, Reviews, Competitor Ads, Cosora Studio, My Business, Business Tools, Help, Analytics.
+Fixed (Mitra: "start with the fixes"), checked again at 360 px:
+
+- **Every page, header:** the notification bell was 14 px off the screen's right edge at 360 px (a long store name pushed
+  it). The name now truncates; the bell sits at 308–344 px.
+- **Advertisements:** "Your Campaigns" figures broke mid-number ("1,70 / 0", "3.8 / %"): two a row on a phone and never
+  wrapped. Duration chips read "DAY S": one word. Direct Broadcast's "Set up by hand by the Cosora team" badge was a five-line
+  oval that squeezed its radio: it sits under the name. The hero squeezed its title beside the button: stacked on a phone.
+  The stat cards' flat-trend "—": gone. Coral, pink and purple on a seller page (the side-colour rule): the seller blue.
+  "Why Advertise" cards were narrower than the page: full width, one icon each (the dark block repeated one icon four times).
+- **My Payments:** each bill was cut at the card's edge with its amount off-screen: a stacked row per bill on a phone (the
+  table from tablets up), and the page lost its second layer of padding.
+- **My Store:** the avatar's "Edit" bar covered the initials: a pencil badge beside it. "My Business" wrapped: one line. The
+  16 × 16 px pencil: a 32 px tap target.
+- **Business Profile:** the faded store name was hidden behind the stacked "Get verified" / "Banner" buttons: one row.
+  "Edit profile" on two different cards: "Edit", with names for screen readers. The 22 × 16 px Edit buttons: 32 px targets.
+- **Seller Home:** the carousel's 24 px controls: 32 px. Quick-action labels wrapped to three lines: two.
+- **Documents (KYC) vs Seller Home:** 4 documents missing on one, 3 on the other. /kyc follows the rule (a catalogue, or a
+  first product instead); Seller Home never counted the catalogue. Migration `20261212120000` makes Seller Home count it the
+  same way.
+- **Old Advertisements:** an archived campaign showed "Ended" over an end date still to come: its badge says Archived.
+- **Business Profile Score:** tile wording ("Business Picture add 5 hd Photos", "Add Upto 10 Products with Price & Image"):
+  the same words as the score's suggestions on Analytics and Seller Home.
+- **Blogs:** the search placeholder was cut: "Search articles".
+
+Corrected, not a bug: the report said fields on eight pages were 14 px, so iOS would zoom. Opened first in a fresh phone
+session, every one is 16 px: the emulated phone stopped reporting a touch pointer after its first page, and index.css's
+16 px rule applies only to touch pointers. The KYC "16 × 16 button" is the agreement's checkbox, which has a label.
+
+Clean at 360 px before and after: Upload, Leads, Settings, Subscription, Reviews, Competitor Ads, Cosora Studio, My Business,
+Business Tools, Help, Analytics.
