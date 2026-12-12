@@ -3,7 +3,7 @@
 Every route in `src/App.tsx`, grouped by the side `routeSide()` (`src/lib/sellerRoutes.ts`) gives its address.
 Regenerated from the route table: keep it so when a route is added or removed (review L-102, 2026-11-20).
 
-Last updated: 2026-11-20 — 112 routes (the 404 catch-all `*` not counted).
+Last updated: 2026-12-12 — 114 routes (the 404 catch-all `*` not counted).
 
 - **Seller** pages render in `DashboardLayout` (the seller frame, whatever the account's side).
 - **Buyer** pages render in `BuyerShell`, or `BuyerFrame` around a page with its own frame (the sign-up gate and the
@@ -50,7 +50,7 @@ Last updated: 2026-11-20 — 112 routes (the 404 catch-all `*` not counted).
 | `/upload-video` | `UploadVideo` |  | TUS resumable, 50 MB / 60 s cap |
 | `/visibility` | `Visibility` | ClarityMask, TierGate | Where the plan places the seller's products, and views in Featured places and the Spotlight (Basic and above) |
 
-## Shared (18)
+## Shared (20)
 
 | Route | Component | Wrapped in | Notes |
 |---|---|---|---|
@@ -60,8 +60,9 @@ Last updated: 2026-11-20 — 112 routes (the 404 catch-all `*` not counted).
 | `/chats/:vendorId` | `ChatThread` | BuyerFrame, ClarityMask |  |
 | `/cosora-studio` | `CosoraStudio` |  | Photographers. **Listed in both buyer and seller nav**; styled vendor-blue |
 | `/cosora-studio/:id` | → `/cosora-studio` |  |   |
+| `/contact` | `Contact` |  | Cosora's phone, WhatsApp and email (`src/lib/company.ts`); LegalFooter. Added 2026-11-24 |
 | `/feedback` | `AppFeedback` | ClarityMask | A bug or an idea; My Store's "App Feedback" |
-| `/grievance` | `Grievance` |  | **Hidden** (P6c, D-15): the not-found page until the Grievance Officer is named in `src/lib/grievance.ts`. Not linked, not in the sitemap |
+| `/grievance` | `Grievance` |  | Public since 2026-11-24 (the Grievance Officer is named in `src/lib/grievance.ts`); it was the not-found page before |
 | `/help` | `Help` | ClarityMask | Both sidebars' "Help & Support". The same page as `/profile/help`. Seller frame and `seller_help` FAQs for sellers (P5), `buyer_help` for buyers, each in the reader's language when stored. Shows chat and callback only when rollout includes the person (P3) |
 | `/help/callback` | `SupportCallback` | ClarityMask | Book a one-hour slot in support hours |
 | `/help/chat` | `SupportChatStart` | ClarityMask | Start a chat or continue an open one. `?category=&entity_type=&entity_id=` from links (`supportChatHref`) |
@@ -70,6 +71,7 @@ Last updated: 2026-11-20 — 112 routes (the 404 catch-all `*` not counted).
 | `/help/requests/:ticketNo` | `SupportThread` | ClarityMask | One request's conversation with Cosora Support, live; files and voice notes |
 | `/notifications` | `Notifications` | ClarityMask | Backed by the `notifications` table; 4 moderation kinds are real, the rest are dev-only samples |
 | `/privacy` | `PrivacyPolicy` |  |  |
+| `/refund-policy` | `RefundPolicy` |  | English in every language (`src/data/refundPolicy.ts`); LegalFooter. Added 2026-11-24 |
 | `/report-fraud` | `ReportFraud` | ClarityMask | Fills an email to Cosora (P1, 2026-10-01). Seller frame for sellers, the back header for everyone else, signed out included. P3 makes it a stored report |
 | `/terms` | `TermsConditions` |  |   |
 

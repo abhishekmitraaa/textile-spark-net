@@ -9,8 +9,8 @@
   sitemaps.org format so tools can read it, plus a cosora: namespace. Search engines must not be pointed at it.
 
   Sources:
-    - The app's routes: documentation/sitemap.md, which mirrors the route table in src/App.tsx (112 routes on main
-      788c95e, plus the 404 catch-all). Side is routeSide() in src/lib/sellerRoutes.ts.
+    - The app's routes: documentation/sitemap.md, which mirrors the route table in src/App.tsx (114 routes, plus the 404 catch-all;
+      /contact and /refund-policy added 2026-12-12, /grievance made public). Side is routeSide() in src/lib/sellerRoutes.ts.
     - Redirects: Navigate routes in src/App.tsx, and vercel.json's "redirects" (308, before the app loads).
     - The Cosora Journal: the cosora-blogs app (main 8d1571c, Next.js, basePath /blogs), reverse-proxied by
       vercel.json to cosora-blogs.vercel.app. Its posts, categories and authors are rows in the shared database, so
@@ -28,7 +28,7 @@
                live), so treat them as a starting point and confirm in the code. Seller pages weren't in that review.
 
   Dynamic routes use a {placeholder}. Counts: 40 buyer and public pages, 11 sign-in and
-  sign-up pages, 17 shared, 33 seller, 14 redirects, 8 Journal pages
+  sign-up pages, 19 shared, 33 seller, 14 redirects, 8 Journal pages
   (+ 3 patterns), the 404 page and 4 files for crawlers. The 2026-11-18 version of this file, with that
   review's Back checks and findings, is in git history (commit e58ebfb).
 
@@ -520,12 +520,21 @@
   </url>
 
   <url>
+    <loc>https://www.cosora.in/contact</loc>
+    <lastmod>2026-12-12</lastmod>
+    <cosora:route path="/contact" side="shared" component="src/pages/Contact.tsx" frame="own" auth="none" in-public-sitemap="yes" robots="allowed"/>
+    <cosora:notes>Contact Cosora: the company's phone, WhatsApp and email (src/lib/company.ts), LegalFooter. Added 2026-11-24</cosora:notes>
+    <cosora:reads as-of="2026-12-12">none</cosora:reads>
+    <cosora:writes as-of="2026-12-12">none</cosora:writes>
+  </url>
+
+  <url>
     <loc>https://www.cosora.in/grievance</loc>
-    <lastmod>2026-11-23</lastmod>
-    <cosora:route path="/grievance" side="shared" component="src/pages/Grievance.tsx" frame="NotFound while hidden" auth="none" in-public-sitemap="no" robots="allowed"/>
-    <cosora:notes>Hidden (P6c, D-15): the not-found page until the Grievance Officer is named in src/lib/grievance.ts. Not linked, not in the sitemap</cosora:notes>
-    <cosora:reads as-of="2026-11-18">none</cosora:reads>
-    <cosora:writes as-of="2026-11-18">none</cosora:writes>
+    <lastmod>2026-12-12</lastmod>
+    <cosora:route path="/grievance" side="shared" component="src/pages/Grievance.tsx" frame="own" auth="none" in-public-sitemap="yes" robots="allowed"/>
+    <cosora:notes>Public since 2026-11-24, when the Grievance Officer was named (src/lib/grievance.ts); it was the not-found page before. LegalFooter</cosora:notes>
+    <cosora:reads as-of="2026-12-12">none</cosora:reads>
+    <cosora:writes as-of="2026-12-12">none</cosora:writes>
   </url>
 
   <url>
@@ -597,6 +606,15 @@
     <cosora:route path="/privacy" side="shared" component="src/pages/PrivacyPolicy.tsx" frame="own" auth="none" in-public-sitemap="yes" robots="allowed"/>
     <cosora:reads as-of="2026-11-18">none</cosora:reads>
     <cosora:writes as-of="2026-11-18">none</cosora:writes>
+  </url>
+
+  <url>
+    <loc>https://www.cosora.in/refund-policy</loc>
+    <lastmod>2026-12-12</lastmod>
+    <cosora:route path="/refund-policy" side="shared" component="src/pages/RefundPolicy.tsx" frame="own" auth="none" in-public-sitemap="yes" robots="allowed"/>
+    <cosora:notes>Refund Policy, English in every language (src/data/refundPolicy.ts), LegalFooter. Added 2026-11-24</cosora:notes>
+    <cosora:reads as-of="2026-12-12">none</cosora:reads>
+    <cosora:writes as-of="2026-12-12">none</cosora:writes>
   </url>
 
   <url>
@@ -1037,7 +1055,7 @@
     <loc>https://www.cosora.in/no-such-page</loc>
     <lastmod>2026-11-23</lastmod>
     <cosora:route path="/no-such-page" side="buyer" component="src/pages/NotFound.tsx" frame="own" auth="none" in-public-sitemap="no" robots="allowed"/>
-    <cosora:notes>The catch-all route (*): any address the app doesn't know, /home inside the app, /grievance and /careers while hidden. The Journal has its own (cosora-blogs src/app/not-found.tsx).</cosora:notes>
+    <cosora:notes>The catch-all route (*): any address the app doesn't know, /home inside the app, and /careers while hidden. The Journal has its own (cosora-blogs src/app/not-found.tsx).</cosora:notes>
   </url>
 
   <url>
