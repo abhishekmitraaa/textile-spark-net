@@ -61,6 +61,7 @@ import { MarketingOptIn } from "@/components/MarketingOptIn";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { saveMarketingOptIns, type MarketingChoice } from "@/lib/marketingConsent";
 import { addressAt, bestPosition, type GpsFix } from "@/lib/sellerLocation";
+import { deleteRegistrationDraft, saveRegistrationDraft, useRegistrationDraft, type DraftAnswers } from "@/lib/queries/registrationDraft";
 
 // The help button reaches Cosora Support's number, SUPPORT_PHONE (the company's since 2026-11-24); it used to open
 // wa.me/918821826465, which isn't Cosora's support line.
@@ -697,6 +698,105 @@ export default function Onboarding() {
     if (myStore.gstin) { setHasGstin(true); setGstin(myStore.gstin.toUpperCase()); }
   }, [rejected, myStore, overseasOn, overseasFlag]);
 
+  // ── A registration left part-way (Mitra, 2026-12-13; documentation/registration-resume-plan-2026-12-13.md) ──
+  // The typed answers are kept on the account as they are given, so the seller continues where they left it, on any
+  // device. Files never are (documents and photos upload at Submit), so a return opens no later than the business
+  // photos step, with every typed answer in place. Only for a registration never submitted: one Cosora sent back
+  // refills from the store above.
+  const resumable = Boolean(user) && registration?.status === "none";
+  const draftQuery = useRegistrationDraft(user?.id, resumable);
+  const draftRestored = useRef(false);
+  const [resumedOn, setResumedOn] = useState<string | null>(null);
+  const draftAnswers: DraftAnswers = {
+    businessName, mobile, whatsappOptIn, whatsappUpdates, offers, sameContact, primaryContact, hasWebsite, websiteUrl,
+    building, floor, area, city, state, pincode, landmark, gpsPoint, ownerName, ownerEmail, country,
+    businessCategories, businessTypes, capabilities,
+    pan, hasGstin, gstin, panFullName, panAddress, regKind, regNumber, osRegNumber, osHasTax, osTaxNumber, osIdKind,
+    documentsSkipped, productName, price, unit, moq, category, subCategory, subType, productValues, productSkipped,
+  };
+  const draftJson = JSON.stringify(draftAnswers);
+  const lastSaved = useRef<string | null>(null);
+  const savedStep = useRef(0);
+  useEffect(() => {
+    // Only once the draft is known, and read on this visit: a failed read, or an old "no draft" kept in this tab from
+    // before, must not let the autosave below write blanks over a saved draft.
+    if (draftRestored.current || !resumable || !draftQuery.isSuccess || !draftQuery.isFetchedAfterMount || visit.current === null) return;
+    draftRestored.current = true;
+    const d = draftQuery.data;
+    if (!d) return;
+    const a = d.answers;
+    const str = (k: string, set: (v: string) => void) => { if (typeof a[k] === "string") set(a[k] as string); };
+    const bool = (k: string, set: (v: boolean) => void) => { if (typeof a[k] === "boolean") set(a[k] as boolean); };
+    const list = (k: string, set: (v: string[]) => void) => {
+      if (Array.isArray(a[k])) set((a[k] as unknown[]).filter((x): x is string => typeof x === "string"));
+    };
+    const strOrNull = (k: string, set: (v: string | null) => void) => {
+      if (typeof a[k] === "string" || a[k] === null) set(a[k] as string | null);
+    };
+    str("businessName", setBusinessName); str("mobile", setMobile); bool("whatsappOptIn", setWhatsappOptIn);
+    bool("whatsappUpdates", setWhatsappUpdates);
+    if (a.offers && typeof a.offers === "object") {
+      const o = a.offers as Partial<MarketingChoice>;
+      setOffers((cur) => ({ whatsapp: typeof o.whatsapp === "boolean" ? o.whatsapp : cur.whatsapp, email: typeof o.email === "boolean" ? o.email : cur.email }));
+    }
+    bool("sameContact", setSameContact); str("primaryContact", setPrimaryContact); bool("hasWebsite", setHasWebsite);
+    str("websiteUrl", setWebsiteUrl); str("building", setBuilding); str("floor", setFloor); str("area", setArea);
+    str("city", setCity); str("state", setState); str("pincode", setPincode); str("landmark", setLandmark);
+    const g = a.gpsPoint as GpsFix | null | undefined;
+    if (g && typeof g === "object" && Number.isFinite((g as GpsFix).lat) && Number.isFinite((g as GpsFix).lng)) setGpsPoint(g);
+    str("ownerName", setOwnerName); str("ownerEmail", setOwnerEmail);
+    if (typeof a.country === "string" && (a.country === "IN" || overseasOn)) setCountry(a.country);
+    list("businessCategories", setBusinessCategories); list("businessTypes", setBusinessTypes); list("capabilities", setCapabilities);
+    str("pan", setPan); bool("hasGstin", setHasGstin); str("gstin", setGstin); str("panFullName", setPanFullName);
+    str("panAddress", setPanAddress);
+    if (typeof a.regKind === "string") setRegKind(a.regKind as BusinessRegistrationKind | "");
+    str("regNumber", setRegNumber); str("osRegNumber", setOsRegNumber); bool("osHasTax", setOsHasTax);
+    str("osTaxNumber", setOsTaxNumber);
+    if (a.osIdKind === "passport" || a.osIdKind === "national_id") setOsIdKind(a.osIdKind as OwnerIdKind);
+    bool("documentsSkipped", setDocumentsSkipped);
+    str("productName", setProductName); str("price", setPrice); str("unit", setUnit); str("moq", setMoq);
+    strOrNull("category", setCategory); strOrNull("subCategory", setSubCategory); strOrNull("subType", setSubType);
+    if (a.productValues && typeof a.productValues === "object" && !Array.isArray(a.productValues)) {
+      setProductValues(a.productValues as Record<string, string | string[]>);
+    }
+    bool("productSkipped", setProductSkipped);
+    setResumedOn(d.updatedAt);
+    // Back walks the steps as on a first visit: each one up to where they left off is its own entry.
+    const target = Math.min(d.step, 6);
+    for (let k = 2; k <= target; k++) navigate(here, { state: entryOf(k) });
+    if (target > 1) setFurthestStep((f) => Math.max(f, target));
+  }, [resumable, draftQuery.isSuccess, draftQuery.isFetchedAfterMount, draftQuery.data, location.key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Saved a second after the last change, once the seller is past the first screen, until the registration is sent.
+  // What is still waiting goes at once when the form is left or the phone switches to another app.
+  const pendingSave = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    pendingSave.current = null;
+    if (!resumable || !user || !draftRestored.current || furthestStep < 2 || showWelcome || showPendingResult || submitting) return;
+    if (lastSaved.current === draftJson && savedStep.current === furthestStep) return;
+    const accountId = user.id;
+    const save = () => {
+      pendingSave.current = null;
+      const answers = JSON.parse(draftJson) as DraftAnswers;
+      // This tab's copy too, so Seller Home and a return to the form show it without waiting.
+      queryClient.setQueryData(["registration_draft", accountId], { step: furthestStep, answers, updatedAt: new Date().toISOString() });
+      saveRegistrationDraft(accountId, furthestStep, answers)
+        .then(() => { lastSaved.current = draftJson; savedStep.current = furthestStep; })
+        .catch(() => { /* the next change tries again; the form itself is unaffected */ });
+    };
+    pendingSave.current = save;
+    const t = window.setTimeout(save, 1000);
+    return () => window.clearTimeout(t);
+  }, [draftJson, furthestStep, resumable, user, showWelcome, showPendingResult, submitting]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const flush = () => { if (document.visibilityState === "hidden") pendingSave.current?.(); };
+    document.addEventListener("visibilitychange", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", flush);
+      pendingSave.current?.();
+    };
+  }, []);
+
   // The phone's position, as precise as it gets, and the address at it (src/lib/sellerLocation.ts, 2026-12-09):
   // OpenStreetMap's road and locality, else BigDataCloud's town. It fills area, city, state and PIN where they are
   // blank or still hold what an earlier tap filled in (a typed city stays), a state only when it is one of the list's
@@ -849,7 +949,9 @@ export default function Onboarding() {
           <DialogTitle className="text-base font-semibold text-brand-ink">Leave your registration?</DialogTitle>
         </DialogHeader>
         <p className="text-sm text-brand-ink/80">
-          Your answers are saved only when you submit on the last step. If you leave now, they're lost and you start again.
+          {resumable
+            ? "Your answers are kept, so you can continue later from Seller Home. Photos and documents you attached aren't: attach them again when you come back."
+            : "Your answers are saved only when you submit on the last step. If you leave now, they're lost and you start again."}
         </p>
         <div className="mt-2 flex flex-col gap-2 sm:flex-row-reverse">
           <Button type="button" className="rounded-full bg-brand-vendor text-white" onClick={stayHere}>
@@ -864,6 +966,8 @@ export default function Onboarding() {
   );
 
   const finishSubmit = (status: "registered" | "pending_review") => {
+    if (user) void deleteRegistrationDraft(user.id).catch(() => { /* removed by the database once registered */ });
+    void queryClient.invalidateQueries({ queryKey: ["registration_draft", user?.id] });
     void queryClient.invalidateQueries({ queryKey: ["seller_registration", user?.id] });
     void queryClient.invalidateQueries({ queryKey: ["vendor_dashboard"] }); // review M-66
     if (status === "pending_review") setShowPendingResult(true);
@@ -1774,6 +1878,16 @@ export default function Onboarding() {
             transition={{ duration: 0.25 }}
           >
             {/* STEP 1 */}
+            {resumedOn && currentStep < TOTAL_STEPS && (
+              <div role="status" data-testid="registration-resumed" className="mb-4 flex items-start gap-2 rounded-2xl border border-brand-vendor/30 bg-brand-vendor/5 p-3 text-sm text-brand-ink">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-vendor" />
+                <p>
+                  Welcome back. Your answers from{" "}
+                  {new Date(resumedOn).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} are filled in.
+                  Photos and documents aren't kept, so attach them again.
+                </p>
+              </div>
+            )}
             {currentStep === 1 && (
               <div className="space-y-6">
                 {canBeBuyer && (

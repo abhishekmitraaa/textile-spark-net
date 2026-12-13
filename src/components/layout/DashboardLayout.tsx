@@ -1,5 +1,7 @@
 import { ReactNode, useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { useSellerRegistration } from "@/lib/queries/sellerRegistration";
 import { useUserRole } from "@/contexts/UserRoleContext";
 import { routeSide } from "@/lib/sellerRoutes";
 import { DashboardSidebar } from "./DashboardSidebar";
@@ -26,6 +28,16 @@ export const DashboardLayout = ({ children, variant = "default", registrationBan
   const fullScreen = variant === "full-screen";
   const { pathname } = useLocation();
   const { role, setRole, vendorRegistered } = useUserRole();
+  const { user } = useAuth();
+  // Until the registration is submitted only Seller Home opens on the seller side (Mitra, 2026-12-13): it shows the
+  // registration and how far it got. Settings stays open. Help, notifications and chats are shared pages, never gated.
+  // Only while registration is required for the account (the seller_registration_required switch). A registered seller
+  // is never asked about, and the page never waits for the answer: waiting mounted it late, and links into a section
+  // (/business-profile#capacity) missed it.
+  const needsRegistration = routeSide(pathname) === "seller" && !vendorRegistered
+    && pathname !== "/seller-home" && pathname !== "/settings";
+  const registration = useSellerRegistration(needsRegistration ? user?.id : undefined);
+  const gated = needsRegistration && Boolean(user) && registration.data?.gateOn === true && registration.data.status === "none";
 
   // The address decides the side (SH-004): Back to a seller page after switching to Buyer shows the seller menu, not
   // this page inside the buyer's. Only for a registered seller (the switch's own rule); shared pages keep the side.
@@ -38,6 +50,8 @@ export const DashboardLayout = ({ children, variant = "default", registrationBan
     document.body.classList.add("vendor-theme");
     return () => document.body.classList.remove("vendor-theme");
   }, []);
+
+  if (gated) return <Navigate to="/seller-home" replace />;
 
   return (
     <DisplaySide side={routeSide(pathname) === "seller" ? "seller" : null}>

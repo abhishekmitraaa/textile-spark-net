@@ -1,3 +1,14 @@
+- 2026-12-13 (branch `feat/registration-draft-2026-12-13`, not live; migration `20261213100000` not applied to
+  production) **Seller registration continues where it was left** (Mitra: "if I leave the registration mid way and come
+  back … I should be able to continue where I left it; the vendor can only go to the dashboard once the registration is
+  complete"; decisions: draft on the account, only Seller Home before registering, /seller kept for signed-out visitors).
+  Plan: `registration-resume-plan-2026-12-13.md`. Answers saved on the account as they are typed and put back on any
+  device (photos and documents attached again, so a return opens no later than the photos step); Seller Home shows
+  "Continue your registration" with the steps done; every other seller page sends an unregistered seller to Seller Home;
+  "Join as a seller" signed in opens Seller Home. Tests: `tests/local/registration-resume.spec.ts` (11); 256 local specs
+  over registration and the seller pages pass. `onboarding-back.spec.ts` follows the form as it is since 2026-12-09 (it had
+  been failing on a button that was renamed); `registration-fixes.spec.ts` follows the new gate. Production, read-only:
+  no seller with listings is affected (36 seller accounts never registered, none with a listing or a plan).
 - 2026-12-13 (**LIVE 2026-12-13**, Mitra: "release"; main dd2892a; Checks, E2E and Vercel green; no migration) **Seller side feature test on the local stack, fixes**
   (Mitra: "run a complete feature test of the vendor side, one feature at a time … focus on advertise, subscriptions,
   photoshoot, help connect and video closeup"). Plan, method and every bug: `vendor-feature-test-2026-12-12.md`; suites

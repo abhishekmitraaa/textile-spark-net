@@ -6,7 +6,7 @@
  * back bounced off /onboarding and then showed the sign-up landing page's "Get Started".
  */
 import { expect, test, type Page } from "@playwright/test";
-import { BUYER_URL, contextWithSession, freshAccount } from "./stack";
+import { BUYER_URL, contextWithSession, freshAccount, sql } from "./stack";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 const png = (name: string) => ({ name, mimeType: "image/png", buffer: PNG });
@@ -39,15 +39,16 @@ async function toStep3(page: Page) {
   await page.getByPlaceholder("6-digit pincode").fill("394210");
 }
 async function toStep4(page: Page) {
-  await page.getByRole("button", { name: "Add business address" }).click();
   await page.getByRole("button", { name: "Save business address" }).click();
   await page.getByPlaceholder("Full name").fill("Spec Owner");
   await page.getByPlaceholder("name@company.com").fill("owner@spec.example");
 }
 async function toStep5(page: Page) {
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#business-type")).toBeVisible({ timeout: 10_000 });
-  await page.locator("#business-type").selectOption("manufacturer");
+  // Several types can be picked, from buttons, since 2026-12-09.
+  const types = page.getByRole("group", { name: /Business type/ });
+  await expect(types).toBeVisible({ timeout: 10_000 });
+  await types.getByRole("button", { name: "Manufacturer", exact: true }).click();
   await page.getByRole("button", { name: "Add business categories" }).click();
   await page.getByRole("button", { name: "+ Add New Category" }).click();
   await page.getByText("Garment Manufacturer", { exact: true }).click();
@@ -77,6 +78,10 @@ async function toStep8(page: Page) {
   await page.getByLabel("Product images").setInputFiles([png("kurta.png")]);
   await page.locator("#product-name").fill("Spec Cotton Kurta");
   await page.locator("#product-price").fill("450");
+  // The product needs its category, and the questions that category asks, since 2026-12-09.
+  await page.getByRole("button", { name: /Finance & Compliance Services/ }).click();
+  await page.getByRole("button", { name: /GST Filing/ }).click();
+  await page.getByRole("button", { name: "GSTR-1", exact: true }).click();
 }
 async function toContract(page: Page) {
   await page.getByRole("button", { name: "Next", exact: true }).click();
@@ -96,7 +101,8 @@ test("the phone's back walks the steps and keeps every answer; forward walks the
   await expect(page.locator('img[alt*="usiness"], img[alt*="remises"]')).toHaveCount(1);
   await page.goBack();
   await expect(step(page, 5)).toBeVisible();
-  await expect(page.locator("#business-type")).toHaveValue("manufacturer");
+  await expect(page.getByRole("group", { name: /Business type/ }).getByRole("button", { name: "Manufacturer", exact: true }))
+    .toHaveAttribute("aria-pressed", "true");
   await page.goBack();
   await expect(heading(page, "Owner details")).toBeVisible();
   await expect(page.getByPlaceholder("Full name")).toHaveValue("Spec Owner");
@@ -193,13 +199,16 @@ test("Back on the 'documents added' screen returns to step 6, and Next shows the
 
 test("after registering, Seller Home's back goes to the page before the registration, which offers Seller Home", async ({ browser }) => {
   test.setTimeout(180_000);
-  const { ctx, page } = await enter(browser, "ob-done");
+  const { who, ctx, page } = await enter(browser, "ob-done");
   await toStep2(page); await toStep3(page); await toStep4(page); await toStep5(page); await toStep6(page); await toStep7(page);
   await toStep8(page); await toContract(page);
   await page.locator("#contract-name").fill("Spec Owner");
   await page.locator("#supplier-agreement").click();
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(page.getByText("Welcome to Cosora")).toBeVisible({ timeout: 30_000 });
+  // Sent: the kept answers go (registration-resume.spec.ts).
+  await page.waitForTimeout(1500);
+  expect(sql(`select count(*) from public.seller_registration_drafts where vendor_id = '${who.id}'`)).toBe("0");
   await page.getByRole("button", { name: "Go to Seller Home" }).click();
   await expect(page).toHaveURL(/\/seller-home$/, { timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible({ timeout: 15_000 });

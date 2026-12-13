@@ -52,21 +52,20 @@ test("a pending overseas seller sees the waiting screen", async ({ browser }) =>
   await ctx.close();
 });
 
-test("an unregistered seller with the switch on sees the banner, and a new listing is refused with the reason", async ({ browser }) => {
+test("an unregistered seller with the switch on sees only the registration, and a new listing is refused with the reason", async ({ browser }) => {
   const who = await freshAccount("rf-banner");
   sql(`insert into public.vendor_profiles (id, brand_name) values ('${who.id}', 'Unregistered Spec');`);
   gateOn(who.id);
   const ctx = await contextWithSession(browser, who.session);
   const page = await ctx.newPage();
   const errors = watchErrors(page);
-  // Seller Home says it in Getting started; the banner is on the publishing pages (seller home fixes, SH-002).
+  // No dashboard before the registration is sent (Mitra, 2026-12-13): Seller Home is the registration, and the
+  // publishing pages, which used to open with a banner, lead there. The database refuses on its own (below).
   await page.goto(`${BUYER_URL}/seller-home`);
-  await expect(page.getByTestId("getting-started").getByRole("link", { name: "Finish your seller registration" }))
+  await expect(page.getByTestId("registration-progress").getByRole("link", { name: "Register as a seller" }))
     .toHaveAttribute("href", "/onboarding", { timeout: 15_000 });
   await page.goto(`${BUYER_URL}/upload`);
-  const banner = page.getByRole("status").filter({ hasText: "Finish your seller registration" });
-  await expect(banner).toBeVisible({ timeout: 15_000 });
-  await expect(banner.getByRole("link", { name: /Finish registration/i })).toHaveAttribute("href", "/onboarding");
+  await expect(page).toHaveURL(/\/seller-home$/, { timeout: 15_000 });
 
   const s = stack();
   const client = createClient(s.API, s.ANON, { auth: { persistSession: false } });

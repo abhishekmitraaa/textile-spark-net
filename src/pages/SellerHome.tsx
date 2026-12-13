@@ -17,6 +17,8 @@ import { DocumentsMissingAlert, GettingStartedCard } from "@/components/dashboar
 import { SellerPromoBanner } from "@/components/dashboard/SellerPromoBanner";
 import { priceText, budgetRangeText } from "@/lib/currency";
 import { SellerHomeState } from "@/components/dashboard/SellerHomeState";
+import { RegistrationProgressCard } from "@/components/dashboard/RegistrationProgressCard";
+import { useFeatureFlag } from "@/lib/queries/featureFlags";
 import { useProfileScoreState } from "@/lib/queries/vendorDashboard";
 import { useLeadAlerts, type LeadAlertChannel } from "@/lib/queries/leadAlerts";
 import { CdnImg } from "@/components/CdnImg";
@@ -57,6 +59,9 @@ const SellerHome = () => {
   const { user, loading } = useAuth();
   // One call (seller_home_summary) for the counts, the score and the three lists (SH-006).
   const dashQuery = useVendorDashboard(user?.id);
+  // Before the registration is submitted there is no dashboard, only the registration (Mitra, 2026-12-13). Read from the
+  // summary and the switches the page already loads: the page is held to 8 calls.
+  const registrationRequired = useFeatureFlag("seller_registration_required") === true;
   const dash = dashQuery.data ?? undefined;
   const home = dash?.home;
   const { waiting: scoreWaiting } = useProfileScoreState();
@@ -113,7 +118,16 @@ const SellerHome = () => {
   if (blocked) {
     return (
       <DashboardLayout>
-        <SellerHomeState state={blocked} onRetry={() => void dashQuery.refetch()} />
+        {blocked === "not-a-seller" && user
+          ? <RegistrationProgressCard accountId={user.id} />
+          : <SellerHomeState state={blocked} onRetry={() => void dashQuery.refetch()} />}
+      </DashboardLayout>
+    );
+  }
+  if (user && registrationRequired && home?.review.registrationStatus === "none") {
+    return (
+      <DashboardLayout>
+        <RegistrationProgressCard accountId={user.id} />
       </DashboardLayout>
     );
   }

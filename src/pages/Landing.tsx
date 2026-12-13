@@ -301,7 +301,8 @@ const Landing = () => {
                     </li>
                   ))}
                 </ul>
-                <Link to="/seller" className="mt-8">
+                {/* Signed in, Seller Home: the dashboard, or the registration and how far it got (Mitra, 2026-12-13). */}
+                <Link to={user ? "/seller-home" : "/seller"} className="mt-8">
                   <Button className="w-full gap-2 rounded-full bg-white text-sm font-semibold text-[#C8102E] transition-all hover:bg-white/90 active:scale-[0.98] sm:w-auto">
                     Join as a seller <ArrowRight className="h-4 w-4" strokeWidth={2} />
                   </Button>
@@ -524,7 +525,7 @@ const Landing = () => {
                 <li><Link to="/search" className="text-zinc-500 transition-colors hover:text-zinc-900">Browse products</Link></li>
                 <li><Link to="/post-requirement" className="text-zinc-500 transition-colors hover:text-zinc-900">Post a requirement</Link></li>
                 <li><Link to="/cosora-studio" className="text-zinc-500 transition-colors hover:text-zinc-900">Cosora Studio</Link></li>
-                <li><Link to="/seller" className="text-zinc-500 transition-colors hover:text-zinc-900">Become a seller</Link></li>
+                <li><Link to={user ? "/seller-home" : "/seller"} className="text-zinc-500 transition-colors hover:text-zinc-900">Become a seller</Link></li>
               </ul>
             </div>
 

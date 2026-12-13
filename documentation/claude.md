@@ -201,6 +201,18 @@ undocumented. Deep technical rationale for each lives in
 - **Prices keep their paise** (2026-10-19). Show a stored price with `priceText()` (`src/lib/currency.ts`), never `Math.round`.
 - **A budget range is `budgetRangeText(min, max)`** (2026-12-12): "Up to ₹X", "From ₹X" or "₹X–₹Y", through `priceText()`;
   null with neither, so the caller shows nothing. A missing bound never prints as ₹0.
+- **A seller registration left part-way continues where it was left, and there is no dashboard before it is sent**
+  (Mitra, 2026-12-13; `documentation/registration-resume-plan-2026-12-13.md`, migration `20261213100000`).
+  - The typed answers are kept on the account (`public.seller_registration_drafts`, the owner's row only, saved a second
+    after each change, and at once when the form is left or the phone switches app). Files never are: documents and photos upload at Submit, so a return opens no later than the
+    business photos step (6) with every typed answer in place. The database deletes a draft when the seller becomes
+    registered, when the account is deleted, and after 180 days untouched (`seller-registration-drafts-prune`).
+  - Until the registration is sent (`my_seller_registration()` status `none`, while `seller_registration_required` is on
+    for the account) Seller Home shows the registration (`RegistrationProgressCard`) and every other seller page sends the
+    seller there (`DashboardLayout`); Settings and the shared pages stay open. A new field on the registration form goes
+    in `draftAnswers` and its restore in `Onboarding.tsx`. A draft is restored, and saving starts, only after it was read
+    on this visit: a failed read or this tab's old copy must never write blanks over it.
+  - Signed in, "Join as a seller" and "Become a seller" on cosora.in open Seller Home; signed out they open `/seller`.
 - **A seller page shows Cosora's own pictures, in the seller blue** (2026-12-13, seller feature test): no stock photos (the
   ad types carried Unsplash office photos; they are `AdTypeArt`, a wireframe of where the ad shows) and never another
   company's screens (the ad slideshow showed a Korean marketplace's app; removed, `/advertisement-slideshow` redirects to

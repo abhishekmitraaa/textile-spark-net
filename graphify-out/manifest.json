@@ -1608,9 +1608,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/DashboardLayout.tsx": {
-    "mtime": 1797094786.60913,
-    "seen": 1797112083.9497406,
-    "ast_hash": "3f08e99bb988b1ca6cb8236fa84e835e",
+    "mtime": 1797129935.769904,
+    "seen": 1797132041.753982,
+    "ast_hash": "c511a5e7771276100585bd1dacbc801d",
     "semantic_hash": ""
   },
   "src/components/layout/DashboardSidebar.tsx": {
@@ -2256,15 +2256,15 @@
     "semantic_hash": ""
   },
   "src/i18n/gu.json": {
-    "mtime": 1797104781.8169134,
-    "seen": 1797112083.950283,
-    "ast_hash": "025f5e34cb072e3fbae4f5263734ff48",
+    "mtime": 1797117086.8939617,
+    "seen": 1797132041.7545006,
+    "ast_hash": "2b965ef6279c730977177d582496a20f",
     "semantic_hash": ""
   },
   "src/i18n/hi.json": {
-    "mtime": 1797104781.7646337,
-    "seen": 1797112083.950283,
-    "ast_hash": "173fb0f2ff79cfd66b5405c778cc9a67",
+    "mtime": 1797117086.8658626,
+    "seen": 1797132041.7545006,
+    "ast_hash": "d31a7a8ba57d4435fad0d9997afc3395",
     "semantic_hash": ""
   },
   "src/lib/adDestination.ts": {
@@ -3192,9 +3192,9 @@
     "semantic_hash": ""
   },
   "src/pages/Landing.tsx": {
-    "mtime": 1797094787.0129695,
-    "seen": 1797112083.950283,
-    "ast_hash": "b09d30ef0687fe047ac32f96f0a50d7c",
+    "mtime": 1797117070.6422074,
+    "seen": 1797132041.7545006,
+    "ast_hash": "df1c7d7e5f41b629f6d2931072f6527c",
     "semantic_hash": ""
   },
   "src/pages/LeadAlerts.tsx": {
@@ -3276,9 +3276,9 @@
     "semantic_hash": ""
   },
   "src/pages/Onboarding.tsx": {
-    "mtime": 1797094787.0321188,
-    "seen": 1797112083.950283,
-    "ast_hash": "9f7a198b6af2df657f52bc97f0953390",
+    "mtime": 1797130816.1233537,
+    "seen": 1797132041.7545006,
+    "ast_hash": "573c99fa4d3c3c99bd21cde23e1dcabd",
     "semantic_hash": ""
   },
   "src/pages/OtpVerify.tsx": {
@@ -3420,9 +3420,9 @@
     "semantic_hash": ""
   },
   "src/pages/SellerHome.tsx": {
-    "mtime": 1797103967.488976,
-    "seen": 1797112083.950283,
-    "ast_hash": "9a634645f44334d741d38ce67e24a5f6",
+    "mtime": 1797129935.7737715,
+    "seen": 1797132041.7550282,
+    "ast_hash": "c2e4c6901b8d22c9ae9a51a2dd7d2011",
     "semantic_hash": ""
   },
   "src/pages/ServiceVendorProfile.tsx": {
@@ -5886,9 +5886,9 @@
     "semantic_hash": ""
   },
   "tests/local/onboarding-back.spec.ts": {
-    "mtime": 1797094787.650919,
-    "seen": 1797112083.954667,
-    "ast_hash": "cab007f16c7b3db1302d20d73a1a989a",
+    "mtime": 1797130473.3329945,
+    "seen": 1797132041.7561574,
+    "ast_hash": "af82257da648106335503fb6af3ebfd9",
     "semantic_hash": ""
   },
   "tests/local/plans-and-refunds.spec.ts": {
@@ -5952,9 +5952,9 @@
     "semantic_hash": ""
   },
   "tests/local/registration-fixes.spec.ts": {
-    "mtime": 1797094787.6840768,
-    "seen": 1797112083.954667,
-    "ast_hash": "010ae70ff99bff4dd11cfaf2179bfb47",
+    "mtime": 1797130018.1307166,
+    "seen": 1797132041.7561574,
+    "ast_hash": "3658cac879b6830d9e7a97ade2bc893b",
     "semantic_hash": ""
   },
   "tests/local/registration-open-items.spec.ts": {
@@ -6462,15 +6462,15 @@
     "semantic_hash": ""
   },
   "documentation/changelog.md": {
-    "mtime": 1797111944.218887,
-    "seen": 1797112083.9554322,
-    "ast_hash": "6e4d499e2fedb7b3dd1da11be60deb2b",
+    "mtime": 1797132005.196001,
+    "seen": 1797132041.7561574,
+    "ast_hash": "24b1fac68ab3e697272a38bbb83239e4",
     "semantic_hash": ""
   },
   "documentation/claude.md": {
-    "mtime": 1797111952.625992,
-    "seen": 1797112083.9554322,
-    "ast_hash": "bfe0a2d3f8dceba02020327a8ad18c82",
+    "mtime": 1797132004.7660854,
+    "seen": 1797132041.7561574,
+    "ast_hash": "7096e073d2cdbe715f85d949c0c15c81",
     "semantic_hash": ""
   },
   "documentation/help-content-p5.md": {
@@ -7296,9 +7296,9 @@
     "semantic_hash": ""
   },
   "screenshots/product-moderation-vendor-removed.png": {
-    "mtime": 1797110315.746133,
-    "seen": 1797112083.9554322,
-    "ast_hash": "0f2e7cabc6ed6334c6c8b3bf70cb4dfc",
+    "mtime": 1797112100.1824672,
+    "seen": 1797132041.7567601,
+    "ast_hash": "cdb57dc99c635e9e9f95ff6dda99bc1d",
     "semantic_hash": ""
   },
   "screenshots/profile-business-details.png": {
@@ -9564,20 +9564,20 @@
     "semantic_hash": ""
   },
   "src/i18n/core-routes.json": {
-    "mtime": 1797105049.1304061,
-    "seen": 1797112083.950283,
+    "mtime": 1797131915.8143191,
+    "seen": 1797132041.7545006,
     "ast_hash": "e99cfb3e7ac0703524bb4e5a2c915aa8",
     "semantic_hash": ""
   },
   "src/i18n/gu.core.json": {
-    "mtime": 1797105049.1304061,
-    "seen": 1797112083.950283,
+    "mtime": 1797131915.8128223,
+    "seen": 1797132041.7545006,
     "ast_hash": "48aca6d62c966a26448aa5ba0b672393",
     "semantic_hash": ""
   },
   "src/i18n/hi.core.json": {
-    "mtime": 1797105049.1293004,
-    "seen": 1797112083.950283,
+    "mtime": 1797131915.811211,
+    "seen": 1797132041.7545006,
     "ast_hash": "8213dd4d293763a51f2baa087d5e1681",
     "semantic_hash": ""
   },
@@ -10521,6 +10521,36 @@
     "mtime": 1797094784.579015,
     "seen": 1797112083.9554322,
     "ast_hash": "cd9383ef8f4e1733449e537ad2b71c1a",
+    "semantic_hash": ""
+  },
+  "src/components/dashboard/RegistrationProgressCard.tsx": {
+    "mtime": 1797116919.7808006,
+    "seen": 1797132041.753982,
+    "ast_hash": "e6c9048a6dc43e12267cf38a39bbae34",
+    "semantic_hash": ""
+  },
+  "src/lib/queries/registrationDraft.ts": {
+    "mtime": 1797116808.6440134,
+    "seen": 1797132041.7545006,
+    "ast_hash": "d729b88ecfe7d6597696b3e3c3655d42",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261213100000_seller_registration_drafts.sql": {
+    "mtime": 1797116784.6641517,
+    "seen": 1797132041.755611,
+    "ast_hash": "c3e698c8cb30966cc0732267b4012c2c",
+    "semantic_hash": ""
+  },
+  "tests/local/registration-resume.spec.ts": {
+    "mtime": 1797130728.0008712,
+    "seen": 1797132041.7561574,
+    "ast_hash": "2a5bf53c5016f4cab608a8a69d1a041e",
+    "semantic_hash": ""
+  },
+  "documentation/registration-resume-plan-2026-12-13.md": {
+    "mtime": 1797132005.198004,
+    "seen": 1797132041.7561574,
+    "ast_hash": "870f683514d2d5ceb6272df2af83eaea",
     "semantic_hash": ""
   },
   "package-lock.json": {
