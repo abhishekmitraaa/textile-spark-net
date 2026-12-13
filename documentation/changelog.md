@@ -1,5 +1,5 @@
-- 2026-12-13 (branch `feat/registration-draft-2026-12-13`, not live; migration `20261213100000` not applied to
-  production) **Seller registration continues where it was left** (Mitra: "if I leave the registration mid way and come
+- 2026-12-13 (**LIVE 2026-12-13**, Mitra: "Release"; main 9ee5caf; Checks, E2E and Vercel green; migration
+  `20261213100000` applied through the CLI, in the ledger) **Seller registration continues where it was left** (Mitra: "if I leave the registration mid way and come
   back … I should be able to continue where I left it; the vendor can only go to the dashboard once the registration is
   complete"; decisions: draft on the account, only Seller Home before registering, /seller kept for signed-out visitors).
   Plan: `registration-resume-plan-2026-12-13.md`. Answers saved on the account as they are typed and put back on any
