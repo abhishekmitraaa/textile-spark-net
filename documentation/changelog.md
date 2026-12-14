@@ -1,4 +1,5 @@
-- 2026-12-14 (branch claude/inspiring-rubin-s7mrlq; not merged; no migration)
+- 2026-12-14 (merged to main 2026-12-14, user: "Merge"; PR #7; Checks and E2E green; the Vercel preview check fails
+  for every preview of the branch while the same code deploys to production, so it is the preview setup; no migration)
   **Seller side at phone widths: every page checked for alignment, and what was wrong fixed** (user: "Did you check the
   entire vendor side, every side like, every page for ui allignment issues in the mobile view? If not then run it").
   - Checked: all 33 seller pages, the shared pages a seller opens (notifications, chats and a chat thread, help,
