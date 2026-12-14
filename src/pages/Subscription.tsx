@@ -632,7 +632,7 @@ export default function Subscription() {
           <motion.div variants={section}>
             <Card className="overflow-hidden">
               <CardHeader className="border-b border-border bg-gradient-to-r from-secondary/50 to-transparent">
-                <CardTitle className="flex items-center gap-2"><Shield className="h-5 w-5 text-brand-vendor" /> Detailed Feature Comparison</CardTitle>
+                <CardTitle className="flex items-center gap-2"><Shield className="h-5 w-5 shrink-0 text-brand-vendor" /> Detailed Feature Comparison</CardTitle>
                 <CardDescription>Every plan feature, side by side</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
@@ -738,7 +738,34 @@ export default function Subscription() {
               ) : invoices.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">No invoices yet. Your first invoice appears here after you subscribe.</p>
               ) : (
-                <div className="overflow-x-auto">
+                <>
+                {/* On a phone the five columns don't fit (the date broke over three lines and the number ran into the
+                    amount, 2026-12-14): one row per invoice instead, the table from sm up. */}
+                <ul className="divide-y divide-border sm:hidden">
+                  {invoices.map((inv) => (
+                    <li key={inv.id} className="flex items-center justify-between gap-3 py-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-foreground">{formatINR(inv.amount + (inv.gstAmount ?? 0))}</span>
+                          <Badge className={inv.status === "paid" ? "bg-green-500/10 text-green-600 hover:bg-green-500/20" : "bg-amber-500/10 text-amber-600"}>
+                            {inv.status === "paid" && <Check className="mr-1 h-3 w-3" />}{inv.status}
+                          </Badge>
+                        </div>
+                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                          {new Date(inv.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                          {" · "}
+                          <span className="font-mono">{inv.invoiceNumber ?? `#${inv.id.slice(0, 8)}`}</span>
+                        </p>
+                      </div>
+                      <Link to={`/subscription/invoice/${inv.id}`} className="shrink-0">
+                        <Button variant="ghost" size="sm">
+                          <Download className="mr-1 h-4 w-4" /> Invoice
+                        </Button>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <div className="hidden overflow-x-auto sm:block">
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-border">
@@ -776,6 +803,7 @@ export default function Subscription() {
                     </tbody>
                   </table>
                 </div>
+                </>
               )}
             </CardContent>
           </Card>

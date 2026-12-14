@@ -40,7 +40,7 @@ export function FaqSection({
     <Card data-faq-surface={surface}>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <MessageSquare className="h-5 w-5 text-accent" />
+          <MessageSquare className="h-5 w-5 shrink-0 text-accent" />
           <CardTitle>{title}</CardTitle>
         </div>
         {description && <CardDescription>{description}</CardDescription>}

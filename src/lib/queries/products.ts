@@ -1,3 +1,4 @@
+import sellerNoPhoto from "@/assets/placeholders/portrait-placeholder.svg";
 import { moqWithUnit } from "@/lib/moq";
 import { priceText } from "@/lib/currency";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
@@ -18,6 +19,8 @@ import { pickCategoryId } from "@/lib/categoryByName";
 // ─────────────────────────────────────────────────────────────
 
 const PLACEHOLDER = "https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=500&h=650&fit=crop";
+/** A seller's listing with no photo shows Cosora's own blank card, never a stock photo (2026-12-14). */
+const SELLER_NO_PHOTO = sellerNoPhoto;
 
 export interface ProductCardData {
   id: string;
@@ -624,7 +627,9 @@ export function useVendorOtherProducts(vendorId: string | undefined, excludeId: 
 export interface VendorProductRow {
   id: string;
   name: string;
-  price: string;          // price_value as a plain number string ("289")
+  price: string;          // price_value as a plain number string ("289"); "0" when no price is stored
+  /** A price is stored (2026-12-14): without one the pages say "Price not set", never "₹0". */
+  priced: boolean;
   unit: string;
   image: string;
   /** paused: over the plan's limit, hidden from buyers until the plan allows it again (P4). */
@@ -725,12 +730,13 @@ async function fetchMyProducts(vendorId: string): Promise<VendorProductRow[]> {
   if (error) throw error;
   const rows = (data ?? []) as unknown as RawMyProduct[];
   return rows.map((p) => {
-    const img = [...(p.product_images ?? [])].sort((a, b) => a.position - b.position)[0]?.url ?? PLACEHOLDER;
+    const img = [...(p.product_images ?? [])].sort((a, b) => a.position - b.position)[0]?.url ?? SELLER_NO_PHOTO;
     return {
       id: p.id,
       name: p.name,
       // Paise kept (SH-064): "₹450.75", never rounded to "₹451".
       price: p.price_value != null ? String(Number(p.price_value)) : "0",
+      priced: p.price_value != null,
       // One word for one unit (SH-064): "per piece", whether the row says "pieces", "Piece" or nothing.
       unit: sellingUnit(p.unit),
       image: img,

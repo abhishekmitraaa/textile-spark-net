@@ -323,6 +323,34 @@ Cosora-Admin (separate repo) additionally owns `chat-moderation-behaviour.mjs`.
 
 ## Test Run History
 
+### 2026-12-14 — Seller side at phone widths: alignment sweep (mocked backend)
+
+Same set-up as the entry below (Vite dev on :8080 against `https://mock.supabase.co`, answered by Playwright; a
+registered seller on Cosora VIP with six listings in every status, four requirements (one overseas), quotes, CRM leads
+and follow-ups, campaigns, a plan invoice and an ad invoice, reviews, chats with messages, notifications, catalogues,
+videos and documents; scratch harness, not committed). Nothing reached production.
+
+Pages: the 33 seller routes (Seller Home, Products, Upload, Upload Video, Upload Catalogue, Leads, Quotes, CRM and its
+reports and follow-ups, Lead alerts, Overseas leads, Visibility, Account manager, Advertisements, Old advertisements,
+Competitor ads, Analytics, Reviews, Business Profile and its score, Social links, My Store, My Business, Business tools,
+KYC, Settings, Subscription, a plan invoice, My Payments, an ad receipt, Blogs and a post), registration
+(`/onboarding`, unregistered), notifications, chats and a chat thread, Help, Feedback, Report fraud, Cosora Studio and the
+signed-out `/seller`, at 360 and 412 px (`isMobile`, touch).
+
+| Check | Result |
+|---|---|
+| In-page checks per page and width: sideways overflow, elements past the edge outside a scroller, text spilling or cut without "…" (including `truncate` on a flex box), overlapping controls, controls under the bottom bar at full scroll, squashed icons, text left at opacity 0 | first pass: Quotes sort button past the edge (360), Video Closeups tag cut without "…", "DAYS" spill 3 px, ad receipt page error; second pass added the opacity and icon checks: KYC list invisible, `/seller` ticks, My Products and Subscription icons squashed |
+| Every page's full-page screenshot read at 360 px | Subscription billing table crushed; ad receipt header lines wrapping; Lead alerts "No longer open" broken; stock photo and "₹0" on listings without a photo or price |
+| States: Upload edit steps (details, photos, pricing), campaign builder, a lead's quote form, Business Profile About and Contact sheets, CRM board, chat thread | Upload's last-step buttons 9 px past the edge at 360; the rest fit |
+| KYC list opacity over 6 s with documents answered at once | 0 at 0.8, 1.5, 3, 6 s before; list shown after keying the branches |
+| Ad receipt with a failing read | loader forever before; "We couldn't load this receipt." with Try again after |
+| Final pass, 84 page × width runs | clean except: Seller Home 412 once (slow first load; clean on recheck), Products and Subscription icons (fixed after the run reached them; clean on recheck at 360 and 412), the chat composer's Attach and Camera tap areas overlapping 8 px (`-m-2`, on purpose), `/seller`'s lower sections at opacity 0 before they are scrolled to (each reaches 1 when scrolled into view) |
+| Not issues, from the mock: "INR" before prices, "searchSponsored" as a placement, a bare "7" read time, "allows -1 listings" (a VIP plan can't hold paused listings: a purchase resumes them) | none changed |
+| `npx tsc --noEmit --skipLibCheck -p tsconfig.app.json` | 0 |
+| `npm run i18n:check` | 8391/8391 hi and gu (core catalogues unchanged) |
+| `node scripts/theme-codemod.mjs --check` | only the existing allowed values, none in changed files |
+| `npm run build` | passes; first load 219.4 KB gzip (budget 222), entry 93.3 KB (96), vendor-core 118.5 KB (120) |
+
 ### 2026-12-14 — Seller loader and richer seller pages (mocked backend)
 
 The Supabase host isn't reachable from this container, so the app (Vite dev, :8080) ran against `https://mock.supabase.co`,

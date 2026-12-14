@@ -734,7 +734,7 @@ function AdCreationSteps({
                           )}
                           <div className="p-2">
                             <p className="line-clamp-2 text-xs font-semibold leading-snug text-gray-800" title={p.name}>{p.name}</p>
-                            <p className="mt-0.5 text-[11px] text-gray-500">{priceText("₹", Number(p.price))}</p>
+                            <p className="mt-0.5 text-[11px] text-gray-500">{p.priced ? priceText("₹", Number(p.price)) : "Price not set"}</p>
                           </div>
                         </button>
                       );
@@ -755,11 +755,11 @@ function AdCreationSteps({
               </div>
               {/* Once the checkout rail claims 300px this column is too narrow for
                   four abreast — fold to 2×2 until there is room again. */}
-              <div className="grid grid-cols-4 gap-3 mt-4 min-[1400px]:grid-cols-2 min-[1700px]:grid-cols-4">
+              <div className="grid grid-cols-4 gap-2 mt-4 sm:gap-3 min-[1400px]:grid-cols-2 min-[1700px]:grid-cols-4">
                 {DURATIONS.map(d => (
                   <button key={d.value} onClick={() => setSelectedDuration(d.value)}
                     className={cn(
-                      "py-4 px-2 rounded-xl text-center font-bold transition-all border-2",
+                      "py-4 px-1 sm:px-2 rounded-xl text-center font-bold transition-all border-2",
                       selectedDuration === d.value
                         ? "bg-brand-vendor text-white border-brand-vendor shadow-lg shadow-brand-vendor/20"
                         : "bg-white text-gray-700 border-gray-100 hover:border-gray-200"

@@ -5311,6 +5311,20 @@ Plan and evidence: `documentation/buyer-five-fixes-plan-2026-12-02.md`.
 - **Release order**: the four migrations first (the new app selects `audience`), then push `main`, then turn on
   `buyer_activity_notices`.
 
+## Seller pages at phone widths (2026-12-14; branch, not live)
+- Swept with Playwright on a mocked Supabase (every seller page, shared pages and `/seller`, 360 and 412 px, `isMobile`).
+  Checks run in the page: document wider than the screen; an element past the edge outside a scroller; text wider than
+  its box (spilling, or cut with no ellipsis, including `truncate` on a flex/grid box, which draws none); controls
+  overlapping; controls under the bottom bar at full scroll; a square lucide icon narrower than tall (a flex row
+  squeezed it: give it `shrink-0`); an element holding text at opacity ≤ 0.05 after the entrances. The harness lives in
+  the session scratchpad, not the repo.
+- framer-motion: swapping `<motion.div variants={a}>` for `<motion.div variants={b}>` in a ternary keeps one element; if
+  `b`'s `show` sets no opacity and the swap happens before `a`'s entrance ran, the element stays at `a`'s hidden values.
+  Key the branches (KYC was the one place it happened).
+- `VendorProductRow.priced` says a price is stored; `price` stays "0" without one so sorting keeps working.
+  `fetchMyProducts` falls back to `portrait-placeholder.svg` (bundled) for a listing with no photo; the buyer mappers'
+  Unsplash `PLACEHOLDER` is unchanged.
+
 ## Seller loader and seller surfaces (2026-12-14; branch, not live)
 - `SellerLoader` (`src/components/vendor/SellerLoader.tsx`) is in the first script on purpose: it is the route fallback
   while a seller page's file downloads, so it can't be loaded lazily itself. The mark is inline SVG (6 warp bars, 6 weft

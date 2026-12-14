@@ -488,6 +488,13 @@ the demand side of India's fashion and textile supply chain.
 `src/index.css` are both the **buyer coral**, so vendor pages hardcode `#256fef`.
 **Shell:** `DashboardLayout` — sidebar + header.
 
+### Changed 2026-12-14 (seller pages checked at phone widths; branch, not live)
+- KYC's document list always shows (it could stay invisible). The ad receipt says when it couldn't load, with Try again.
+- On a phone: Subscription's billing history is one row per invoice; Upload's last step puts Save as Draft and Save
+  Changes on their own row; Quotes' sort button, the Video Closeups listing tag, Lead alerts' "No longer open", the
+  campaign builder's duration tiles and the `/seller` checklist ticks fit their space.
+- A listing with no photo shows Cosora's blank card (not a stock photo); one with no price says "Price not set".
+
 ### Changed 2026-12-14 (seller loading animation and richer seller pages; branch, not live)
 - Seller pages load behind their own animation, `SellerLoader`: a cloth being woven in seller blue, the Cosora For Sellers
   logo, "Taking care of your business" and what is opening. Buyers keep the plain fallback.

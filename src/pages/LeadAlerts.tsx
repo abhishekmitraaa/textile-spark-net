@@ -245,7 +245,7 @@ export default function LeadAlerts() {
                             <p className="truncate text-sm font-medium text-foreground" data-no-translate>{a.title}</p>
                             <p className="mt-0.5 text-xs text-muted-foreground">
                               <span data-no-translate>{[a.category, a.quantity ? `Qty ${a.quantity}` : null, WHEN.format(new Date(a.at))].filter(Boolean).join(" · ")}</span>
-                              {!a.open && <span className="ml-2">No longer open</span>}
+                              {!a.open && <span className="ml-2 whitespace-nowrap">No longer open</span>}
                             </p>
                           </div>
                           <div className="flex shrink-0 flex-wrap gap-1.5">

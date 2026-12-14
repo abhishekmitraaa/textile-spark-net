@@ -233,8 +233,8 @@ const VendorLanding = () => {
               </div>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {documents.map((doc) => (
-                  <div key={doc} className="flex items-center gap-2 text-sm text-brand-ink/70">
-                    <CheckCircle2 className="h-4 w-4 text-brand-success" />
+                  <div key={doc} className="flex items-start gap-2 text-sm text-brand-ink/70">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-success" />
                     {doc}
                   </div>
                 ))}

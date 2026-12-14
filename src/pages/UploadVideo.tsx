@@ -240,7 +240,7 @@ function VideoCloseupCard({
           </p>
           {closeup.productName && (
             <p className="text-[10px] text-brand-vendor mt-0.5 flex items-center gap-1 truncate" data-no-translate>
-              <Tag className="w-2.5 h-2.5 shrink-0" /> {closeup.productName}
+              <Tag className="w-2.5 h-2.5 shrink-0" /> <span className="min-w-0 truncate">{closeup.productName}</span>
             </p>
           )}
           <p className="text-[10px] text-gray-400 mt-1">{closeup.uploadedAt}</p>

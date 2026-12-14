@@ -612,14 +612,17 @@ const Kyc = () => {
         </motion.div>
 
         {/* Documents */}
+        {/* Keyed apart (2026-12-14): without keys React reused the skeleton's element for the list, which kept the
+            skeleton's hidden state (opacity 0) when the documents arrived before its entrance ran, so the list
+            never appeared. */}
         {isLoading ? (
-          <motion.div variants={section} className="space-y-2">
+          <motion.div key="documents-loading" variants={section} className="space-y-2">
             {[0, 1, 2].map((i) => (
               <div key={i} className="h-[70px] animate-pulse rounded-2xl bg-gray-100" />
             ))}
           </motion.div>
         ) : (
-          <motion.div variants={listContainer} className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+          <motion.div key="documents" variants={listContainer} className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
             {/* Collected types always shown (so a missing PAN reads as an
                 action), plus any other type this vendor genuinely has on file. */}
             {[

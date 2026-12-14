@@ -216,7 +216,8 @@ undocumented. Deep technical rationale for each lives in
 - **A seller page shows Cosora's own pictures, in the seller blue** (2026-12-13, seller feature test): no stock photos (the
   ad types carried Unsplash office photos; they are `AdTypeArt`, a wireframe of where the ad shows) and never another
   company's screens (the ad slideshow showed a Korean marketplace's app; removed, `/advertisement-slideshow` redirects to
-  `/advertisements`). Tiles and menu icons are `brand-vendor` on `brand-vendor/10`, not one hue each.
+  `/advertisements`). Tiles and menu icons are `brand-vendor` on `brand-vendor/10`, not one hue each. A listing with no photo shows `src/assets/placeholders/portrait-placeholder.svg`
+  (`fetchMyProducts`), never a stock photo, and one with no price says "Price not set", never ₹0.
 - **Seller pages load behind the seller loader; buyers don't get it** (2026-12-14, user's brief: "different for the vendor
   and the buyer … just make it for the vendor"). `<SellerLoader>` (`src/components/vendor/SellerLoader.tsx`): the woven
   mark, the Cosora For Sellers logo, "Taking care of your business" and what is opening (`sellerRouteContext()`). It is the
@@ -1650,6 +1651,11 @@ undocumented. Deep technical rationale for each lives in
   `initial={entrance()}`, or use `entrancesOn()` (`src/lib/entrance.ts`). An `initial` of `opacity: 0` on page content
   stays blank until the animation engine loads. Dialogs and menus opened by a tap may keep theirs. A CSS entrance on a
   drawn page also checks `entrancesPlayed()`, so it doesn't play twice.
+- **A loading block and the content that replaces it, both animated, are keyed apart** (2026-12-14, seller phone
+  sweep). `isLoading ? <motion.div variants={a}> : <motion.div variants={b}>` without keys is one element to React: when
+  the data lands before the entrance has run, the content keeps the skeleton's hidden state (KYC's document list stayed
+  at opacity 0 for good). Give each branch its own `key`. Seller pages are swept at 360 and 412 px for this, overflow,
+  cut text and squashed icons (test.md 2026-12-14).
 - **What's below the first screen of a long page waits for `useAfterFirstPaint(contentShown)`** (phone speed,
   2026-12-01; New Arrivals, search results, product and store pages). An effect that watches an element in that part
   needs its value as a dependency. **A "load more" marker waits for it too:** with only the first cards drawn, the

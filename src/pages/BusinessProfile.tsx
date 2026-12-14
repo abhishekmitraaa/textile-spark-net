@@ -59,6 +59,7 @@ import {
   MessageCircle, Package, Pencil, Phone, Play, Plus, Search, Star, Tag, Users,
   Mail, Globe, ArrowUpDown, Grid2X2, Grid3X3, X, Upload, ArrowLeft, Check,
 } from "lucide-react";
+import { priceText } from "@/lib/currency";
 import { cdnUrl } from "@/lib/imageCdn";
 import { CdnImg } from "@/components/CdnImg";
 
@@ -1455,7 +1456,7 @@ const BusinessProfile = () => {
                   </div>
                   <div className="p-1.5">
                     <p className="text-[10px] font-bold text-gray-900">
-                      {product.currency}{product.price} · MOQ {product.moq}
+                      {product.priced ? priceText(product.currency, Number(product.price)) : "Price not set"} · MOQ {product.moq}
                     </p>
                     <p className="text-[9px] text-gray-500 truncate">{product.name}</p>
                   </div>
@@ -1665,7 +1666,7 @@ const BusinessProfile = () => {
                   </div>
                   <div className={`flex flex-1 flex-col ${gridCols === 2 ? "p-2" : "px-1.5 py-1.5"}`}>
                     <p className={`font-bold leading-tight text-gray-900 ${gridCols === 2 ? "text-xs" : "text-[9px]"}`}>
-                      {product.currency}{product.price} · MOQ {product.moq}
+                      {product.priced ? priceText(product.currency, Number(product.price)) : "Price not set"} · MOQ {product.moq}
                     </p>
                     <p className={`mt-0.5 truncate text-gray-600 ${gridCols === 2 ? "text-[10px]" : "text-[8px]"}`}>
                       {product.name}
@@ -1800,7 +1801,7 @@ const BusinessProfile = () => {
                         <img src={cdnUrl(product.image)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium text-gray-900">{product.name}</p>
-                          <p className="text-xs text-gray-500">{product.currency}{product.price} · MOQ {product.moq}</p>
+                          <p className="text-xs text-gray-500">{product.priced ? priceText(product.currency, Number(product.price)) : "Price not set"} · MOQ {product.moq}</p>
                         </div>
                         <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
                           picked ? "bg-brand-vendor text-white" : "border-2 border-gray-300 text-transparent"

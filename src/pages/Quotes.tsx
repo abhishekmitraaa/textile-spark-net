@@ -212,13 +212,13 @@ function SubmittedQuotesList({ quotes, onSwitchToRequests }: { quotes: MySubmitt
     <div className="space-y-4">
       {/* Search + Sort */}
       <div className="flex gap-2">
-        <div className="flex-1 flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2.5 lg:max-w-sm lg:focus-within:border-gray-300 lg:transition-colors">
+        <div className="flex-1 min-w-0 flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2.5 lg:max-w-sm lg:focus-within:border-gray-300 lg:transition-colors">
           <Search className="w-4 h-4 text-gray-400 shrink-0" />
           <input type="text" placeholder="Search quotes..." value={search}
             onChange={e => setSearch(e.target.value)}
             className="flex-1 min-w-0 text-sm text-gray-700 bg-transparent focus:outline-none placeholder-gray-400" />
         </div>
-        <div className="relative lg:ml-auto">
+        <div className="relative shrink-0 lg:ml-auto">
           <button onClick={() => setSortOpen(p => !p)}
             className="flex items-center gap-1.5 px-3 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-700 hover:bg-gray-50 transition-colors whitespace-nowrap">
             {sort === "recent" ? "Most Recent" : sort === "price_high" ? "Price: High" : sort === "price_low" ? "Price: Low" : "By Status"}

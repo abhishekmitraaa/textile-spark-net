@@ -1,3 +1,37 @@
+- 2026-12-14 (branch claude/inspiring-rubin-s7mrlq; not merged; no migration)
+  **Seller side at phone widths: every page checked for alignment, and what was wrong fixed** (user: "Did you check the
+  entire vendor side, every side like, every page for ui allignment issues in the mobile view? If not then run it").
+  - Checked: all 33 seller pages, the shared pages a seller opens (notifications, chats and a chat thread, help,
+    feedback, fraud report, Cosora Studio), registration and the public `/seller` page, at 360 and 412 px on a mocked
+    backend, for sideways overflow, things past the screen edge, text spilling or cut without "…", overlapping controls,
+    controls under the bottom bar, squashed icons and content left invisible; then every page's full screenshot by eye at
+    360 px; then the states a page opens into (Upload's three edit steps, the campaign builder, a lead's quote form,
+    Business Profile's edit sheets, the CRM board, a chat thread).
+  - Fixed:
+    - **KYC's document list never appeared** when the documents arrived while the page's entrance was still running
+      (about a quarter second; common on a fast connection, so in production too). React reused the loading
+      skeleton's element for the list and kept the skeleton's hidden state. The two are keyed apart (`Kyc.tsx`).
+    - **The ad receipt spun forever when its read failed**: nothing caught the error. It now says "We couldn't load this
+      receipt." with Try again. Its Back link and Print button no longer squeeze onto two lines each
+      (`AdReceiptDetail.tsx`).
+    - Upload's last step: Previous, Save as Draft and Save Changes ran 9 px past a 360 px screen; on a phone the two save
+      buttons take their own full-width row (`Upload.tsx`).
+    - Quotes: the sort button was cut off at the screen edge; the search box may shrink now (`Quotes.tsx`).
+    - Subscription's billing history squeezed five columns into 300 px (the date broke over three lines, the invoice
+      number ran into the amount): one row per invoice on a phone, the table from `sm` up (`Subscription.tsx`).
+    - The `/seller` page's "Get started" ticks shrank beside items that wrap (`VendorLanding.tsx`).
+    - Video Closeups' listing tag was cut without "…" (`UploadVideo.tsx`); Lead alerts' "No longer open" broke mid-phrase
+      (`LeadAlerts.tsx`); the campaign builder's duration tiles spilled "DAYS" by 3 px (`Advertisements.tsx`); My
+      Products' phone card squeezed the views and inquiries icons (`Products.tsx`); the icons beside wrapping headings
+      ("Detailed Feature Comparison", and every `<FaqSection>`'s "Frequently Asked Questions", buyer pages included)
+      keep their size (`Subscription.tsx`, `FaqSection.tsx`).
+    - A seller's listing with no photo showed an Unsplash stock photo on My Products, Business Profile and the ad and
+      video pickers; it shows Cosora's own blank card now (`portrait-placeholder.svg`, rule "A seller page shows
+      Cosora's own pictures"). A listing with no price said "₹0"; it says "Price not set", and Business Profile prints
+      prices through `priceText()` (`products.ts` `priced`, `Products.tsx`, `BusinessProfile.tsx`, `Advertisements.tsx`).
+  - Not changed: buyer cards still fall back to the same Unsplash photo (`PLACEHOLDER` in `products.ts`, lines for
+    `feed`/catalogue cards); left for a buyer-side pass.
+  - Translations: "We couldn't load this receipt." (hi, gu). Checks: test.md 2026-12-14, "Seller side at phone widths: alignment sweep".
 - 2026-12-14 (merged to main 2026-12-14, user: "Merge it to main and push"; PR #6; Checks and E2E green; no migration)
   **Seller side: its own loading animation,
   and richer seller pages** (user: "add loading animations and make the ui components … look more rich without changing

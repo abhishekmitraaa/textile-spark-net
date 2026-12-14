@@ -215,16 +215,16 @@ function ProductRow({ product, onDelete, onDuplicate }: {
             {product.name}
           </p>
           <div className="flex items-center gap-1 mt-1">
-            <span className="text-sm font-bold text-gray-900">{priceText("₹", Number(product.price))}</span>
+            <span className="text-sm font-bold text-gray-900">{product.priced ? priceText("₹", Number(product.price)) : "Price not set"}</span>
             <span className="text-xs text-gray-400">/ {product.unit}</span>
           </div>
-          <div className="flex items-center gap-3 mt-1.5">
-            <div className="flex items-center gap-1 text-xs text-gray-500">
-              <Eye className="w-3.5 h-3.5" />
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
+            <div className="flex items-center gap-1 whitespace-nowrap text-xs text-gray-500">
+              <Eye className="w-3.5 h-3.5 shrink-0" />
               <span>{product.views}</span>
             </div>
-            <div className="flex items-center gap-1 text-xs text-gray-500">
-              <MessageSquare className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-1 whitespace-nowrap text-xs text-gray-500">
+              <MessageSquare className="w-3.5 h-3.5 shrink-0" />
               <span>{product.inquiries} inquiries</span>
             </div>
           </div>
@@ -284,7 +284,7 @@ function ProductRow({ product, onDelete, onDuplicate }: {
 
         {/* Price */}
         <div className="min-w-0">
-          <p className="text-[15px] font-bold text-gray-900 truncate">{priceText("₹", Number(product.price))}</p>
+          <p className="text-[15px] font-bold text-gray-900 truncate">{product.priced ? priceText("₹", Number(product.price)) : "Price not set"}</p>
           <p className="text-[11px] text-gray-400">per {product.unit}</p>
         </div>
 

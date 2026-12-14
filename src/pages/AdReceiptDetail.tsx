@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Printer } from "lucide-react";
 import { SellerLoader } from "@/components/vendor/SellerLoader";
+import LoadFailed from "@/components/LoadFailed";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchAdInvoice, fetchAdReceipt, type AdInvoice, type AdReceipt } from "@/lib/queries/vendorPayments";
 import { AdInvoiceSheet } from "@/components/vendor/AdInvoiceSheet";
@@ -50,15 +51,29 @@ export default function AdReceiptDetail() {
   const [billTo, setBillTo] = useState<BillTo | null>(null);
   const [invoice, setInvoice] = useState<AdInvoice | null>(null);
   const [loading, setLoading] = useState(true);
+  // A failed read is said as such, with Try again (2026-12-14): it used to leave the loader up for good.
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
     (async () => {
       if (!orderId) return;
+      setLoading(true);
+      setFailed(false);
       // RLS on ad_orders admits only the row's own vendor, so a mistyped or
       // someone else's order id simply comes back empty — the "not found"
       // branch below is the same answer either way, which is the right one.
-      const [r, inv] = await Promise.all([fetchAdReceipt(orderId), fetchAdInvoice(orderId).catch(() => null)]);
+      let r: AdReceipt | null;
+      let inv: AdInvoice | null;
+      try {
+        [r, inv] = await Promise.all([fetchAdReceipt(orderId), fetchAdInvoice(orderId).catch(() => null)]);
+      } catch {
+        if (!active) return;
+        setFailed(true);
+        setLoading(false);
+        return;
+      }
       if (!active) return;
       setReceipt(r);
       setInvoice(inv);
@@ -72,10 +87,18 @@ export default function AdReceiptDetail() {
       setLoading(false);
     })();
     return () => { active = false; };
-  }, [orderId, user?.id]);
+  }, [orderId, user?.id, attempt]);
 
   if (loading) {
     return <SellerLoader variant="screen" context="Opening your receipt" />;
+  }
+  if (failed) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-muted/30 p-6 text-center">
+        <LoadFailed label="We couldn't load this receipt." onRetry={() => setAttempt((n) => n + 1)} className="text-center" />
+        <Link to="/my-payments" className="text-sm font-medium text-brand-vendor hover:underline">← Back to My Payments</Link>
+      </div>
+    );
   }
   if (!receipt) {
     return (
@@ -90,11 +113,11 @@ export default function AdReceiptDetail() {
     return (
       <div className="min-h-screen bg-muted/30 px-4 py-8 print:bg-white print:py-0">
         <style>{`@media print { .no-print { display: none !important; } @page { margin: 16mm; } }`}</style>
-        <div className="no-print mx-auto mb-4 flex max-w-2xl items-center justify-between">
-          <Link to="/my-payments" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+        <div className="no-print mx-auto mb-4 flex max-w-2xl flex-wrap items-center justify-between gap-3">
+          <Link to="/my-payments" className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-4 w-4" /> Back to My Payments
           </Link>
-          <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg bg-brand-vendor px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-vendor-deep">
+          <button onClick={() => window.print()} className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-brand-vendor px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-vendor-deep">
             <Printer className="h-4 w-4" /> Print / Save as PDF
           </button>
         </div>
@@ -114,11 +137,11 @@ export default function AdReceiptDetail() {
     <div className="min-h-screen bg-muted/30 px-4 py-8 print:bg-white print:py-0">
       <style>{`@media print { .no-print { display: none !important; } @page { margin: 16mm; } }`}</style>
 
-      <div className="no-print mx-auto mb-4 flex max-w-2xl items-center justify-between">
-        <Link to="/my-payments" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+      <div className="no-print mx-auto mb-4 flex max-w-2xl flex-wrap items-center justify-between gap-3">
+        <Link to="/my-payments" className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Back to My Payments
         </Link>
-        <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg bg-brand-vendor px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-vendor-deep">
+        <button onClick={() => window.print()} className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-brand-vendor px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-vendor-deep">
           <Printer className="h-4 w-4" /> Print / Save as PDF
         </button>
       </div>
