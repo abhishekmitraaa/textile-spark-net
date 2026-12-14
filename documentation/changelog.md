@@ -1,4 +1,5 @@
-- 2026-12-14 (branch `claude/inspiring-rubin-s7mrlq`, not live; no migration) **Seller side: its own loading animation,
+- 2026-12-14 (merged to main 2026-12-14, user: "Merge it to main and push"; PR #6; Checks and E2E green; no migration)
+  **Seller side: its own loading animation,
   and richer seller pages** (user: "add loading animations and make the ui components … look more rich without changing
   the functionality … something to include Cosora's logo and that we are taking time to care about the vendor's business
   … just make it for the vendor").
