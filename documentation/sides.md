@@ -489,7 +489,7 @@ the demand side of India's fashion and textile supply chain.
 **Shell:** `DashboardLayout` — sidebar + header.
 
 ### Changed 2026-12-14 (seller pages checked at phone widths; branch, not live)
-- KYC's document list always shows (it could stay invisible). The ad receipt says when it couldn't load, with Try again.
+- KYC's document list always shows (it could stay invisible); on a phone each document's actions sit under its name. The ad receipt says when it couldn't load, with Try again.
 - On a phone: Subscription's billing history is one row per invoice; Upload's last step puts Save as Draft and Save
   Changes on their own row; Quotes' sort button, the Video Closeups listing tag, Lead alerts' "No longer open", the
   campaign builder's duration tiles and the `/seller` checklist ticks fit their space.

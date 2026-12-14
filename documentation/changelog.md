@@ -10,7 +10,9 @@
   - Fixed:
     - **KYC's document list never appeared** when the documents arrived while the page's entrance was still running
       (about a quarter second; common on a fast connection, so in production too). React reused the loading
-      skeleton's element for the list and kept the skeleton's hidden state. The two are keyed apart (`Kyc.tsx`).
+      skeleton's element for the list and kept the skeleton's hidden state. The two are keyed apart (`Kyc.tsx`). Once
+      visible, its rows squeezed "Business registration" until it broke mid-word: on a phone each row's actions now sit
+      under the document's name.
     - **The ad receipt spun forever when its read failed**: nothing caught the error. It now says "We couldn't load this
       receipt." with Try again. Its Back link and Print button no longer squeeze onto two lines each
       (`AdReceiptDetail.tsx`).

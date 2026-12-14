@@ -641,7 +641,9 @@ const Kyc = () => {
               return (
                 <motion.div variants={listItem} key={type}
                   className="border-b border-gray-100 px-4 py-4 last:border-0">
-                  <div className="flex items-center justify-between gap-3">
+                  {/* On a phone the actions sit under the name (2026-12-14): beside it, "Business registration" broke
+                      mid-word and the detail line was cut short. */}
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-50">
                         <FileText className="h-5 w-5 text-gray-500" />
@@ -657,7 +659,7 @@ const Kyc = () => {
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 flex-wrap items-center gap-2 pl-[52px] sm:pl-0">
                       {type !== "catalog" && doc?.fileUrl && <ViewDocumentButton doc={doc} />}
                       {addable && user?.id && !(type === "gst" && !store?.pan) && (
                         <AddDocumentButton vendorId={user.id} type={type as AddableType}

@@ -5316,7 +5316,8 @@ Plan and evidence: `documentation/buyer-five-fixes-plan-2026-12-02.md`.
   Checks run in the page: document wider than the screen; an element past the edge outside a scroller; text wider than
   its box (spilling, or cut with no ellipsis, including `truncate` on a flex/grid box, which draws none); controls
   overlapping; controls under the bottom bar at full scroll; a square lucide icon narrower than tall (a flex row
-  squeezed it: give it `shrink-0`); an element holding text at opacity ≤ 0.05 after the entrances. The harness lives in
+  squeezed it: give it `shrink-0`); an element holding text at opacity ≤ 0.05 after the entrances; a word wider than its
+  block's content box (the browser breaks it mid-word). The harness lives in
   the session scratchpad, not the repo.
 - framer-motion: swapping `<motion.div variants={a}>` for `<motion.div variants={b}>` in a ternary keeps one element; if
   `b`'s `show` sets no opacity and the swap happens before `a`'s entrance ran, the element stays at `a`'s hidden values.

@@ -346,6 +346,7 @@ signed-out `/seller`, at 360 and 412 px (`isMobile`, touch).
 | Ad receipt with a failing read | loader forever before; "We couldn't load this receipt." with Try again after |
 | Final pass, 84 page × width runs | clean except: Seller Home 412 once (slow first load; clean on recheck), Products and Subscription icons (fixed after the run reached them; clean on recheck at 360 and 412), the chat composer's Attach and Camera tap areas overlapping 8 px (`-m-2`, on purpose), `/seller`'s lower sections at opacity 0 before they are scrolled to (each reaches 1 when scrolled into view) |
 | Not issues, from the mock: "INR" before prices, "searchSponsored" as a placement, a bare "7" read time, "allows -1 listings" (a VIP plan can't hold paused listings: a purchase resumes them) | none changed |
+| After KYC's list showed: a word wider than its box (broken mid-word) on every page at 360 px | KYC's "Business registration" (actions now under the name on a phone); no other page |
 | `npx tsc --noEmit --skipLibCheck -p tsconfig.app.json` | 0 |
 | `npm run i18n:check` | 8391/8391 hi and gu (core catalogues unchanged) |
 | `node scripts/theme-codemod.mjs --check` | only the existing allowed values, none in changed files |
