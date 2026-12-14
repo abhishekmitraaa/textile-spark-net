@@ -46,7 +46,7 @@ export function GettingStartedCard({ review }: { review: SellerHomeReview }) {
   const rows = gettingStartedRows(review);
   if (rows.length === 0) return null;
   return (
-    <div data-testid="getting-started" className="rounded-2xl border border-brand-vendor/25 bg-brand-vendor/5 p-4 lg:p-5">
+    <div data-testid="getting-started" className="rounded-2xl border border-brand-vendor/20 bg-gradient-to-br from-brand-vendor/[0.07] to-white p-4 shadow-[0_12px_28px_-22px_rgb(var(--brand-vendor)/0.6)] lg:p-5">
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Getting started</p>
       <ul className="mt-2 divide-y divide-brand-vendor/10">
         {rows.map(({ key, label, href, Icon, action }) => (

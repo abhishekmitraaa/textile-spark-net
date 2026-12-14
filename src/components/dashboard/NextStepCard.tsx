@@ -16,7 +16,7 @@ export function NextStepCard({ signals, waiting = {} }: {
   const next = signals.find((s) => !s.met && !waiting[s.key]);
   if (!next) return null;
   return (
-    <div data-testid="next-step-card" className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 lg:p-5">
+    <div data-testid="next-step-card" className="seller-card flex items-start gap-3 p-4 lg:p-5">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-vendor/10">
         <TrendingUp className="h-4 w-4 text-brand-vendor" />
       </div>

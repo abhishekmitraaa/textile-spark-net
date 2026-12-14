@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowRight, BarChart2, Bell, Eye, FileText, Package, Plus, Search, TrendingUp,
+  ArrowRight, BarChart2, Bell, Eye, FileText, Inbox, MessageCircle, Package, Plus, Search, Trophy, TrendingUp,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { BusinessProfileScore } from "@/components/dashboard/BusinessProfileScore";
@@ -54,9 +54,30 @@ const listItem = {
 const TAP = { scale: 0.97 };
 const TAP_T = { duration: 0.13, ease: E };
 
+// The welcome band's greeting and date, in India time (claude.md: IST for Indian users).
+const GREETINGS = { morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening" };
+function greetingNow(): string {
+  const hour = Number(new Intl.DateTimeFormat("en-IN", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(new Date()));
+  return hour >= 5 && hour < 12 ? GREETINGS.morning : hour >= 12 && hour < 17 ? GREETINGS.afternoon : GREETINGS.evening;
+}
+const TODAY = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
+
+/** A section's heading with its icon, the same on every Seller Home card. */
+function SectionTitle({ Icon, children }: { Icon: typeof Package; children: string }) {
+  return (
+    <h3 className="flex items-center gap-2 text-base font-bold text-gray-900">
+      <span className="seller-icon-chip flex h-7 w-7 items-center justify-center rounded-lg" aria-hidden>
+        <Icon className="h-3.5 w-3.5" />
+      </span>
+      {children}
+    </h3>
+  );
+}
+
 const SellerHome = () => {
   const navigate = useNavigate();
-  const { user, loading } = useAuth();
+  const { user, loading, profile } = useAuth();
+  const firstName = profile?.full_name?.trim().split(/\s+/)[0] ?? "";
   // One call (seller_home_summary) for the counts, the score and the three lists (SH-006).
   const dashQuery = useVendorDashboard(user?.id);
   // Before the registration is submitted there is no dashboard, only the registration (Mitra, 2026-12-13). Read from the
@@ -149,10 +170,24 @@ const SellerHome = () => {
         initial="hidden"
         animate="show"
       >
-        {/* 1. PAGE HEADER */}
+        {/* 1. PAGE HEADER: a welcome band in the seller colour, woven like the loader's swatch (2026-12-14). */}
         <motion.div variants={section} className="lg:col-span-12">
-          <h1 className="text-xl font-semibold text-foreground lg:text-2xl">Dashboard</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Here's an overview of your business.</p>
+          <div className="seller-hero rounded-2xl px-5 py-5 lg:px-7 lg:py-6">
+            <WovenMark />
+            <div className="relative">
+              <div className="flex items-center justify-between gap-3">
+                <p className="min-w-0 truncate text-xs font-medium text-white/85">
+                  {greetingNow()}
+                  {firstName && <>, <span data-no-translate>{firstName}</span></>}
+                </p>
+                <span className="shrink-0 rounded-full border border-white/20 bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                  {TODAY.format(new Date())}
+                </span>
+              </div>
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-white lg:text-[28px]">Dashboard</h1>
+              <p className="mt-0.5 text-sm text-white/85">Here's an overview of your business.</p>
+            </div>
+          </div>
         </motion.div>
 
         {/* 1b. GETTING STARTED: what is waiting on the seller or on Cosora's review (SH-001, SH-002). */}
@@ -169,7 +204,7 @@ const SellerHome = () => {
           </motion.div>
         ) : listsLoading ? (
           // Its place is held while the summary loads (review L-84): it used to appear afterwards and push the page down.
-          <div className="lg:col-span-12 h-24 animate-pulse rounded-2xl bg-brand-vendor/5" aria-hidden />
+          <div className="lg:col-span-12 h-24 seller-shimmer rounded-2xl" aria-hidden />
         ) : null}
 
         {/* 2. BANNER: Cosora-Admin's scheduled banners, else the two built-in slides (SH-009, SH-087). */}
@@ -190,8 +225,8 @@ const SellerHome = () => {
 
         {/* 5. ANALYSIS PANEL */}
         <motion.div variants={section} className="lg:col-span-12">
-          <div data-testid="analysis-panel" className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 lg:p-5">
-            <h3 className="text-base font-bold text-gray-900 mb-3">Analysis</h3>
+          <div data-testid="analysis-panel" className="seller-card p-4 lg:p-5">
+            <div className="mb-3"><SectionTitle Icon={BarChart2}>Analysis</SectionTitle></div>
             <motion.div
               className="grid grid-cols-2 gap-3 mb-3 lg:grid-cols-4 lg:gap-4"
               variants={listContainer}
@@ -199,12 +234,14 @@ const SellerHome = () => {
               animate="show"
             >
               {analysisStats.map(s => (
-                <motion.div key={s.label} variants={listItem} data-testid={`stat-${s.label}`} className="bg-gray-50 rounded-xl p-3 lg:p-4">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-gray-500">{s.label}</span>
-                    <s.Icon className="w-4 h-4 text-accent/70" />
+                <motion.div key={s.label} variants={listItem} data-testid={`stat-${s.label}`} className="seller-stat rounded-xl p-3 lg:p-4">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-xs font-medium text-gray-500">{s.label}</span>
+                    <span className="seller-icon-chip flex h-7 w-7 items-center justify-center rounded-full" aria-hidden>
+                      <s.Icon className="w-3.5 h-3.5" />
+                    </span>
                   </div>
-                  <p className="text-2xl font-bold text-gray-900">{listsLoading ? "–" : s.value}</p>
+                  <p className="text-2xl font-bold tabular-nums text-gray-900">{listsLoading ? "–" : s.value}</p>
                   <p className="text-xs mt-0.5 text-muted-foreground">{s.change}</p>
                 </motion.div>
               ))}
@@ -257,8 +294,8 @@ const SellerHome = () => {
 
         {/* 6. TOP PERFORMING PRODUCTS (left column on a laptop) */}
         <motion.div variants={section} className="order-1 lg:order-none lg:col-start-1 lg:col-span-7">
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 lg:p-5">
-            <h3 className="text-base font-bold text-gray-900 mb-3">Top Performing Products</h3>
+          <div className="seller-card p-4 lg:p-5">
+            <div className="mb-3"><SectionTitle Icon={Trophy}>Top Performing Products</SectionTitle></div>
             <motion.div variants={listContainer} initial="hidden" animate="show" className="space-y-0">
               {topProducts.map((p) => (
                 <motion.div
@@ -272,7 +309,7 @@ const SellerHome = () => {
                 >
                   {p.image
                     ? <img src={p.image} alt={p.name} className="w-11 h-11 rounded-lg object-cover shrink-0" />
-                    : <div className="w-11 h-11 rounded-lg bg-muted shrink-0" />}
+                    : <div className="seller-icon-chip flex w-11 h-11 items-center justify-center rounded-lg shrink-0" aria-hidden><Package className="h-4 w-4" /></div>}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 truncate" data-no-translate>{p.name}</p>
                     <p className="text-xs text-gray-500">{p.inquiries} inquiries</p>
@@ -287,7 +324,7 @@ const SellerHome = () => {
                   </div>
                 </motion.div>
               ))}
-              {listsLoading && <div className="h-14 animate-pulse rounded-lg bg-muted" />}
+              {listsLoading && <div className="h-14 seller-shimmer rounded-lg" />}
               {!listsLoading && topProducts.length === 0 && (
                 <p className="py-6 text-center text-sm text-gray-400">
                   No live products yet. <Link to="/upload" className="font-semibold text-accent">Add a product</Link> to start getting inquiries.
@@ -312,10 +349,10 @@ const SellerHome = () => {
                 key={cta.title}
                 to={cta.to}
                 data-right-card
-                className="bg-white rounded-2xl border border-gray-100 shadow-sm px-4 py-3.5 flex items-center justify-between hover:bg-gray-50 transition-colors"
+                className="group seller-card px-4 py-3.5 flex items-center justify-between transition-all hover:-translate-y-0.5 hover:border-brand-vendor/25"
               >
                 <div className="flex items-center gap-3">
-                  <div className={`w-9 h-9 rounded-full ${cta.iconBg} flex items-center justify-center shrink-0`}>
+                  <div className={`w-10 h-10 rounded-xl ${cta.iconBg} flex items-center justify-center shrink-0`}>
                     <cta.Icon className={`w-4 h-4 ${cta.iconColor}`} />
                   </div>
                   <div>
@@ -323,7 +360,7 @@ const SellerHome = () => {
                     <p className="text-xs text-gray-400">{cta.subtitle}</p>
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-gray-400" />
+                <ArrowRight className="w-4 h-4 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-vendor" />
               </Link>
             ))}
           </motion.div>
@@ -338,7 +375,7 @@ const SellerHome = () => {
           )}
 
           <motion.div variants={section} className="order-6 lg:order-none" data-right-card>
-            <div className="rounded-2xl bg-gradient-to-br from-brand-vendor to-brand-vendor-deep p-4 text-white lg:p-5">
+            <div className="seller-hero rounded-2xl p-4 text-white lg:p-5">
               <div className="flex items-start gap-3 mb-4">
                 <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
                   <BarChart2 className="w-5 h-5 text-white" />
@@ -360,9 +397,9 @@ const SellerHome = () => {
 
         {/* 8. RECENT LEADS: direct requests first, then the newest (seller_home_summary). */}
         <motion.div variants={section} className="order-3 lg:order-none lg:col-start-1 lg:col-span-7">
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 lg:p-5">
+          <div className="seller-card p-4 lg:p-5">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-bold text-gray-900">Recent Leads</h3>
+              <SectionTitle Icon={Inbox}>Recent Leads</SectionTitle>
               <Link to="/leads" className="-my-3 inline-flex min-h-[44px] items-center text-xs font-medium text-accent hover:underline md:my-0 md:min-h-0">View All</Link>
             </div>
             <motion.div variants={listContainer} initial="hidden" animate="show" className="space-y-3">
@@ -374,7 +411,7 @@ const SellerHome = () => {
                   tabIndex={0}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate(`/leads?rfq=${lead.id}`); } }}
                   data-lead-id={lead.id}
-                  className="border border-gray-100 rounded-xl p-3 cursor-pointer hover:border-accent/40 transition-colors"
+                  className="border border-brand-vendor/10 bg-gradient-to-b from-white to-brand-vendor/[0.025] rounded-xl p-3 cursor-pointer hover:border-accent/40 hover:shadow-[0_10px_24px_-18px_rgb(var(--brand-vendor)/0.7)] transition-all"
                 >
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -410,13 +447,15 @@ const SellerHome = () => {
                     transition={TAP_T}
                     // "View quote" opens the quote itself (review L-76); the lead page has no quote to show.
                     onClick={(e) => { e.stopPropagation(); navigate(lead.quoteId ? `/quotes?quote=${lead.quoteId}` : `/leads?rfq=${lead.id}`); }}
-                    className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-accent text-white text-xs font-semibold hover:bg-accent/90 transition-colors"
+                    className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-colors ${lead.quoted
+                      ? "border border-accent/40 bg-white text-accent hover:bg-accent/5"
+                      : "bg-gradient-to-br from-brand-vendor to-brand-vendor-deep text-white shadow-[0_6px_14px_-8px_rgb(var(--brand-vendor)/0.9)] hover:opacity-95"}`}
                   >
                     {lead.quoted ? "View quote" : "Send a quote"}
                   </motion.button>
                 </motion.div>
               ))}
-              {listsLoading && <div className="h-24 animate-pulse rounded-xl bg-muted" />}
+              {listsLoading && <div className="h-24 seller-shimmer rounded-xl" />}
               {!listsLoading && recentLeads.length === 0 && (
                 <p className="py-6 text-center text-sm text-gray-400">No open buyer requirements right now. Check back soon.</p>
               )}
@@ -426,8 +465,8 @@ const SellerHome = () => {
 
         {/* 9. RECENT MESSAGES */}
         <motion.div variants={section} className="order-5 lg:order-none lg:col-start-1 lg:col-span-7">
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 lg:p-5">
-            <h3 className="text-base font-bold text-gray-900 mb-3">Recent Messages</h3>
+          <div className="seller-card p-4 lg:p-5">
+            <div className="mb-3"><SectionTitle Icon={MessageCircle}>Recent Messages</SectionTitle></div>
             <motion.div variants={listContainer} initial="hidden" animate="show" className="space-y-0">
               {recentMessages.map((msg) => (
                 <motion.div
@@ -443,7 +482,7 @@ const SellerHome = () => {
                     {msg.avatar ? (
                       <img src={msg.avatar} alt={msg.name} className="w-10 h-10 rounded-full object-cover" />
                     ) : (
-                      <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 text-xs font-bold" data-no-translate>
+                      <div className="seller-icon-chip w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold" data-no-translate>
                         {initialsOf(msg.name)}
                       </div>
                     )}
@@ -460,7 +499,7 @@ const SellerHome = () => {
                   )}
                 </motion.div>
               ))}
-              {listsLoading && <div className="h-14 animate-pulse rounded-lg bg-muted" />}
+              {listsLoading && <div className="h-14 seller-shimmer rounded-lg" />}
               {!listsLoading && recentMessages.length === 0 && (
                 <p className="py-6 text-center text-sm text-gray-400">No messages yet. Buyer conversations will show up here.</p>
               )}
@@ -475,6 +514,26 @@ const SellerHome = () => {
     </DashboardLayout>
   );
 };
+
+/** The welcome band's corner: a swatch of the same weave the seller loader draws, faint and still. */
+function WovenMark() {
+  const at = (i: number) => 2 + i * 10;
+  const rows = [0, 1, 2, 3, 4, 5];
+  return (
+    <svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"
+      className="pointer-events-none absolute -bottom-6 -right-4 h-32 w-32 rotate-[-8deg] opacity-[0.16] lg:h-40 lg:w-40">
+      {rows.map((i) => <rect key={`w${i}`} x={at(i)} y={0} width={6} height={60} fill="white" fillOpacity={0.5} />)}
+      {/* Each weft row in pieces, broken where the warp passes over it. */}
+      {rows.flatMap((j) => {
+        const over = rows.filter((i) => (i + j) % 2 === 0).map(at);
+        const edges = [0, ...over.flatMap((x) => [x, x + 6]), 60];
+        const pieces: Array<[number, number]> = [];
+        for (let k = 0; k < edges.length; k += 2) if (edges[k + 1] > edges[k]) pieces.push([edges[k], edges[k + 1]]);
+        return pieces.map(([a, b]) => <rect key={`f${j}-${a}`} x={a} y={at(j)} width={b - a} height={6} fill="white" />);
+      })}
+    </svg>
+  );
+}
 
 /** A lead's picture, or the package icon when it has none or it fails to load (SH-018). */
 function LeadThumb({ src, alt }: { src: string | null; alt: string }) {

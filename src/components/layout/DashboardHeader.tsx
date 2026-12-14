@@ -1,4 +1,4 @@
-import { Bell, Search, Menu, Sparkles } from "lucide-react";
+import { Bell, Search, Menu, Sparkles, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { RoleSwitcher } from "./RoleSwitcher";
@@ -37,7 +37,15 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
   const homeHref = role === "buyer" ? "/home/new-arrivals" : "/seller-home";
 
   return (
-    <header className="sticky top-0 z-30 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
+    <header
+      className={cn(
+        "sticky top-0 z-30 border-b backdrop-blur supports-[backdrop-filter]:bg-background/70",
+        role === "seller"
+          // The seller bar: a thin line of the seller colour along its top, and a border tinted to match (2026-12-14).
+          ? "border-brand-vendor/10 bg-background/90 shadow-[0_1px_0_rgb(var(--brand-vendor)/0.04),0_8px_24px_-20px_rgb(var(--brand-vendor)/0.45)] before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-gradient-to-r before:from-brand-vendor before:via-brand-vendor/70 before:to-brand-vendor/20 before:content-['']"
+          : "border-border bg-background/95",
+      )}
+    >
       {/* Main header row */}
       <div className="flex h-14 items-center justify-between gap-2 px-4 lg:h-16 lg:px-6">
         {/* min-w-0 + flex-1: a long store name truncates instead of pushing the bell off a 360 px screen (2026-12-12). */}
@@ -46,7 +54,10 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
           <button
             onClick={onMenuClick}
             aria-label="Open menu"
-            className="-ml-1.5 rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden"
+            className={cn(
+              "-ml-1.5 rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden",
+              role === "seller" && "rounded-full text-brand-ink/70 hover:bg-brand-vendor/10 hover:text-brand-vendor",
+            )}
           >
             <Menu size={22} />
           </button>
@@ -70,7 +81,7 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
               {/* The seller's own name and city; nothing while loading or when the store has no name yet. */}
               {role === "seller" && store?.brandName && (
                 <div className="flex min-w-0 items-center gap-1" data-no-translate>
-                  <span className="min-w-0 truncate text-sm font-medium text-foreground leading-none">{store.brandName}</span>
+                  <span className="min-w-0 truncate text-sm font-semibold text-brand-ink leading-none">{store.brandName}</span>
                   {store.city && <span className="shrink-0 text-xs text-muted-foreground">• {store.city}</span>}
                 </div>
               )}
@@ -102,7 +113,10 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
           <button
             onClick={openSearch}
             aria-label={role === "buyer" ? "Search for items or brands" : "Search your products"}
-            className="rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:hidden"
+            className={cn(
+              "rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:hidden",
+              role === "seller" && "rounded-full text-brand-ink/70 hover:bg-brand-vendor/10 hover:text-brand-vendor",
+            )}
           >
             <Search size={20} />
           </button>
@@ -128,7 +142,8 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
           {/* Seller CTA */}
           {role === "seller" && (
             <Link to="/upload">
-              <Button variant="gold" size="sm" className="hidden sm:inline-flex bg-brand-vendor text-white hover:bg-brand-vendor/90 shadow-none">
+              <Button size="sm" className="hidden gap-1.5 bg-gradient-to-br from-brand-vendor to-brand-vendor-deep text-white shadow-[0_6px_16px_-8px_rgb(var(--brand-vendor)/0.9)] hover:opacity-95 sm:inline-flex">
+                <Plus className="h-4 w-4" aria-hidden />
                 New Product
               </Button>
             </Link>
@@ -138,12 +153,15 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
           <button
             onClick={() => navigate("/notifications")}
             aria-label={`Notifications${unread > 0 ? `, ${unread} unread` : ""}`}
-            className="relative -mr-1.5 rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            className={cn(
+              "relative -mr-1.5 rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+              role === "seller" && "rounded-full text-brand-ink/70 hover:bg-brand-vendor/10 hover:text-brand-vendor",
+            )}
           >
             <Bell size={20} />
             {/* The real unread count on either side; the buyer side used to show a dot that was always there. */}
             {unread > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-white">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-white ring-2 ring-background">
                 {unread > 9 ? "9+" : unread}
               </span>
             )}

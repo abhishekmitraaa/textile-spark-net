@@ -6,9 +6,8 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Award, Download, Loader2, Megaphone, Crown, Truck, Check, AlertTriangle, MapPin,
-} from "lucide-react";
+import { Award, Download, Megaphone, Crown, Truck, Check, AlertTriangle, MapPin } from "lucide-react";
+import { SellerLoader } from "@/components/vendor/SellerLoader";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatINR } from "@/lib/plan";
@@ -192,8 +191,8 @@ function PaymentsTable({ payments, loading, error, reduced }: {
   }
   if (loading) {
     return (
-      <Card><CardContent className="flex items-center justify-center gap-2 p-10 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" /> Loading your payments…
+      <Card><CardContent className="p-2">
+        <SellerLoader variant="inline" context="Loading your payments…" />
       </CardContent></Card>
     );
   }
@@ -344,8 +343,8 @@ function CertificateList({ certificates, loading }: {
 }) {
   if (loading) {
     return (
-      <Card><CardContent className="flex items-center justify-center gap-2 p-10 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" /> Loading your certificate orders…
+      <Card><CardContent className="p-2">
+        <SellerLoader variant="inline" context="Loading your certificate orders…" />
       </CardContent></Card>
     );
   }

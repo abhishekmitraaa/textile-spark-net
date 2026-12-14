@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "@/lib/toast";
 import { BarChart3, CalendarClock, Columns3, List, Loader2, Plus, Search } from "lucide-react";
+import { SellerLoader } from "@/components/vendor/SellerLoader";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import CrmLeadSheet from "@/components/vendor/CrmLeadSheet";
 import {
@@ -197,7 +198,7 @@ export default function Crm() {
           {isError ? (
             <LoadFailed label="We couldn't load your leads." onRetry={() => void refetch()} />
           ) : isLoading ? (
-            <div className="flex justify-center py-16" role="status" aria-label="Loading"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+            <SellerLoader context="Opening your CRM" />
           ) : leads.length === 0 ? (
             <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center" data-testid="crm-empty">
               <p className="text-base font-bold text-gray-900">Nothing in your CRM yet</p>

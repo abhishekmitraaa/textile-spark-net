@@ -1,3 +1,33 @@
+- 2026-12-14 (branch `claude/inspiring-rubin-s7mrlq`, not live; no migration) **Seller side: its own loading animation,
+  and richer seller pages** (user: "add loading animations and make the ui components … look more rich without changing
+  the functionality … something to include Cosora's logo and that we are taking time to care about the vendor's business
+  … just make it for the vendor").
+  - `SellerLoader` (`src/components/vendor/SellerLoader.tsx`): a woven-cloth mark (warp threads, weft rows drawn in one by
+    one, in seller blue) on a tile, the Cosora For Sellers logo, "Taking care of your business" and a line naming what is
+    opening ("Opening your leads"; `sellerRouteContext()`); after 8 s "Still working on it. A slow connection can take a
+    little longer." Three sizes: `screen` (the route fallback), `page` (inside the seller frame), `inline` (a card).
+    Reduced motion stops the weave. CSS: "Seller loader" in `src/index.css`.
+  - Where it shows: the route fallback in `App.tsx` (`RouteFallback`) on seller pages, shared pages opened from the seller
+    side and `/onboarding`; buyers keep the plain white fallback. Seller Home's loading state, `TierGate` while the plan is
+    checked, and the page-level spinners of Account manager, CRM (and its reports and follow-ups), Visibility, Lead
+    alerts, Overseas leads, Subscription (plan, plans, invoices), My Payments (both tabs) and the ad receipt. Button
+    spinners are unchanged.
+  - Richer surfaces, seller side only: a lightly tinted canvas (`seller-canvas` on `DashboardLayout`); a blue rule under
+    the header, round icon buttons, a gradient "New Product"; the sidebar's logo on a white plate (the red logo was hard
+    to read on the dark rail), a gradient active item and avatar; the phone bar's Upload button in a gradient with a ring
+    (the buyer bar is unchanged). Seller Home opens with a woven hero band ("Good morning/afternoon/evening, <first
+    name>" by India time, today's date, "Dashboard"), section titles with icon chips, cards in `seller-card`, tinted stat
+    tiles, shimmer skeletons, a gradient score ring, and lead cards whose button is outlined once quoted. Every link,
+    button, count and test id is as before.
+  - Translations for every new line (hi, gu; core catalogues regenerated). Checked: `tsc` 0, `i18n:check` 8390/8390,
+    theme codemod clean, full build within budget (first load 219.2 KB of 222). Screens on a mocked backend: 16 seller pages
+    at 412 px and 360 px and 19 buyer and public pages at 412 px, no page errors and no sideways overflow; buyer pages look
+    as before (test.md 2026-12-14).
+  - Files: `src/components/vendor/SellerLoader.tsx` (new), `src/index.css`, `src/App.tsx`, `src/components/TierGate.tsx`,
+    `src/components/dashboard/{SellerHomeState,BusinessProfileScore,NextStepCard,SellerQuickActionsGrid,GettingStartedCard}.tsx`,
+    `src/components/layout/{DashboardLayout,DashboardHeader,DashboardSidebar,MobileBottomNav}.tsx`,
+    `src/pages/{SellerHome,AccountManager,Crm,CrmAnalytics,CrmFollowUps,Visibility,LeadAlerts,OverseasLeads,Subscription,MyPayments,AdReceiptDetail}.tsx`,
+    `src/i18n/{hi,gu,hi.core,gu.core}.json`.
 - 2026-12-13 (**LIVE 2026-12-13**, Mitra: "Release"; main 9ee5caf; Checks, E2E and Vercel green; migration
   `20261213100000` applied through the CLI, in the ledger) **Seller registration continues where it was left** (Mitra: "if I leave the registration mid way and come
   back … I should be able to continue where I left it; the vendor can only go to the dashboard once the registration is

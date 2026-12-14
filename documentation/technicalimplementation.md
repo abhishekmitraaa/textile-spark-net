@@ -5310,3 +5310,24 @@ Plan and evidence: `documentation/buyer-five-fixes-plan-2026-12-02.md`.
   and `noBodyStyles`).
 - **Release order**: the four migrations first (the new app selects `audience`), then push `main`, then turn on
   `buyer_activity_notices`.
+
+## Seller loader and seller surfaces (2026-12-14; branch, not live)
+- `SellerLoader` (`src/components/vendor/SellerLoader.tsx`) is in the first script on purpose: it is the route fallback
+  while a seller page's file downloads, so it can't be loaded lazily itself. The mark is inline SVG (6 warp bars, 6 weft
+  rows that scale in from alternate sides with `transform-box: fill-box`, and static warp-coloured squares on top where a
+  warp thread passes over), the logo is `/cosora-seller-logo.svg`. `role="status"`, `aria-live="polite"`; the slow line
+  appears after 8 s from a timer. Animations are CSS keyframes (`seller-weave`, `seller-loom-breathe`, `seller-loader-in`,
+  `seller-shimmer`), all off under `prefers-reduced-motion`.
+- `RouteFallback` in `App.tsx` picks it by `routeSide(pathname)`: seller pages, `/onboarding`, and shared pages while the
+  account's role is seller. React Router runs without the `startTransition` flag, so the fallback shows on every lazy page
+  load, not only the first.
+- `sellerRouteContext(pathname)` maps a seller path to the line under the title ("Opening your leads"); a new seller page
+  may add its line there, with its hi and gu entries.
+- Seller surface classes in `src/index.css` (outside `@layer`, after the loader): `seller-canvas` (5 % seller blue over
+  the background, on `DashboardLayout`'s shell), `seller-card`, `seller-hero` (white text on a woven gradient of seller
+  blue), `seller-icon-chip`, `seller-stat`, `seller-shimmer`. All colours come from `--brand-vendor` / `--background` /
+  `--card` with `color-mix`, so they follow the theme; no hex.
+- `MobileBottomNav` and `DashboardHeader` are shared with buyer pages: every new class there is behind `role === "seller"`.
+- Seller Home's greeting uses the hour in Asia/Kolkata (`Intl.DateTimeFormat`, `hourCycle: "h23"`) and the account's first
+  name, rendered `data-no-translate`; the date chip is formatted in India time.
+

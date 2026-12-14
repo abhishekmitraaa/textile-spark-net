@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Eye, Loader2, Megaphone, Sparkles, Star } from "lucide-react";
+import { ArrowRight, Eye, Megaphone, Sparkles, Star } from "lucide-react";
+import { SellerLoader } from "@/components/vendor/SellerLoader";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import LoadFailed from "@/components/LoadFailed";
@@ -65,7 +66,7 @@ export default function Visibility() {
         {isError ? (
           <LoadFailed label="We couldn't load your visibility." onRetry={() => void refetch()} />
         ) : isLoading || !v ? (
-          <div className="flex justify-center py-16" role="status" aria-label="Loading"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+          <SellerLoader context="Opening your visibility" />
         ) : (
           <>
             <motion.div variants={section} className="rounded-2xl border border-gray-200 bg-white p-4 lg:p-5" data-testid="visibility-place">

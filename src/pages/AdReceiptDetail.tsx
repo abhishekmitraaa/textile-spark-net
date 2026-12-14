@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, Printer, Loader2 } from "lucide-react";
+import { ArrowLeft, Printer } from "lucide-react";
+import { SellerLoader } from "@/components/vendor/SellerLoader";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchAdInvoice, fetchAdReceipt, type AdInvoice, type AdReceipt } from "@/lib/queries/vendorPayments";
 import { AdInvoiceSheet } from "@/components/vendor/AdInvoiceSheet";
@@ -74,7 +75,7 @@ export default function AdReceiptDetail() {
   }, [orderId, user?.id]);
 
   if (loading) {
-    return <div className="flex min-h-screen items-center justify-center bg-muted/30"><Loader2 className="h-6 w-6 animate-spin text-brand-vendor" /></div>;
+    return <SellerLoader variant="screen" context="Opening your receipt" />;
   }
   if (!receipt) {
     return (

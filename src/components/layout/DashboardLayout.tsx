@@ -55,7 +55,8 @@ export const DashboardLayout = ({ children, variant = "default", registrationBan
 
   return (
     <DisplaySide side={routeSide(pathname) === "seller" ? "seller" : null}>
-    <div className="vendor-shell min-h-screen bg-background">
+    {/* seller-canvas: a breath of the seller colour behind the page, so its white cards stand off it (2026-12-14). */}
+    <div className="vendor-shell seller-canvas min-h-screen">
       <DashboardSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Main content area */}

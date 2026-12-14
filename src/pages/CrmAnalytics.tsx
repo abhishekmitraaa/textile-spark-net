@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { SellerLoader } from "@/components/vendor/SellerLoader";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import LoadFailed from "@/components/LoadFailed";
@@ -69,7 +70,7 @@ export default function CrmAnalytics() {
         {isError ? (
           <LoadFailed label="We couldn't load your CRM reports." onRetry={() => void refetch()} />
         ) : isLoading || !a ? (
-          <div className="flex justify-center py-16" role="status" aria-label="Loading"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+          <SellerLoader context="Opening your CRM reports" />
         ) : (
           <>
             <motion.div variants={section} className="grid grid-cols-2 gap-3 lg:grid-cols-4">

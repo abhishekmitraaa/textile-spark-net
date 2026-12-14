@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "@/lib/toast";
 import { CalendarClock, Loader2, Send, Sparkles, Star, Users } from "lucide-react";
+import { SellerLoader } from "@/components/vendor/SellerLoader";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
@@ -99,7 +100,7 @@ export default function AccountManager() {
         {meFailed || messagesFailed ? (
           <LoadFailed label="We couldn't load your account manager." onRetry={() => { void refetchMe(); void refetchMessages(); }} />
         ) : isLoading ? (
-          <div className="flex justify-center py-16" role="status" aria-label="Loading"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+          <SellerLoader context="Opening your account manager" />
         ) : (
           <motion.div variants={section}>
             <Tabs value={tab} onValueChange={setTab}>

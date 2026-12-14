@@ -323,6 +323,24 @@ Cosora-Admin (separate repo) additionally owns `chat-moderation-behaviour.mjs`.
 
 ## Test Run History
 
+### 2026-12-14 — Seller loader and richer seller pages (mocked backend)
+
+The Supabase host isn't reachable from this container, so the app (Vite dev, :8080) ran against `https://mock.supabase.co`,
+answered in the browser by Playwright (a signed-in registered seller, Shree Weaves, with listings, leads and chats; a
+scratch harness, not committed). Nothing reached production.
+
+| Check | Result |
+|---|---|
+| Route fallback on a seller page (page file delayed 6 s): loader at 0.9, 1.4, 2.1 s, slow line after 8 s | weave plays, logo and lines shown |
+| `TierGate` loading (`/crm`, plan check held open) | page variant inside the seller frame |
+| 16 seller pages at Pixel 7 (412 px) before and after | no page error, no sideways overflow (My Store's error is the mock's missing follower count) |
+| The same 16 at 360 px touch | no page error, no overflow; Seller Home hero fits |
+| 19 buyer and public pages at 412 px (New Arrivals, Trends, Sale, For You, Following, Search, results, My Quotes, Post Requirement, Saves, Help, Video Closeups, Chats, Notifications, Terms, Privacy, Contact, /seller, /) | no page error, no overflow; buyer bottom bar and headers unchanged |
+| `npx tsc --noEmit --skipLibCheck -p tsconfig.app.json` | 0 |
+| `npm run i18n:check` | 8390/8390 hi and gu |
+| `node scripts/theme-codemod.mjs --check` | clean |
+| `npm run build` | passes; first load 219.2 KB gzip (budget 222), entry 93.2 KB (96), vendor-core 118.5 KB (120) |
+
 ### 2026-12-13 — Seller side feature test on the local stack (synthetic sellers, real payment functions)
 
 Local stack (functions checked equal to production's but thumbnail/revalidate plumbing), switches set to production's,

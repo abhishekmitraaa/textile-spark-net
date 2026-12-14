@@ -1,6 +1,7 @@
 import { lazy, useEffect, useRef, type ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { AlertCircle, Loader2 } from "lucide-react";
+import { SellerLoader, sellerRouteContext } from "@/components/vendor/SellerLoader";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
 import { useAuth } from "@/contexts/AuthContext";
@@ -56,6 +57,7 @@ export function TierGate({ feature, children }: { feature: EntitlementFeature; c
   const allowed = Boolean(data?.features?.[feature]);
   const settled = !loading && Boolean(user) && !isLoading;
   const told = useRef(false);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     if (!settled || allowed || isError || told.current) return;
@@ -66,9 +68,7 @@ export function TierGate({ feature, children }: { feature: EntitlementFeature; c
   if (loading || (user && isLoading)) {
     return (
       <DashboardLayout>
-        <div className="flex justify-center py-16" role="status" aria-label="Loading">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-        </div>
+        <SellerLoader context={sellerRouteContext(pathname)} />
       </DashboardLayout>
     );
   }

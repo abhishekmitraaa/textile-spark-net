@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Globe2, Loader2 } from "lucide-react";
+import { ArrowRight, Globe2 } from "lucide-react";
+import { SellerLoader } from "@/components/vendor/SellerLoader";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import OpenRfqLeads from "@/components/vendor/OpenRfqLeads";
 import { useAuth } from "@/contexts/AuthContext";
@@ -57,9 +58,7 @@ export default function OverseasLeads() {
           {isError ? (
             <LoadFailed label="We couldn't load overseas requirements." onRetry={() => void refetch()} />
           ) : isLoading ? (
-            <div className="flex justify-center py-16" role="status" aria-label="Loading">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
+            <SellerLoader context="Opening your leads" />
           ) : mine.length > 0 ? (
             <OpenRfqLeads overseasOnly />
           ) : (

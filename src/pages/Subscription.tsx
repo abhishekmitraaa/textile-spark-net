@@ -16,6 +16,7 @@ import {
   Check, X, Crown, Package, Download, ChevronDown, ChevronUp, Sparkles,
   Shield, Star, Clock, Percent, ArrowRight, Loader2, Lock, FileText,
 } from "lucide-react";
+import { SellerLoader } from "@/components/vendor/SellerLoader";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
 import {
@@ -396,7 +397,7 @@ export default function Subscription() {
             <Card className="border-brand-vendor/20" data-testid="plan-unread">
               {planQuery.isError
                 ? <LoadFailed label="We couldn't load your plan. Your plan hasn't changed." onRetry={() => void planQuery.refetch()} className="py-10 text-center" />
-                : <div className="flex justify-center py-10" role="status" aria-label="Loading"><Loader2 className="h-6 w-6 animate-spin text-brand-vendor" /></div>}
+                : <SellerLoader variant="inline" context="Opening your plan" className="py-10" />}
             </Card>
           </motion.div>
         ) : (
@@ -536,7 +537,7 @@ export default function Subscription() {
 
         {/* Plan cards — all five tiers, live */}
         {plansLoading ? (
-          <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-brand-vendor" /></div>
+          <SellerLoader variant="inline" context="Opening the plans" className="py-10" />
         ) : (
           <motion.div id="plans" variants={listContainer} className="grid scroll-mt-24 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
             {plans.map((plan) => {
@@ -733,7 +734,7 @@ export default function Subscription() {
               {invoicesQuery.isError ? (
                 <LoadFailed label="We couldn't load your invoices." onRetry={() => void invoicesQuery.refetch()} className="py-6 text-center" />
               ) : invoicesQuery.isPending && Boolean(user) ? (
-                <div className="flex justify-center py-6" role="status" aria-label="Loading"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+                <SellerLoader variant="inline" context="Opening your invoices" className="py-6" />
               ) : invoices.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">No invoices yet. Your first invoice appears here after you subscribe.</p>
               ) : (

@@ -86,7 +86,7 @@ const QuickActionButton = ({ item, index, done }: { item: QuickActionItem; index
       >
         <div className="relative">
           <div
-            className={`flex h-12 w-12 items-center justify-center rounded-xl ${item.bgColor} transition-transform group-hover:scale-110 sm:h-14 sm:w-14`}
+            className={`flex h-12 w-12 items-center justify-center rounded-2xl ${item.bgColor} bg-gradient-to-br from-white/60 to-transparent ring-1 ring-inset ring-brand-vendor/10 transition-transform group-hover:scale-110 group-hover:shadow-[0_8px_18px_-10px_rgb(var(--brand-vendor)/0.8)] sm:h-14 sm:w-14`}
           >
             <Icon className={`h-5 w-5 sm:h-6 sm:w-6 ${item.color}`} />
           </div>
@@ -118,7 +118,7 @@ export const SellerQuickActionsGrid = ({ done = {} }: { done?: DoneMap }) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5, delay: 0.2 }}
-      className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-6 xl:grid xl:grid-cols-6 xl:gap-4 xl:space-y-0"
+      className="seller-card space-y-4 p-4 sm:p-6 xl:grid xl:grid-cols-6 xl:gap-4 xl:space-y-0"
     >
       {/* Three rows of four, split by divider rules, up to 1280px. Past that the
           card is wide enough that four-across strands each tile in ~270px of
@@ -136,13 +136,13 @@ export const SellerQuickActionsGrid = ({ done = {} }: { done?: DoneMap }) => {
           <QuickActionButton key={item.name} item={item} index={index} done={done} />
         ))}
       </div>
-      <div className="h-px bg-border xl:hidden" />
+      <div className="h-px bg-gradient-to-r from-transparent via-brand-vendor/15 to-transparent xl:hidden" />
       <div className="grid grid-cols-4 gap-2 sm:gap-4 xl:contents">
         {secondaryActions.map((item, index) => (
           <QuickActionButton key={item.name} item={item} index={index + 4} done={done} />
         ))}
       </div>
-      <div className="h-px bg-border xl:hidden" />
+      <div className="h-px bg-gradient-to-r from-transparent via-brand-vendor/15 to-transparent xl:hidden" />
       <div className="grid grid-cols-4 gap-2 sm:gap-4 xl:contents">
         {tertiaryActions.map((item, index) => (
           <QuickActionButton key={item.name} item={item} index={index + 8} done={done} />

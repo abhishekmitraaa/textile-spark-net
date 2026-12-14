@@ -1,6 +1,6 @@
 # Cosora — Project Memory (read this first, every session)
 
-Last updated: 2026-12-12
+Last updated: 2026-12-14
 
 ## What Cosora Is
 
@@ -217,6 +217,14 @@ undocumented. Deep technical rationale for each lives in
   ad types carried Unsplash office photos; they are `AdTypeArt`, a wireframe of where the ad shows) and never another
   company's screens (the ad slideshow showed a Korean marketplace's app; removed, `/advertisement-slideshow` redirects to
   `/advertisements`). Tiles and menu icons are `brand-vendor` on `brand-vendor/10`, not one hue each.
+- **Seller pages load behind the seller loader; buyers don't get it** (2026-12-14, user's brief: "different for the vendor
+  and the buyer … just make it for the vendor"). `<SellerLoader>` (`src/components/vendor/SellerLoader.tsx`): the woven
+  mark, the Cosora For Sellers logo, "Taking care of your business" and what is opening (`sellerRouteContext()`). It is the
+  route fallback on seller pages (`RouteFallback` in `App.tsx`) and the page-level loading state of seller pages; a new
+  seller page's loading state uses it (`variant="page"`, or `"inline"` in a card), never a bare spinner. Button spinners
+  stay spinners. Seller surfaces use the `seller-*` classes in `src/index.css` (canvas, card, hero, icon chip, stat,
+  shimmer); anything in a component shared with buyers (`MobileBottomNav`, `DashboardHeader`) stays behind
+  `role === "seller"`.
 - **"Documents missing" is one count** (2026-12-13): `seller_home_summary().review.documents_missing`, which Seller Home,
   KYC and My Business all show; a tile never says Verified while a required document is missing.
 - **The seller side's Blogs page is the Journal** (2026-12-12): `/seller/blogs` lists published `blog_posts`

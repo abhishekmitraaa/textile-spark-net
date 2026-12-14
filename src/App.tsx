@@ -7,7 +7,9 @@ const BusinessProfileScorePage = lazyPage(() => import("./pages/BusinessProfileS
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { UserRoleProvider } from "./contexts/UserRoleContext";
+import { UserRoleProvider, useUserRole } from "./contexts/UserRoleContext";
+import { routeSide } from "./lib/sellerRoutes";
+import { SellerLoader, sellerRouteContext } from "./components/vendor/SellerLoader";
 import { AuthProvider } from "./contexts/AuthContext";
 import { RealtimeHubProvider } from "./lib/realtimeHub";
 import { DisplayCurrencyProvider } from "./contexts/DisplayCurrencyContext";
@@ -187,6 +189,20 @@ const loadMotionFeatures = () =>
     whenIdleOrTouched(() => { importMotionFeatures().then(resolve, reject); });
   });
 
+/**
+ * What shows while a page's code loads. A seller page (and a shared one, on the seller side) shows the seller loader
+ * (2026-12-14): the Cosora seller logo and a swatch weaving itself, after a moment, so a page that arrives in a frame
+ * or two flashes nothing. Every other page keeps the plain blank: the buyer side has its own loading states.
+ */
+function RouteFallback() {
+  const { pathname } = useLocation();
+  const { role } = useUserRole();
+  const side = routeSide(pathname);
+  const seller = side === "seller" || (side === "shared" && role === "seller") || pathname.startsWith("/onboarding");
+  if (seller) return <SellerLoader variant="screen" delayed context={sellerRouteContext(pathname)} />;
+  return <div className="min-h-screen bg-white" />;
+}
+
 /** `router` is replaced only when the build draws a page (src/entry-prerender.tsx). */
 const App = ({ router: Router = BrowserRouter }: { router?: ComponentType<{ children: ReactNode }> }) => (
   <LazyMotion features={loadMotionFeatures}>
@@ -202,13 +218,12 @@ const App = ({ router: Router = BrowserRouter }: { router?: ComponentType<{ chil
           <LanguageSync />
           {/* The site theme saved in Cosora-Admin (admin completion Phase 9). */}
           <SiteThemeApplier />
-          {/* Covers the lazily-loaded routes below. Deliberately a blank div
-              rather than a spinner: these chunks are small and load in a frame
-              or two on any reasonable connection, and a flashed spinner reads
-              worse than nothing. */}
+          {/* Covers the lazily-loaded routes below. A blank page on the buyer side: these chunks are small and load
+              in a frame or two on any reasonable connection, and a flashed spinner reads worse than nothing. Seller
+              pages show the seller loader, which waits 0.2 s before it appears for the same reason (RouteFallback). */}
           {/* A page that throws shows a message instead of a white screen; the next route starts clean. */}
           <RouteErrorBoundary>
-          <Suspense fallback={<div className="min-h-screen bg-white" />}>
+          <Suspense fallback={<RouteFallback />}>
           <FirstScreenGone />
           <Routes>
             {/* <ClarityMask> hides a page from Microsoft Clarity's recordings (lib/analytics/clarity.ts):

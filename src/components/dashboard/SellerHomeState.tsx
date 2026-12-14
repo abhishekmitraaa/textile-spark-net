@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { AlertCircle, Loader2, LogIn, Store } from "lucide-react";
+import { AlertCircle, LogIn, Store } from "lucide-react";
+import { SellerLoader } from "@/components/vendor/SellerLoader";
 import { Button } from "@/components/ui/button";
 
 export type SellerHomeBlockedState = "loading" | "signed-out" | "not-a-seller" | "error";
@@ -11,11 +12,7 @@ export type SellerHomeBlockedState = "loading" | "signed-out" | "not-a-seller" |
  */
 export function SellerHomeState({ state, onRetry }: { state: SellerHomeBlockedState; onRetry: () => void }) {
   if (state === "loading") {
-    return (
-      <div className="flex justify-center py-16" role="status" aria-label="Loading">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <SellerLoader context="Getting your dashboard ready" />;
   }
 
   const content = {

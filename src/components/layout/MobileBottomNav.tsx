@@ -93,7 +93,10 @@ export const MobileBottomNav = ({ autoHide = false }: MobileBottomNavProps = {})
         hidden && "translate-y-full"
       )}
     >
-      <div className="absolute inset-0 bg-card/90 backdrop-blur-xl border-t border-border/50" />
+      <div className={cn(
+        "absolute inset-0 bg-card/90 backdrop-blur-xl border-t border-border/50",
+        role === "seller" && "border-brand-vendor/10 shadow-[0_-8px_24px_-18px_rgb(var(--brand-vendor)/0.45)]",
+      )} />
       
       <div className="relative flex items-end justify-around px-1 pb-safe" style={{ paddingBottom: "env(safe-area-inset-bottom, 8px)" }}>
         {navItems.map((item) => {
@@ -118,7 +121,9 @@ export const MobileBottomNav = ({ autoHide = false }: MobileBottomNavProps = {})
                   className={cn(
                     "flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-all duration-300",
                     "bg-accent",
-                    "shadow-[0_4px_20px_-2px_rgb(var(--brand-side)/0.5)]"
+                    "shadow-[0_4px_20px_-2px_rgb(var(--brand-side)/0.5)]",
+                    // The seller's Upload: the seller colour deepening across it, lifted off the bar by a ring (2026-12-14).
+                    role === "seller" && "bg-gradient-to-br from-brand-vendor to-brand-vendor-deep ring-4 ring-background"
                   )}
                 >
                   <Icon className="h-6 w-6 text-accent-foreground" />

@@ -208,12 +208,15 @@ export const DashboardSidebar = ({ isOpen, onClose }: DashboardSidebarProps) => 
               aria-label={`Go to ${role === "buyer" ? "buyer" : "seller"} homepage`}
               className="inline-flex items-center rounded-md transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              <img
-                src="/cosora-seller-logo.svg"
-                alt="Cosora For Sellers"
-                className="block h-8 w-auto object-contain lg:h-9"
-                draggable={false}
-              />
+              {/* On a white plate: the red wordmark on the dark menu read poorly, and "For Sellers" not at all (2026-12-14). */}
+              <span className="rounded-xl bg-white px-2.5 py-1 shadow-[0_6px_16px_-10px_rgb(0_0_0/0.6)]">
+                <img
+                  src="/cosora-seller-logo.svg"
+                  alt="Cosora For Sellers"
+                  className="block h-7 w-auto object-contain lg:h-8"
+                  draggable={false}
+                />
+              </span>
             </button>
           </div>
           {isMobile && (
@@ -250,7 +253,7 @@ export const DashboardSidebar = ({ isOpen, onClose }: DashboardSidebarProps) => 
             const itemClass = cn(
               "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 lg:py-2.5",
               isActive
-                ? "bg-accent text-accent-foreground shadow-gold"
+                ? "bg-gradient-to-r from-brand-vendor to-brand-vendor-deep text-white shadow-[0_8px_20px_-10px_rgb(var(--brand-vendor)/0.9)]"
                 : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
             );
             const itemBody = (
@@ -339,8 +342,8 @@ export const DashboardSidebar = ({ isOpen, onClose }: DashboardSidebarProps) => 
               : (role === "buyer" ? "Buyer account" : "Seller account");
             return (
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sidebar-accent lg:h-10 lg:w-10">
-                  <span className="text-xs font-medium text-sidebar-foreground lg:text-sm">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-vendor to-brand-vendor-deep ring-2 ring-white/10 lg:h-10 lg:w-10">
+                  <span className="text-xs font-semibold text-white lg:text-sm">
                     {initials || <UserCircle size={16} aria-hidden />}
                   </span>
                 </div>

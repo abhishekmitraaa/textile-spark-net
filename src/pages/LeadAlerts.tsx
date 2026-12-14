@@ -4,7 +4,8 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
-import { Bell, CalendarClock, Mail, MessageCircle, Moon, Smartphone, ArrowRight, Loader2 } from "lucide-react";
+import { Bell, CalendarClock, Mail, MessageCircle, Moon, Smartphone, ArrowRight } from "lucide-react";
+import { SellerLoader } from "@/components/vendor/SellerLoader";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -103,9 +104,7 @@ export default function LeadAlerts() {
         {isError ? (
           <LoadFailed label="We couldn't load your lead alerts." onRetry={() => void refetch()} />
         ) : isLoading || !data || !settings ? (
-          <div className="flex justify-center py-16" role="status" aria-label="Loading">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-          </div>
+          <SellerLoader context="Opening your lead alerts" />
         ) : (
           <>
             {/* What the plan includes, and what is being sent today */}

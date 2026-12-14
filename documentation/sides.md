@@ -488,6 +488,13 @@ the demand side of India's fashion and textile supply chain.
 `src/index.css` are both the **buyer coral**, so vendor pages hardcode `#256fef`.
 **Shell:** `DashboardLayout` — sidebar + header.
 
+### Changed 2026-12-14 (seller loading animation and richer seller pages; branch, not live)
+- Seller pages load behind their own animation, `SellerLoader`: a cloth being woven in seller blue, the Cosora For Sellers
+  logo, "Taking care of your business" and what is opening. Buyers keep the plain fallback.
+- Seller Home opens with a woven blue band greeting the seller by first name and India time of day, with today's date.
+  Cards, stat tiles, the sidebar (logo on a white plate, gradient active item), the header and the phone bar's Upload
+  button are richer; what each control does is unchanged.
+
 ### Changed 2026-12-12 (seller side feature test; live 2026-12-12, main 24874cf)
 - `/seller/blogs` lists the Journal's published posts (`blog_posts`) and opens each at `/blogs/<slug>`; there are no articles
   in the app any more. `/seller/blogs/:id` forwards to the post, or back to the list.

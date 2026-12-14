@@ -259,3 +259,117 @@
     display: none;
   }
 }
+
+/* ── Seller loader (2026-12-14; src/components/vendor/SellerLoader.tsx) ─────────────────────────────────────────────
+   A swatch weaving itself: six warp threads, six weft rows shuttling in from alternate sides, then fading and
+   weaving again. Seller side only. Colours come from the theme's seller colour, never a hex. */
+.seller-loader {
+  animation: seller-loader-in 0.32s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* The route fallback waits a moment: a page whose code arrives in a frame or two shows nothing. */
+.seller-loader[data-delayed] {
+  animation-delay: 0.2s;
+}
+.seller-loader-screen {
+  background:
+    radial-gradient(60% 45% at 50% 38%, rgb(var(--brand-vendor) / 0.09), transparent 70%),
+    hsl(var(--background));
+}
+.seller-loom-tile {
+  background: linear-gradient(160deg, white 0%, color-mix(in srgb, rgb(var(--brand-vendor)) 7%, white) 100%);
+  border: 1px solid rgb(var(--brand-vendor) / 0.14);
+  box-shadow: 0 1px 2px rgb(var(--brand-vendor) / 0.08), 0 14px 32px -14px rgb(var(--brand-vendor) / 0.45);
+  animation: seller-loom-breathe 3.4s ease-in-out infinite;
+}
+.seller-loom-warp {
+  fill: color-mix(in srgb, rgb(var(--brand-vendor)) 20%, white);
+}
+.seller-loom-weft {
+  fill: rgb(var(--brand-vendor));
+}
+.seller-loom-weft-deep {
+  fill: color-mix(in srgb, rgb(var(--brand-vendor)) 78%, black);
+}
+.seller-loom-row {
+  transform-box: fill-box;
+  animation: seller-weave 3.4s cubic-bezier(0.65, 0, 0.35, 1) infinite backwards;
+}
+.seller-loom-row[data-dir="ltr"] {
+  transform-origin: left center;
+}
+.seller-loom-row[data-dir="rtl"] {
+  transform-origin: right center;
+}
+@keyframes seller-weave {
+  0% { transform: scaleX(0); opacity: 1; }
+  14% { transform: scaleX(1); opacity: 1; }
+  76% { transform: scaleX(1); opacity: 1; }
+  90% { transform: scaleX(1); opacity: 0; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+@keyframes seller-loom-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes seller-loader-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* A placeholder while a seller page's numbers load: a light sweep in the seller colour instead of a grey pulse. */
+.seller-shimmer {
+  background: linear-gradient(
+    100deg,
+    rgb(var(--brand-vendor) / 0.05) 20%,
+    rgb(var(--brand-vendor) / 0.12) 40%,
+    rgb(var(--brand-vendor) / 0.05) 60%
+  );
+  background-size: 220% 100%;
+  animation: seller-shimmer 1.5s linear infinite;
+}
+@keyframes seller-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seller-loader,
+  .seller-loom-tile,
+  .seller-loom-row,
+  .seller-shimmer {
+    animation: none;
+  }
+}
+
+/* ── Seller surfaces (2026-12-14) ───────────────────────────────────────────────────────────────────────────────────
+   The seller side's canvas is a breath of the seller colour, so white cards stand off it; cards carry a soft shadow
+   tinted with the same colour. Seller side only (DashboardLayout and Seller Home). */
+.seller-canvas {
+  background-color: color-mix(in srgb, rgb(var(--brand-vendor)) 3.5%, hsl(var(--background)));
+}
+.seller-card {
+  background-color: hsl(var(--card));
+  border: 1px solid rgb(var(--brand-vendor) / 0.1);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(var(--brand-ink) / 0.04), 0 12px 28px -20px rgb(var(--brand-vendor) / 0.35);
+}
+/* Seller Home's welcome band: the seller colour with a faint woven texture (warp and weft, as the loader weaves). */
+.seller-hero {
+  position: relative;
+  overflow: hidden;
+  color: white;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 3px, transparent 3px 9px),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.05) 0 3px, transparent 3px 9px),
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, rgb(var(--brand-vendor)) 70%, white) 0%, transparent 55%),
+    linear-gradient(135deg, rgb(var(--brand-vendor)) 0%, color-mix(in srgb, rgb(var(--brand-vendor)) 78%, black) 100%);
+  box-shadow: 0 18px 36px -22px rgb(var(--brand-vendor) / 0.8);
+}
+.seller-icon-chip {
+  background: linear-gradient(145deg, rgb(var(--brand-vendor) / 0.16), rgb(var(--brand-vendor) / 0.06));
+  color: rgb(var(--brand-vendor));
+}
+.seller-stat {
+  background: linear-gradient(160deg, color-mix(in srgb, rgb(var(--brand-vendor)) 6%, white) 0%, hsl(var(--card)) 70%);
+  border: 1px solid rgb(var(--brand-vendor) / 0.08);
+}
