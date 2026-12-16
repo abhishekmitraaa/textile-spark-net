@@ -1,4 +1,7 @@
-- 2026-12-16 (branch `fix/upload-qa-lows-2026-12-16`, NOT live; migration `20261216120000` waits for release)
+- 2026-12-16 (LIVE 2026-12-16, user: "release": migration `20261216120000` applied to production with the CLI + ledger row,
+  then main 2253601..1011d23; Checks and Vercel green, E2E green on its third run (the first two each failed one
+  different seller-page test, /my-store's colour sweep then /kyc, both untouched here and both passing against the live
+  site); 20 listings got a colour range, 2 dresses a length, 2 CRM listings Pricing Model; no listing went to review)
   **Upload QA: the Low findings fixed** (user: "start working on the lows now"; plan
   `documentation/upload-qa-lows-plan-2026-12-16.md`).
   - One fact asked once (L1): typed answers beside a filter range are optional (yarn counts, sizes, cosmetics volume);

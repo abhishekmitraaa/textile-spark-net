@@ -2,7 +2,8 @@
 
 Mitra: "start working on the lows now" (findings UQ-L1 to UQ-L7 in `documentation/upload-route-qa-2026-12-16.md`; the
 High and Medium fixes went live the same day, main d5aaab2). Branch `fix/upload-qa-lows-2026-12-16`; migration
-`20261216120000_upload_qa_lows.sql`. Release = migration on production, then a push to main, on Mitra's yes.
+`20261216120000_upload_qa_lows.sql`. Release = migration on production, then a push to main, on Mitra's yes. **LIVE 2026-12-16**
+(Mitra: "release"; main 1011d23, migration applied with the CLI + ledger row).
 
 ## Decisions taken (each can be changed)
 
