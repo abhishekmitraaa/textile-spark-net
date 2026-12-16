@@ -21,7 +21,7 @@ export interface PolicySection {
   links?: { label: string; href: string; external?: boolean }[];
 }
 
-export const PRIVACY_LAST_UPDATED = "9 December 2026";
+export const PRIVACY_LAST_UPDATED = "17 December 2026";
 
 export const PRIVACY_INTRO =
   "This policy explains what Cosora collects when you use our website and app, why, who else handles it, how we contact you, how long we keep it, and what you can ask us to do with it. It covers buyers, sellers and visitors. We've written it in plain English; if anything is unclear, ask us.";
@@ -118,6 +118,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
       "Bunny, which can host videos.",
       "BigDataCloud, which turns your location into a city and state, if you allow it.",
       "The OpenStreetMap Foundation, which turns a seller's location into a business address at registration, if the seller asks it to.",
+      "Komoot, whose Photon service suggests place names while a seller types where a listing ships from. It receives only the text typed.",
       "Microsoft, if we use Microsoft Clarity to see how our pages are used (see Session replay).",
     ],
     after: ["We do not sell personal data."],

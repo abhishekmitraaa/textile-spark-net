@@ -439,7 +439,10 @@ const Quotes = () => {
   // Signed out, loading and a failed read each say so (SH-079); the stats used to show zeros in all three.
   const quotesState: "signedOut" | "loading" | "error" | "ready" =
     !authLoading && !user ? "signedOut" : authLoading || quotesQ.isPending ? "loading" : quotesQ.error ? "error" : "ready";
-  const backToRequests = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  // Every "Browse RFQs" opens Leads, the page of open buyer requirements (2026-12-17). It used to scroll this page to its
+  // top, where the requirement list renders nothing when there are none, so the button looked like it did nothing.
+  const navigate = useNavigate();
+  const backToRequests = () => navigate("/leads");
 
   const { data: orderValue } = useVendorOrderValue(user?.id);
   const { data: responsiveness } = useVendorResponsiveness(user?.id);

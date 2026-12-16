@@ -207,6 +207,7 @@ test("cosmetics: 'Brand Name *' and 'Private Label *' are asked in Details and r
   await details.locator("#volume").fill("30ml");
   await details.locator("#moq").fill("500");
   await details.locator("#location").fill("Mumbai");
+  await details.locator("#location").press("Escape"); // closes the place suggestions (2026-12-17)
   await page.getByRole("button", { name: /^Continue/ }).click();
   await expect(page.getByTestId("upload-step-problem")).toContainText("Brand Name");
   await expect(page.getByTestId("upload-step-problem")).toContainText("Private Label");
@@ -296,6 +297,7 @@ test("bags: the product type fills Bag Type, every colour reaches the buyer and 
   }
   await page.locator("#moq").fill("200");
   await page.locator("#location").fill("Kolkata");
+  await page.locator("#location").press("Escape"); // closes the place suggestions (2026-12-17)
   await page.getByRole("button", { name: /^Continue/ }).click();
   await page.locator('input[type="file"][accept="image/jpeg,image/png,image/webp"]').setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: PHOTO });
   await page.getByRole("button", { name: /^Continue/ }).click();
@@ -354,6 +356,7 @@ test("the Low fixes: one customisation answer, colour where asked, footwear clos
   }
   await page.locator("#moq").fill("1");
   await page.locator("#location").fill("Ludhiana, Punjab");
+  await page.locator("#location").press("Escape"); // closes the place suggestions (2026-12-17)
   await page.locator("#customizationAvailable").click();
   await page.getByRole("button", { name: /^Continue/ }).click();
   await page.locator('input[type="file"][accept="image/jpeg,image/png,image/webp"]').setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: PHOTO });

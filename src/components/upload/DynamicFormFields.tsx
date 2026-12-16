@@ -12,6 +12,8 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { X, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PlaceInput } from "@/components/upload/PlaceInput";
+import { originOptionFor, type PlaceSuggestion } from "@/lib/placeSuggestions";
 
 interface DynamicFormFieldsProps {
   fields: FormField[];
@@ -20,6 +22,15 @@ interface DynamicFormFieldsProps {
 }
 
 export const DynamicFormFields = ({ fields, values, onChange }: DynamicFormFieldsProps) => {
+  // A place picked for the location sets Country of Origin when this form asks it (2026-12-17). The seller can still
+  // change the answer afterwards; a typed place that wasn't picked leaves it alone.
+  const origin = fields.find((f) => f.id === "originCountry");
+  const onPlace = origin
+    ? (p: PlaceSuggestion) => {
+        const answer = originOptionFor(p.countryCode, origin.options);
+        if (answer) onChange("originCountry", answer);
+      }
+    : undefined;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {fields.map((field) => (
@@ -28,6 +39,7 @@ export const DynamicFormFields = ({ fields, values, onChange }: DynamicFormField
           field={field}
           value={values[field.id]}
           onChange={(value) => onChange(field.id, value)}
+          onPlace={onPlace}
         />
       ))}
     </div>
@@ -38,9 +50,10 @@ interface FieldRendererProps {
   field: FormField;
   value: string | string[] | undefined;
   onChange: (value: string | string[]) => void;
+  onPlace?: (place: PlaceSuggestion) => void;
 }
 
-const FieldRenderer = ({ field, value, onChange }: FieldRendererProps) => {
+const FieldRenderer = ({ field, value, onChange, onPlace }: FieldRendererProps) => {
   const containerClass = field.fullWidth ? "sm:col-span-2" : "";
 
   switch (field.type) {
@@ -51,12 +64,23 @@ const FieldRenderer = ({ field, value, onChange }: FieldRendererProps) => {
             {field.label}
             {field.required && <span className="ml-1 text-destructive">*</span>}
           </Label>
-          <Input
-            id={field.id}
-            value={(value as string) || ""}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder={field.placeholder}
-          />
+          {/* The listing's location suggests places as it's typed (2026-12-17). */}
+          {field.id === "location" ? (
+            <PlaceInput
+              id={field.id}
+              value={(value as string) || ""}
+              onChange={(v) => onChange(v)}
+              onPick={onPlace}
+              placeholder={field.placeholder}
+            />
+          ) : (
+            <Input
+              id={field.id}
+              value={(value as string) || ""}
+              onChange={(e) => onChange(e.target.value)}
+              placeholder={field.placeholder}
+            />
+          )}
         </div>
       );
 

@@ -156,7 +156,7 @@ export function validateRegistration(p: RegistrationPayload): RegistrationProble
   const cats = p.categories.map(text).filter(Boolean);
   // None is fine (2026-12-09): categories can be added on Business Profile later.
   if (cats.length > 20 || cats.some((c) => c.length > 80)) return bad("categories", "invalid_categories");
-  if (p.premises_photos.length === 0) return bad("premises_photos", "missing_premises_photo");
+  // None is fine (Mitra, 2026-12-17): the business photos can be added on Business Profile later.
   if (p.premises_photos.length > 12) return bad("premises_photos", "premises_photo_limit");
 
   const d = p.documents;

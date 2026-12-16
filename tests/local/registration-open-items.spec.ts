@@ -132,7 +132,7 @@ test("the PAN step says the format looks right, not that anything was submitted;
 
   // Step 9: draw and save a signature, then open the drawer again and Close without saving.
   await page.getByRole("button", { name: "Open the contract", exact: true }).click({ timeout: 10_000 });
-  await page.getByRole("button", { name: "Change" }).click();
+  await page.getByTestId("signature-box").click();
   const canvas = page.locator("canvas");
   // The drawer slides up: read the canvas's place once it has stopped moving, or the stroke lands beside it.
   let box = (await canvas.boundingBox())!;
@@ -147,9 +147,9 @@ test("the PAN step says the format looks right, not that anything was submitted;
   await page.mouse.move(box.x + 120, box.y + 60, { steps: 8 });
   await page.mouse.up();
   await page.getByRole("button", { name: "Save Signature" }).click();
-  await expect(page.getByAltText("Manual signature")).toBeVisible();
-  await page.getByRole("button", { name: "Change" }).click();
+  await expect(page.getByAltText("Your signature")).toBeVisible();
+  await page.getByRole("button", { name: "Sign again", exact: true }).first().click();
   await page.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(page.getByAltText("Manual signature")).toBeVisible();
+  await expect(page.getByAltText("Your signature")).toBeVisible();
   await ctx.close();
 });

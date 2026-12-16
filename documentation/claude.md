@@ -259,6 +259,21 @@ undocumented. Deep technical rationale for each lives in
     filters, its typed twin is optional; a garment fallback question applies only where it fits (footwear has its own
     closure). "Dispatch location" is where the seller ships from, Country of Origin where it was made. The name's
     example follows the category (`nameExampleFor()`).
+- **Seller-side fixes of 2026-12-17** (Mitra's phone screenshots; migration `20261217100000`).
+  - **An edit with nothing changed writes nothing.** Upload compares what Save would write (`listingFields()`, the MOQ,
+    the photos and new files) with the same taken once the listing loaded; unchanged, a live, in-review or paused
+    listing keeps its place ("No changes to save"). Publishing a draft or resubmitting a rejected one still goes to review.
+  - **Buyer view** (`/products/:id/preview`): the buyer's own product page (`ProductDetail preview`) inside the seller
+    shell (`BuyerViewShell`), with what buyers can't yet see said in its banner. It counts no view, logs nothing, shows no
+    ad, and its buyer buttons only say it's a preview; a control that only changes the screen carries `data-preview-ok`.
+  - **A listing's location suggests places as it's typed** (`PlaceInput`, `src/lib/placeSuggestions.ts`: Komoot's Photon,
+    South Asia first; in the CSP and the Privacy Policy). A pick sets Country of Origin when the form asks it. A spec
+    that fills `#location` presses Escape after, or the list covers the next field.
+  - **Seller registration: the business photos can be skipped**, by the form and by `submit_vendor_registration()`
+    (none to 12); **the agreement is signed by hand** (the pad), never a signature made from the typed name, and Submit
+    waits for it.
+  - Seller pages' bottom padding follows the phone bar's measured height (`--bottom-nav-h`), so a page's last buttons
+    clear it at any text size. "Browse RFQs" on Quotes opens Leads.
 - **"Documents missing" is one count** (2026-12-13): `seller_home_summary().review.documents_missing`, which Seller Home,
   KYC and My Business all show; a tile never says Verified while a required document is missing.
 - **The seller side's Blogs page is the Journal** (2026-12-12): `/seller/blogs` lists published `blog_posts`

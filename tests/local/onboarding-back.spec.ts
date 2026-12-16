@@ -7,6 +7,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { BUYER_URL, contextWithSession, freshAccount, sql } from "./stack";
+import { drawSignature } from "./registrationForm";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 const png = (name: string) => ({ name, mimeType: "image/png", buffer: PNG });
@@ -203,6 +204,7 @@ test("after registering, Seller Home's back goes to the page before the registra
   await toStep2(page); await toStep3(page); await toStep4(page); await toStep5(page); await toStep6(page); await toStep7(page);
   await toStep8(page); await toContract(page);
   await page.locator("#contract-name").fill("Spec Owner");
+  await drawSignature(page);
   await page.locator("#supplier-agreement").click();
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(page.getByText("Welcome to Cosora")).toBeVisible({ timeout: 30_000 });

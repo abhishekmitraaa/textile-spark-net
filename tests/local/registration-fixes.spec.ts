@@ -244,8 +244,10 @@ test("step 5 skips only with a business type, and the owner email must be real",
   await page.getByRole("group", { name: /Business type/ }).getByRole("button", { name: "Manufacturer", exact: true }).click();
   await page.getByRole("button", { name: "Skip categories for now" }).click();
   await expect(page.getByText("Add business images").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();   // a premises photo is still needed
-  await expect(page.getByRole("button", { name: /Skip/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();   // Next wants a photo
+  // ...and the photos can be skipped too (Mitra, 2026-12-17).
+  await page.getByRole("button", { name: "Skip photos for now", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Skip documents for now", exact: true })).toBeVisible();
   await ctx.close();
 });
 

@@ -68,7 +68,9 @@ export const DashboardLayout = ({ children, variant = "default", registrationBan
               // -1px accounts for the header's bottom border, so the page is
               // exactly the viewport and nothing scrolls behind the composer.
               ? "h-[calc(100dvh-3.5rem-1px)] overflow-hidden lg:h-[calc(100dvh-4rem-1px)]"
-              : "min-h-[calc(100vh-3.5rem)] pb-20 lg:pb-0 p-4 lg:min-h-[calc(100vh-4rem)] lg:p-6"
+              // The phone's bottom bar is measured (--bottom-nav-h): a fixed 5rem left the last buttons of a page
+              // (Upload's Publish, Continue) under the bar wherever the phone's text is larger (2026-12-17).
+              : "min-h-[calc(100vh-3.5rem)] p-4 pb-[calc(var(--bottom-nav-h,5rem)+1.5rem)] lg:pb-0 lg:min-h-[calc(100vh-4rem)] lg:p-6"
           }
         >
           {/* Why this seller can't publish yet: on the publishing pages only; Seller Home has Getting started. */}

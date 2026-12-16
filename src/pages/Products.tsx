@@ -178,6 +178,8 @@ function ProductRow({ product, onDelete, onDuplicate }: {
   const status = mod && product.status !== "paused" ? mod : STATUS[product.status];
   const removed = product.moderation?.state === "removed";
   const editHref = `/upload?id=${product.id}`;
+  // The listing as buyers see it, without leaving the seller side (2026-12-17).
+  const previewHref = `/products/${product.id}/preview`;
 
   return (
     <motion.div
@@ -253,6 +255,12 @@ function ProductRow({ product, onDelete, onDuplicate }: {
               <Edit2 className="w-3 h-3" /> Edit
             </button>
           )}
+          <button
+            onClick={() => navigate(previewHref)}
+            className="flex items-center gap-1 px-2.5 py-1 border border-gray-200 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-50 transition-colors"
+          >
+            <Eye className="w-3 h-3" /> Buyer view
+          </button>
         </div>
       </div>
 
@@ -304,6 +312,12 @@ function ProductRow({ product, onDelete, onDuplicate }: {
 
         {/* Actions */}
         <div className="pointer-events-auto flex items-center justify-end gap-1">
+          <button
+            onClick={() => navigate(previewHref)}
+            className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-50 transition-colors"
+          >
+            <Eye className="w-3.5 h-3.5" /> Buyer view
+          </button>
           {!removed && (
             <button
               onClick={() => navigate(editHref)}

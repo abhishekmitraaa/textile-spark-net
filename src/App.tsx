@@ -28,6 +28,7 @@ import Login from "./pages/Login";
 import RoleHomeRedirect from "./components/RoleHomeRedirect";
 const SellerHome = lazyPage(() => import("./pages/SellerHome"), { warm: "seller" });
 const Products = lazyPage(() => import("./pages/Products"), { warm: "seller" });
+const ProductPreview = lazyPage(() => import("./pages/ProductPreview"));
 const ProductDetail = lazyPage(() => import("./pages/ProductDetail"), { warm: "buyer" });
 const ForYou = lazyPage(() => import("./pages/ForYou"));
 const Upload = lazyPage(() => import("./pages/Upload"));
@@ -274,6 +275,7 @@ const App = ({ router: Router = BrowserRouter }: { router?: ComponentType<{ chil
             <Route path="/seller-home" element={<SellerHome />} />
             <Route path="/dashboard" element={<RoleHomeRedirect />} />
             <Route path="/products" element={<Products />} />
+            <Route path="/products/:id/preview" element={<ProductPreview />} />
             <Route path="/product/:id" element={<ProductDetail />} />
             {/* Aliases go to the page's one address (review L-101); vercel.json redirects a direct load. */}
             <Route path="/for-you" element={<AliasRedirect to="/home/for-you" />} />

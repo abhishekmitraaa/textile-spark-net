@@ -2,12 +2,13 @@ import { moqWithUnit } from "@/lib/moq";
 import { CdnImg } from "@/components/CdnImg";
 import { priceText } from "@/lib/currency";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { entrance, entrancesOn } from "@/lib/entrance";
 import { useAfterFirstPaint } from "@/hooks/useAfterFirstPaint";
 import BuyerShell from "@/components/buyer/BuyerShell";
+import { BuyerViewShell } from "@/components/vendor/BuyerViewShell";
 import ListingProductCard from "@/components/buyer/ListingProductCard";
 import SponsoredRail from "@/components/buyer/SponsoredRail";
 import type { ListingProduct, Gender } from "@/lib/listingProducts";
@@ -406,7 +407,13 @@ function NoPhotos() {
 // ─────────────────────────────────────────────────────────────
 // MAIN
 // ─────────────────────────────────────────────────────────────
-const ProductDetail = () => {
+/** The buyer's shell, or (a seller's preview of their own listing, /products/:id/preview) the seller's, with a banner. */
+function PageShell({ preview, productId, children }: { preview: boolean; productId: string | undefined; children: ReactNode }) {
+  return preview ? <BuyerViewShell productId={productId}>{children}</BuyerViewShell> : <BuyerShell>{children}</BuyerShell>;
+}
+
+/** `preview`: the seller looking at their own listing as buyers see it (2026-12-17); nothing is counted or logged. */
+const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
   const { active: converting, showText } = useDisplayCurrency();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -513,7 +520,8 @@ const ProductDetail = () => {
 
   // Record view — only for a real, visible product.
   useEffect(() => {
-    if (!row || !product) return;
+    // The seller's own preview is not a buyer's visit: no view, no Recently Viewed entry, no engagement event.
+    if (preview || !row || !product) return;
     // Local Recently-Viewed list. No rating or review count is passed: the only
     // honest source is product_reviews, which is not loaded yet at this point,
     // and the denormalised columns on `products` are seed data (see above).
@@ -554,29 +562,29 @@ const ProductDetail = () => {
   // Still resolving the row: brief spinner.
   if (isPending) {
     return (
-      <BuyerShell>
+      <PageShell preview={preview} productId={validId}>
         <div className="max-w-2xl mx-auto px-4 py-24 flex justify-center">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-200 border-t-brand-buyer" />
         </div>
-      </BuyerShell>
+      </PageShell>
     );
   }
   // A genuine failure — network or server — is NOT a missing product, and is
   // never papered over with a different listing.
   if (isError) {
     return (
-      <BuyerShell>
+      <PageShell preview={preview} productId={validId}>
         <ProductLoadError onRetry={() => void refetch()} />
-      </BuyerShell>
+      </PageShell>
     );
   }
   // Genuine not-found — missing id, malformed id, or RLS-blocked (non-live /
   // not yours). All render the exact same state (see ProductNotFound).
   if (!row || !product) {
     return (
-      <BuyerShell>
+      <PageShell preview={preview} productId={validId}>
         <ProductNotFound />
-      </BuyerShell>
+      </PageShell>
     );
   }
 
@@ -608,7 +616,7 @@ const ProductDetail = () => {
   });
 
   return (
-    <BuyerShell>
+    <PageShell preview={preview} productId={validId}>
       <motion.div className="mx-auto max-w-2xl lg:max-w-6xl px-4 pt-3 pb-6" variants={reduced ? {} : page} initial={entrance()} animate="show">
 
         {/* Top: media on the left, product info on the right — two columns on desktop */}
@@ -617,7 +625,7 @@ const ProductDetail = () => {
         {/* Media — sticks alongside the info column on desktop */}
         <motion.div variants={sect} className="lg:sticky lg:top-20">
           {product.media.length > 0 ? (
-            <MediaCarousel media={product.media} rating={avgRating} hasTrustSeal={product.vendor.verified} />
+            <div data-preview-ok><MediaCarousel media={product.media} rating={avgRating} hasTrustSeal={product.vendor.verified} /></div>
           ) : (
             <NoPhotos />
           )}
@@ -675,7 +683,7 @@ const ProductDetail = () => {
         </motion.div>
 
         {/* Vendor card (clickable → profile) */}
-        <motion.div variants={sect} onClick={() => navigate(`/vendor/${product.vendor.id}`)}
+        <motion.div variants={sect} data-buyer-action onClick={() => navigate(`/vendor/${product.vendor.id}`)}
           className={cn(card, "cursor-pointer transition-shadow hover:shadow-md")}>
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-buyer/15 text-sm font-bold text-brand-buyer">{product.vendor.initials}</div>
@@ -717,7 +725,7 @@ const ProductDetail = () => {
         </motion.div>
 
         {/* Tabs */}
-        <motion.div variants={sect} className="flex rounded-xl border border-gray-200 p-1">
+        <motion.div variants={sect} data-preview-ok className="flex rounded-xl border border-gray-200 p-1">
           {(["details", "reviews"] as const).map((t) => (
             <button key={t} onClick={() => setTab(t)} className="relative flex-1 rounded-lg py-2 text-sm font-semibold capitalize">
               {tab === t && <motion.span layoutId="pd-tab" className="absolute inset-0 rounded-lg bg-brand-buyer" transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
@@ -730,7 +738,7 @@ const ProductDetail = () => {
         {below && tab === "details" && (
           <motion.div initial={reduced || !entrancesOn() ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
             {/* Colors */}
-            <div className={card}>
+            <div className={card} data-preview-ok>
               <h3 className="mb-3 text-sm font-bold text-gray-900">Available Colors</h3>
               {product.availableColors.length === 0 && (
                 <p className="text-xs text-gray-500">Not specified by the vendor.</p>
@@ -747,7 +755,7 @@ const ProductDetail = () => {
             </div>
 
             {/* Sizes */}
-            <div className={card}>
+            <div className={card} data-preview-ok>
               <div className="mb-3 flex items-center justify-between gap-2">
                 <h3 className="text-sm font-bold text-gray-900">Available Sizes</h3>
                 {product.sizeChart && (
@@ -784,7 +792,7 @@ const ProductDetail = () => {
             </div>
 
             {/* Specifications (collapsible) */}
-            <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
+            <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden" data-preview-ok>
               <button onClick={() => setSpecsOpen((o) => !o)} className="flex w-full items-center justify-between px-4 py-3.5">
                 <h3 className="text-sm font-bold text-gray-900">{product.isService ? "Service Details" : "Product Specifications"}</h3>
                 <ChevronDown className={cn("h-4 w-4 text-gray-500 transition-transform", specsOpen && "rotate-180")} />
@@ -958,7 +966,8 @@ const ProductDetail = () => {
         {/* Real category-targeted sponsored ads (vendor campaigns targeting this
             product's category, plus untargeted campaigns). Renders nothing when
             there are no matching active ads. */}
-        {row?.categoryId && (
+        {/* Not in the seller's preview: showing an ad there would count an impression no buyer made. */}
+        {!preview && row?.categoryId && (
           <motion.div variants={sect} className="pt-2">
             <SponsoredRail category={row.categoryId} max={10} />
           </motion.div>
@@ -1030,7 +1039,7 @@ const ProductDetail = () => {
         image={product.media[0]?.url ?? null}
         heading="Share this product"
       />
-    </BuyerShell>
+    </PageShell>
   );
 };
 

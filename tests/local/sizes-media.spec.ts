@@ -85,7 +85,10 @@ test("a bra listing: band × cup sizes, its video and PDF stored, everything in 
     }
   }
   if (await page.locator("#moq").count()) await page.locator("#moq").fill("50");
-  if (await page.locator("#location").count()) await page.locator("#location").fill("Tiruppur");
+  if (await page.locator("#location").count()) {
+    await page.locator("#location").fill("Tiruppur");
+    await page.locator("#location").press("Escape"); // closes the place suggestions (2026-12-17)
+  }
   await continueTo(page, 1);
 
   // ── Images step: a picture, a PDF (a fake one is refused), a video.

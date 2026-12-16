@@ -243,6 +243,7 @@ const Upload = () => {
       waistSizes: editing.waist_sizes ?? [],
       lengths: editing.lengths ?? [],
     }));
+    setEditHydrated(true);
   }, [editing]);
 
   // Keep the new listing's answers as they change (after any restore has run).
@@ -294,12 +295,19 @@ const Upload = () => {
   // Edit mode: the listing's own sub-category, for its own sizes (it used to get the generic list, so a bra
   // was offered XS–XXXL when edited).
   const [editSeller, setEditSeller] = useState<{ categoryId: string; subCategoryId: string } | null>(null);
+  // Whether that lookup has answered (or there was none to make): what the form saves depends on it, so the edit's
+  // starting point is taken only once it has.
+  const [editSellerDone, setEditSellerDone] = useState(false);
   useEffect(() => {
-    if (!isEdit || !editing?.category_id) return;
+    if (!isEdit || !editing) return;
+    if (!editing.category_id) { setEditSellerDone(true); return; }
     let live = true;
-    void sellerIdsForCategoryId(editing.category_id).then((r) => { if (live) setEditSeller(r); });
+    void sellerIdsForCategoryId(editing.category_id)
+      .then((r) => { if (live) setEditSeller(r); })
+      .catch(() => { /* the generic choices stay */ })
+      .finally(() => { if (live) setEditSellerDone(true); });
     return () => { live = false; };
-  }, [isEdit, editing?.category_id]);
+  }, [isEdit, editing]);
   const editSub = editSeller ? getSubCategoryById(editSeller.categoryId, editSeller.subCategoryId, vocabulary) : undefined;
   const editSizeField = editSub?.fields?.find((f) => f.id === "sizes" && f.type === "size-selector");
   // Product, service or freelancer: the Pricing step and the save follow it (a service has no colour, sizes or
@@ -311,6 +319,61 @@ const Upload = () => {
   // didn't ask it (an edit, which skips the category questions): one answer, asked once (upload QA L2, L4).
   const asksColour = [...dynamicFields, ...optionalFields].some((f) => f.id === "colors" || f.id === "color");
   const asksCustomization = dynamicFields.some((f) => f.id === "customizationAvailable");
+
+  // The listing's columns as the form now has them: one mapping for every listing writer (lib/listingColumns.ts;
+  // registration's first product uses it too): the columns, gender in the filter's words, every colour, and
+  // `attributes` for the rest. MOQ is apart: a new listing and an edit save a blank one differently.
+  const listingFields = () => {
+    const cols = listingColumns(formValues, [...detailsFields, ...optionalOnly].map((f) => f.id), {
+      subType: selectedSubType,
+      subCategoryId: isEdit ? editSeller?.subCategoryId ?? null : selectedSubCategory,
+      subTypeFields: detailsFields,
+    });
+    // Empty selection persists as NULL rather than {}, so "no value specified" and "value explicitly cleared" read
+    // the same downstream.
+    const list = (a: string[]): string[] | null => (a.length > 0 ? a : null);
+    const attributes = cols.attributes;
+    if (sku.trim()) attributes.sku = sku.trim();
+    return {
+      name: productName,
+      description: productDescription || null,
+      price_value: price ? Number(price) : null,
+      fabric: cols.fabric,
+      gsm: cols.gsm,
+      fit_type: cols.fit_type,
+      gender: cols.gender,
+      sizes: list(cols.sizes),
+      colour: cols.colour,
+      pattern: list(cols.pattern),
+      occasion: list(cols.occasion),
+      neck_type: cols.neck_type,
+      sleeve_type: cols.sleeve_type,
+      collar_type: cols.collar_type,
+      country_of_origin: cols.country_of_origin,
+      waist_sizes: list(cols.waist_sizes),
+      lengths: list(cols.lengths),
+      location: cols.location,
+      attributes,
+      // One answer: the Details question where it was asked, else (an edit) the Pricing step's switch.
+      customization_available: isProductListing
+        && (asksCustomization ? formValues["customizationAvailable"] === "true" : customizationAvailable),
+      unit: unit || null,
+    };
+  };
+  const editMoq = () => (formValues["moq"] as string) || undefined;
+
+  // An edit goes back to review only when something in it changed (2026-12-17: Save Changes on an untouched listing
+  // used to send it to review all the same). What the save would write, and the photos and files, are compared with
+  // the same taken once the listing has loaded into the form.
+  const [editHydrated, setEditHydrated] = useState(false);
+  const editFingerprint = isEdit && editing
+    ? JSON.stringify([listingFields(), editMoq(), images.map((i) => i.rowId ?? "new"), videoFiles.length, pdfFiles.length])
+    : null;
+  const [editBaseline, setEditBaseline] = useState<string | null>(null);
+  useEffect(() => {
+    if (editBaseline === null && editHydrated && editSellerDone && editFingerprint) setEditBaseline(editFingerprint);
+  }, [editBaseline, editHydrated, editSellerDone, editFingerprint]);
+  const editUnchanged = editBaseline !== null && editFingerprint === editBaseline;
   // The chips the Pricing step offers, or null for none: the edited listing's own set; else, for a garment
   // without a size field, the generic letters. What's already chosen always stays visible.
   const pricingSizeBase: string[] | null = isEdit
@@ -525,6 +588,16 @@ const Upload = () => {
       toast.error("Sign in as a vendor to publish", { description: "Use the dev switcher (bottom-left) to sign in as Demo Vendor." });
       return;
     }
+    // Nothing changed: nothing is written, so the listing keeps its place (a live one stays live). Publishing a draft
+    // or resubmitting a rejected listing is a change of its own and still goes to review.
+    const keepsStatus = intent === "review"
+      ? editing?.status === "live" || editing?.status === "under_review" || editing?.status === "paused"
+      : editing?.status === "draft";
+    if (isEdit && editUnchanged && keepsStatus) {
+      toast.info("No changes to save", { description: "Your listing stays as it is." });
+      navigate("/products");
+      return;
+    }
     // Price is required to publish (it's marked *); a draft can be saved without it.
     if (intent === "review" && !price) {
       toast.error("Add a price before publishing", { description: "Or use Save as Draft to finish it later." });
@@ -567,56 +640,17 @@ const Upload = () => {
       // 'under_review' (buyers can't see it yet); an explicit draft stays hidden.
       const nextStatus = intent === "draft" ? "draft" : "under_review";
       const pausedEdit = isEdit && editing?.status === "paused" && nextStatus === "under_review";
-      // One mapping for every listing writer (lib/listingColumns.ts; registration's first product uses it too): the
-      // columns, gender in the filter's words, every colour, and `attributes` for the rest.
-      const cols = listingColumns(formValues, [...detailsFields, ...optionalOnly].map((f) => f.id), {
-        subType: selectedSubType,
-        subCategoryId: isEdit ? editSeller?.subCategoryId ?? null : selectedSubCategory,
-        subTypeFields: detailsFields,
-      });
-      // Empty selection persists as NULL rather than {}, so "no value specified" and "value explicitly cleared" read
-      // the same downstream.
-      const list = (a: string[]): string[] | null => (a.length > 0 ? a : null);
-      const { fabric, gsm, fit_type: fitType, gender, colour, neck_type: neckType, sleeve_type: sleeveType,
-        collar_type: collarType, country_of_origin: countryOfOrigin, location } = cols;
-      const sizes = list(cols.sizes);
-      const pattern = list(cols.pattern);
-      const occasion = list(cols.occasion);
-      const waistSizes = list(cols.waist_sizes);
-      const lengths = list(cols.lengths);
-      const attributes = cols.attributes;
-      if (sku.trim()) attributes.sku = sku.trim();
+      const fields = listingFields();
       const str = (id: string): string | null => {
         const v = formValues[id];
         return typeof v === "string" && v.trim() !== "" ? v.trim() : null;
       };
-      // One answer: the Details question where it was asked, else (an edit) the Pricing step's switch.
-      const customizable = isProductListing
-        && (asksCustomization ? formValues["customizationAvailable"] === "true" : customizationAvailable);
-      const unitValue = unit || null;
 
       if (isEdit && editId) {
         // Edit: update the row, then the photos as the form now has them (saveEditedImages).
         await updateProduct(editId, {
-          name: productName,
-          description: productDescription || null,
-          price_value: price ? Number(price) : null,
-          moq: (formValues["moq"] as string) || undefined,
-          fabric, gsm, fit_type: fitType, gender,
-          sizes,
-          colour,
-          pattern,
-          occasion,
-          neck_type: neckType,
-          sleeve_type: sleeveType,
-          collar_type: collarType,
-          country_of_origin: countryOfOrigin,
-          waist_sizes: waistSizes,
-          lengths,
-          location,
-          attributes,
-          customization_available: customizable,
-          unit: unitValue,
+          ...fields,
+          moq: editMoq(),
           // A paused listing (over the plan's limit, subscriptions P4) stays paused: sending
           // it to review would count against the limit that paused it. The database marks
           // the edit, so it goes through review when the plan has room for it again.
@@ -676,31 +710,11 @@ const Upload = () => {
         .insert({
           id: productId,
           vendor_id: user.id,
-          name: productName,
-          description: productDescription || null,
-          price_value: price ? Number(price) : null,
+          ...fields,
           currency: "₹",
           category_id,
           // Left blank, it stays blank ("Not specified" to buyers): it used to be saved as "2" (SH-055).
           moq: str("moq"),
-          fabric,
-          gsm,
-          fit_type: fitType,
-          gender,
-          sizes,
-          colour,
-          pattern,
-          occasion,
-          neck_type: neckType,
-          sleeve_type: sleeveType,
-          collar_type: collarType,
-          country_of_origin: countryOfOrigin,
-          waist_sizes: waistSizes,
-          lengths,
-          location,
-          attributes,
-          customization_available: customizable,
-          unit: unitValue,
           status: nextStatus,
         })
         .select("id")
@@ -824,7 +838,7 @@ const Upload = () => {
             the page saves (20261010124955_listing_edit_rereview), so say so before the seller saves. */}
         {isEdit && editing?.status === "live" && (
           <p className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" data-testid="edit-rereview-note">
-            This listing is live. Saving changes sends it back to review: buyers won't see it until it's approved (24–48h).
+            This listing is live. If you change anything, saving sends it back to review: buyers won't see it until it's approved (24–48h).
           </p>
         )}
       </motion.div>

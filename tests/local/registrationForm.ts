@@ -20,6 +20,10 @@ export interface RegisterOpts {
   /** Skip the business categories and the first product (2026-12-09). */
   skipCategories?: boolean;
   skipProduct?: boolean;
+  /** Skip the business photos (2026-12-17) instead of adding one. */
+  skipPhotos?: boolean;
+  /** Leave the signature undrawn (Submit then stays off). */
+  noSignature?: boolean;
   /** Business types to pick (2026-12-09: several); default Manufacturer. */
   businessTypes?: string[];
 }
@@ -48,10 +52,32 @@ export async function fillMannequin(page: Page) {
   await pick(page, "type", "Full Body");
   await pick(page, "leadTime", "1-7 days");
   await page.locator("#location").fill("Surat");
+  await page.locator("#location").press("Escape"); // closes the place suggestions (2026-12-17)
   await pick(page, "originCountry", "India");
 }
 
 /** Walks the whole form as a new seller would. */
+/** The seller signs by hand (2026-12-17): open the pad, draw a stroke, save it. */
+export async function drawSignature(page: Page) {
+  await page.getByTestId("signature-box").click();
+  const pad = page.locator("canvas[data-vaul-no-drag]");
+  await expect(pad).toBeVisible();
+  // The drawer slides up: read the pad's place once it has stopped moving, or the stroke lands beside it.
+  let box = (await pad.boundingBox())!;
+  await expect.poll(async () => {
+    const now = (await pad.boundingBox())!;
+    const still = now.y === box.y && now.height === box.height;
+    box = now;
+    return still;
+  }, { intervals: [150] }).toBe(true);
+  await page.mouse.move(box.x + 30, box.y + box.height / 2);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(box.x + 30 + i * 18, box.y + box.height / 2 + (i % 2 ? -14 : 14), { steps: 2 });
+  await page.mouse.up();
+  await page.getByRole("button", { name: "Save Signature", exact: true }).click();
+  await expect(page.getByRole("img", { name: "Your signature" })).toBeVisible();
+}
+
 export async function register(page: Page, o: RegisterOpts = {}) {
   await page.getByRole("button", { name: "Start registration", exact: true }).click();
   // Step 2: business details.
@@ -93,8 +119,13 @@ export async function register(page: Page, o: RegisterOpts = {}) {
     await page.getByRole("button", { name: "Next", exact: true }).click();
   }
   // Step 6: premises photos (held until submit).
-  await page.getByLabel("Business images").setInputFiles([png("front.png")]);
-  await page.getByRole("button", { name: "Next", exact: true }).click();
+  if (o.skipPhotos) {
+    await expect(page.getByLabel("Business images")).toBeAttached();
+    await page.getByRole("button", { name: "Skip photos for now", exact: true }).click();
+  } else {
+    await page.getByLabel("Business images").setInputFiles([png("front.png")]);
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+  }
   // Step 7: documents.
   if (o.skipDocuments) {
     await page.getByRole("button", { name: "Skip documents for now", exact: true }).click();
@@ -131,6 +162,7 @@ export async function register(page: Page, o: RegisterOpts = {}) {
   // Step 9: the agreement.
   await page.getByRole("button", { name: "Open the contract", exact: true }).click({ timeout: 10_000 });
   await page.locator("#contract-name").fill("Spec Owner");
+  if (!o.noSignature) await drawSignature(page);
   await page.locator("#supplier-agreement").click();
   if (!o.stopBeforeSubmit) await page.getByRole("button", { name: "Submit", exact: true }).click();
 }

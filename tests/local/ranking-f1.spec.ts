@@ -33,6 +33,7 @@ test.describe("F1: the product form keeps every answer", () => {
       await page.locator("#name").fill(name);
       await page.locator("#composition").fill("Cotton 95% Spandex 5%");
       await page.locator("#location").fill("Surat");
+      await page.locator("#location").press("Escape"); // closes the place suggestions (2026-12-17)
       // Every starred answer is required before Continue (SH-054).
       await pick(page, "knitType", "Single Jersey");
       await page.locator("#gsm").fill("180");

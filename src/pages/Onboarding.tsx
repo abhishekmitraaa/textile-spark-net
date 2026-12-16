@@ -995,6 +995,7 @@ export default function Onboarding() {
 
   const submitContract = async () => {
     if (!agreed || !contractName.trim()) return toast.error("Complete the name and agreement to continue");
+    if (!manualSignatureDataUrl) return toast.error("Sign the agreement to continue", { description: "Tap the signature box and draw your signature." });
 
     // No session, no registration. This used to be `if (user) { ...save... }`
     // followed by an unconditional success screen: a signed-out vendor filled
@@ -1119,9 +1120,9 @@ export default function Onboarding() {
       state: currentStep >= TOTAL_STEPS ? "active" : "locked",
     },
   ];
-  const canSubmitContract = contractName.trim().length > 0 && agreed && !submitting;
-
-  const contractDisplayName = contractName.trim() || "Your full name";
+  // The seller signs by hand (2026-12-17): a signature made from the typed name no longer counts as one.
+  const signed = Boolean(manualSignatureDataUrl);
+  const canSubmitContract = contractName.trim().length > 0 && signed && agreed && !submitting;
   const syncSignatureCanvasSize = () => {
     const canvas = signatureCanvasRef.current;
     if (!canvas) return;
@@ -1201,12 +1202,11 @@ export default function Onboarding() {
     const canvas = signatureCanvasRef.current;
     if (!canvas) return;
     if (signatureStrokeRef.current.length === 0) {
-      // Cleared and saved: back to the signature generated from the typed name.
-      setManualSignatureDataUrl(null);
-      toast.success("Using the signature made from your name");
-    } else {
-      setManualSignatureDataUrl(canvas.toDataURL("image/png"));
+      // Nothing drawn: the pad stays open (there is no signature made from the name any more).
+      toast.error("Draw your signature first", { description: "Use your finger or mouse in the box." });
+      return;
     }
+    setManualSignatureDataUrl(canvas.toDataURL("image/png"));
     setSignatureDrawerOpen(false);
   };
 
@@ -1558,7 +1558,7 @@ export default function Onboarding() {
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-vendor">Partner Contract</p>
                 <h1 className="mt-1 text-2xl font-bold text-brand-ink">E-Signature</h1>
-                <p className="mt-2 text-sm text-[#6b7280]">Your signature is auto-generated from your name and can be changed manually.</p>
+                <p className="mt-2 text-sm text-[#6b7280]">Sign below with your finger or mouse, as you sign on paper.</p>
               </div>
               <div className="rounded-full bg-[#f0fdf4] px-3 py-1 text-xs font-medium text-brand-success">Final step</div>
             </div>
@@ -1580,7 +1580,7 @@ export default function Onboarding() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <Label className="text-sm font-medium text-brand-ink">Generated E-Signature</Label>
+                    <Label className="text-sm font-medium text-brand-ink">Your E-Signature</Label>
                     {/* The app's only tooltip: its provider lives here, not around the whole app (speed plan 3.9). */}
                     <TooltipProvider>
                     <Tooltip>
@@ -1594,44 +1594,52 @@ export default function Onboarding() {
                         </button>
                       </TooltipTrigger>
                       <TooltipContent className="max-w-[220px] text-xs">
-                        Generated from the name above. It records that you agreed to the Supplier Agreement.
+                        Drawn by you. It records that you agreed to the Supplier Agreement.
                       </TooltipContent>
                     </Tooltip>
                     </TooltipProvider>
                   </div>
                 </div>
-                <div className="rounded-xl border border-brand-border bg-[#f8fafc] p-4">
-                  {manualSignatureDataUrl ? (
-                    <img
-                      src={manualSignatureDataUrl}
-                      alt="Manual signature"
-                      className="h-16 w-full object-contain object-left"
-                    />
-                  ) : (
-                    <div className="flex min-h-16 items-center">
-                      <span
-                        className="text-4xl font-semibold text-brand-ink"
-                        style={{ fontFamily: "'Dancing Script', cursive" }}
-                      >
-                        {contractDisplayName}
-                      </span>
-                    </div>
+                {/* Tapping the box opens the signing pad; a drawn signature shows here, and can be signed again. */}
+                <button
+                  type="button"
+                  data-testid="signature-box"
+                  onClick={() => {
+                    signatureStrokeRef.current = [];
+                    setSignatureDrawerOpen(true);
+                  }}
+                  className={cn(
+                    "flex min-h-24 w-full items-center justify-center rounded-xl border p-4 transition-colors",
+                    manualSignatureDataUrl
+                      ? "border-brand-border bg-[#f8fafc]"
+                      : "border-dashed border-brand-vendor/50 bg-brand-vendor/5 hover:bg-brand-vendor/10",
                   )}
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm text-brand-ink">Want to change the signature?</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      signatureStrokeRef.current = [];
-                      setSignatureDrawerOpen(true);
-                    }}
-                    className="inline-flex items-center gap-1 text-sm font-medium text-brand-vendor underline underline-offset-2"
-                  >
-                    Change
-                    <PenLine className="h-4 w-4" />
-                  </button>
-                </div>
+                  aria-label={manualSignatureDataUrl ? "Sign again" : "Tap to sign"}
+                >
+                  {manualSignatureDataUrl ? (
+                    <img src={manualSignatureDataUrl} alt="Your signature" className="h-16 w-full object-contain object-left" />
+                  ) : (
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-brand-vendor">
+                      <PenLine className="h-4 w-4" /> Tap to sign
+                    </span>
+                  )}
+                </button>
+                {manualSignatureDataUrl && (
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-sm text-brand-ink">Want to change the signature?</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        signatureStrokeRef.current = [];
+                        setSignatureDrawerOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1 text-sm font-medium text-brand-vendor underline underline-offset-2"
+                    >
+                      Sign again
+                      <PenLine className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
                 <p className="text-xs leading-5 text-[#6b7280]">
                   When you press Submit, your signature is recorded as your agreement to Cosora's Supplier Agreement
                 </p>
@@ -2569,7 +2577,8 @@ export default function Onboarding() {
                 <div className="space-y-2">
                   <h2 className="text-lg font-semibold text-brand-ink">Add business images</h2>
                   <p className="text-sm font-normal text-brand-ink">
-                    Upload at least one entrance image of your business along with interior images, for your Cosora page.
+                    Add an entrance image of your business along with interior images, for your Cosora page. You can skip this
+                    and add them later from Business Profile.
                   </p>
                 </div>
 
@@ -2698,6 +2707,17 @@ export default function Onboarding() {
                 >
                   Next
                 </Button>
+                {/* Mitra, 2026-12-17: the business photos can wait; Business Profile takes them later. */}
+                {businessImages.length === 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => goToStep(7)}
+                    className="w-full rounded-full border border-brand-vendor text-brand-vendor"
+                  >
+                    Skip photos for now
+                  </Button>
+                )}
 
                 <input
                   ref={businessImageInputRef}

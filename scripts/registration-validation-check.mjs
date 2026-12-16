@@ -79,7 +79,8 @@ eq("blank city", v.validateRegistration(set(good, "address.city", " "))?.key, "i
 eq("price -50", v.validateRegistration(set(good, "product.price", -50))?.key, "invalid_product");
 eq("moq 2.5", v.validateRegistration(set(good, "product.moq", 2.5))?.key, "invalid_product");
 eq("no product image", v.validateRegistration(set(good, "product.images", []))?.key, "invalid_product");
-eq("no premises photo", v.validateRegistration(set(good, "premises_photos", []))?.key, "missing_premises_photo");
+// The business photos can wait too (2026-12-17, migration 20261217100000).
+eq("no premises photo", v.validateRegistration(set(good, "premises_photos", [])), null);
 // Categories and the first product can wait (2026-12-09, migration 20261209100000).
 eq("no categories", v.validateRegistration(set(good, "categories", [])), null);
 eq("two business types", v.validateRegistration(set(good, "business_types", ["job_worker", "manufacturer"])), null);
