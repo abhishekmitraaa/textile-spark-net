@@ -5346,7 +5346,7 @@ Plan and evidence: `documentation/buyer-five-fixes-plan-2026-12-02.md`.
 - Seller Home's greeting uses the hour in Asia/Kolkata (`Intl.DateTimeFormat`, `hourCycle: "h23"`) and the account's first
   name, rendered `data-no-translate`; the date chip is formatted in India time.
 
-## Buyer loader (2026-12-16; branch `feat/buyer-loader-2026-12-16`, not live)
+## Buyer loader (2026-12-16; LIVE 2026-12-16, main 409e736)
 - `BuyerLoader` (`src/components/buyer/BuyerLoader.tsx`) is in the first script for the same reason as `SellerLoader`: it
   is `RouteFallback`'s answer for every page that isn't the seller's (`App.tsx`). `variant="screen"` fills the viewport,
   `"page"` sits under the buyer's bars; `delayed` keeps it invisible for 0.2 s (`.buyer-loader[data-delayed]`).

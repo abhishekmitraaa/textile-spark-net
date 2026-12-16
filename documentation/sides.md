@@ -193,7 +193,7 @@ the demand side of India's fashion and textile supply chain.
   to a thread — including a test message — can only be removed with service_role. Found while
   verifying the quote chat on 2026-09-16; two clearly-labelled test rows are still in the demo
   buyer's thread for that reason.
-### Changed 2026-12-16 (buyer loading animation; branch `feat/buyer-loader-2026-12-16`, not live)
+### Changed 2026-12-16 (buyer loading animation; live 2026-12-16, main 409e736)
 - Buyer pages load behind their own animation, `BuyerLoader`: the Cosora logo, a needle running a line of stitches in
   buyer coral under it, and a line about sourcing beneath ("Every great collection begins with the right fabric." and five
   more, Cosora's own words, changing every 4.5 s). It replaces the blank page while a buyer page's file downloads (after

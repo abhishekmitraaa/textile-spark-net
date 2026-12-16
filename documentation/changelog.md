@@ -1,4 +1,5 @@
-- 2026-12-16 (branch `feat/buyer-loader-2026-12-16`; not merged; no migration)
+- 2026-12-16 (LIVE 2026-12-16, user: "push": main 81cf730..409e736; Checks, Vercel green; E2E green on re-run (the first
+  run's one failure was /my-store's header, a seller page this change doesn't touch, while production redeployed); no migration)
   **Buyer side: its own loading animation, with the logo and a line beneath it** (user: "now i want youn to add loading
   animation for the buyer side, it should inclide the log plus a quote beneath it").
   - `BuyerLoader`: the Cosora logo, a needle running a row of stitches in buyer coral under it, and one of six lines about
