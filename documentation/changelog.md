@@ -1,4 +1,5 @@
-- 2026-12-16 (branch `fix/upload-qa-2026-12-16`, NOT live; migration `20261216100000` waits for release)
+- 2026-12-16 (LIVE 2026-12-16, user: "RELEASE": migration `20261216100000` applied to production with the CLI + ledger row,
+  then main 6b1a48c..d5aaab2; Checks, E2E and Vercel green; the 317 queued embeddings drained, every live listing re-embedded)
   **Upload QA: every High and Medium finding fixed** (user: "fix all the high and medium ones";
   `documentation/upload-route-qa-2026-12-16.md`, plan `documentation/upload-qa-fixes-plan-2026-12-16.md`).
   - **Service and freelancer listings are saved** (H1): they were told "Service submitted! … pending review" and nothing
