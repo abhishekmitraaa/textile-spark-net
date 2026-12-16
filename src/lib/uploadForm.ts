@@ -173,3 +173,24 @@ export function keepSubType(fields: Asked[], subType: string | null | undefined,
   const hit = subTypeAnswer(fields, subType);
   return !hit || (!hit.exact && values[hit.key] === hit.option);
 }
+
+/**
+ * The listing name's example, by category (upload QA L7, 2026-12-16): every product category was shown "e.g., Premium
+ * Cotton Blend Fabric", a machine and a face serum included. Listed in external-strings.json (computed) for translation.
+ */
+const NAME_EXAMPLES: Record<string, string> = {
+  "fashion-accessories": "e.g., Canvas tote bag with zip pocket",
+  "raw-materials": "e.g., 180 GSM cotton single jersey",
+  "trims-accessories": "e.g., 4-hole polyester buttons, 18L",
+  "labels-tags": "e.g., Damask woven labels, centre fold",
+  "packaging": "e.g., Printed LDPE polybags with zip lock",
+  "apparel-home": "e.g., Men's 180 GSM cotton crew-neck T-shirt",
+  "machinery-equipment": "e.g., Juki DDL-8700 lockstitch machine",
+  "chemicals-dyes": "e.g., Reactive dyes for cotton, HE series",
+  "cosmetics-beauty": "e.g., Vitamin C face serum, 30 ml",
+};
+export function nameExampleFor(categoryId: string | null | undefined, type: string | null | undefined): string {
+  if (type === "service") return "e.g., Premium Screen Printing Services";
+  if (type === "freelancer") return "e.g., Senior Fashion Designer";
+  return (categoryId && NAME_EXAMPLES[categoryId]) || "e.g., Premium Cotton Blend Fabric";
+}

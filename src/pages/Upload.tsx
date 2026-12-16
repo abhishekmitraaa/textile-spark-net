@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { shrinkImage } from "@/lib/shrinkImage";
 import {
   LISTING_PHOTO_ACCEPT, LISTING_PHOTO_MAX_SIDE, isListingPhotoType, missingRequired, listOf,
-  parseUploadDraft, uploadDraftKey, draftHasAnswers, type UploadDraft, splitAsked, subTypeAnswer, unitOptionsFor,
+  parseUploadDraft, uploadDraftKey, draftHasAnswers, type UploadDraft, splitAsked, subTypeAnswer, unitOptionsFor, nameExampleFor,
 } from "@/lib/uploadForm";
 import { listingColumns } from "@/lib/listingColumns";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -307,6 +307,10 @@ const Upload = () => {
   const listingCategory = category ?? (editSeller ? getCategoryById(editSeller.categoryId, vocabulary) ?? null : null);
   const isProductListing = (listingCategory?.type ?? "product") === "product";
   const unitChoices = unitOptionsFor(listingCategory?.id, listingCategory?.type, unit);
+  // The Pricing step shows a colour only where the category asks one, and its customisation switch only where Details
+  // didn't ask it (an edit, which skips the category questions): one answer, asked once (upload QA L2, L4).
+  const asksColour = [...dynamicFields, ...optionalFields].some((f) => f.id === "colors" || f.id === "color");
+  const asksCustomization = dynamicFields.some((f) => f.id === "customizationAvailable");
   // The chips the Pricing step offers, or null for none: the edited listing's own set; else, for a garment
   // without a size field, the generic letters. What's already chosen always stays visible.
   const pricingSizeBase: string[] | null = isEdit
@@ -586,8 +590,9 @@ const Upload = () => {
         const v = formValues[id];
         return typeof v === "string" && v.trim() !== "" ? v.trim() : null;
       };
-      // The Details step's "Customization Available?" and the Pricing step's switch are one fact (products only).
-      const customizable = isProductListing && (customizationAvailable || formValues["customizationAvailable"] === "true");
+      // One answer: the Details question where it was asked, else (an edit) the Pricing step's switch.
+      const customizable = isProductListing
+        && (asksCustomization ? formValues["customizationAvailable"] === "true" : customizationAvailable);
       const unitValue = unit || null;
 
       if (isEdit && editId) {
@@ -950,13 +955,7 @@ const Upload = () => {
                       id="name"
                       value={productName}
                       onChange={(e) => setProductName(e.target.value)}
-                      placeholder={
-                        category?.type === "service"
-                          ? "e.g., Premium Screen Printing Services"
-                          : category?.type === "freelancer"
-                          ? "e.g., Senior Fashion Designer"
-                          : "e.g., Premium Cotton Blend Fabric"
-                      }
+                      placeholder={nameExampleFor(category?.id, category?.type)}
                     />
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -1300,14 +1299,14 @@ const Upload = () => {
                     </div>
                   )}
 
-                  <div className="space-y-1">
+                  {(asksColour || (isEdit && resolveColour(formValues))) && <div className="space-y-1">
                     <Label>Colour</Label>
                     <p className="text-xs text-muted-foreground">
                       {resolveColour(formValues) ?? "Not set. Buyers see no colour on this listing."}
                     </p>
-                  </div>
+                  </div>}
 
-                  <div className="flex items-start justify-between gap-4">
+                  {!asksCustomization && <div className="flex items-start justify-between gap-4">
                     <div className="space-y-0.5">
                       <Label htmlFor="customization">Customization available</Label>
                       <p className="text-xs text-muted-foreground">
@@ -1319,7 +1318,7 @@ const Upload = () => {
                       checked={customizationAvailable}
                       onCheckedChange={setCustomizationAvailable}
                     />
-                  </div>
+                  </div>}
                 </div>}
               </div>
 

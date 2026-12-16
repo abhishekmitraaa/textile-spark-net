@@ -106,13 +106,15 @@ const DRESS_LENGTH = ["womens-dresses", "womens-ethnic", "kids-wear", "ready-mad
 // Anything worn on the body. Excludes home-textiles (not worn) and, where a
 // field is about garment construction, footwear.
 const GARMENTS = Array.from(new Set([...TOPWEAR, ...BOTTOMWEAR]));
-const WEARABLES = [...GARMENTS, "footwear"];
+// Footwear has a closure question of its own (Lace-up, Slip-on…; upload QA L3, 2026-12-16), so the garment closure
+// fallback applies to garments only.
 
 // Common fields for all product-based sellers
 export const productCommonFields: FormField[] = [
   { id: "moq", label: "Minimum Order Quantity", type: "number", placeholder: "e.g., 100", required: true },
   { id: "leadTime", label: "Lead Time", type: "select", options: ["1-7 days", "7-15 days", "15-30 days", "30+ days"], required: true },
-  { id: "location", label: "Location / Origin", type: "text", placeholder: "e.g., Mumbai, India", required: true },
+  // "Dispatch location" (upload QA L7): it is shown as where the seller ships from; Country of Origin is where it is made.
+  { id: "location", label: "Dispatch location", type: "text", placeholder: "e.g., Surat, Gujarat", required: true },
   { id: "originCountry", label: "Country of Origin", type: "select", options: originCountries, required: true },
   { id: "customizationAvailable", label: "Customization Available?", type: "checkbox" },
   { id: "productCertifications", label: "Certifications", type: "multiselect", options: fashionCertificationOptions, fullWidth: true },
@@ -123,7 +125,8 @@ export const serviceCommonFields: FormField[] = [
   { id: "experience", label: "Years of Experience", type: "number", placeholder: "e.g., 5" },
   { id: "turnaround", label: "Typical Turnaround Time", type: "select", options: ["1-3 days", "3-7 days", "1-2 weeks", "2-4 weeks", "1+ month"] },
   { id: "location", label: "Service Location", type: "text", placeholder: "e.g., PAN India, Remote" },
-  { id: "priceModel", label: "Pricing Model", type: "select", options: ["Fixed Price", "Hourly Rate", "Per Project", "Retainer", "Custom Quote"] },
+  // Per hour and per project are the Pricing step's unit (upload QA L4), so they aren't asked here too.
+  { id: "priceModel", label: "Pricing Model", type: "select", options: ["Fixed Price", "Retainer", "Custom Quote"] },
 ];
 
 // Common fields for freelancers
@@ -131,7 +134,6 @@ export const freelancerCommonFields: FormField[] = [
   { id: "experience", label: "Years of Experience", type: "number", placeholder: "e.g., 3" },
   { id: "availability", label: "Availability", type: "select", options: ["Full-time", "Part-time", "Weekends Only", "Project Basis"] },
   { id: "workMode", label: "Work Mode", type: "select", options: ["Remote", "On-site", "Hybrid"] },
-  { id: "hourlyRate", label: "Hourly Rate (₹)", type: "number", placeholder: "e.g., 500" },
 ];
 
 export const sellerCategories: SellerCategory[] = [
@@ -221,7 +223,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "finish", label: "Finish", type: "multiselect", options: ["Bio-washed", "Enzyme", "Peach", "Brushed", "Suede", "Normal"] },
         { id: "dyeType", label: "Dye Type", type: "select", options: ["Yarn Dyed", "Piece Dyed", "RFD", "AOP", "Solid", "Melange"] },
         { id: "shrinkage", label: "Shrinkage %", type: "text", placeholder: "e.g., 3-5%" },
-        { id: "colors", label: "Available Colors", type: "text", placeholder: "e.g., 50+ colors or specify" },
+        { id: "colorRange", label: "Colour range", type: "text", placeholder: "e.g., 50+ colours, any Pantone shade" },
       ]},
       { id: "woven-fabrics", name: "Woven Fabrics", fields: [
         { id: "weaveType", label: "Weave Type", type: "select", options: ["Plain", "Twill", "Satin", "Dobby", "Jacquard", "Oxford", "Poplin", "Chambray"], required: true },
@@ -258,7 +260,7 @@ export const sellerCategories: SellerCategory[] = [
       ]},
       { id: "yarns", name: "Yarns", fields: [
         { id: "yarnType", label: "Yarn Type", type: "select", options: ["Carded", "Combed", "Ring Spun", "Open End", "Slub", "Melange"], required: true },
-        { id: "count", label: "Yarn Count", type: "text", placeholder: "e.g., 30s, 40s, 2/30s", required: true },
+        { id: "count", label: "Exact yarn counts", type: "text", placeholder: "e.g., 30s, 40s, 2/30s" },
         { id: "yarnCount", label: "Yarn count (Ne)", type: "select", options: ["Up to 20s", "21s–30s", "31s–40s", "41s–60s", "Over 60s"], required: true },
         { id: "ply", label: "Ply", type: "select", options: ["Single", "2-ply", "3-ply", "Multi-ply"] },
         { id: "composition", label: "Composition", type: "text", placeholder: "e.g., 100% Cotton" },
@@ -294,7 +296,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "material", label: "Material", type: "select", options: ["Polyester", "Metal", "Wood", "Shell", "Coconut", "Horn", "Corozo"], required: true },
         { id: "size", label: "Size (ligne/mm)", type: "text", placeholder: "e.g., 24L / 15mm" },
         { id: "finish", label: "Finish", type: "select", options: ["Polished", "Matte", "Antique", "Brushed", "Lacquered"] },
-        { id: "colors", label: "Colors Available", type: "text", placeholder: "e.g., 20+ colors" },
+        { id: "colorRange", label: "Colour range", type: "text", placeholder: "e.g., 50+ colours, any Pantone shade" },
       ]},
       { id: "zippers", name: "Zippers", fields: [
         { id: "zipperType", label: "Zipper Type", type: "select", options: ["Metal", "Nylon Coil", "Vislon/Plastic", "Invisible", "Water-resistant", "Two-way"], required: true },
@@ -352,7 +354,7 @@ export const sellerCategories: SellerCategory[] = [
       ]},
     ],
     commonFields: [
-      { id: "colors", label: "Colors Available", type: "text", placeholder: "e.g., 20+ colors or custom" },
+      { id: "colorRange", label: "Colour range", type: "text", placeholder: "e.g., 50+ colours, any Pantone shade" },
     ],
   },
   {
@@ -364,7 +366,7 @@ export const sellerCategories: SellerCategory[] = [
       { id: "woven-labels", name: "Woven Labels", fields: [
         { id: "weaveType", label: "Weave Type", type: "select", options: ["Damask", "Taffeta", "Satin"], required: true },
         { id: "foldType", label: "Fold Type", type: "select", options: ["Flat", "Center Fold", "End Fold", "Loop Fold", "Miter Fold", "Manhattan Fold"], required: true },
-        { id: "size", label: "Size (mm)", type: "text", placeholder: "e.g., 25x50mm", required: true },
+        { id: "size", label: "Size (mm)", type: "text", placeholder: "e.g., 25x50mm" },
         { id: "labelSize", label: "Label size (longer side)", type: "select", options: ["Up to 30 mm", "30–50 mm", "50–70 mm", "70–100 mm", "Over 100 mm"], required: true },
         { id: "backing", label: "Backing", type: "select", options: ["Plain", "Heat Seal", "Adhesive", "Iron-on"] },
         { id: "maxColors", label: "Max Colors", type: "number", placeholder: "e.g., 8" },
@@ -471,7 +473,7 @@ export const sellerCategories: SellerCategory[] = [
       ]},
     ],
     commonFields: [
-      { id: "customization", label: "Customization Options", type: "multiselect", options: ["Logo Print", "Custom Size", "Color Options", "Embossing", "Foil Stamping"], fullWidth: true },
+      { id: "customization", label: "What can be customised", type: "multiselect", options: ["Logo Print", "Custom Size", "Color Options", "Embossing", "Foil Stamping"], fullWidth: true },
       { id: "productCertifications", label: "Certifications", type: "multiselect", options: PACKAGING_CERTIFICATIONS, fullWidth: true },
     ],
   },
@@ -491,7 +493,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "occasion", label: "Occasion", type: "multiselect", options: fashionOccasionOptions, fullWidth: true },
         { id: "pattern", label: "Pattern", type: "multiselect", options: ["Solid", "Striped", "Printed", "Tie-Dye", "Color Block", "Graphic"] },
         { id: "washCare", label: "Wash Care", type: "multiselect", options: ["Machine Wash", "Hand Wash", "Dry Clean", "Do Not Bleach", "Tumble Dry Low"], fullWidth: true },
-        { id: "colors", label: "Available Colors", type: "text", placeholder: "e.g., 15+ colors available" },
+        { id: "colorRange", label: "Colour range", type: "text", placeholder: "e.g., 50+ colours, any Pantone shade" },
       ]},
       // Apparel & Home splits tees by gender and had no unisex leaf, so a
       // genuinely unisex tee had to be filed under a gender it does not claim.
@@ -507,7 +509,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "occasion", label: "Occasion", type: "multiselect", options: fashionOccasionOptions, fullWidth: true },
         { id: "pattern", label: "Pattern", type: "multiselect", options: ["Solid", "Striped", "Printed", "Tie-Dye", "Color Block", "Graphic"] },
         { id: "washCare", label: "Wash Care", type: "multiselect", options: ["Machine Wash", "Hand Wash", "Dry Clean", "Do Not Bleach", "Tumble Dry Low"], fullWidth: true },
-        { id: "colors", label: "Available Colors", type: "text", placeholder: "e.g., 15+ colors available" },
+        { id: "colorRange", label: "Colour range", type: "text", placeholder: "e.g., 50+ colours, any Pantone shade" },
       ]},
       { id: "mens-shirts", name: "Men's Shirts", fields: [
         { id: "fabric", label: "Fabric", type: "select", options: ["Cotton", "Linen", "Cotton-Linen", "Oxford", "Twill", "Poplin", "Chambray", "Denim"], required: true },
@@ -571,7 +573,7 @@ export const sellerCategories: SellerCategory[] = [
       ]},
       { id: "womens-dresses", name: "Women's Dresses", fields: [
         { id: "fabric", label: "Fabric", type: "select", options: ["Cotton", "Silk", "Chiffon", "Georgette", "Crepe", "Satin", "Velvet", "Linen"], required: true },
-        { id: "dressType", label: "Dress Type", type: "select", options: ["A-Line", "Bodycon", "Maxi", "Midi", "Mini", "Wrap", "Shirt Dress", "Gown"], required: true },
+        { id: "dressType", label: "Dress Type", type: "select", options: ["A-Line", "Bodycon", "Wrap", "Shirt Dress", "Gown", "Sheath", "Fit & Flare", "Slip"], required: true },
         { id: "neckType", label: "Neck Type", type: "select", options: ["Round", "V-Neck", "Square", "Sweetheart", "Off-Shoulder", "Halter", "High Neck"], required: true },
         { id: "sleeveType", label: "Sleeve Type", type: "select", options: ["Sleeveless", "Cap", "Short", "3/4th", "Full", "Bell", "Cold Shoulder"], required: true },
         { id: "length", label: "Length", type: "select", options: ["Mini (Above Knee)", "Midi (Below Knee)", "Maxi (Floor Length)", "Tea Length"], required: true },
@@ -604,13 +606,14 @@ export const sellerCategories: SellerCategory[] = [
         { id: "soleMaterial", label: "Sole Material", type: "select", options: ["Rubber", "PU", "TPR", "EVA", "Leather", "Phylon"] },
         { id: "sizes", label: "Sizes (UK / India)", type: "size-selector", options: [...ADULT_SHOE_SIZES, ...KIDS_SHOE_SIZES.filter((k) => k.endsWith("K"))], required: true, fullWidth: true },
         { id: "occasion", label: "Occasion", type: "multiselect", options: ["Casual", "Formal", "Sports", "Party", "Outdoor", "Gym Wear"], fullWidth: true },
-        { id: "colors", label: "Colors Available", type: "text", placeholder: "e.g., Black, Brown, White, Navy" },
+        { id: "colorRange", label: "Colour range", type: "text", placeholder: "e.g., 50+ colours, any Pantone shade" },
+        { id: "closure", label: "Closure", type: "select", options: ["Lace-up", "Slip-on", "Velcro", "Buckle", "Zip", "Elastic"] },
       ]},
       { id: "home-textiles", name: "Home Textiles", fields: [
         { id: "productType", label: "Product Type", type: "select", options: ["Bedsheet", "Duvet Cover", "Curtains", "Cushion Cover", "Towel", "Table Linen", "Blanket", "Rug"], required: true },
         { id: "fabric", label: "Fabric", type: "select", options: ["Cotton", "Cotton-Satin", "Poly-Cotton", "Linen", "Silk", "Velvet", "Microfiber"], required: true },
         { id: "threadCount", label: "Thread Count", type: "select", options: ["144 TC", "180 TC", "210 TC", "300 TC", "400 TC", "600 TC", "800+ TC"] },
-        { id: "size", label: "Size", type: "text", placeholder: "e.g., King, Queen, Single or dimensions", required: true },
+        { id: "size", label: "Size", type: "text", placeholder: "e.g., King, Queen, Single or dimensions" },
         { id: "sizeClass", label: "Size class", type: "select", options: ["Single", "Double", "Queen", "King", "Super King", "Standard", "Made to order"], required: true },
         { id: "setContains", label: "Set Contains", type: "text", placeholder: "e.g., 1 Bedsheet + 2 Pillow Covers" },
         { id: "pattern", label: "Pattern", type: "multiselect", options: ["Solid", "Striped", "Printed", "Embroidered", "Jacquard", "Geometric"], fullWidth: true },
@@ -710,24 +713,27 @@ export const sellerCategories: SellerCategory[] = [
         { id: "upperMaterial", label: "Upper Material", type: "select", options: ["Leather", "Synthetic", "Canvas", "Mesh", "Suede", "PU"], required: true },
         { id: "soleMaterial", label: "Sole Material", type: "select", options: ["Rubber", "PU", "TPR", "EVA", "Leather", "Phylon"] },
         { id: "sizes", label: "Sizes (UK / India)", type: "size-selector", options: ADULT_SHOE_SIZES.slice(2), required: true, fullWidth: true },
+        { id: "closure", label: "Closure", type: "select", options: ["Lace-up", "Slip-on", "Velcro", "Buckle", "Zip", "Elastic"] },
       ]},
       { id: "womens-footwear", name: "Women's Footwear", fields: [
         { id: "footwearType", label: "Type", type: "select", options: ["Flats", "Heels", "Wedges", "Sandals", "Sneakers", "Juttis", "Kolhapuris", "Boots", "Slippers"], required: true },
         { id: "upperMaterial", label: "Upper Material", type: "select", options: ["Leather", "Synthetic", "Canvas", "Mesh", "Suede", "PU", "Fabric"], required: true },
         { id: "heelHeight", label: "Heel Height", type: "select", options: ["Flat", "Low (1-2 in)", "Mid (2-3 in)", "High (3+ in)"] },
         { id: "sizes", label: "Sizes (UK / India)", type: "size-selector", options: ADULT_SHOE_SIZES.slice(0, 8), required: true, fullWidth: true },
+        { id: "closure", label: "Closure", type: "select", options: ["Lace-up", "Slip-on", "Velcro", "Buckle", "Zip", "Elastic"] },
       ]},
       { id: "kids-footwear", name: "Kids' Footwear", fields: [
         { id: "footwearType", label: "Type", type: "select", options: ["Sneakers", "School Shoes", "Sandals", "Slippers", "Booties", "Sports Shoes"], required: true },
         { id: "upperMaterial", label: "Upper Material", type: "select", options: ["Synthetic", "Canvas", "Mesh", "PU", "Leather"], required: true },
         { id: "sizes", label: "Sizes (UK / India; K = kids)", type: "size-selector", options: KIDS_SHOE_SIZES, required: true, fullWidth: true },
+        { id: "closure", label: "Closure", type: "select", options: ["Lace-up", "Slip-on", "Velcro", "Buckle", "Zip", "Elastic"] },
       ]},
       { id: "ready-made-garments", name: "Other Ready-made Garments", fields: [
         { id: "garmentType", label: "Garment Type", type: "text", placeholder: "e.g., Jackets, Suits, Activewear", required: true },
         { id: "gender", label: "Gender", type: "select", options: ["Men", "Women", "Unisex", "Kids"] },
         { id: "fabric", label: "Fabric", type: "text", placeholder: "e.g., 100% Cotton Jersey", required: true },
         { id: "sizes", label: "Available Sizes", type: "size-selector", options: standardSizes, required: true, fullWidth: true },
-        { id: "colors", label: "Colors Available", type: "text", placeholder: "e.g., 10+ colors" },
+        { id: "colorRange", label: "Colour range", type: "text", placeholder: "e.g., 50+ colours, any Pantone shade" },
         { id: "occasion", label: "Occasion", type: "multiselect", options: fashionOccasionOptions, fullWidth: true },
       ]},
     ],
@@ -767,18 +773,18 @@ export const sellerCategories: SellerCategory[] = [
       // single value could mean either. Split to match how the subcategories
       // already ask, and so each maps to exactly one column.
       { id: "neckType", label: "Neck Type", type: "select", appliesTo: NECKLINE, options: ["Round Neck", "V-Neck", "Crew Neck", "Henley", "Boat Neck", "Square Neck", "Sweetheart", "Off-Shoulder", "Halter", "High Neck", "Keyhole", "Cowl Neck", "Hood", "N/A"] },
-      { id: "collarType", label: "Collar Type", type: "select", appliesTo: TOPWEAR, options: ["Polo Collar", "Mandarin", "Spread Collar", "Button Down", "Shirt Collar", "Stand Collar", "N/A"] },
+      { id: "collarType", label: "Collar Type", type: "select", appliesTo: TOPWEAR.filter((id) => id !== "mens-tshirts"), options: ["Polo Collar", "Mandarin", "Spread Collar", "Button Down", "Shirt Collar", "Stand Collar", "N/A"] },
       // Likewise `apparelSleeveLength` mixed sleeve cut with garment length.
       { id: "sleeveType", label: "Sleeve Type", type: "select", appliesTo: TOPWEAR, options: ["Sleeveless", "Cap Sleeve", "Half Sleeve", "3/4 Sleeve", "Full Sleeve", "Bell Sleeve", "Puff Sleeve", "Raglan", "Cold Shoulder", "Rolled Up", "N/A"] },
       // NOTE: `length` (garment length) has no products column yet, so this one
       // is still discarded on submit — same as the existing `length` fields on
       // Women's Dresses and Women's Ethnic Wear. Flagged, not silently dropped.
-      { id: "length", label: "Length", type: "select", appliesTo: DRESS_LENGTH, options: ["Mini", "Midi", "Maxi", "Knee Length", "Ankle Length", "Floor Length", "N/A"] },
-      { id: "apparelBottomType", label: "Bottom Type", type: "select", appliesTo: BOTTOMWEAR, options: ["Trouser", "Chino", "Jogger", "Cargo", "Legging", "Palazzo", "Culottes", "Shorts", "Skirt", "Dhoti", "Salwar", "Churidar", "N/A"] },
+      { id: "length", label: "Length", type: "select", appliesTo: DRESS_LENGTH.filter((id) => id !== "kids-wear"), options: ["Mini", "Midi", "Maxi", "Knee Length", "Ankle Length", "Floor Length", "N/A"] },
+      { id: "apparelBottomType", label: "Bottom Type", type: "select", appliesTo: BOTTOMWEAR.filter((id) => id !== "mens-pants" && id !== "mens-jeans"), options: ["Trouser", "Chino", "Jogger", "Cargo", "Legging", "Palazzo", "Culottes", "Shorts", "Skirt", "Dhoti", "Salwar", "Churidar", "N/A"] },
       // Renamed from `apparelClosure` so it de-dups against the `closure` field
       // Men's Pants and Women's Dresses already define — they used to render
       // "Closure" and "Closure / Additional Details" side by side.
-      { id: "closure", label: "Closure / Additional Details", type: "select", appliesTo: WEARABLES, options: ["Button", "Zipper", "Hook & Eye", "Snap", "Drawstring", "Elastic Waist", "Tie/Wrap", "Pullover", "Magnetic", "Velcro", "Back Zip", "Side Zip", "None"] },
+      { id: "closure", label: "Closure / Additional Details", type: "select", appliesTo: GARMENTS.filter((id) => id !== "mens-tshirts"), options: ["Button", "Zipper", "Hook & Eye", "Snap", "Drawstring", "Elastic Waist", "Tie/Wrap", "Pullover", "Magnetic", "Velcro", "Back Zip", "Side Zip", "None"] },
     ],
   },
   {
@@ -1057,7 +1063,7 @@ export const sellerCategories: SellerCategory[] = [
       { id: "crm-automation", name: "CRM & Automation", fields: [
         { id: "features", label: "Features", type: "multiselect", options: ["Lead Management", "Sales Pipeline", "Email Automation", "WhatsApp Integration", "Analytics", "Mobile App"], required: true, fullWidth: true },
         { id: "integrations", label: "Integrations", type: "multiselect", options: ["Website", "Email", "WhatsApp", "Social Media", "ERP"], fullWidth: true },
-        { id: "pricing", label: "Pricing Model", type: "select", options: ["Per User/Month", "Flat Monthly", "One-time License", "Usage Based"] },
+        { id: "priceModel", label: "Pricing Model", type: "select", options: ["Per User/Month", "Flat Monthly", "One-time License", "Usage Based"] },
       ]},
       { id: "accounting-billing-software", name: "Accounting & Billing Software", fields: [
         { id: "features", label: "Features", type: "multiselect", options: ["GST Billing", "Inventory", "Purchase/Sales", "Bank Reconciliation", "Reports", "Multi-branch"], required: true, fullWidth: true },
@@ -1335,7 +1341,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "concerns", label: "Skin Concerns Addressed", type: "multiselect", options: ["Anti-aging", "Acne", "Pigmentation", "Dark Circles", "Dullness", "Pores", "Hydration", "Sun Protection", "Wrinkles", "Redness", "Dark Spots", "Uneven Tone", "Firmness"], fullWidth: true },
         { id: "keyIngredients", label: "Key Ingredients", type: "multiselect", options: ["Hyaluronic Acid", "Retinol", "Vitamin C", "Niacinamide", "Salicylic Acid", "AHA/BHA", "Aloe Vera", "Tea Tree", "Turmeric", "Saffron", "Glycolic Acid", "Ceramides", "Peptides", "Collagen", "Snail Mucin", "Centella Asiatica"], fullWidth: true },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
-        { id: "volume", label: "Volume / Weight", type: "text", placeholder: "e.g., 50ml, 100g", required: true },
+        { id: "volume", label: "Volume / Weight", type: "text", placeholder: "e.g., 50ml, 100g" },
         { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "spf", label: "SPF (if applicable)", type: "select", options: ["None", "SPF 15", "SPF 30", "SPF 50", "SPF 50+"] },
         { id: "formulation", label: "Formulation", type: "select", options: ["Cream", "Gel", "Lotion", "Serum", "Oil", "Foam", "Mist", "Powder", "Sheet Mask", "Peel-off"] },
@@ -1380,7 +1386,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "concerns", label: "Hair Concerns", type: "multiselect", options: ["Hair Fall", "Dandruff", "Dryness", "Frizz", "Damage Repair", "Volume", "Growth", "Color Protection", "Split Ends", "Thinning", "Scalp Health", "Grey Coverage"], fullWidth: true },
         { id: "keyIngredients", label: "Key Ingredients", type: "multiselect", options: ["Keratin", "Argan Oil", "Biotin", "Coconut Oil", "Tea Tree", "Onion", "Bhringraj", "Amla", "Castor Oil", "Rice Water", "Hibiscus", "Caffeine"], fullWidth: true },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
-        { id: "volume", label: "Volume", type: "text", placeholder: "e.g., 200ml, 300ml", required: true },
+        { id: "volume", label: "Volume", type: "text", placeholder: "e.g., 200ml, 300ml" },
         { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "fragrance", label: "Fragrance", type: "text", placeholder: "e.g., Floral, Herbal, Unscented" },
       ]},
@@ -1400,7 +1406,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "middleNotes", label: "Middle/Heart Notes", type: "text", placeholder: "e.g., Rose, Jasmine, Iris" },
         { id: "baseNotes", label: "Base Notes", type: "text", placeholder: "e.g., Sandalwood, Musk, Vanilla" },
         { id: "gender", label: "Gender", type: "select", options: ["Unisex", "Men", "Women"] },
-        { id: "volume", label: "Volume", type: "text", placeholder: "e.g., 50ml, 100ml", required: true },
+        { id: "volume", label: "Volume", type: "text", placeholder: "e.g., 50ml, 100ml" },
         { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "longevity", label: "Longevity", type: "select", options: ["2-4 Hours", "4-6 Hours", "6-8 Hours", "8-12 Hours", "12+ Hours"] },
         { id: "sillage", label: "Sillage", type: "select", options: ["Intimate", "Moderate", "Strong", "Enormous"] },
@@ -1412,7 +1418,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "fragrance", label: "Fragrance", type: "text", placeholder: "e.g., Lavender, Rose, Unscented" },
         { id: "keyIngredients", label: "Key Ingredients", type: "multiselect", options: ["Shea Butter", "Cocoa Butter", "Coconut Oil", "Aloe Vera", "Honey", "Oatmeal", "Charcoal", "Tea Tree", "Glycerin"], fullWidth: true },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
-        { id: "volume", label: "Volume / Weight", type: "text", placeholder: "e.g., 250ml, 200g", required: true },
+        { id: "volume", label: "Volume / Weight", type: "text", placeholder: "e.g., 250ml, 200g" },
         { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "features", label: "Features", type: "multiselect", options: ["Organic", "Vegan", "Paraben-free", "Sulphate-free", "Cruelty-free", "Handmade", "pH Balanced"], fullWidth: true },
       ]},
@@ -1435,7 +1441,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "productType", label: "Product Type", type: "select", options: ["Toothpaste", "Mouthwash", "Teeth Whitening Kit", "Tongue Cleaner", "Tooth Powder", "Toothbrush", "Dental Floss", "Breath Freshener"], required: true },
         { id: "keyIngredients", label: "Key Ingredients", type: "multiselect", options: ["Fluoride", "Charcoal", "Neem", "Clove", "Baking Soda", "Aloe Vera", "Hydrogen Peroxide", "Xylitol"], fullWidth: true },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
-        { id: "volume", label: "Volume / Weight", type: "text", placeholder: "e.g., 100g, 250ml", required: true },
+        { id: "volume", label: "Volume / Weight", type: "text", placeholder: "e.g., 100g, 250ml" },
         { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "features", label: "Features", type: "multiselect", options: ["Fluoride-free", "SLS-free", "Vegan", "Whitening", "Sensitivity Relief", "Herbal", "Charcoal-based"], fullWidth: true },
       ]},
@@ -1444,7 +1450,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "ageGroup", label: "Age Group", type: "select", options: ["Newborn (0-3 months)", "Infant (3-12 months)", "Toddler (1-3 years)", "Kids (3-12 years)", "All Ages"] },
         { id: "keyIngredients", label: "Key Ingredients", type: "multiselect", options: ["Aloe Vera", "Calendula", "Chamomile", "Coconut Oil", "Shea Butter", "Oat Extract", "Vitamin E"], fullWidth: true },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
-        { id: "volume", label: "Volume / Weight", type: "text", placeholder: "e.g., 200ml, 100g", required: true },
+        { id: "volume", label: "Volume / Weight", type: "text", placeholder: "e.g., 200ml, 100g" },
         { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "features", label: "Features", type: "multiselect", options: ["Pediatrician Tested", "Tear-free", "Hypoallergenic", "Paraben-free", "Sulphate-free", "Organic", "Fragrance-free", "pH Balanced"], fullWidth: true },
       ]},
@@ -1453,7 +1459,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "source", label: "Source / Plant", type: "text", placeholder: "e.g., Lavender, Eucalyptus, Peppermint", required: true },
         { id: "extractionMethod", label: "Extraction Method", type: "select", options: ["Steam Distillation", "Cold Pressed", "CO2 Extraction", "Solvent Extraction", "Enfleurage"] },
         { id: "purity", label: "Purity", type: "select", options: ["100% Pure", "Therapeutic Grade", "Organic", "Blend"] },
-        { id: "volume", label: "Volume", type: "text", placeholder: "e.g., 15ml, 30ml, 100ml", required: true },
+        { id: "volume", label: "Volume", type: "text", placeholder: "e.g., 15ml, 30ml, 100ml" },
         { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "usage", label: "Usage", type: "multiselect", options: ["Topical", "Aromatherapy", "Massage", "Hair Care", "Skin Care", "Bath", "Diffuser"], fullWidth: true },
       ]},
@@ -1465,7 +1471,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "finish", label: "Finish", type: "select", options: ["Matte", "Dewy", "Invisible", "Tinted", "No White Cast"] },
         { id: "skinType", label: "Target Skin Type", type: "multiselect", options: ["All Skin Types", "Oily", "Dry", "Sensitive", "Acne-prone"], fullWidth: true },
         { id: "inciList", label: "INCI / Full Ingredient List", type: "textarea", placeholder: "Paste full INCI ingredient list", fullWidth: true },
-        { id: "volume", label: "Volume", type: "text", placeholder: "e.g., 50ml, 100ml", required: true },
+        { id: "volume", label: "Volume", type: "text", placeholder: "e.g., 50ml, 100ml" },
         { id: "volumeRange", label: "Pack size range", type: "select", options: ["Up to 15 ml / g", "15–50 ml / g", "50–100 ml / g", "100–250 ml / g", "Over 250 ml / g"], required: true },
         { id: "waterResistant", label: "Water Resistant", type: "select", options: ["Yes", "No", "40 min", "80 min"] },
       ]},

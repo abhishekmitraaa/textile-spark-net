@@ -253,6 +253,12 @@ undocumented. Deep technical rationale for each lives in
     listing column a buyer searches by goes in it and in the embedding trigger's column list. **A generated column is
     computed with the writer's rights**: every function it calls must be executable by `authenticated` (calling
     `moq_text()`, which sellers can't run, refused every listing save during the fix).
+  - **A fact is asked once** (Low fixes, Mitra 2026-12-16, "start working on the lows now"; migration `20261216120000`):
+    a typed colour answer is the colour range (`colorRange`), never the listing's colour, and garments pick colours from
+    the palette; customisation is the Details question, the Pricing switch only on an edit; where a range feeds the
+    filters, its typed twin is optional; a garment fallback question applies only where it fits (footwear has its own
+    closure). "Dispatch location" is where the seller ships from, Country of Origin where it was made. The name's
+    example follows the category (`nameExampleFor()`).
 - **"Documents missing" is one count** (2026-12-13): `seller_home_summary().review.documents_missing`, which Seller Home,
   KYC and My Business all show; a tile never says Verified while a required document is missing.
 - **The seller side's Blogs page is the Journal** (2026-12-12): `/seller/blogs` lists published `blog_posts`

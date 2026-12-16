@@ -317,3 +317,86 @@ test("bags: the product type fills Bag Type, every colour reaches the buyer and 
   await bctx.close();
   await ctx.close();
 });
+
+test("the Low fixes: one customisation answer, colour where asked, footwear closure, category examples", async ({ browser }) => {
+  if (only && !only.test("extra|lows")) test.skip();
+  const ctx = await contextWithSession(browser, who!.session, { width: 1280, height: 1000 });
+  let page = await ctx.newPage();
+  // Each form in a fresh tab, as a seller starting a new listing.
+  const open = async (category: string, sub: string) => {
+    await page.close();
+    page = await ctx.newPage();
+    await page.goto(`${BUYER_URL}/upload`);
+    await page.getByRole("button", { name: new RegExp(`^${esc(category)}\\s`) }).click();
+    await page.getByRole("button", { name: /^Continue/ }).click();
+    await page.getByRole("button", { name: sub, exact: true }).click();
+    await page.getByRole("button", { name: /^Continue/ }).click();
+    await page.getByRole("heading", { name: /^(Specifications|Service Details|Profile Details)$/ }).waitFor();
+    await page.waitForTimeout(400);
+  };
+  const optionalLabels = async () => {
+    const box = page.locator("div.rounded-xl").filter({ has: page.getByRole("heading", { name: "Optional", exact: true }) }).first();
+    if (!(await box.count())) return [] as string[];
+    await box.getByRole("button").first().click();
+    return box.locator("label").allInnerTexts();
+  };
+  const out: Record<string, unknown> = {};
+
+  // Machinery: its own name example, Dispatch location, no colour row or switch on Pricing.
+  await open("Machinery & Equipment", "Sewing Machines");
+  out.machineryPlaceholder = await page.locator("#name").getAttribute("placeholder");
+  out.dispatchLabel = await page.locator('label[for="location"]').innerText();
+  const name = `UQA-X4 Lockstitch ${Date.now().toString(36)}`;
+  await page.locator("#name").fill(name);
+  for (const [id, opt] of [["machineType", "Overlock"], ["brand", "Juki"], ["condition", "New"], ["leadTime", "1-7 days"], ["originCountry", "Japan"]] as const) {
+    await page.locator(`#${id}`).click();
+    await page.getByRole("option", { name: opt, exact: true }).click();
+  }
+  await page.locator("#moq").fill("1");
+  await page.locator("#location").fill("Ludhiana, Punjab");
+  await page.locator("#customizationAvailable").click();
+  await page.getByRole("button", { name: /^Continue/ }).click();
+  await page.locator('input[type="file"][accept="image/jpeg,image/png,image/webp"]').setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: PHOTO });
+  await page.getByRole("button", { name: /^Continue/ }).click();
+  out.pricingSwitch = await page.locator("#customization").count();
+  out.pricingColourRow = await page.getByText("Buyers see no colour on this listing.").count();
+  await page.locator("#price").fill("45000");
+  await page.getByRole("button", { name: /^Publish/ }).click();
+  await published(page);
+  out.machineryRow = JSON.parse(sql(`select json_build_object('custom', customization_available, 'location', location)::text from public.products where name = '${q(name)}'`));
+
+  // Men's T-Shirts: a colour picker and a colour range; no collar type or garment closure.
+  await open("Apparel & Home Categories", "Men's T-Shirts");
+  out.teeDetails = await page.locator("div.rounded-xl").filter({ has: page.getByRole("heading", { name: "Specifications", exact: true }) }).first().locator("label").allInnerTexts();
+  out.teeOptional = await optionalLabels();
+  // Footwear: its own closure.
+  await open("Apparel & Home Categories", "Footwear");
+  await page.locator("#closure").click();
+  out.footwearClosure = await page.getByRole("option").allInnerTexts();
+  await page.keyboard.press("Escape");
+  out.footwearOptional = await optionalLabels();
+  // Women's Dresses: Dress Type no longer says the length.
+  await open("Apparel & Home Categories", "Women's Dresses");
+  await page.locator("#dressType").click();
+  out.dressTypes = await page.getByRole("option").allInnerTexts();
+  await page.keyboard.press("Escape");
+  // Freelancers: no Hourly Rate in Details.
+  await open("Freelancers & Job Workers", "Fashion Designing");
+  out.freelancerDetails = await page.locator("div.rounded-xl").filter({ has: page.getByRole("heading", { name: "Profile Details", exact: true }) }).first().locator("label").allInnerTexts();
+  writeFileSync(`${OUT}/extra-lows.json`, JSON.stringify(out, null, 1));
+
+  expect(out.machineryPlaceholder).toBe("e.g., Juki DDL-8700 lockstitch machine");
+  expect(out.dispatchLabel).toMatch(/^Dispatch location/);
+  expect(out.pricingSwitch).toBe(0);
+  expect(out.pricingColourRow).toBe(0);
+  expect((out.machineryRow as { custom: boolean }).custom).toBe(true);
+  expect(out.teeDetails).toContain("Colour range");
+  expect(out.teeOptional).toContain("Colours");
+  expect(out.teeOptional).not.toContain("Collar Type");
+  expect((out.teeOptional as string[]).some((l) => l.startsWith("Closure"))).toBe(false);
+  expect(out.footwearClosure).toEqual(["Lace-up", "Slip-on", "Velcro", "Buckle", "Zip", "Elastic"]);
+  expect((out.footwearOptional as string[]).some((l) => l.startsWith("Closure"))).toBe(false);
+  expect(out.dressTypes).not.toContain("Maxi");
+  expect((out.freelancerDetails as string[]).some((l) => l.startsWith("Hourly Rate"))).toBe(false);
+  await ctx.close();
+});

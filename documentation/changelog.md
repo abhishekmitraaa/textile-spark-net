@@ -1,3 +1,17 @@
+- 2026-12-16 (branch `fix/upload-qa-lows-2026-12-16`, NOT live; migration `20261216120000` waits for release)
+  **Upload QA: the Low findings fixed** (user: "start working on the lows now"; plan
+  `documentation/upload-qa-lows-plan-2026-12-16.md`).
+  - One fact asked once (L1): typed answers beside a filter range are optional (yarn counts, sizes, cosmetics volume);
+    Dress Type no longer offers Mini / Midi / Maxi (Length asks it); CRM & Automation asks Pricing Model once.
+  - Customisation is one answer (L2): the Pricing step's switch only on an edit; Packaging asks "What can be customised".
+  - Garment questions only where they fit (L3): no collar type or garment closure on T-shirts, no Bottom Type on jeans and
+    trousers, no Mini / Midi / Maxi on Kids Wear; footwear asks its own closure (Lace-up, Slip-on…).
+  - Pricing step (L4): the colour row only where the category asks a colour; freelancers aren't asked an hourly rate
+    beside the price; services' Pricing Model keeps Fixed Price, Retainer and Custom Quote.
+  - Colour (L6): a typed "Available Colors" is the colour range; T-shirts, footwear and other garments pick colours.
+    Existing listings: real colour words became their colours, the text their colour range.
+  - Words (L7): the name's example follows the category; "Location / Origin" is "Dispatch location".
+  - L5 (gender twice) was already fixed with the Medium items.
 - 2026-12-16 (LIVE 2026-12-16, user: "push": main 81cf730..409e736; Checks, Vercel green; E2E green on re-run (the first
   run's one failure was /my-store's header, a seller page this change doesn't touch, while production redeployed); no migration)
   **Buyer side: its own loading animation, with the logo and a line beneath it** (user: "now i want youn to add loading

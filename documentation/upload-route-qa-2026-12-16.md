@@ -11,7 +11,8 @@ Scope taken: test and report. No app code was changed; every fix below is a prop
 > **Status (2026-12-16, later the same day):** Mitra, "fix all the high and medium ones". Every High and Medium item is
 > fixed on branch `fix/upload-qa-2026-12-16` (plan `documentation/upload-qa-fixes-plan-2026-12-16.md`, migration
 > `20261216100000`); **LIVE 2026-12-16** (main d5aaab2). **H3 was corrected:** the sample profiles are labelled and show no ratings or reviews
-> (see H3). The Low items are open.
+> (see H3). **Low items:** L5 went with M7 / M8; L1–L4, L6 and L7 are fixed on branch `fix/upload-qa-lows-2026-12-16`
+> (plan `documentation/upload-qa-lows-plan-2026-12-16.md`, migration `20261216120000`).
 
 ## How it was tested
 
