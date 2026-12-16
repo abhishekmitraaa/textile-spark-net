@@ -410,6 +410,8 @@ export interface ProductDetail {
   customizationAvailable: boolean;
   location: string | null;
   categoryName: string | null;
+  /** The top-level category (products.parent_category_name, kept by the database since 2026-12-16). */
+  parentCategoryName: string | null;
   categoryId: string | null;
   ratingAvg: number;
   reviewsCount: number;
@@ -430,6 +432,7 @@ interface RawDetail extends RawProduct {
   country_of_origin: string | null;
   waist_sizes: string[] | null; lengths: string[] | null;
   attributes: Record<string, unknown> | null;
+  parent_category_name: string | null;
 }
 
 // A listing's seller, read in the same request as the listing (review M-25 follow-up): products.vendor_id points at
@@ -448,7 +451,7 @@ function embeddedVendor(row: unknown): EmbeddedVendor | null {
 async function fetchProductById(id: string): Promise<ProductDetail | null> {
   const { data, error } = await supabase
     .from("products")
-    .select(`id, vendor_id, name, description, price_value, currency, moq, unit, fabric, gsm, fit_type, gender, colour, sizes, pattern, occasion, neck_type, sleeve_type, collar_type, country_of_origin, waist_sizes, lengths, customization_available, location, category_id, rating_avg, reviews_count, views_count, enquiries_count, attributes, categories ( name ), product_images ( url, position ), ${VENDOR_EMBED}`)
+    .select(`id, vendor_id, name, description, price_value, currency, moq, unit, fabric, gsm, fit_type, gender, colour, sizes, pattern, occasion, neck_type, sleeve_type, collar_type, country_of_origin, waist_sizes, lengths, customization_available, location, category_id, parent_category_name, rating_avg, reviews_count, views_count, enquiries_count, attributes, categories ( name ), product_images ( url, position ), ${VENDOR_EMBED}`)
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
@@ -485,6 +488,7 @@ async function fetchProductById(id: string): Promise<ProductDetail | null> {
     customizationAvailable: row.customization_available ?? false,
     location: row.location,
     categoryName: row.categories?.name ?? null,
+    parentCategoryName: row.parent_category_name ?? null,
     categoryId: row.category_id ?? null,
     ratingAvg: Number(row.rating_avg),
     reviewsCount: row.reviews_count,

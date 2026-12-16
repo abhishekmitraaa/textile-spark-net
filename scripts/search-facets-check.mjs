@@ -172,7 +172,8 @@ ok("MOQ: one unit, one filter", ids(f).filter((i) => i.startsWith("moq")).length
 
 // ── One filter per type when a question is asked differently (analysis F5); numbers as ranges; choices (F3) ──
 const tag = (finish) => row({ categoryName: "Hang Tags", parentCategoryName: "Labels & Tags", attributes: { finish } });
-const wov = (finish, weight, fibres) => row({ categoryName: "Woven Fabrics", parentCategoryName: "Raw Materials – Fabrics & Inputs", attributes: { finish, weight, fibres } });
+// Woven Fabrics' "Weight (GSM)" is products.gsm since 2026-12-16 (upload QA M2): Thread Count is its number question here.
+const wov = (finish, threadCount, fibres) => row({ categoryName: "Woven Fabrics", parentCategoryName: "Raw Materials – Fabrics & Inputs", attributes: { finish, threadCount, fibres } });
 const both = [tag(["Matte"]), tag(["Foil Stamping"]), wov(["Peach"], "140", ["Cotton"]), wov(["Bio-washed"], "180", ["Cotton", "Linen"])];
 f = buildResultFacets({ rows: both, selections: { category: ["Hang Tags", "Woven Fabrics"] }, vocab, ranked: false });
 const tagFinish = facet(f, "attr.finish.hang-tags"), wovFinish = facet(f, "attr.finish.woven-fabrics");
@@ -183,9 +184,9 @@ ok("F5: each offers its own answers", JSON.stringify(tagFinish?.options) === JSO
 ok("F5: a hang-tag pick leaves out fabrics", !matchFacet(both[2], tagFinish, ["Matte"]) && matchFacet(both[0], tagFinish, ["Matte"]));
 f = buildResultFacets({ rows: both.slice(2), selections: { category: ["Woven Fabrics"] }, vocab, ranked: false });
 ok("F5: one type, one Finish", ids(f).includes("attr.finish") && !ids(f).some((i) => i.startsWith("attr.finish.")), ids(f).join(","));
-const weight = facet(f, "attr.weight");
-ok("numbers: Weight is a range", weight?.kind === "range" && weight.min <= 140 && weight.max >= 180, JSON.stringify(weight));
-ok("numbers: a range pick matches the number", matchFacet(both[2], weight, ["130", "150"]) && !matchFacet(both[3], weight, ["130", "150"]));
+const threads = facet(f, "attr.threadCount");
+ok("numbers: Thread Count is a range", threads?.kind === "range" && threads.min <= 140 && threads.max >= 180, JSON.stringify(threads));
+ok("numbers: a range pick matches the number", matchFacet(both[2], threads, ["130", "150"]) && !matchFacet(both[3], threads, ["130", "150"]));
 ok("F3: Fibres is a filter", JSON.stringify(facet(f, "attr.fibres")?.options) === JSON.stringify(["Cotton", "Linen"]), JSON.stringify(facet(f, "attr.fibres")?.options));
 ok("F3: Linen finds the linen-cotton", matchFacet(both[3], facet(f, "attr.fibres"), ["Linen"]) && !matchFacet(both[2], facet(f, "attr.fibres"), ["Linen"]));
 f = buildResultFacets({ rows: [row({ categoryName: "Accessories", attributes: { volume: "50 ml" } }), row({ categoryName: "Accessories", attributes: { volume: "200 ml" } })],

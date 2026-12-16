@@ -28,3 +28,22 @@ export function genderFromApparel(values: unknown): string | null {
   if (list.some((v) => CHILD.has(v))) return "Kids";
   return null;
 }
+
+/**
+ * The gender a sub-category's own name gives (upload QA M7, 2026-12-16): Men's Ethnic Wear is Men, Sarees are Women,
+ * Kids' Footwear is Kids. Fifteen apparel types never asked it, so `products.gender` stayed empty and the Gender filter
+ * skipped them. Null for a sub-category that doesn't say (Activewear, Winter Wear, Nightwear ask it instead).
+ * Migration 20261216100000 fills existing listings by the same list: change both together.
+ */
+const IMPLIED_GENDER: Record<string, string> = {
+  "mens-tshirts": "Men", "mens-shirts": "Men", "mens-pants": "Men", "mens-jeans": "Men", "mens-innerwear": "Men",
+  "mens-ethnic": "Men", "mens-footwear": "Men",
+  "womens-tops": "Women", "womens-pants": "Women", "womens-dresses": "Women", "womens-ethnic": "Women",
+  "womens-footwear": "Women", "bras": "Women", "briefs-panties": "Women", "lingerie-sets": "Women", "shapewear": "Women",
+  "sarees": "Women", "lehengas": "Women", "petticoats": "Women",
+  "kids-wear": "Kids", "kids-footwear": "Kids",
+  "unisex-tshirts": "Unisex",
+};
+export function impliedGender(subCategoryId: string | null | undefined): string | null {
+  return (subCategoryId && IMPLIED_GENDER[subCategoryId]) || null;
+}

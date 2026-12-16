@@ -50,7 +50,13 @@ const standardSizes = LETTER_SIZES;
 const pantWaistSizes = WAIST_SIZES;
 const pantLengths = LENGTHS;
 const kidsSizes = KIDS_SIZES;
-const originCountries = ["India", "China", "Vietnam", "Bangladesh", "Turkey", "Pakistan", "Indonesia", "Sri Lanka"];
+// Where a product is made (upload QA M5, 2026-12-16): the 8 it offered left a Japanese machine, Korean cosmetics or a Swiss
+// dye with no right answer. Migration 20261216100000 gives public.attribute_definitions the same list: change both together.
+const originCountries = [
+  "India", "Bangladesh", "China", "Vietnam", "Turkey", "Pakistan", "Indonesia", "Sri Lanka", "Cambodia", "Nepal",
+  "Thailand", "Malaysia", "Taiwan", "Hong Kong", "South Korea", "Japan", "Germany", "Italy", "France", "Switzerland",
+  "Spain", "Portugal", "United Kingdom", "Netherlands", "Belgium", "United States", "Egypt", "Other",
+];
 const fashionGenderOptions = ["Men", "Women", "Unisex", "Boys", "Girls", "Kids", "Baby"];
 const fashionOccasionOptions = ["Casual", "Formal", "Sports", "Party", "Beach", "Festive", "Gym Wear", "Work"];
 // Widened from ["GOTS","OEKO-TEX","ISO 9001","WRAP","SEDEX","BCI"] to absorb the
@@ -65,6 +71,11 @@ const fashionCertificationOptions = [
   "Fair Trade", "SA8000", "WRAP", "ISO 9001", "Sedex/SMETA", "BSCI",
   "OCS (Organic Content)", "None",
 ];
+// A category that isn't textile gives the base Certifications question its own list (upload QA M4, 2026-12-16): a
+// category-level field with a base field's id replaces it (getFieldsForCategory).
+const MACHINERY_CERTIFICATIONS = ["CE", "BIS", "ISO 9001", "ISO 14001", "UL", "RoHS", "None"];
+const CHEMICAL_CERTIFICATIONS = ["ZDHC MRSL", "REACH", "bluesign", "GOTS Approved Input", "OEKO-TEX ECO PASSPORT", "ISO 9001", "ISO 14001", "None"];
+const PACKAGING_CERTIFICATIONS = ["FSC", "Recyclable", "Compostable", "Biodegradable", "GRS (Recycled)", "ISO 9001", "None"];
 
 /**
  * The colours a multi-select colour question offers (Mitra, 2026-12-09: "add more colour options for categories for
@@ -217,7 +228,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "composition", label: "Composition", type: "text", placeholder: "e.g., 100% Cotton", required: true },
         { id: "fibres", label: "Fibres", type: "multiselect", options: ["Cotton", "Organic Cotton", "Polyester", "Recycled Polyester", "Viscose / Rayon", "Modal", "Lyocell / Tencel", "Linen", "Hemp", "Bamboo", "Silk", "Wool", "Acrylic", "Nylon", "Spandex / Elastane", "Other"], required: true, fullWidth: true },
         { id: "threadCount", label: "Thread Count", type: "number", placeholder: "e.g., 200" },
-        { id: "weight", label: "Weight (GSM)", type: "number", placeholder: "e.g., 120" },
+        { id: "gsm", label: "Weight (GSM)", type: "number", placeholder: "e.g., 120" },
         { id: "width", label: "Width (inches)", type: "select", options: ["36", "44", "48", "58", "60"] },
         { id: "construction", label: "Construction", type: "text", placeholder: "e.g., 60x60/90x88" },
         { id: "finish", label: "Finish", type: "multiselect", options: ["Normal", "Mercerized", "Sanforized", "Wrinkle-free", "Water-repellent"] },
@@ -239,7 +250,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "width", label: "Width (inches)", type: "number", placeholder: "e.g., 60" },
       ]},
       { id: "sustainable-fabrics", name: "Sustainable Fabrics", fields: [
-        { id: "certification", label: "Certification", type: "multiselect", options: ["GOTS", "OEKO-TEX", "BCI", "GRS", "OCS", "FSC", "Bluesign"], required: true, fullWidth: true },
+        { id: "productCertifications", label: "Certification", type: "multiselect", options: ["GOTS", "OEKO-TEX", "BCI", "GRS", "OCS", "FSC", "Bluesign"], required: true, fullWidth: true },
         { id: "materialType", label: "Material Type", type: "select", options: ["Organic Cotton", "Recycled Polyester", "Tencel/Lyocell", "Hemp", "Bamboo", "Linen", "Recycled Nylon"] },
         { id: "gsm", label: "GSM", type: "number", placeholder: "e.g., 180" },
         { id: "composition", label: "Composition", type: "text", placeholder: "e.g., 100% Organic Cotton" },
@@ -261,34 +272,13 @@ export const sellerCategories: SellerCategory[] = [
       ]},
       { id: "linings-interlinings", name: "Linings & Interlinings", fields: [
         { id: "type", label: "Type", type: "select", options: ["Fusible", "Non-fusible", "Woven", "Non-woven", "Knit"] },
-        { id: "weight", label: "Weight (GSM)", type: "number", placeholder: "e.g., 40" },
+        { id: "gsm", label: "Weight (GSM)", type: "number", placeholder: "e.g., 40" },
         { id: "color", label: "Color", type: "select", options: ["White", "Black", "Charcoal", "Natural"] },
       ]},
       { id: "laces-nets", name: "Laces & Nets", fields: [
         { id: "type", label: "Type", type: "select", options: ["Cotton Lace", "Nylon Lace", "Guipure", "Chantilly", "Net Fabric", "Tulle"] },
         { id: "width", label: "Width (inches)", type: "text", placeholder: "e.g., 3 inches or full width" },
         { id: "tapeWidth", label: "Width range", type: "select", options: ["Up to 10 mm", "10–25 mm", "25–50 mm", "Over 50 mm"] },
-      ]},
-      { id: "tapes-cords", name: "Tapes & Cords", fields: [
-        { id: "type", label: "Type", type: "select", options: ["Twill Tape", "Herringbone Tape", "Grosgrain", "Cotton Cord", "Polyester Cord", "Drawstring"] },
-        { id: "width", label: "Width/Diameter", type: "text", placeholder: "e.g., 10mm" },
-        { id: "tapeWidth", label: "Width range", type: "select", options: ["Up to 10 mm", "10–25 mm", "25–50 mm", "Over 50 mm"] },
-      ]},
-      { id: "elastics", name: "Elastics", fields: [
-        { id: "elasticType", label: "Type", type: "select", options: ["Braided", "Woven", "Knitted", "Jacquard", "Printed", "Foldover"] },
-        { id: "width", label: "Width (mm)", type: "select", options: ["6", "10", "15", "20", "25", "30", "35", "40", "50"] },
-        { id: "stretch", label: "Stretch Ratio", type: "text", placeholder: "e.g., 1:3" },
-      ]},
-      { id: "dyes", name: "Dyes", fields: [
-        { id: "dyeClass", label: "Dye Class", type: "select", options: ["Reactive", "Disperse", "Acid", "Direct", "Vat", "Pigment", "Sulphur"] },
-        { id: "shade", label: "Shade Range", type: "text", placeholder: "e.g., Full shade range" },
-      ]},
-      { id: "chemicals", name: "Chemicals", fields: [
-        { id: "chemicalType", label: "Type", type: "select", options: ["Pre-treatment", "Dyeing Auxiliary", "Finishing", "Softener", "Binder", "Thickener"] },
-        { id: "application", label: "Application", type: "text", placeholder: "e.g., Fabric softening" },
-      ]},
-      { id: "finishes", name: "Finishes", fields: [
-        { id: "finishType", label: "Finish Type", type: "multiselect", options: ["Water Repellent", "Fire Retardant", "Anti-microbial", "UV Protection", "Wrinkle-free", "Stain Resistant"] },
       ]},
     ],
     commonFields: [],
@@ -337,21 +327,10 @@ export const sellerCategories: SellerCategory[] = [
         { id: "material", label: "Material", type: "select", options: ["Brass", "Steel", "Aluminum", "Stainless Steel"] },
         { id: "finish", label: "Finish", type: "select", options: ["Nickel", "Antique Brass", "Black", "Gold", "Gun Metal"] },
       ]},
-      { id: "labels", name: "Labels", fields: [
-        { id: "labelType", label: "Label Type", type: "select", options: ["Woven", "Printed Satin", "Printed Cotton", "Leather Patch", "Rubber Patch"] },
-        { id: "foldType", label: "Fold Type", type: "select", options: ["Flat", "Center Fold", "End Fold", "Loop Fold", "Miter Fold"] },
-        { id: "size", label: "Size (mm)", type: "text", placeholder: "e.g., 30x60mm" },
-        { id: "labelSize", label: "Label size (longer side)", type: "select", options: ["Up to 30 mm", "30–50 mm", "50–70 mm", "70–100 mm", "Over 100 mm"] },
-      ]},
       { id: "lace-tapes", name: "Lace & Tapes", fields: [
         { id: "type", label: "Type", type: "select", options: ["Cotton Lace", "Nylon Lace", "Crochet", "Twill Tape", "Satin Ribbon"] },
         { id: "width", label: "Width (mm)", type: "text", placeholder: "e.g., 25mm" },
         { id: "tapeWidth", label: "Width range", type: "select", options: ["Up to 10 mm", "10–25 mm", "25–50 mm", "Over 50 mm"] },
-      ]},
-      { id: "interlining", name: "Interlining", fields: [
-        { id: "type", label: "Type", type: "select", options: ["Fusible", "Non-fusible", "Woven", "Non-woven", "Knit"] },
-        { id: "weight", label: "Weight (GSM)", type: "select", options: ["20", "30", "40", "60", "80", "100"] },
-        { id: "bonding", label: "Bonding Temperature", type: "text", placeholder: "e.g., 130-140°C" },
       ]},
       { id: "rivets-studs", name: "Rivets & Studs", fields: [
         { id: "type", label: "Type", type: "select", options: ["Jean Rivet", "Cap Rivet", "Dome Stud", "Pyramid Stud", "Spike Stud"] },
@@ -399,7 +378,7 @@ export const sellerCategories: SellerCategory[] = [
       ]},
       { id: "hang-tags", name: "Hang Tags", fields: [
         { id: "material", label: "Material", type: "select", options: ["Art Card", "Kraft Paper", "Recycled Paper", "Fabric", "Wood", "Acrylic"], required: true },
-        { id: "gsm", label: "Paper GSM", type: "select", options: ["250", "300", "350", "400", "Custom"] },
+        { id: "paperGsm", label: "Paper GSM", type: "select", options: ["250", "300", "350", "400", "Custom"] },
         { id: "finish", label: "Finish", type: "multiselect", options: ["Matte", "Gloss", "Spot UV", "Foil Stamping", "Embossing", "Die Cut"] },
         { id: "size", label: "Size", type: "text", placeholder: "e.g., 50x80mm" },
         { id: "tagSize", label: "Tag size (longer side)", type: "select", options: ["Up to 50 mm", "50–75 mm", "75–100 mm", "100–150 mm", "Over 150 mm"] },
@@ -444,7 +423,7 @@ export const sellerCategories: SellerCategory[] = [
       ]},
       { id: "paper-bags", name: "Paper Bags", fields: [
         { id: "paperType", label: "Paper Type", type: "select", options: ["Kraft", "Art Paper", "Recycled", "Laminated"], required: true },
-        { id: "gsm", label: "GSM", type: "select", options: ["120", "150", "170", "200", "250"] },
+        { id: "paperGsm", label: "Paper GSM", type: "select", options: ["120", "150", "170", "200", "250"] },
         { id: "handle", label: "Handle Type", type: "select", options: ["Twisted Paper", "Flat Paper", "Cotton Rope", "Ribbon", "Die-cut"] },
         { id: "size", label: "Size (LxWxH)", type: "text", placeholder: "e.g., 30x10x40 cm" },
       ]},
@@ -475,7 +454,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "length", label: "String Length", type: "text", placeholder: "e.g., 8 inches" },
       ]},
       { id: "tissue-paper", name: "Tissue Paper", fields: [
-        { id: "gsm", label: "GSM", type: "select", options: ["17", "20", "22", "24", "28"] },
+        { id: "paperGsm", label: "Paper GSM", type: "select", options: ["17", "20", "22", "24", "28"] },
         { id: "size", label: "Size", type: "text", placeholder: "e.g., 50x70 cm" },
         { id: "sheetSize", label: "Sheet size", type: "select", options: ["15 × 20 in", "20 × 26 in", "20 × 30 in", "Made to order"] },
         { id: "type", label: "Type", type: "select", options: ["Solid Color", "Printed", "Acid-free", "MG/MF"] },
@@ -493,6 +472,7 @@ export const sellerCategories: SellerCategory[] = [
     ],
     commonFields: [
       { id: "customization", label: "Customization Options", type: "multiselect", options: ["Logo Print", "Custom Size", "Color Options", "Embossing", "Foil Stamping"], fullWidth: true },
+      { id: "productCertifications", label: "Certifications", type: "multiselect", options: PACKAGING_CERTIFICATIONS, fullWidth: true },
     ],
   },
   {
@@ -779,7 +759,7 @@ export const sellerCategories: SellerCategory[] = [
       // Scoping it instead removes the duplicate on the three subcategories that
       // define their own `gender` (kids-wear, footwear, ready-made-garments),
       // which is what the rename would have achieved, without the type clash.
-      { id: "apparelGender", label: "Gender", type: "multiselect", appliesTo: ["mens-tshirts", "mens-shirts", "mens-pants", "mens-jeans", "womens-tops", "womens-dresses", "womens-ethnic"], options: fashionGenderOptions, fullWidth: true },
+      { id: "apparelGender", label: "Gender", type: "multiselect", appliesTo: ["mens-tshirts", "mens-shirts", "mens-pants", "mens-jeans", "womens-tops", "womens-dresses", "womens-ethnic", "activewear", "winter-wear", "nightwear-loungewear"], options: fashionGenderOptions, fullWidth: true },
       // Letter sizes. Not bottomwear (it collects waistSizes + lengths), not
       // footwear (UK sizes), not home textiles (bed/bath dimensions).
       { id: "sizes", label: "Sizes", type: "size-selector", appliesTo: TOPWEAR, options: standardSizes, fullWidth: true },
@@ -847,7 +827,7 @@ export const sellerCategories: SellerCategory[] = [
         { id: "printType", label: "Print Type", type: "select", options: ["Screen Printing", "DTG", "DTF", "Sublimation", "Heat Press", "Rotary", "Flatbed Digital"], required: true },
         { id: "brand", label: "Brand", type: "text", placeholder: "e.g., Kornit, Epson, MHM" },
         { id: "printArea", label: "Print Area", type: "text", placeholder: "e.g., 40x50 cm" },
-        { id: "colors", label: "Colors/Stations", type: "number", placeholder: "e.g., 8" },
+        { id: "colorStations", label: "Colors/Stations", type: "number", placeholder: "e.g., 8" },
         { id: "speed", label: "Prints per Hour", type: "number", placeholder: "e.g., 150" },
         { id: "condition", label: "Condition", type: "select", options: ["New", "Refurbished", "Used - Good", "Used - Fair"], required: true },
       ]},
@@ -878,7 +858,7 @@ export const sellerCategories: SellerCategory[] = [
       ]},
       { id: "mannequins", name: "Mannequins & Display", fields: [
         { id: "type", label: "Type", type: "select", options: ["Full Body", "Half Body", "Torso", "Head", "Leg Form", "Hand Form", "Child"], required: true },
-        { id: "gender", label: "Gender", type: "select", options: ["Male", "Female", "Child", "Abstract"] },
+        { id: "gender", label: "Gender", type: "select", options: ["Men", "Women", "Kids", "Unisex"] },
         { id: "material", label: "Material", type: "select", options: ["Fiberglass", "Plastic", "Fabric Wrapped", "Wood"] },
         { id: "finish", label: "Finish", type: "select", options: ["Matte", "Glossy", "Skin Tone", "Abstract Color"] },
         { id: "baseType", label: "Base Type", type: "select", options: ["Glass Base", "Metal Base", "Hanging", "Wall Mount", "No Base"] },
@@ -891,7 +871,9 @@ export const sellerCategories: SellerCategory[] = [
         { id: "warranty", label: "Warranty", type: "text", placeholder: "e.g., 1 year" },
       ]},
     ],
-    commonFields: [],
+    commonFields: [
+      { id: "productCertifications", label: "Certifications", type: "multiselect", options: MACHINERY_CERTIFICATIONS, fullWidth: true },
+    ],
   },
   {
     id: "chemicals-dyes",
@@ -926,7 +908,9 @@ export const sellerCategories: SellerCategory[] = [
         { id: "ecoFriendly", label: "Eco-friendly", type: "select", options: ["Yes - Certified", "Yes - Claim", "No"] },
       ]},
     ],
-    commonFields: [],
+    commonFields: [
+      { id: "productCertifications", label: "Certifications", type: "multiselect", options: CHEMICAL_CERTIFICATIONS, fullWidth: true },
+    ],
   },
   {
     id: "printing-manufacturing",
@@ -1496,7 +1480,7 @@ export const sellerCategories: SellerCategory[] = [
       // because it is type: "product". The dropdown is the canonical one — it
       // feeds products.country_of_origin — so the free-text duplicate is gone.
       { id: "manufacturingLicense", label: "Manufacturing License No.", type: "text", placeholder: "e.g., MFG/2024/XXXX" },
-      { id: "certification", label: "Certifications", type: "multiselect", options: ["FDA Approved", "FSSAI", "Dermatologically Tested", "GMP Certified", "ISO 22716", "ISO 9001", "Cruelty-free (PETA/Leaping Bunny)", "Vegan", "USDA Organic", "Ecocert", "Halal", "COSMOS", "NSF", "Made Safe"], fullWidth: true },
+      { id: "productCertifications", label: "Certifications", type: "multiselect", options: ["FDA Approved", "FSSAI", "Dermatologically Tested", "GMP Certified", "ISO 22716", "ISO 9001", "Cruelty-free (PETA/Leaping Bunny)", "Vegan", "USDA Organic", "Ecocert", "Halal", "COSMOS", "NSF", "Made Safe"], fullWidth: true },
       { id: "testingReports", label: "Testing Reports Available", type: "multiselect", options: ["Stability Testing", "Microbial Testing", "Heavy Metal Testing", "Patch Testing", "SPF Testing", "Dermatological Testing", "Allergen Testing"], fullWidth: true },
       { id: "shelfLife", label: "Shelf Life", type: "select", options: ["6 Months", "12 Months", "18 Months", "24 Months", "36 Months"] },
       { id: "packaging", label: "Packaging Type", type: "select", options: ["Tube", "Bottle", "Jar", "Pump", "Spray", "Stick", "Sachet", "Pouch", "Box", "Dropper", "Airless Pump", "Roll-on", "Compact", "Pan"] },
@@ -1645,6 +1629,11 @@ export const getFieldsForCategory = (categoryId: string, subCategoryId?: string,
   //
   // More specific wins: the subcategory's own field takes precedence over the
   // generic common field.
+  //
+  // A category-level field with a base field's id replaces that base field where it stands (upload QA M4, 2026-12-16):
+  // Machinery's Certifications are CE / BIS / ISO, not OEKO-TEX and GOTS. getOptionalCategoryFields then leaves it out.
   const subCategoryIds = new Set(subCategoryFields.map((f) => f.id));
-  return [...subCategoryFields, ...baseFields.filter((f) => !subCategoryIds.has(f.id))];
+  const baseIds = new Set(baseFields.map((f) => f.id));
+  const categoryOverrides = new Map((category.commonFields ?? []).filter((f) => baseIds.has(f.id)).map((f) => [f.id, f]));
+  return [...subCategoryFields, ...baseFields.filter((f) => !subCategoryIds.has(f.id)).map((f) => categoryOverrides.get(f.id) ?? f)];
 };

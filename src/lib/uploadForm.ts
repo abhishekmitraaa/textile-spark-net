@@ -89,3 +89,87 @@ export function parseUploadDraft(raw: string | null): UploadDraft | null {
     return null;
   }
 }
+
+// ── Upload QA fixes (2026-12-16; documentation/upload-qa-fixes-plan-2026-12-16.md) ──
+
+type Asked = { id: string; label: string; type?: string; options?: string[]; required?: boolean };
+
+/**
+ * Where each question is asked (M3): a required category-level question goes in Details with the sub-category's, so it
+ * is seen and checked; the collapsed Optional box keeps only optional ones. "Brand Name *" sat in Optional, unchecked.
+ */
+export function splitAsked<T extends Asked>(dynamic: T[], optional: T[]): { details: T[]; optional: T[] } {
+  return { details: [...dynamic, ...optional.filter((f) => f.required)], optional: optional.filter((f) => !f.required) };
+}
+
+/** The words two answers share once case, punctuation and the item's own name ("T-Shirt", "Bag") are set aside. */
+const typeWord = (s: string) =>
+  s.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/(tshirt|button|zipper|bag|dress|jeans|denim|label|weave)s?$/, "");
+
+/**
+ * The Details answer a "product type" picked on the sub-category step means (M9): the one select question with an option
+ * that names the same thing ("Tote Bag" → Bag Type "Tote"), or null when no question asks it (then the type is kept on its
+ * own). Picking a type fills that answer. The type is stored as well only when it says more than the answer ("Bridal
+ * Lehenga" for Lehenga) and the answer still agrees with it, so the two can't disagree (keepSubType).
+ */
+export function subTypeAnswer(fields: Asked[], subType: string | null | undefined): { key: string; option: string; exact: boolean } | null {
+  if (!subType) return null;
+  const want = typeWord(subType);
+  if (!want) return null;
+  for (const f of fields) {
+    if (f.type !== "select" || !f.options?.length) continue;
+    const exact = f.options.find((o) => typeWord(o) === want);
+    if (exact) return { key: f.id, option: exact, exact: true };
+  }
+  for (const f of fields) {
+    if (f.type !== "select" || !f.options?.length) continue;
+    const near = f.options.find((o) => { const w = typeWord(o); return w.length >= 3 && (w.includes(want) || want.includes(w)); });
+    if (near) return { key: f.id, option: near, exact: false };
+  }
+  return null;
+}
+
+export interface UnitOption { value: string; label: string }
+const U = (value: string, label: string): UnitOption => ({ value, label });
+const PER = {
+  yard: U("yard", "Per Yard"), meter: U("meter", "Per Meter"), kg: U("kg", "Per Kilogram"), piece: U("piece", "Per Piece"),
+  dozen: U("dozen", "Per Dozen"), set: U("set", "Per Set"), pair: U("pair", "Per Pair"), litre: U("litre", "Per Litre"),
+  cone: U("cone", "Per Cone"), roll: U("roll", "Per Roll"), carton: U("carton", "Per Carton"), pack: U("pack", "Per Pack"),
+  project: U("project", "Per Project"), hour: U("hour", "Per Hour"), day: U("day", "Per Day"), month: U("month", "Per Month"),
+};
+/**
+ * The price units a category is sold in (M6). Before 2026-12-16 every product was offered yard / meter / kg / piece /
+ * dozen / set: no litre for cosmetics or chemicals, no pair for footwear, no cone or roll for thread and tapes.
+ * `moqWithUnit()` and `public.moq_text()` know every one of them.
+ */
+const UNITS_BY_CATEGORY: Record<string, UnitOption[]> = {
+  "fashion-accessories": [PER.piece, PER.pair, PER.dozen, PER.set, PER.pack],
+  "raw-materials": [PER.meter, PER.yard, PER.kg, PER.roll, PER.cone, PER.piece],
+  "trims-accessories": [PER.piece, PER.dozen, PER.pack, PER.meter, PER.roll, PER.kg],
+  "labels-tags": [PER.piece, PER.pack, PER.roll],
+  "packaging": [PER.piece, PER.pack, PER.carton, PER.roll, PER.kg],
+  "apparel-home": [PER.piece, PER.dozen, PER.set, PER.pair, PER.pack],
+  "machinery-equipment": [PER.piece, PER.set],
+  "chemicals-dyes": [PER.kg, PER.litre],
+  "cosmetics-beauty": [PER.piece, PER.dozen, PER.pack, PER.litre, PER.kg],
+};
+const PRODUCT_UNITS = [PER.yard, PER.meter, PER.kg, PER.piece, PER.dozen, PER.set];
+const SERVICE_UNITS = [PER.project, PER.hour, PER.day, PER.month, PER.piece];
+const FREELANCER_UNITS = [PER.hour, PER.day, PER.project, PER.month];
+
+/** The unit choices for a listing; a unit the listing already has stays offered (edit). */
+export function unitOptionsFor(categoryId: string | null | undefined, type: string | null | undefined, current?: string | null): UnitOption[] {
+  const base = type === "service" ? SERVICE_UNITS : type === "freelancer" ? FREELANCER_UNITS
+    : (categoryId && UNITS_BY_CATEGORY[categoryId]) || PRODUCT_UNITS;
+  const cur = current?.trim();
+  if (!cur || base.some((u) => u.value === cur)) return base;
+  const known = Object.values(PER).find((u) => u.value === cur);
+  return [...base, known ?? U(cur, cur)];
+}
+
+/** Whether a picked type is kept beside the answers (M9): when no question asks it, or it says more than an answer that still agrees. */
+export function keepSubType(fields: Asked[], subType: string | null | undefined, values: Record<string, Value>): boolean {
+  if (!subType) return false;
+  const hit = subTypeAnswer(fields, subType);
+  return !hit || (!hit.exact && values[hit.key] === hit.option);
+}

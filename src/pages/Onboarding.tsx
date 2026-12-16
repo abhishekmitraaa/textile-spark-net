@@ -47,7 +47,7 @@ import { SubCategorySelector } from "@/components/upload/SubCategorySelector";
 import { DynamicFormFields } from "@/components/upload/DynamicFormFields";
 import { useVocabulary } from "@/lib/queries/attributeDefinitions";
 import { getCategoryById, getFieldsForCategory, getOptionalCategoryFields } from "@/data/sellerCategories";
-import { isAnswered, listOf } from "@/lib/uploadForm";
+import { isAnswered, listOf, splitAsked, subTypeAnswer, unitOptionsFor } from "@/lib/uploadForm";
 import { listingColumns } from "@/lib/listingColumns";
 import { COUNTRIES } from "@/data/countries";
 import { dialCodeFor, flagFor, nationalNumberInput, withDialCode } from "@/data/dialCodes";
@@ -83,7 +83,6 @@ interface StepEntry { onboardingVisit: string; onboardingStep: number; contract?
 const TOTAL_STEPS = 9;
 
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "Free Size"];
-const UNITS = ["pieces", "kg", "meters", "sets", "pairs"];
 
 const onboardingMenuLinks = [
   { label: "Cosora FAQ", href: "/help" },
@@ -300,7 +299,7 @@ export default function Onboarding() {
   const [productImages, setProductImages] = useState<HeldImage[]>([]);
   const [productName, setProductName] = useState("");
   const [price, setPrice] = useState("");
-  const [unit, setUnit] = useState("pieces");
+  const [unit, setUnit] = useState("piece");
   const [moq, setMoq] = useState("");
   // The listing form's own questions (Mitra, 2026-12-09: "make sure the category I am selecting I only get all the
   // attributes of that product category"): the category, its sub-category, and that sub-category's questions.
@@ -1270,14 +1269,16 @@ export default function Onboarding() {
   const productCategory = category ? getCategoryById(category, vocabulary) : null;
   const productSub = productCategory && subCategory ? productCategory.subCategories.find((s) => s.id === subCategory) ?? null : null;
   // MOQ is asked above with the price, so the category's own MOQ question isn't asked twice.
-  const productFields = category && subCategory
-    ? getFieldsForCategory(category, subCategory, vocabulary).filter((f) => f.id !== "moq")
-    : [];
-  const productOptionalFields = category && subCategory
-    ? getOptionalCategoryFields(category, subCategory, vocabulary).filter((f) => f.id !== "moq")
-    : [];
+  // A required category-level question is asked with the rest and checked (upload QA M3, 2026-12-16).
+  const { details: productFields, optional: productOptionalFields } = splitAsked(
+    category && subCategory ? getFieldsForCategory(category, subCategory, vocabulary).filter((f) => f.id !== "moq") : [],
+    category && subCategory ? getOptionalCategoryFields(category, subCategory, vocabulary).filter((f) => f.id !== "moq") : [],
+  );
   const productMissing = productFields.filter((f) => f.required && !isAnswered(productValues[f.id])).map((f) => f.label);
-  const productColumns = listingColumns(productValues, [...productFields, ...productOptionalFields].map((f) => f.id), { subType });
+  const productColumns = listingColumns(productValues, [...productFields, ...productOptionalFields].map((f) => f.id), {
+    subType, subCategoryId: subCategory, subTypeFields: productFields,
+  });
+  const unitChoices = unitOptionsFor(category, productCategory?.type, unit);
   const productStarted = productName.trim() !== "" || productImages.length > 0 || price.trim() !== "" || moq.trim() !== ""
     || category !== null || Object.values(productValues).some((v) => isAnswered(v));
   const productReady = productName.trim().length >= 2 && productImages.length > 0 && priceValid && moqValid
@@ -3290,7 +3291,7 @@ export default function Onboarding() {
                     <Label>Unit</Label>
                     <Select value={unit} onValueChange={setUnit}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{UNITS.map((u) => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
+                      <SelectContent>{unitChoices.map((u) => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                 </div>
@@ -3319,7 +3320,12 @@ export default function Onboarding() {
                         setSubCategory(id); setSubType(null); setProductValues({});
                       }}
                       selectedSubType={subType}
-                      onSelectSubType={setSubType}
+                      onSelectSubType={(t) => {
+                        // A type a question asks fills that answer (upload QA M9).
+                        setSubType(t);
+                        const hit = category && subCategory ? subTypeAnswer(getFieldsForCategory(category, subCategory, vocabulary), t) : null;
+                        if (hit) setProductValues((prev) => ({ ...prev, [hit.key]: hit.option }));
+                      }}
                     />
                   </div>
                 )}

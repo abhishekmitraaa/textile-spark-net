@@ -9,8 +9,11 @@ const UNIT_SINGULAR: Record<string, string> = {
   pieces: "piece", pcs: "piece", pc: "piece", sets: "set", metres: "metre", meters: "metre", meter: "metre",
   kgs: "kg", dozens: "dozen", yards: "yard", rolls: "roll", pairs: "pair",
   projects: "project", hours: "hour", days: "day", months: "month",
+  // The category units added with the upload QA fixes (2026-12-16, M6).
+  litres: "litre", liters: "litre", liter: "litre", cones: "cone", cartons: "carton", packs: "pack",
 };
-const COUNTABLE = new Set(["piece", "set", "metre", "dozen", "yard", "roll", "pair", "project", "hour", "day", "month"]);
+const COUNTABLE = new Set(["piece", "set", "metre", "dozen", "yard", "roll", "pair", "project", "hour", "day", "month",
+  "litre", "cone", "carton", "pack"]);
 
 /**
  * A listing's unit as one key for the search filters ("Pcs", "pieces" → "piece"; "Meters" → "metre"; "cones" → "cone"),

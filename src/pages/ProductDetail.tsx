@@ -40,7 +40,12 @@ import {
 import { cn } from "@/lib/utils";
 import { attributeSpecs } from "@/lib/attributeSpecs";
 import { useCategoryVocabulary } from "@/lib/queries/categoryVocabulary";
-import type { Vocabulary } from "@/data/sellerCategories";
+import { sellerCategories, type Vocabulary } from "@/data/sellerCategories";
+
+/** Product, service or freelancer, by the listing's top-level category (a legacy or unknown one reads as a product). */
+function listingTypeOf(parentCategoryName: string | null): "product" | "service" | "freelancer" {
+  return sellerCategories.find((c) => c.name === parentCategoryName)?.type ?? "product";
+}
 import trustedSeal from "@/assets/Trustedseal.png";
 import { ReportReviewButton } from "@/components/reviews/ReportReviewButton";
 import { useOverlayState } from "@/hooks/useBackCloses";
@@ -109,6 +114,8 @@ interface ProductData {
   customizationAvailable: boolean;
   description: string | null;
   countryOfOrigin: string | null;
+  /** A service or freelancer listing (upload QA H1, 2026-12-16): no customisation card or "Made in". */
+  isService: boolean;
 }
 
 // A malformed id can never match a row, and PostgREST answers a non-uuid with
@@ -122,6 +129,14 @@ function toViewModel(row: ProductRow, vocab: Vocabulary | null): ProductData {
   // Multi-value attributes are stored as text[]; join for display and skip
   // empty arrays so a listing that didn't collect one shows no row.
   const list = (v: string[] | null) => (v && v.length ? v.join(", ") : null);
+  const attrs = row.attributes ?? {};
+  const colours = Array.isArray(attrs.colours) && attrs.colours.length
+    ? (attrs.colours as unknown[]).map(String)
+    : row.colour ? [row.colour] : [];
+  // Gender once, in the seller's own words when they gave them ("Boys"; "Men, Women"), else the column (upload QA).
+  const gender = (typeof attrs.gender === "string" && attrs.gender.trim())
+    || (Array.isArray(attrs.apparelGender) && attrs.apparelGender.length ? (attrs.apparelGender as unknown[]).map(String).join(", ") : null)
+    || row.gender;
   return {
     id: row.id,
     name: row.name,
@@ -141,8 +156,9 @@ function toViewModel(row: ProductRow, vocab: Vocabulary | null): ProductData {
       verified: row.vendor?.isVerified ?? false,
       sealTier: row.vendor?.sealTier ?? null,
     },
-    // These drive the Request Quotation form, so only what the vendor listed.
-    availableColors: row.colour ? [row.colour] : [],
+    // These drive the Request Quotation form, so only what the vendor listed. Every colour the seller picked
+    // (attributes.colours), not only the first (upload QA M8, 2026-12-16).
+    availableColors: colours,
     availableSizes: row.sizes ?? [],
     sizeChart: sizeChartFor(row.categoryName, row.gender),
     chartOffered: [...(row.sizes ?? []), ...(row.waistSizes ?? [])],
@@ -156,8 +172,8 @@ function toViewModel(row: ProductRow, vocab: Vocabulary | null): ProductData {
       row.collarType && { label: "Collar Type", value: row.collarType },
       row.sleeveType && { label: "Sleeve Type", value: row.sleeveType },
       list(row.occasion) && { label: "Occasion", value: list(row.occasion) },
-      row.gender && { label: "Gender", value: row.gender },
-      row.colour && { label: "Colour", value: row.colour },
+      gender && { label: "Gender", value: gender },
+      colours.length > 0 && { label: colours.length > 1 ? "Colours" : "Colour", value: colours.join(", ") },
       list(row.waistSizes) && { label: "Waist Sizes", value: list(row.waistSizes) },
       list(row.lengths) && { label: "Length Options", value: list(row.lengths) },
       // The rest of the form's answers, with the form's own labels (2026-11-24).
@@ -167,6 +183,7 @@ function toViewModel(row: ProductRow, vocab: Vocabulary | null): ProductData {
       all.findIndex((o) => o && s && o.label.toLowerCase() === s.label.toLowerCase() && o.value === s.value) === i) as Spec[],
     description: row.description?.trim() || null,
     countryOfOrigin: row.countryOfOrigin,
+    isService: listingTypeOf(row.parentCategoryName) !== "product",
   };
 }
 
@@ -769,7 +786,7 @@ const ProductDetail = () => {
             {/* Specifications (collapsible) */}
             <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
               <button onClick={() => setSpecsOpen((o) => !o)} className="flex w-full items-center justify-between px-4 py-3.5">
-                <h3 className="text-sm font-bold text-gray-900">Product Specifications</h3>
+                <h3 className="text-sm font-bold text-gray-900">{product.isService ? "Service Details" : "Product Specifications"}</h3>
                 <ChevronDown className={cn("h-4 w-4 text-gray-500 transition-transform", specsOpen && "rotate-180")} />
               </button>
               <AnimatePresence initial={false}>
@@ -811,8 +828,8 @@ const ProductDetail = () => {
               </AnimatePresence>
             </div>
 
-            {/* Customization */}
-            <div className={cn(card, "flex items-center justify-between gap-3")}>
+            {/* Customization: a product's; a service is made to order. */}
+            {!product.isService && <div className={cn(card, "flex items-center justify-between gap-3")}>
               <div>
                 <p className="text-sm font-bold text-gray-900">Customization Available</p>
                 <p className="mt-0.5 text-xs text-gray-500">Can this product be customized for buyers?</p>
@@ -820,7 +837,7 @@ const ProductDetail = () => {
               <span className={cn("shrink-0 rounded-md px-3 py-1 text-xs font-bold", product.customizationAvailable ? "bg-green-500 text-white" : "bg-gray-100 text-gray-500")}>
                 {product.customizationAvailable ? "YES" : "NO"}
               </span>
-            </div>
+            </div>}
 
             {/* Description */}
             <div className={card}>
@@ -833,8 +850,8 @@ const ProductDetail = () => {
                 : <p className="text-sm text-gray-500">The vendor hasn't added a description.</p>}
             </div>
 
-            {/* Manufacturing */}
-            <div className={card}>
+            {/* Manufacturing: a product's origin; a service listing has none to show. */}
+            {!product.isService && <div className={card}>
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-sm font-bold text-gray-900">Manufacturing Details</h3>
                 <button onClick={() => navigate(`/vendor/${product.vendor.id}`)} className="rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold text-gray-700 hover:border-gray-300">View Profile</button>
@@ -849,7 +866,7 @@ const ProductDetail = () => {
                   <span className="text-sm text-gray-500">Country of origin not specified by the vendor.</span>
                 )}
               </div>
-            </div>
+            </div>}
           </motion.div>
         )}
 
@@ -996,7 +1013,7 @@ const ProductDetail = () => {
             vendorId: row.vendorId,
             name: row.name,
             sizes: product.availableSizes,
-            colour: row.colour,
+            colours: product.availableColors,
             customizationAvailable: row.customizationAvailable,
           }}
         />

@@ -535,8 +535,11 @@ else 0. "Others (Custom)" counts as every seller's category, for a seller with a
 - The buyer's answers on the requirement form are compared with the seller's live listings.
 - Only questions with `match_weight > 0` count. Their `match_key` names the listing question they mean (Cosora-Admin
   › Form questions, F3).
-- **Listing values** come from `products.attributes`, plus the four column-backed answers: fabric, GSM, pattern and
-  sizes. Colours are read from `colours`.
+- **Listing values** come from `products.attributes`, plus the column-backed answers: fabric (and the listing's
+  `fibres`), GSM, fit (`fit_type`), colour (the `colour` column and every colour in `colours`), pattern and sizes. Fit,
+  a single colour and fibres were read only since 2026-12-16 (upload QA M10, migration `20261216100000`): before that a
+  buyer's Fit never counted, a one-colour listing never matched on colour, and a mill's fibres never met a buyer's fabric.
+  A requirement's certifications point at the listing key `productCertifications` (they pointed at a key no listing had).
 - **Matching:** values are compared as trimmed lower-case text, and a question matches when the two share at least one
   value.
 - **A question the seller's listings don't answer is skipped:** it counts as unknown, not a miss.
@@ -728,7 +731,7 @@ doesn't depend on seller ids.
 | Search | `search_products`, `match_products`, `search_suggestions`; edge `embed-query` | see search.md §12 |
 | Ads | `search_ads`, `admin.search_ads_ranked`, `is_ad_eligible` | `scripts/todo-batch/search_ads.sql` |
 | Standing | `admin.vendor_standing_parts`, `admin.refresh_vendor_standing`, `public.vendor_standing`, `quote_order_for_rfq`, `top_vendors`, `new_brand_suggestions`; app `src/pages/MyQuotes.tsx`, `useQuoteOrder` | `scripts/ranking/standing.sql` (22), `tests/local/ranking-standing.spec.ts`, `profile-score-ranking.spec.ts` |
-| Fit | `match_vendor_rfqs`, `admin.rfq_fit_set` (and its one-pair reference `admin.rfq_fit`), `admin.fit_values`, `public.category_root_of`, `admin.vendor_location_history`; app `src/lib/queries/rfqs.ts`, `OpenRfqLeads.tsx`, `BuyerStateNudge.tsx` | `scripts/ranking/fit_match.sql` (21), `scripts/seller-home/lead_ranking_equivalence.sql`, `tests/local/ranking-fit.spec.ts` |
+| Fit | `match_vendor_rfqs`, `admin.rfq_fit_set` (and its one-pair reference `admin.rfq_fit`), `admin.fit_values`, `public.category_root_of`, `admin.vendor_location_history`; app `src/lib/queries/rfqs.ts`, `OpenRfqLeads.tsx`, `BuyerStateNudge.tsx` | `scripts/ranking/fit_match.sql` (21), `scripts/upload-qa/fit_columns.sql` (6), `scripts/seller-home/lead_ranking_equivalence.sql`, `tests/local/ranking-fit.spec.ts` |
 | Attributes (F1/F3) | `attribute_definitions`, `attributes_problem`, `match_key` / `match_weight` | `scripts/ranking/f1_attributes.sql`, `f3_attribute_definitions.sql`, `tests/local/ranking-f3.spec.ts` |
 | Location, type, capacity (F2) | `india_states`, `vendor_capacity`, `state_code_for` | `scripts/ranking/f2_vendor_profile.sql` |
 | Lead alerts | `match_rfq_vendors`, `admin.lead_alert_fanout`, `lead_digest_run`, `my_lead_alerts` | `scripts/todo-open/deadline.sql`, lead alert specs |
@@ -758,3 +761,4 @@ Design documents:
 | 2026-11-15 | **Standing** replaces profile score in every seller list; My Quotes opens on Recommended |
 | 2026-11-15 | Standing's buyer interest reaches back 90 days (`admin.seller_viewer_daily`) |
 | 2026-11-19 | For You searches 200 index candidates; Search Results with nothing typed asks `feed_products` for its price, rating, discount and popular orders |
+| 2026-12-16 | Fit reads fit_type, the colour column, fibres and listing certifications; listing embeddings are made from labelled text with sizes, gender, origin and MOQ (upload QA, branch `fix/upload-qa-2026-12-16`) |

@@ -3,8 +3,9 @@ import { useState, useRef, useEffect } from "react";
 import { shrinkImage } from "@/lib/shrinkImage";
 import {
   LISTING_PHOTO_ACCEPT, LISTING_PHOTO_MAX_SIDE, isListingPhotoType, missingRequired, listOf,
-  parseUploadDraft, uploadDraftKey, draftHasAnswers, type UploadDraft,
+  parseUploadDraft, uploadDraftKey, draftHasAnswers, type UploadDraft, splitAsked, subTypeAnswer, unitOptionsFor,
 } from "@/lib/uploadForm";
+import { listingColumns } from "@/lib/listingColumns";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { supabase } from "@/lib/supabase";
 import { fileExt } from "@/lib/fileExt";
@@ -56,12 +57,10 @@ import { SubCategorySelector } from "@/components/upload/SubCategorySelector";
 import { DynamicFormFields } from "@/components/upload/DynamicFormFields";
 import { getCategoryById, getFieldsForCategory, getOptionalCategoryFields, getSubCategoryById } from "@/data/sellerCategories";
 import { useVocabulary } from "@/lib/queries/attributeDefinitions";
-import { productAttributes } from "@/lib/formAttributes";
 import { createProductVideo, validateVideoFile, type VideoProbe } from "@/lib/queries/videos";
 import { checkPdf, fileSizeLabel, uploadProductDocuments, MAX_PDFS } from "@/lib/queries/productDocuments";
 import { Progress } from "@/components/ui/progress";
 import { cdnUrl } from "@/lib/imageCdn";
-import { genderFromApparel } from "@/lib/apparelGender";
 
 // Shown on the Pricing step only for a garment whose Details fields have no size field of their own. Since
 // 2026-10-17 every garment sub-category has its own set (data/sizeCharts.ts), so this is a safety net; it is no
@@ -79,7 +78,8 @@ const GARMENT_CATEGORY = "apparel-home";
  */
 function resolveColour(values: Record<string, string | string[]>): string | null {
   const raw = values["colors"] ?? values["color"];
-  if (Array.isArray(raw)) return raw[0] ?? null;
+  // Every colour picked reaches buyers since 2026-12-16 (upload QA M8): the page shows them all.
+  if (Array.isArray(raw)) return raw.length ? raw.join(", ") : null;
   return (raw as string) || null;
 }
 
@@ -228,9 +228,12 @@ const Upload = () => {
       fabric: editing.fabric ?? "",
       gsm: editing.gsm ?? "",
       fit: editing.fit_type ?? "",
-      gender: editing.gender ?? "",
+      // The seller's own words when they differ from the filter's ("Boys" for Kids), else the column.
+      gender: (typeof editing.attributes?.gender === "string" ? editing.attributes.gender : null) ?? editing.gender ?? "",
       sizes: editing.sizes ?? [],
-      colors: editing.colour ? [editing.colour] : [],
+      colors: Array.isArray(editing.attributes?.colours) && editing.attributes.colours.length
+        ? (editing.attributes.colours as string[])
+        : editing.colour ? [editing.colour] : [],
       pattern: editing.pattern ?? [],
       occasion: editing.occasion ?? [],
       neckType: editing.neck_type ?? "",
@@ -278,6 +281,9 @@ const Upload = () => {
     ? getOptionalCategoryFields(selectedCategory, selectedSubCategory || undefined, vocabulary)
     : [];
   const [showOptionalSpecs, setShowOptionalSpecs] = useState(false);
+  // A required category-level question is asked (and checked) in Details, not in the collapsed Optional box (upload QA
+  // M3: Cosmetics' "Brand Name *" was never required).
+  const { details: detailsFields, optional: optionalOnly } = splitAsked(dynamicFields, optionalFields);
 
   // Apparel-style categories already render a "sizes" size-selector among their
   // dynamic Details fields, writing to formValues.sizes. Only fall back to the
@@ -296,6 +302,11 @@ const Upload = () => {
   }, [isEdit, editing?.category_id]);
   const editSub = editSeller ? getSubCategoryById(editSeller.categoryId, editSeller.subCategoryId, vocabulary) : undefined;
   const editSizeField = editSub?.fields?.find((f) => f.id === "sizes" && f.type === "size-selector");
+  // Product, service or freelancer: the Pricing step and the save follow it (a service has no colour, sizes or
+  // customisation switch). In edit mode the listing's own category decides.
+  const listingCategory = category ?? (editSeller ? getCategoryById(editSeller.categoryId, vocabulary) ?? null : null);
+  const isProductListing = (listingCategory?.type ?? "product") === "product";
+  const unitChoices = unitOptionsFor(listingCategory?.id, listingCategory?.type, unit);
   // The chips the Pricing step offers, or null for none: the edited listing's own set; else, for a garment
   // without a size field, the generic letters. What's already chosen always stays visible.
   const pricingSizeBase: string[] | null = isEdit
@@ -382,7 +393,7 @@ const Upload = () => {
   };
 
   const missingOn = (step: Step, publishing: boolean) =>
-    missingRequired(step, dynamicFields, formValues, { productName, price, publishing });
+    missingRequired(step, detailsFields, formValues, { productName, price, publishing });
 
   const canProceed = () => {
     switch (currentStep) {
@@ -503,22 +514,9 @@ const Upload = () => {
     e?.preventDefault();
     if (submitting) return;
 
-    // Only product listings are persisted in this phase; services/freelancers
-    // keep the prior confirmation until their tables exist.
-    //
-    // `!isEdit` guard: edit mode skips the category/sub-category steps, so
-    // `category` is always null there and this check would swallow every edit
-    // (returning a bogus "Profile submitted!" toast without writing anything).
-    // Editing is products-only by construction: the sole route is /upload, edit
-    // is keyed off ?id=, the only two links to it iterate product rows
-    // (Products.tsx, SellerHome.tsx), fetchProductForEdit reads `products`, and
-    // no services/freelancers table exists to hold an editable row.
-    if (!isEdit && category?.type !== "product") {
-      toast.success(`${category?.type === "service" ? "Service" : "Profile"} submitted!`, {
-        description: `Your ${category?.name || "listing"} is now pending review.`,
-      });
-      return;
-    }
+    // Services and freelancers are listings like any other since 2026-12-16 (upload QA H1): they used to be told
+    // "submitted, pending review" while nothing was written, so a service seller had no listing, no embedding and no
+    // lead alerts. They go to review and the buyer feeds the same way.
     if (!user) {
       toast.error("Sign in as a vendor to publish", { description: "Use the dev switcher (bottom-left) to sign in as Demo Vendor." });
       return;
@@ -542,7 +540,7 @@ const Upload = () => {
     // actually asking. Edit mode skips the category/subcategory steps and so
     // renders no dynamic fields at all; an unconditional check would make every
     // listing created before this column existed impossible to republish.
-    const asksOriginCountry = dynamicFields.some((f) => f.id === "originCountry");
+    const asksOriginCountry = detailsFields.some((f) => f.id === "originCountry");
     if (intent === "review" && asksOriginCountry && !(formValues["originCountry"] as string)?.trim()) {
       toast.error("Add a country of origin before publishing", {
         description: "It's required on every listing. Or use Save as Draft to finish it later.",
@@ -565,58 +563,31 @@ const Upload = () => {
       // 'under_review' (buyers can't see it yet); an explicit draft stays hidden.
       const nextStatus = intent === "draft" ? "draft" : "under_review";
       const pausedEdit = isEdit && editing?.status === "paused" && nextStatus === "under_review";
-      const fabric = (formValues["fabric"] as string) || null;
-      const gsm = (formValues["gsm"] as string) || null;
-      const fitType = (formValues["fit"] as string) || (formValues["fit_type"] as string) || null;
-      // The apparel types ask Gender as a multi-choice kept in attributes (apparelGender); the column, which the
-      // Gender filters read, gets the one value it means (lib/apparelGender.ts; it stayed empty before 2026-12-05).
-      const apparelGender = formValues["apparelGender"];
-      // Where this form asks it (and not its own single Gender), it decides, so an edit that changes or clears it
-      // moves the column too.
-      const asksApparelGender = [...dynamicFields, ...optionalFields].some((f) => f.id === "apparelGender");
-      const gender = asksApparelGender
-        ? genderFromApparel(Array.isArray(apparelGender) ? apparelGender : [])
-        : (formValues["gender"] as string) || null;
-      // Empty selection persists as NULL rather than {}, so "no value specified"
-      // and "value explicitly cleared" read the same downstream.
-      //
-      // `arr` checks Array.isArray rather than a truthy `.length`, because a
-      // `text` field sharing an id would yield a *string* whose `.length` is
-      // also > 0 — that's how "UK 6-11" reaches the sizes text[] column today
-      // (Footwear and Other Ready-made Garments declare `sizes` as type "text").
-      const arr = (id: string): string[] | null => {
-        const v = formValues[id];
-        return Array.isArray(v) && v.length > 0 ? v : null;
-      };
+      // One mapping for every listing writer (lib/listingColumns.ts; registration's first product uses it too): the
+      // columns, gender in the filter's words, every colour, and `attributes` for the rest.
+      const cols = listingColumns(formValues, [...detailsFields, ...optionalOnly].map((f) => f.id), {
+        subType: selectedSubType,
+        subCategoryId: isEdit ? editSeller?.subCategoryId ?? null : selectedSubCategory,
+        subTypeFields: detailsFields,
+      });
+      // Empty selection persists as NULL rather than {}, so "no value specified" and "value explicitly cleared" read
+      // the same downstream.
+      const list = (a: string[]): string[] | null => (a.length > 0 ? a : null);
+      const { fabric, gsm, fit_type: fitType, gender, colour, neck_type: neckType, sleeve_type: sleeveType,
+        collar_type: collarType, country_of_origin: countryOfOrigin, location } = cols;
+      const sizes = list(cols.sizes);
+      const pattern = list(cols.pattern);
+      const occasion = list(cols.occasion);
+      const waistSizes = list(cols.waist_sizes);
+      const lengths = list(cols.lengths);
+      const attributes = cols.attributes;
+      if (sku.trim()) attributes.sku = sku.trim();
       const str = (id: string): string | null => {
         const v = formValues[id];
         return typeof v === "string" && v.trim() !== "" ? v.trim() : null;
       };
-      const sizes = arr("sizes");
-      const colour = resolveColour(formValues);
-      // Attributes the upload form has always collected but never persisted.
-      const pattern = arr("pattern");
-      const occasion = arr("occasion");
-      const neckType = str("neckType");
-      const sleeveType = str("sleeveType");
-      const collarType = str("collarType");
-      const countryOfOrigin = str("originCountry");
-      const waistSizes = arr("waistSizes");
-      const lengths = arr("lengths");
-      // Asked on every product ("Location / Origin") and has a column, but was never saved.
-      const location = str("location");
-      // Every other answer the category asked (Ranking F1). Before this, the form
-      // collected them and kept only the fields above.
-      // Asked but never kept until 2026-10-17: the SKU, the sub-type picked on the sub-category step, and every
-      // colour picked (the colour column holds the first). The admin's review shows them all.
-      const attributes = productAttributes(formValues);
-      delete attributes.sku;
-      if (sku.trim()) attributes.sku = sku.trim();
-      if (selectedSubType) attributes.subType = selectedSubType;
-      const pickedColours = formValues["colors"];
-      if (Array.isArray(pickedColours) && pickedColours.length > 1) attributes.colours = pickedColours;
-      // The Details step's "Customization Available?" and the Pricing step's switch are one fact.
-      const customizable = customizationAvailable || formValues["customizationAvailable"] === "true";
+      // The Details step's "Customization Available?" and the Pricing step's switch are one fact (products only).
+      const customizable = isProductListing && (customizationAvailable || formValues["customizationAvailable"] === "true");
       const unitValue = unit || null;
 
       if (isEdit && editId) {
@@ -814,6 +785,15 @@ const Upload = () => {
     setSelectedSubType(null);
   };
 
+  // A "product type" that a Details question asks fills that answer (upload QA M9): it used to be asked twice, and the
+  // two answers could disagree ("Type: Tote Bag", "Bag Type: Backpack").
+  const handleSubTypeSelect = (subType: string) => {
+    setSelectedSubType(subType);
+    if (!selectedCategory || !selectedSubCategory) return;
+    const hit = subTypeAnswer(getFieldsForCategory(selectedCategory, selectedSubCategory, vocabulary), subType);
+    if (hit) setFormValues((prev) => ({ ...prev, [hit.key]: hit.option }));
+  };
+
   return (
     <DashboardLayout registrationBanner>
       <motion.div variants={reduced ? {} : page} initial="hidden" animate="show">
@@ -941,7 +921,7 @@ const Upload = () => {
                 selectedSubCategory={selectedSubCategory}
                 onSelectSubCategory={handleSubCategorySelect}
                 selectedSubType={selectedSubType}
-                onSelectSubType={setSelectedSubType}
+                onSelectSubType={handleSubTypeSelect}
               />
             </motion.div>
           )}
@@ -1017,13 +997,13 @@ const Upload = () => {
               </div>
 
               {/* Dynamic category-specific fields */}
-              {dynamicFields.length > 0 && (
+              {detailsFields.length > 0 && (
                 <div className="rounded-xl border border-border bg-card p-4 lg:p-6">
                   <h2 className="mb-4 text-lg font-semibold text-card-foreground">
                     {category?.type === "service" ? "Service Details" : category?.type === "freelancer" ? "Profile Details" : "Specifications"}
                   </h2>
                   <DynamicFormFields
-                    fields={dynamicFields}
+                    fields={detailsFields}
                     values={formValues}
                     onChange={handleFieldChange}
                   />
@@ -1031,7 +1011,7 @@ const Upload = () => {
               )}
 
               {/* Optional category-level specifications */}
-              {optionalFields.length > 0 && (
+              {optionalOnly.length > 0 && (
                 <div className="rounded-xl border border-border bg-card p-4 lg:p-6">
                   <button
                     type="button"
@@ -1062,7 +1042,7 @@ const Upload = () => {
                       >
                         <div className="pt-4">
                           <DynamicFormFields
-                            fields={optionalFields}
+                            fields={optionalOnly}
                             values={formValues}
                             onChange={handleFieldChange}
                           />
@@ -1265,31 +1245,9 @@ const Upload = () => {
                         <SelectValue placeholder="Select unit" />
                       </SelectTrigger>
                       <SelectContent>
-                        {category?.type === "product" ? (
-                          <>
-                            <SelectItem value="yard">Per Yard</SelectItem>
-                            <SelectItem value="meter">Per Meter</SelectItem>
-                            <SelectItem value="kg">Per Kilogram</SelectItem>
-                            <SelectItem value="piece">Per Piece</SelectItem>
-                            <SelectItem value="dozen">Per Dozen</SelectItem>
-                            <SelectItem value="set">Per Set</SelectItem>
-                          </>
-                        ) : category?.type === "service" ? (
-                          <>
-                            <SelectItem value="project">Per Project</SelectItem>
-                            <SelectItem value="hour">Per Hour</SelectItem>
-                            <SelectItem value="day">Per Day</SelectItem>
-                            <SelectItem value="month">Per Month</SelectItem>
-                            <SelectItem value="piece">Per Piece</SelectItem>
-                          </>
-                        ) : (
-                          <>
-                            <SelectItem value="hour">Per Hour</SelectItem>
-                            <SelectItem value="day">Per Day</SelectItem>
-                            <SelectItem value="project">Per Project</SelectItem>
-                            <SelectItem value="month">Per Month</SelectItem>
-                          </>
-                        )}
+                        {unitChoices.map((u) => (
+                          <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
@@ -1298,7 +1256,7 @@ const Upload = () => {
                 {/* Sizes + customization. Both drive the buyer's product-scoped
                     Request Quotation form: sizes populate its size/quantity rows,
                     and the toggle decides whether it offers customization at all. */}
-                <div className="mt-6 space-y-4 border-t border-border pt-6">
+                {isProductListing && <div className="mt-6 space-y-4 border-t border-border pt-6">
                   {!hasDynamicSizes && pricingSizes && (
                     <div className="space-y-2">
                       <Label>{editSizeField?.label ?? "Available sizes"}</Label>
@@ -1362,7 +1320,7 @@ const Upload = () => {
                       onCheckedChange={setCustomizationAvailable}
                     />
                   </div>
-                </div>
+                </div>}
               </div>
 
               <div className="space-y-4 lg:space-y-6">

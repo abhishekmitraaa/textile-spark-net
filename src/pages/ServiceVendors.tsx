@@ -4,6 +4,7 @@ import { m as motion } from "framer-motion";
 import { entrance } from "@/lib/entrance";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import { SampleProfilesNotice, SampleTag } from "@/components/buyer/SampleProfile";
+import { LiveServiceListings } from "@/components/buyer/LiveServiceListings";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -64,6 +65,8 @@ const ServiceVendors = () => {
           <h1 className="text-xl font-extrabold text-gray-900">Service Vendors</h1>
           <p className="text-sm text-gray-500">Find trusted manufacturing, printing, and logistics partners for your brand</p>
         </div>
+        {/* Real listings first (upload QA H3, 2026-12-16); the labelled sample profiles stay below. */}
+        <LiveServiceListings type="service" title="Service listings" />
         <SampleProfilesNotice />
 
 

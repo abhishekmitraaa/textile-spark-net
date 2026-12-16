@@ -4,6 +4,7 @@ import { m as motion } from "framer-motion";
 import { entrance } from "@/lib/entrance";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import { SampleProfilesNotice, SampleTag } from "@/components/buyer/SampleProfile";
+import { LiveServiceListings } from "@/components/buyer/LiveServiceListings";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -69,6 +70,8 @@ const Freelancers = () => {
           <h1 className="text-xl font-extrabold text-gray-900">Freelancers &amp; Experts</h1>
           <p className="text-sm text-gray-500">Connect with skilled fashion industry professionals for your projects</p>
         </div>
+        {/* Real listings first (upload QA H3, 2026-12-16); the labelled sample profiles stay below. */}
+        <LiveServiceListings type="freelancer" title="Freelancer listings" />
         <SampleProfilesNotice />
 
         {/* Search */}

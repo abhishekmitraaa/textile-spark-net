@@ -1,3 +1,23 @@
+- 2026-12-16 (branch `fix/upload-qa-2026-12-16`, NOT live; migration `20261216100000` waits for release)
+  **Upload QA: every High and Medium finding fixed** (user: "fix all the high and medium ones";
+  `documentation/upload-route-qa-2026-12-16.md`, plan `documentation/upload-qa-fixes-plan-2026-12-16.md`).
+  - **Service and freelancer listings are saved** (H1): they were told "Service submitted! … pending review" and nothing
+    was written. They are listings now, so service sellers get embeddings and lead alerts (H2), and `/services` and
+    `/freelancers` show real listings above the labelled sample profiles (H3; the samples' unused invented ratings and
+    reviews are deleted from the data files).
+  - **Answers mean one thing**: Printing Machines' colour stations no longer become the listing's colour (M1); paper GSM
+    has its own key and woven / lining weight is the fabric GSM (M2); certifications per category (M4); 28 countries of
+    origin (M5); units per category, with litre, pair, cone, roll, carton and pack (M6); gender filled from the
+    sub-category or asked, in the filter's words (M7); one home per sub-category, listings moved (M12).
+  - **The form**: required category questions (Cosmetics' Brand Name, Private Label) are asked in Details and checked
+    (M3); picking a product type fills the matching answer instead of asking twice (M9); buyers see every colour, and
+    pick colours in Request Quotation (M8).
+  - **Matching**: Fit reads fit, a single colour, fibres and certifications (M10); listing embeddings are made from
+    labelled text with sizes, gender, origin, location and MOQ, and every listing is re-embedded once (M11).
+  - Checks: typecheck, build (within budget), i18n 8371/8371, rls 0, check:fields (175), search-facets 76/76, category
+    slots, Fit harnesses (21/21, 6/6, lead ranking equivalence over 5,038 requirements), the upload QA run again over
+    every combination.
+
 - 2026-12-14 (merged to main 2026-12-14, user: "Merge"; PR #7; Checks and E2E green; the Vercel preview check fails
   for every preview of the branch while the same code deploys to production, so it is the preview setup; no migration)
   **Seller side at phone widths: every page checked for alignment, and what was wrong fixed** (user: "Did you check the

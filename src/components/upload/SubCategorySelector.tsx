@@ -28,7 +28,8 @@ interface SubCategorySelectorProps {
   onSelectSubType?: (subType: string) => void;
 }
 
-// Sub-types mapping based on the category filter document
+// Sub-types mapping based on the category filter document. A type a Details question asks fills that answer instead of
+// being kept twice (lib/uploadForm.ts subTypeAnswer, upload QA M9, 2026-12-16).
 const subTypesBySubCategory: Record<string, string[]> = {
   // Men's T-Shirts
   "mens-tshirts": ["Basic T-shirt", "Oversized T-shirt", "Polo T-Shirt", "Henley T-Shirt", "V-Neck T-Shirt", "Graphic T-Shirt", "Polyester T-shirt", "Sports T-shirt"],
@@ -38,8 +39,6 @@ const subTypesBySubCategory: Record<string, string[]> = {
   "mens-pants": ["Denim Jeans", "Chinos", "Formal Trousers", "Joggers", "Cargo Pants", "Track Pants"],
   // Men's Jeans
   "mens-jeans": ["Skinny Jeans", "Slim Fit Jeans", "Regular Jeans", "Relaxed Jeans", "Bootcut Jeans", "Straight Jeans", "Tapered Jeans"],
-  // Shorts
-  "mens-shorts": ["Bermuda", "Cargo Shorts", "Chino Shorts", "Sports Shorts", "Lounge Shorts"],
   // Women's Tops
   "womens-tops": ["Basic Tops", "Blouses", "Crop Tops", "Camisoles", "Tunics"],
   // Women's Dresses

@@ -226,6 +226,27 @@ undocumented. Deep technical rationale for each lives in
   stay spinners. Seller surfaces use the `seller-*` classes in `src/index.css` (canvas, card, hero, icon chip, stat,
   shimmer); anything in a component shared with buyers (`MobileBottomNav`, `DashboardHeader`) stays behind
   `role === "seller"`.
+- **Every listing the form takes is kept, and each answer means one thing** (Mitra, 2026-12-16, "fix all the high and
+  medium ones"; `documentation/upload-route-qa-2026-12-16.md`, plan `upload-qa-fixes-plan-2026-12-16.md`, migration
+  `20261216100000`).
+  - **Service and freelancer listings are listings**: `products` rows with the same review, photos, plan limit, embedding
+    and lead matching. Upload told them "submitted, pending review" and wrote nothing until 2026-12-16. `/services` and
+    `/freelancers` show them (`LiveServiceListings`) above the labelled sample profiles.
+  - **One writer of a listing's columns**: `listingColumns()` (`src/lib/listingColumns.ts`), for Upload and
+    registration's first product. Gender is in the filter's words (Men, Women, Kids, Unisex): asked, or given by the
+    sub-category's name (`impliedGender()`, the same list in the migration); a seller's own "Boys" stays in
+    `attributes.gender` for the page. A "product type" a Details question asks fills that answer (`subTypeAnswer()`).
+  - **One key, one meaning**: `gsm` is fabric weight only (paper is `paperGsm`); `colors` is colour only (Printing
+    Machines' stations are `colorStations`); certifications are `productCertifications` everywhere. A category-level
+    question with a base question's key replaces it (`getFieldsForCategory`), which is how a category gets its own
+    Certifications. A required category-level question is asked in Details and checked (`splitAsked()`).
+  - **Units belong to the category** (`unitOptionsFor()`); a new unit goes in `moqWithUnit()` and `public.moq_text()`
+    together.
+  - **`search_text` (the embedding's input) is labelled text**, `product_search_text()`: "Category: Packaging ›
+    Polybags. Sizes: S, M. Gender: Women. Made in: India. MOQ: 500 piece. Bag type: Tote", never the SKU. A new
+    listing column a buyer searches by goes in it and in the embedding trigger's column list. **A generated column is
+    computed with the writer's rights**: every function it calls must be executable by `authenticated` (calling
+    `moq_text()`, which sellers can't run, refused every listing save during the fix).
 - **"Documents missing" is one count** (2026-12-13): `seller_home_summary().review.documents_missing`, which Seller Home,
   KYC and My Business all show; a tile never says Verified while a required document is missing.
 - **The seller side's Blogs page is the Journal** (2026-12-12): `/seller/blogs` lists published `blog_posts`

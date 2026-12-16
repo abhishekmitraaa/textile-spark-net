@@ -18,8 +18,8 @@ interface ProductQuoteRequestModalProps {
     name: string;
     /** Real vendor-listed sizes. Empty means the vendor specified none. */
     sizes: string[];
-    /** Real single colour, or null when the vendor specified none. */
-    colour: string | null;
+    /** Every colour the vendor listed (upload QA M8, 2026-12-16); empty when none. */
+    colours: string[];
     customizationAvailable: boolean;
   };
 }
@@ -47,6 +47,7 @@ export default function ProductQuoteRequestModal({
   const hasSizes = product.sizes.length > 0;
   const [rows, setRows] = useState<Row[]>([{ key: 0, size: product.sizes[0] ?? "", qty: "" }]);
   const [totalQty, setTotalQty] = useState("");
+  const [pickedColours, setPickedColours] = useState<string[]>([]);
   const [budgetMin, setBudgetMin] = useState("");
   const [budgetMax, setBudgetMax] = useState("");
   const [wantsCustom, setWantsCustom] = useState(false);
@@ -120,7 +121,8 @@ export default function ProductQuoteRequestModal({
         productName: product.name,
         sizesBreakdown: breakdown,
         totalQuantity: total,
-        colors: product.colour ? [product.colour] : [],
+        // The colours the buyer picked; with only one listed, that one.
+        colors: product.colours.length === 1 ? product.colours : pickedColours,
         budgetMin: budgetMin ? Number(budgetMin) : null,
         budgetMax: budgetMax ? Number(budgetMax) : null,
         customizationRequested: wantsCustom,
@@ -233,13 +235,27 @@ export default function ProductQuoteRequestModal({
           )}
         </div>
 
-        {/* Colour: the product's real single colour, confirmed not picked */}
+        {/* Colour: the vendor's own colours; with several, the buyer picks the ones wanted. */}
         <div>
-          <span className={label}>Colour</span>
-          {product.colour ? (
+          <span className={label}>{product.colours.length > 1 ? "Colours" : "Colour"}</span>
+          {product.colours.length === 1 ? (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-buyer bg-brand-buyer/5 px-3 py-1.5 text-xs font-medium text-brand-buyer">
-              {product.colour}
+              {product.colours[0]}
             </span>
+          ) : product.colours.length > 1 ? (
+            <div className="flex flex-wrap gap-2">
+              {product.colours.map((c) => {
+                const on = pickedColours.includes(c);
+                return (
+                  <button key={c} type="button" aria-pressed={on}
+                    onClick={() => setPickedColours((prev) => (on ? prev.filter((x) => x !== c) : [...prev, c]))}
+                    className={cn("rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                      on ? "border-brand-buyer bg-brand-buyer/5 text-brand-buyer" : "border-gray-200 text-gray-600 hover:border-brand-buyer/40")}>
+                    {c}
+                  </button>
+                );
+              })}
+            </div>
           ) : (
             <p className="text-xs text-gray-500">
               The vendor has not listed a colour. Mention it in the notes if it matters.

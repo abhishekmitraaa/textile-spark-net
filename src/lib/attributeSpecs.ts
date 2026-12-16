@@ -11,7 +11,9 @@ import { PRODUCT_COLUMN_FIELDS } from "@/lib/formAttributes";
 export interface AttributeSpec { label: string; value: string }
 
 /** Kept in attributes but shown elsewhere, or not for buyers. */
-const NOT_SHOWN: ReadonlySet<string> = new Set([...PRODUCT_COLUMN_FIELDS, "sku", "colours"]);
+// The page shows gender once from the column and the seller's own words (attributes.gender / apparelGender), and every
+// colour from attributes.colours (upload QA, 2026-12-16).
+const NOT_SHOWN: ReadonlySet<string> = new Set([...PRODUCT_COLUMN_FIELDS, "sku", "colours", "apparelGender"]);
 
 /** "turnaroundTime" -> "Turnaround time". */
 function humanise(key: string): string {
