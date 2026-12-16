@@ -1,6 +1,7 @@
+import { BuyerLoader } from "@/components/buyer/BuyerLoader";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowLeft, Clapperboard, Loader2 } from "lucide-react";
+import { ArrowLeft, Clapperboard } from "lucide-react";
 import VideoCloseUpsViewer from "@/components/buyer/VideoCloseUpsViewer";
 import { devOnlyVideoCloseUps, rankVideoCloseUps } from "@/data/videoCloseUps";
 import { FEED_LIMIT, fetchVideoCloseUpsPage, useVideoCloseUp, useVideoCloseUps } from "@/lib/queries/videos";
@@ -147,7 +148,7 @@ export default function VideoCloseUpsPage() {
         </div>
         <div className="flex-1 flex flex-col items-center justify-center px-8 text-center">
           {isPending || waitingForShared ? (
-            <Loader2 className="w-6 h-6 text-gray-300 animate-spin" />
+            <BuyerLoader className="min-h-0 py-0" />
           ) : readFailed ? (
             <>
               <div className="w-14 h-14 rounded-full bg-gray-50 flex items-center justify-center mb-4">

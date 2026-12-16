@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useT } from "@/lib/i18n";
 import BuyerShell from "@/components/buyer/BuyerShell";
+import { BuyerLoader } from "@/components/buyer/BuyerLoader";
 import { HomeTabs } from "@/components/buyer/HomeTabs";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import QuickRfqModal from "@/components/buyer/QuickRfqModal";
@@ -585,8 +586,8 @@ const ForYou = () => {
     return (
       <BuyerShell>
         <HomeTabs active="/home/for-you" />
-        <div className="max-w-md mx-auto px-5 flex min-h-[60vh] items-center justify-center" aria-busy="true">
-          <p className="text-sm text-gray-500" role="status">Loading your interests…</p>
+        <div className="max-w-md mx-auto" aria-busy="true">
+          <BuyerLoader context="Loading your interests…" />
         </div>
       </BuyerShell>
     );

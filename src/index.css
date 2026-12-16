@@ -341,7 +341,83 @@
   }
 }
 
-/* ── Seller surfaces (2026-12-14) ───────────────────────────────────────────────────────────────────────────────────
+/* ── Buyer loader (2026-12-16; src/components/buyer/BuyerLoader.tsx) ─────────────────────────────────────────────────
+   The Cosora logo, a needle running a line of stitches under it in the buyer colour, and a line about sourcing that
+   changes every few seconds. Buyer side only (the seller side weaves instead). Colours from the theme, never a hex. */
+.buyer-loader {
+  animation: buyer-loader-in 0.36s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* The route fallback waits a moment: a page whose code arrives in a frame or two shows nothing. */
+.buyer-loader[data-delayed] {
+  animation-delay: 0.2s;
+}
+.buyer-loader-screen {
+  background:
+    radial-gradient(55% 40% at 50% 40%, rgb(var(--brand-buyer) / 0.08), transparent 70%),
+    hsl(var(--background));
+}
+.buyer-loader-logo {
+  animation: buyer-logo-breathe 2.8s ease-in-out infinite;
+}
+/* Ten stitches 8 px long, 13 px apart, revealed in ten steps of 12.5 px: each step shows one whole stitch. */
+.buyer-stitch-line {
+  border-radius: 1px;
+  background: repeating-linear-gradient(90deg, rgb(var(--brand-buyer)) 0 8px, transparent 8px 13px);
+  animation: buyer-stitch 2.8s linear infinite;
+}
+.buyer-needle {
+  stroke: rgb(var(--brand-ink));
+  animation: buyer-needle 2.8s linear infinite;
+}
+.buyer-loader-quote {
+  animation: buyer-quote-in 0.6s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.buyer-loader-mark {
+  color: rgb(var(--brand-buyer));
+  font-style: normal;
+  padding: 0 0.08em;
+}
+@keyframes buyer-stitch {
+  0% { clip-path: inset(0 100% 0 0); opacity: 1; animation-timing-function: steps(10, end); }
+  50% { clip-path: inset(0 0 0 0); opacity: 1; animation-timing-function: linear; }
+  80% { clip-path: inset(0 0 0 0); opacity: 1; }
+  92% { clip-path: inset(0 0 0 0); opacity: 0; }
+  100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+/* The needle runs ahead of the stitches across the row, then lifts away while the row fades. */
+@keyframes buyer-needle {
+  0% { transform: translateX(0); opacity: 0; }
+  4% { opacity: 1; }
+  50% { transform: translateX(125px); opacity: 1; }
+  58% { transform: translateX(125px); opacity: 0; }
+  100% { transform: translateX(125px); opacity: 0; }
+}
+@keyframes buyer-logo-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.82; }
+}
+@keyframes buyer-quote-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes buyer-loader-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buyer-loader,
+  .buyer-loader-logo,
+  .buyer-stitch-line,
+  .buyer-loader-quote {
+    animation: none;
+  }
+  .buyer-needle {
+    display: none;
+  }
+}
+
+/* ── Seller surfaces (2026-12-14)───────────────────────────────────────────────────────────────────────────────────
    The seller side's canvas is a breath of the seller colour, so white cards stand off it; cards carry a soft shadow
    tinted with the same colour. Seller side only (DashboardLayout and Seller Home). */
 .seller-canvas {

@@ -323,6 +323,20 @@ Cosora-Admin (separate repo) additionally owns `chat-moderation-behaviour.mjs`.
 
 ## Test Run History
 
+### 2026-12-16 — Buyer loader (Vite dev against production, read-only)
+
+Vite dev on :8093 from the branch's worktree; Playwright held `/categories`' page file back 30 s so the route fallback
+stayed up. Only signed-out reads reached production.
+
+| Check | Result |
+|---|---|
+| Route fallback on a buyer page at 360 × 780 (touch), 1280 × 800, and 360 with reduced motion | loader shown, no page error, no sideways overflow; a different line on each load; reduced motion shows the whole stitch line, no needle, no change of line |
+| Eight frames 0.35 s apart at 360 | stitches appear one at a time behind the needle, the row fades out together, the next row starts clean |
+| `npx tsc --noEmit --skipLibCheck -p tsconfig.app.json` | 0 |
+| `npm run i18n:check` | 8377/8377 hi and gu; the six lines are in the core catalogues (`computed`) |
+| `node scripts/theme-codemod.mjs --check` | only the existing allowed values, none in changed files |
+| `npm run build` | passes; first load 220.3 KB gzip (budget 222), entry 94.3 KB (96), vendor-core 118.5 KB (120) |
+
 ### 2026-12-14 — Seller side at phone widths: alignment sweep (mocked backend)
 
 Same set-up as the entry below (Vite dev on :8080 against `https://mock.supabase.co`, answered by Playwright; a

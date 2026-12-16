@@ -1,6 +1,6 @@
 # Cosora — Project Memory (read this first, every session)
 
-Last updated: 2026-12-14
+Last updated: 2026-12-16
 
 ## What Cosora Is
 
@@ -218,7 +218,13 @@ undocumented. Deep technical rationale for each lives in
   company's screens (the ad slideshow showed a Korean marketplace's app; removed, `/advertisement-slideshow` redirects to
   `/advertisements`). Tiles and menu icons are `brand-vendor` on `brand-vendor/10`, not one hue each. A listing with no photo shows `src/assets/placeholders/portrait-placeholder.svg`
   (`fetchMyProducts`), never a stock photo, and one with no price says "Price not set", never ₹0.
-- **Seller pages load behind the seller loader; buyers don't get it** (2026-12-14, user's brief: "different for the vendor
+- **Each side loads behind its own loader** (2026-12-16, user: "add loading animation for the buyer side, it should
+  include the logo plus a quote beneath it"). Buyer pages: `<BuyerLoader>` (`src/components/buyer/BuyerLoader.tsx`), the
+  Cosora logo, a stitch row and one of `BUYER_LOADER_QUOTES` beneath: Cosora's own lines, never attributed to a person or
+  a customer (a new line goes in that list and in `external-strings.json` → `computed` with hi and gu). It is
+  `RouteFallback`'s answer for every non-seller page and a buyer page's full-area loading state, never a bare spinner;
+  skeletons stay where a page has them, and sign-in screens keep theirs. Seller pages as below.
+- **Seller pages load behind the seller loader** (2026-12-14, user's brief: "different for the vendor
   and the buyer … just make it for the vendor"). `<SellerLoader>` (`src/components/vendor/SellerLoader.tsx`): the woven
   mark, the Cosora For Sellers logo, "Taking care of your business" and what is opening (`sellerRouteContext()`). It is the
   route fallback on seller pages (`RouteFallback` in `App.tsx`) and the page-level loading state of seller pages; a new

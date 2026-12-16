@@ -5346,3 +5346,23 @@ Plan and evidence: `documentation/buyer-five-fixes-plan-2026-12-02.md`.
 - Seller Home's greeting uses the hour in Asia/Kolkata (`Intl.DateTimeFormat`, `hourCycle: "h23"`) and the account's first
   name, rendered `data-no-translate`; the date chip is formatted in India time.
 
+## Buyer loader (2026-12-16; branch `feat/buyer-loader-2026-12-16`, not live)
+- `BuyerLoader` (`src/components/buyer/BuyerLoader.tsx`) is in the first script for the same reason as `SellerLoader`: it
+  is `RouteFallback`'s answer for every page that isn't the seller's (`App.tsx`). `variant="screen"` fills the viewport,
+  `"page"` sits under the buyer's bars; `delayed` keeps it invisible for 0.2 s (`.buyer-loader[data-delayed]`).
+- The mark is `CosoraLogo` (the bundled SVG wordmark), then a stitch row: one `span` whose background is a
+  `repeating-linear-gradient` of 8 px dashes on a 13 px pitch, revealed by `clip-path: inset()` in `steps(10)` (12.5 px a
+  step, so every step shows one whole stitch), and a small SVG needle translated 125 px over the same first half of the
+  2.8 s cycle. The row fades as one, so the next row never overlaps the last. Keyframes `buyer-stitch`, `buyer-needle`,
+  `buyer-logo-breathe`, `buyer-quote-in`, `buyer-loader-in`; under `prefers-reduced-motion` the row is static, the
+  needle hidden and the line never changes.
+- The lines are `BUYER_LOADER_QUOTES`: Cosora's own sentences, attributed to nobody (the rule on invented endorsements:
+  no quote is put in a person's or a customer's mouth). Each loader takes the next line from a module counter that starts
+  at a random one, so two loads in a row differ; a long wait moves on every 4.5 s, the `<blockquote>` keyed by the line so
+  it fades in again. The quote marks are separate spans, so the catalogues key the bare sentence. The lines are an
+  exported constant, invisible to the i18n extractor, so they are listed in `external-strings.json` → `computed`, which
+  is a core group: they paint in Hindi and Gujarati on the first screen.
+- `role="status"` with a screen-reader "Loading"; the figure is `aria-hidden`. The slow line after 8 s is the seller
+  loader's ("Still working on it…").
+- Also used for For You's interests read (`context="Loading your interests…"`) and Video Closeups' first read. Sign-in
+  and sign-up screens (`AuthCallback`, Account Information) keep their spinners: sign-in isn't changed by other work.

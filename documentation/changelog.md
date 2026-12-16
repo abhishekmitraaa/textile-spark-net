@@ -1,3 +1,16 @@
+- 2026-12-16 (branch `feat/buyer-loader-2026-12-16`; not merged; no migration)
+  **Buyer side: its own loading animation, with the logo and a line beneath it** (user: "now i want youn to add loading
+  animation for the buyer side, it should inclide the log plus a quote beneath it").
+  - `BuyerLoader`: the Cosora logo, a needle running a row of stitches in buyer coral under it, and one of six lines about
+    sourcing in italics beneath ("Every great collection begins with the right fabric."). The lines are Cosora's own,
+    attributed to nobody; a load takes the next one, and a long wait moves on every 4.5 s. After 8 s it says a slow
+    connection can take longer. Reduced motion shows it still.
+  - Where: while any non-seller page's file downloads (it was a blank white page; it waits 0.2 s, so a quick load shows
+    nothing), For You's interests read, and Video Closeups' first read. The public `/seller` page shows the seller loader.
+    Sign-in screens keep their spinners.
+  - Hindi and Gujarati for the six lines, in the core catalogues so they paint on the first screen.
+  - Checks: typecheck, i18n 8377/8377, theme check, build within budget (first load 220.3 of 222 KB, entry 94.3 of 96),
+    screenshots at 360 and 1280 px and with reduced motion.
 - 2026-12-16 (LIVE 2026-12-16, user: "RELEASE": migration `20261216100000` applied to production with the CLI + ledger row,
   then main 6b1a48c..d5aaab2; Checks, E2E and Vercel green; the 317 queued embeddings drained, every live listing re-embedded)
   **Upload QA: every High and Medium finding fixed** (user: "fix all the high and medium ones";

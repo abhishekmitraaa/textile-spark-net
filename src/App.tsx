@@ -10,6 +10,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { UserRoleProvider, useUserRole } from "./contexts/UserRoleContext";
 import { routeSide } from "./lib/sellerRoutes";
 import { SellerLoader, sellerRouteContext } from "./components/vendor/SellerLoader";
+import { BuyerLoader } from "./components/buyer/BuyerLoader";
 import { AuthProvider } from "./contexts/AuthContext";
 import { RealtimeHubProvider } from "./lib/realtimeHub";
 import { DisplayCurrencyProvider } from "./contexts/DisplayCurrencyContext";
@@ -190,17 +191,19 @@ const loadMotionFeatures = () =>
   });
 
 /**
- * What shows while a page's code loads. A seller page (and a shared one, on the seller side) shows the seller loader
- * (2026-12-14): the Cosora seller logo and a swatch weaving itself, after a moment, so a page that arrives in a frame
- * or two flashes nothing. Every other page keeps the plain blank: the buyer side has its own loading states.
+ * What shows while a page's code loads, after a moment, so a page that arrives in a frame or two flashes nothing. A
+ * seller page (a shared one on the seller side, registration, the public /seller page) shows the seller loader
+ * (2026-12-14): the Cosora seller logo and a swatch weaving itself. Every other page shows the buyer loader
+ * (2026-12-16): the Cosora logo, a line of stitches and a line about sourcing.
  */
 function RouteFallback() {
   const { pathname } = useLocation();
   const { role } = useUserRole();
   const side = routeSide(pathname);
-  const seller = side === "seller" || (side === "shared" && role === "seller") || pathname.startsWith("/onboarding");
+  const seller =
+    side === "seller" || (side === "shared" && role === "seller") || pathname.startsWith("/onboarding") || pathname === "/seller";
   if (seller) return <SellerLoader variant="screen" delayed context={sellerRouteContext(pathname)} />;
-  return <div className="min-h-screen bg-white" />;
+  return <BuyerLoader variant="screen" delayed />;
 }
 
 /** `router` is replaced only when the build draws a page (src/entry-prerender.tsx). */
@@ -218,9 +221,9 @@ const App = ({ router: Router = BrowserRouter }: { router?: ComponentType<{ chil
           <LanguageSync />
           {/* The site theme saved in Cosora-Admin (admin completion Phase 9). */}
           <SiteThemeApplier />
-          {/* Covers the lazily-loaded routes below. A blank page on the buyer side: these chunks are small and load
-              in a frame or two on any reasonable connection, and a flashed spinner reads worse than nothing. Seller
-              pages show the seller loader, which waits 0.2 s before it appears for the same reason (RouteFallback). */}
+          {/* Covers the lazily-loaded routes below: the seller loader on seller pages, the buyer loader on every other.
+              Both wait 0.2 s before they appear: these chunks are small and often load in a frame or two, and a
+              flashed loader reads worse than nothing (RouteFallback). */}
           {/* A page that throws shows a message instead of a white screen; the next route starts clean. */}
           <RouteErrorBoundary>
           <Suspense fallback={<RouteFallback />}>
