@@ -1,17 +1,17 @@
-# Graph Report - alerts-1217  (2026-12-17)
+# Graph Report - agreement-1217  (2026-12-17)
 
 ## Corpus Check
-- 1435 files · ~2,470,650 words
+- 1436 files · ~2,471,415 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 38 file(s) not represented in the graph (top: .woff2 22, (none) 6, .css 3)
 
 ## Summary
-- 11712 nodes · 28434 edges · 644 communities (405 shown, 239 thin omitted)
+- 11713 nodes · 28434 edges · 645 communities (405 shown, 240 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 1888 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a1dd458c`
+- Built from commit: `4c9a71a0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -499,7 +499,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (644 total, 239 thin omitted)
+## Communities (645 total, 240 thin omitted)
 
 ### Community 0 - "public.vendor_profiles"
 Cohesion: 0.02
@@ -2123,22 +2123,22 @@ Nodes (48): App changes, MarketingConsentSwitches(), MarketingOptIn(), Switch, a
 
 ## Knowledge Gaps
 - **3 isolated node(s):** `RFC-4180`, `RFC-2606`, `RFC-4180`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5033 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **239 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5034 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **240 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `@supabase/supabase-js` connect `@supabase/supabase-js` to `test-credentials.mjs`, `overflow-sweep.spec.ts`, `notifications.ts`, `onboarding-back.spec.ts`, `useAuth`, `sql`, `search-brands.spec.ts`, `stack.ts`, `package.json`, `faqs-admin-editable.spec.ts`, `demoAccount`, `otp.ts`, `analytics-synthetic.spec.ts`, `migrate-kyc-to-private-bucket.mjs`, `vendor-ft-fixtures.ts`, `image-search-check.mjs`, `purge-orphaned-kyc-objects.mjs`, `envFile.ts`, `profile-save-diff.spec.ts`, `profile-data-export.spec.ts`, `languagePreference.ts`, `chat-pipeline.spec.ts`, `mp12-sourcing-loop.spec.ts`, `sitemap.ts`, `suspension-gate-check.mjs`, `faq-cdn-propagation.mjs`, `registration-fixes.spec.ts`, `faq-snapshot-check.mjs`, `ref_node_fs`, `OtpVerify.tsx`, `@playwright/test`, `Profile.tsx`, `video-closeups-bunny.spec.ts`, `vendor-serious.spec.ts`, `following-and-quote-chat-check.mjs`, `contact-gate-check.mjs`, `quote-rfq-open-check.mjs`?**
-  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
 - **Are the 251 inferred relationships involving `2026-09-05 — Documentation system moved into `documentation/`` (e.g. with `finish()` and `fileUrl()`) actually correct?**
   _`2026-09-05 — Documentation system moved into `documentation/`` has 251 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-4180`, `RFC-2606`, `RFC-4180` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `public.vendor_profiles` be split into smaller, more focused modules?**
   _Cohesion score 0.01920374707259953 - nodes in this community are weakly interconnected._
-- **Why does `2026-09-05 — Documentation system moved into `documentation/`` connect `2026-09-05 — Documentation system moved into `documentation/`` to `DashboardLayout`, `Plan: five buyer-side fixes (worktree `.worktrees/buyer-five`, branch `fix/buyer-five-2026-12-02`, base c1d7ba7)`, `notifications.ts`, `cn`, `Categories.tsx`, `applyPendingSignupProfile`, `BusinessProfileScorePage.tsx`, `i18n.ts`, `useAuth`, `Onboarding.tsx`, `File structure`, `2026-09-05 — Chat + Chat-Moderation Full Pipeline (T1–T13, both layers)`, `support.ts`, `vendorOptions`, `OpenRfqLeads.tsx`, `products.ts`, `B. Seller Home page`, `Help & Support: build plan`, `vendor.ts`, `Subscriptions P6: lead alerts and lead channels (2026-10-09)`, `Crm.tsx`, `vendorDashboard.ts`, `Business Rules — Discovered/Decided During Development`, `CSS Transform Mastery`, `chat.ts`, `subscription-autopay/index.ts`, `_shared/adPricing.ts`, `Log`, `attr_rules.py`, `route-pages.mjs`, `changelog.md`, `framer-motion`, `Analytics.tsx`, `AutoTranslate.tsx`, `profile.ts`, `NewArrivals.tsx`, `reviews`, `useMyReviews`, `savedStore.ts`, `SellerQuickActionsGrid.tsx`, `languagePreference.ts`, `Advertisements.tsx`, `race.mjs`, `rfqs.ts`, `SellerNotificationsView.tsx`, `fetch_photos.py`, `useMyProducts`, `searchFilters.ts`, `vendorStore.ts`, `buyerCategories.ts`, `faq-cdn-propagation.mjs`, `PhoneSheetHeader`, `preferencesStore.ts`, `BusinessTools.tsx`, `Search on Cosora: how it works`, `lucide-react`, `Technical Implementation`, `ads.ts`, `PostRequirement.tsx`, `subscriptions.ts`, `OtpVerify.tsx`, `invoice-render/index.ts`, `searchFacets.ts`, `AddSocialLinks.tsx`, `Products.tsx`, `fx-rates-refresh/index.ts`, `UploadCatalogue.tsx`, `priceText`, `public-data.ts`, `details.py`, `assertWrote`, `toast.ts`, `errorMessage`, `f3-seed.mjs`, `ProductDetail.tsx`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
+- **Why does `Business Rules — Discovered/Decided During Development` connect `Business Rules — Discovered/Decided During Development` to `DashboardLayout`, `notifications.ts`, `vendorOnboarding.ts`, `2026-09-05 — Documentation system moved into `documentation/``, `dataExport.ts`, `applyPendingSignupProfile`, `Test Run History`, `toast`, `useAuth`, `Onboarding.tsx`, `vendorOnboarding.ts`, `vendorOptions`, `products.ts`, `BusinessProfile.tsx`, `OpenRfqLeads.tsx`, `Help & Support: build plan`, `vendor.ts`, `database.types.ts`, `adAmounts`, `otp.ts`, `App.tsx`, `My Profile work: fixed flags`, `vendorDashboard.ts`, `webVitalsReport.ts`, `chat.ts`, `whenIdleOrTouched`, `_shared/adPricing.ts`, `profile-save-diff.spec.ts`, `changelog.md`, `Analytics.tsx`, `reviews`, `AutoTranslate.tsx`, `profile.ts`, `NewArrivals.tsx`, `formAttributes.ts`, `savedStore.ts`, `verifiedUserId`, `_shared/discounts.ts`, `languagePreference.ts`, `Advertisements.tsx`, `SellerNotificationsView.tsx`, `useMyProducts`, `faqs.ts`, `TierGate`, `rfqs.ts`, `vendorStore.ts`, `buyerCategories.ts`, `vendorPayments.ts`, `vite.config.ts`, `main.tsx`, `preferencesStore.ts`, `Search on Cosora: how it works`, `SellerHome.tsx`, `lucide-react`, `ads.ts`, `SavedCollections.tsx`, `PostRequirement.tsx`, `Low bugs, batch 4: Seller Home, the careers page, sign-up leftovers, routes and docs (2026-11-20)`, `OtpVerify.tsx`, `categoryImageSlots.ts`, `SupportCallback.tsx`, `searchFacets.ts`, `OldAdvertisements.tsx`, `AddSocialLinks.tsx`, `otp-dev-verify/index.ts`, `priceText`, `UploadCatalogue.tsx`, `returnTo.ts`, `home.ts`, `public-data.ts`, `queries/searchTrends.ts`, `Cosora — Project Memory (read this first, every session)`, `siteConfig.ts`, `errorMessage`, `ProductDetail.tsx`?**
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useAuth()` (e.g. with `changelog.md` and `Task 2: Signed-out `/leads` and seller home ask the visitor to sign in`) actually correct?**
   _`useAuth()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `DashboardLayout` be split into smaller, more focused modules?**

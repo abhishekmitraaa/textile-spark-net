@@ -1,4 +1,9 @@
-- 2026-12-17 (built, not released) **Registration banner wording; Cosora-Admin's alerts on their own page; a Tech team
+- 2026-12-17 (built, not released) **Supplier Agreement 2026-12-v2** (user: "fix the wording of the agreement"). Clause 1
+  said sellers agree to "Cosora's commission and payment terms", which disagreed with the "0% commission" banner and
+  with Cosora taking no commission; it now says "the fees for the plans and services you buy from Cosora". Migration
+  `20261217130000`: `submit_vendor_registration()` takes 2026-12-v2 (and 2026-09-v1 from tabs opened before) and stores
+  the version shown; `sign_supplier_agreement()` records 2026-12-v2. Earlier signers stay on 2026-09-v1.
+- 2026-12-17 (LIVE 2026-12-17, user: "release": migrations `20261217120000` and `120100` via CLI + ledger, admin-invite and admin-staff deployed, main a1dd458..4c9a71a, Checks and E2E green; Cosora-Admin main 22b4453) **Registration banner wording; Cosora-Admin's alerts on their own page; a Tech team
   role** (user's screenshot of the banner and of Cosora-Admin's alert stack).
   - Seller registration's blue banner: "Get started, it takes only 10 minutes" / "0% commission, get sales across the
     globe." (the user's words, spelling corrected), with Hindi and Gujarati.

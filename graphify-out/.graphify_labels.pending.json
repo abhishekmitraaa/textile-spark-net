@@ -627,6 +627,7 @@
   "625": "Core Philosophy",
   "626": "20261216120000_upload_qa_lows.sql",
   "627": "20261217120000_tech_team_role.sql",
+  "628": "20261217130000_supplier_agreement_v2.sql",
   "629": "toast.ts",
   "630": "20260716120100_subscription_functions.sql",
   "631": "trg_vendor_profiles_contact_checks",

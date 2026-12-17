@@ -11,7 +11,7 @@ import { PRIMARY_TYPES, CAPABILITIES } from "@/data/vendorTypes";
 import { COUNTRIES } from "@/data/countries";
 
 /** The Supplier Agreement version the database accepts (src/lib/supplierAgreement.ts holds the same value). */
-export const REGISTRATION_AGREEMENT_VERSION = "2026-09-v1";
+export const REGISTRATION_AGREEMENT_VERSION = "2026-12-v2";
 
 /** The kinds of business registration an Indian seller gives (vendor_documents.detail.kind). */
 export type BusinessRegistrationKind = "udyam" | "incorporation" | "shop_establishment" | "partnership" | "other";

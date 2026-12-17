@@ -1287,6 +1287,12 @@ undocumented. Deep technical rationale for each lives in
   file" can't happen. A seller already in that state signs on `/kyc` (`sign_supplier_agreement()`).
   `agreement_version` comes from one constant that is rendered AND stored, so the record
   always names the wording the vendor actually read.
+  **Version 2026-12-v2** (Mitra, 2026-12-17, "fix the wording of the agreement"; migration `20261217130000`): clause 1
+  no longer says sellers accept "Cosora's commission and payment terms" (Cosora takes no commission, and registration's
+  banner says "0% commission"); it names "the fees for the plans and services you buy from Cosora". Sellers who signed
+  2026-09-v1 keep that record and aren't asked again. `submit_vendor_registration()` accepts both versions and stores
+  the one the form showed; a new version changes `SUPPLIER_AGREEMENT_VERSION`, `REGISTRATION_AGREEMENT_VERSION` and
+  both functions' `c_agreement` together.
 - **RLS policies are not the whole story — check the foreign keys too.** `vendor_contracts`
   had no UPDATE or DELETE policy for anyone and was still destroyable: its `vendor_id` FK was
   `ON DELETE CASCADE` to `vendor_profiles`, whose `FOR ALL` policy let a vendor delete their

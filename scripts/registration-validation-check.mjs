@@ -69,7 +69,7 @@ const good = {
   },
   product: { name: "Kurta", price: 450, unit: "pieces", moq: 50, category_id: null, fabric: null, gsm: null,
              sizes: [], colour: null, images: ["pending"] },
-  contract: { signed_name: "Happy Owner", signature_path: null, agreement_version: "2026-09-v1" },
+  contract: { signed_name: "Happy Owner", signature_path: null, agreement_version: "2026-12-v2" },
 };
 const set = (p, k, val) => { const c = structuredClone(good); let o = c; const ks = k.split("."); for (const x of ks.slice(0, -1)) o = o[x]; o[ks.at(-1)] = val; return c; };
 eq("good payload", v.validateRegistration(good), null);
