@@ -109,7 +109,9 @@ Whatever is chosen, two smaller steps follow from the research:
 
 - **Pace and tell the truth.** Report each campaign's views honestly (already done) and say "being shown to buyers" only
   while it is actually getting views.
-- **Keep the ad share of a page bounded and relevant**: the places already match category and state; keep the number of
+- **Keep the ad share of a page bounded and relevant**: state targeting applies everywhere, but
+  category only filters campaigns whose seller picked target categories (`ad_targeting_matches`), so a campaign without
+  them shows to every buyer whatever they buy; keep the number of
   sponsored blocks per page tied to the organic content, as Sale and For You do now.
 
 Recommendation: **C**. Rotation alone is the smallest fix and removes the zero-views problem today; the cap keeps a
