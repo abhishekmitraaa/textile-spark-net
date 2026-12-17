@@ -9,7 +9,7 @@ import ListingProductCard from "@/components/buyer/ListingProductCard";
 import NewBrandsCarousel from "@/components/buyer/NewBrandsCarousel";
 import BrandAvatar from "@/components/buyer/BrandAvatar";
 import SponsoredRail from "@/components/buyer/SponsoredRail";
-import { useAdSlot } from "@/lib/queries/ads";
+import { useAdsForPlace } from "@/lib/queries/ads";
 import { AD_SLOTS, type AdSlot, type AdSlotId } from "@/lib/adSlots";
 import SubmitRequirementCard from "@/components/buyer/SubmitRequirementCard";
 import QuickRfqModal from "@/components/buyer/QuickRfqModal";
@@ -285,7 +285,7 @@ const Following = () => {
   // Store Promotion / Brand Ad campaigns for the discovery carousel. Fetched
   // here rather than inside the carousel so the carousel stays a presentation
   // component shared with FollowingViewAll, which passes none.
-  const { data: brandAds = [] } = useAdSlot("followingBrands");
+  const { data: brandAds = [] } = useAdsForPlace("followingBrands");
 
   // Most Popular reveal (when followed-brand New-In is exhausted)
   const [showMostPopular, setShowMostPopular] = useState(false);

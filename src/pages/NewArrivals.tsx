@@ -18,6 +18,8 @@ import { BadgeCheck, Bookmark, BookmarkCheck, ChevronRight, Grid2X2, Grid3X3, Ma
 import { cn } from "@/lib/utils";
 import { openSaveModal, useSaved } from "@/lib/savedStore";
 import { useVideoCloseUps } from "@/lib/queries/videos";
+import AdMenu from "@/components/buyer/AdMenu";
+import { useVisibleAds } from "@/lib/adHides";
 import { useAdSlotBlocks, logAdClick, adDestination, type ActiveAd } from "@/lib/queries/ads";
 import { AD_SLOTS, type AdSlotId } from "@/lib/adSlots";
 import { logEngagement, markNavSource } from "@/lib/queries/engagement";
@@ -90,14 +92,14 @@ const LOOKING_FOR_COUNT = 6;
 //   Premium Brands  → useTopVendors(), routed to the real vendor.
 //
 // THE DE-DUPLICATION HACK IS GONE. Both surfaces used to draw from ONE
-// useActiveAds() window and split it by array index — SponsoredRail took the
+// window of ads and split it by array index — SponsoredRail took the
 // first three rows, Brand Picks took the rest. That kept the same ad off the
 // page twice, but it also meant the two sections COMPETED for one pool, so
 // Brand Picks stayed empty until more than three campaigns were live, and a
 // storefront campaign could land in the product rail and vice versa.
 //
 // Phase 5 routes them to disjoint ad types instead (openListing vs
-// storePromotion/brandAd), matched server-side in active_ads(filter_placements).
+// storePromotion/brandAd), kept by the database's list of places (ads_for_place()).
 // Disjoint pools cannot overlap, so no index arithmetic is needed and neither
 // section starves the other.
 // Thumbnails shown in the Video Close-Ups teaser rail. The viewer still gets
@@ -236,12 +238,13 @@ const LookingForCard = memo(function LookingForCard({ product, className }: { pr
 // SponsoredRail does: a caller that forgot either would silently under-report a
 // vendor's reach or ship a rail desktop mice cannot move.
 // ─────────────────────────────────────────────────────────────
-function BrandPicksRail({ ads, onOpen }: { ads: ActiveAd[]; onOpen: (a: ActiveAd) => void }) {
+function BrandPicksRail({ ads: served, onOpen }: { ads: ActiveAd[]; onOpen: (a: ActiveAd) => void }) {
+  const ads = useVisibleAds(served);
   const { showText } = useDisplayCurrency();
   const callVendor = useCallVendor();
   const drag = useDragScroll<HTMLDivElement>();
   // Counted once each card is on screen (review M-33), not when the rail renders.
-  const track = useAdImpressions();
+  const track = useAdImpressions("newArrivalsBrandPicks");
 
   // Renders nothing when no vendor has a live campaign in this block, same rule
   // as SponsoredRail: a sponsored rail with no sponsors should be absent, not
@@ -270,7 +273,8 @@ function BrandPicksRail({ ads, onOpen }: { ads: ActiveAd[]; onOpen: (a: ActiveAd
         {/* Card body and Call Now are siblings, not nested buttons — the
             old markup nested a button inside a Link, which is invalid. */}
         {ads.map((a) => (
-          <div key={a.adId} ref={track(a.adId)} className="shrink-0 w-32 lg:w-48">
+          <div key={a.adId} ref={track(a.adId)} className="relative shrink-0 w-32 lg:w-48">
+            <AdMenu ad={a} className="absolute right-0 top-0 z-10" />
             <button onClick={() => onOpen(a)} className="w-full text-left">
               <div className="aspect-[3/4] rounded-xl overflow-hidden bg-gray-100 mb-1.5 lg:mb-2.5">
                 {a.imageUrl && <ThumbImg src={a.imageUrl} alt={a.productName ?? a.title} className="w-full h-full object-cover" loading="lazy" />}

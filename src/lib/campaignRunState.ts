@@ -24,6 +24,8 @@ export interface CampaignLike {
   placement?: string | null;
   moderationReason?: string | null;
   moderatedAt?: string | null;
+  /** Views so far (advertisements.impressions); absent when the caller doesn't have them. */
+  impressions?: number;
 }
 
 export interface RunState {
@@ -216,6 +218,15 @@ export function runStateOf(c: CampaignLike, now: Date = new Date(), reasonLabels
         label: "Live", tone: "live",
         reason: on ? `Running until ${on}.` : "Running.",
         serving: false, action: "pause",
+      };
+    }
+    // Running a day and nobody has seen it: "being shown to buyers" would not be true (2026-12-18). An ad is shown only
+    // to buyers it suits, in the states it reaches, so a narrow one can wait for its first.
+    if (c.impressions === 0 && starts && now.getTime() - starts.getTime() > 86_400_000) {
+      return {
+        label: "Live", tone: "live",
+        reason: on ? `Running until ${on}. No buyer has seen it yet.` : "Running. No buyer has seen it yet.",
+        serving: true, action: "pause",
       };
     }
     return {

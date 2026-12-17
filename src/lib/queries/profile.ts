@@ -166,6 +166,18 @@ export async function saveBuyerRole(userId: string, role: BuyerRoleId): Promise<
   if (error) throw error;
 }
 
+/** Whether this buyer's ads may be chosen by their interests and activity. No profile row yet: on, the column's default. */
+export async function fetchPersonalisedAds(userId: string): Promise<boolean> {
+  const { data, error } = await supabase.from("buyer_profiles").select("personalised_ads").eq("id", userId).maybeSingle();
+  if (error) throw error;
+  return data?.personalised_ads ?? true;
+}
+
+export async function savePersonalisedAds(userId: string, on: boolean): Promise<void> {
+  const { error } = await supabase.from("buyer_profiles").upsert({ id: userId, personalised_ads: on }, { onConflict: "id" });
+  if (error) throw error;
+}
+
 // Upload a new avatar to the avatars bucket and return its public URL. Files
 // are namespaced by uid so a user can only overwrite their own.
 /**

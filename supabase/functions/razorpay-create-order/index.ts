@@ -47,6 +47,7 @@ import { isVerificationOnly, withMessages, type AdSpec } from "../_shared/adPric
 import { checkAdOrder } from "../_shared/adOrderChecks.ts";
 import { adAmounts, checkDiscount, normaliseCode, releaseDiscount, reserveDiscount } from "../_shared/discounts.ts";
 import { adReach } from "../_shared/adReach.ts";
+import { startsTold } from "../_shared/adStart.ts";
 import { razorpayApiBase } from "../_shared/razorpay.ts";
 import { verifiedUserId } from "../_shared/auth.ts";
 import { paymentModeForKey } from "../_shared/fulfil.ts";
@@ -100,6 +101,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!reach.ok) return json({ error: "ad_reach", reason: reach.reason ?? "unavailable", message: reach.message }, 200);
   // A broadcast's message count is clamped and kept with the order (withMessages): what is stored is what was charged.
   const spec = withMessages(reach.spec);
+  delete spec.startsTold;
+  const told = await startsTold(url, serviceKey, spec);
+  if (told) spec.startsTold = told;
 
   const lines = adAmounts(spec);
   if (lines.gross <= 0) return json({ error: "zero_amount" }, 400);

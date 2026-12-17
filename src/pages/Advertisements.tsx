@@ -40,6 +40,7 @@ import { useAdPerformance, adCountersTotal, revenueBookedSince } from "@/lib/que
 import { useLeadFunnelData, funnelForWindow, formatInrCompact } from "@/lib/queries/vendorAnalytics";
 import { MarketingOptIn } from "@/components/MarketingOptIn";
 import { useCheckoutOptIn } from "@/lib/marketingConsent";
+import { AdAudienceNote, AdStartNote, campaignCategories } from "@/components/vendor/AdBuilderNotes";
 import { createRazorpayOrder, openRazorpayCheckout, verifyRazorpayPayment, publishDemoAds, publishFreeAdOrder, adReachRefusal, type AdSpec } from "@/lib/queries/payments";
 import { quoteAdDiscount, discountRefusal, DISCOUNT_CHECKOUT_TIMEOUT_S, type AdQuote } from "@/lib/queries/discounts";
 import { DiscountCodeField } from "@/components/vendor/DiscountCodeField";
@@ -441,6 +442,8 @@ function AdCreationSteps({
   selectedCountries: string[]; setSelectedCountries: (v: string[]) => void;
 }) {
   const [expandedId, setExpandedId] = useState<string | null>("openListing");
+  // Once ads take turns, a campaign with no category chosen is matched by its listing's own (ads_for_place()).
+  const adsMatchBuyers = useFeatureFlag("ad_rotation") === true;
   const lang = useLang();
   // Country names in the reader's language, from the browser (P7 brings Cosora's own list).
   const countryName = (code: string) => {
@@ -798,7 +801,9 @@ function AdCreationSteps({
                   <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">Category</span>
                 </div>
                 <p className="text-[11px] text-gray-400 mb-3">
-                  Show this ad to buyers browsing these categories. Leave empty to show it to everyone.
+                  {adsMatchBuyers
+                    ? "Show this ad to buyers interested in these categories. Leave empty to go by each listing's own category."
+                    : "Show this ad to buyers browsing these categories. Leave empty to show it to everyone."}
                 </p>
                 {vendorCats.length === 0 ? (
                   <p className="text-xs text-gray-400">Add products with a category to target by category.</p>
@@ -818,6 +823,12 @@ function AdCreationSteps({
                   </div>
                 )}
               </div>
+              <AdAudienceNote
+                types={selectedAdTypes}
+                states={stateTargeting ? selectedCities : []}
+                categories={campaignCategories(selectedCategories,
+                  products.filter((p) => selectedProducts.includes(p.id)).map((p) => p.categoryName), vendorCats)}
+              />
 
               {/* Where the ad reaches (subscriptions P5): states, held to the plan, and on
                   VIP also countries. A buyer known to be in another state doesn't see it. */}
@@ -1058,12 +1069,13 @@ function buildAdSpec(
 // ── CostSummary ──
 function CostSummary({
   products, selectedAdTypes, selectedProducts, selectedDuration, selectedCategories, selectedCities, vendorId, onCreated, canAds,
-  stateTargeting, selectedCountries, broadcastMessages, planState,
+  stateTargeting, selectedCountries, broadcastMessages, planState, vendorCats,
 }: {
   products: VendorProductRow[]; selectedAdTypes: string[]; selectedProducts: string[]; selectedDuration: string;
   selectedCategories: string[]; selectedCities: string[];
   vendorId?: string; onCreated: () => void; canAds: boolean;
   stateTargeting: boolean; selectedCountries: string[]; broadcastMessages: string;
+  vendorCats: { id: string; name: string }[];
   /** Whether the plan is known yet (SH-099): signed out or loading, nothing says "your Free plan". */
   planState: "signedOut" | "loading" | "error" | "ready";
 }) {
@@ -1337,6 +1349,12 @@ function CostSummary({
       </div>
 
       <MarketingOptIn value={optIn.offers} onChange={optIn.setOffers} hide={optIn.hide} idPrefix="ads-offers" className="mb-4" />
+
+      <AdStartNote
+        types={selectedAdTypes} products={selectedProducts} days={days} chosen={selectedCategories}
+        categories={campaignCategories(selectedCategories,
+          products.filter((p) => selectedProducts.includes(p.id)).map((p) => p.categoryName), vendorCats)}
+      />
 
       <button onClick={startCheckout} disabled={busy || requoting}
         className="w-full bg-brand-vendor-deep text-white py-4 rounded-2xl font-bold text-lg hover:bg-brand-vendor/80 transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-60 min-[1400px]:text-base">
@@ -1953,6 +1971,7 @@ const Advertisements = () => {
                   selectedCountries={selectedCountries}
                   broadcastMessages={broadcastMessages}
                   planState={planState}
+                  vendorCats={vendorCats}
                 />
               </div>
             </motion.div>

@@ -21,7 +21,14 @@ export interface PolicySection {
   links?: { label: string; href: string; external?: boolean }[];
 }
 
-export const PRIVACY_LAST_UPDATED = "17 December 2026";
+export const PRIVACY_LAST_UPDATED = "18 December 2026";
+
+/**
+ * Ads chosen by a buyer's interests and activity (2026-12-18). Set true in the release that turns on the feature switch
+ * `ad_personalised`, after counsel has confirmed the two sentences it adds: until then nothing is personalised and the
+ * buyer's own switch isn't shown, so the policy must not say it is.
+ */
+const PERSONALISED_ADS: boolean = false;
 
 export const PRIVACY_INTRO =
   "This policy explains what Cosora collects when you use our website and app, why, who else handles it, how we contact you, how long we keep it, and what you can ask us to do with it. It covers buyers, sellers and visitors. We've written it in plain English; if anything is unclear, ask us.";
@@ -51,6 +58,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
       "What you post: listings with their photos, videos and documents, requirements with their photos and details, quotes, reviews and reports.",
       "Your location, only if you allow it when you sign up: we use it once to fill in your city and state.",
       "Payments: the plan or ad you bought, the amount and your GST number for the invoice. Card and bank details go to our payment partner, never to us.",
+      "What you do on Cosora: the listings you view, save and ask for, what you search for, and the ads you tap.",
       "Your marketing choices: whether you said yes to offers on WhatsApp or by email, and when and where you said it.",
     ],
   },
@@ -78,6 +86,9 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
       "We send these by WhatsApp and/or email, and sign-in codes by SMS or WhatsApp. Cosora doesn't sell or ship goods itself, so we don't send shipping or delivery updates: buyers and sellers arrange delivery between themselves.",
       "Marketing messages. Offers, promotions and news about new products and features, by WhatsApp and/or email. We send these only to people who have opted in, by ticking a box when they sign up or pay, or by switching offers on in their settings. The boxes are never ticked for you, and saying no changes nothing else on Cosora.",
       "We also use your data to run the marketplace: to show listings and stores, deliver requirements to sellers and let buyers and sellers quote and talk; to match requirements and listings by state, category and the details you give, and to rank what you see; to review listings, requirements, videos and ads before others see them and keep the platform safe from fraud and abuse; and to show sellers how their listings perform, as counts of views and enquiries.",
+      ...(PERSONALISED_ADS
+        ? ["We use your interests and what you do on Cosora to choose the listings and ads you see. We don't use what you do on other sites or apps for this. Sellers see how many people saw their ad, never who. You can turn personalised ads off in Profile › Interest Preference."]
+        : []),
     ],
   },
   {
@@ -195,7 +206,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
       officer
         ? `To make a request, email our Grievance Officer at ${officer.email} from the email address on your account, or give the mobile number you sign in with, and say what you'd like us to do. We may ask you to confirm it's you before we act.`
         : `To make a request, write to ${COMPANY.email}.`,
-      "You can also see and correct most of your details yourself in your profile, switch offers on or off in your settings, and refuse location access (you can type your city and state instead).",
+      `You can also see and correct most of your details yourself in your profile, switch offers on or off in your settings,${PERSONALISED_ADS ? " turn personalised ads off," : ""} and refuse location access (you can type your city and state instead).`,
     ],
   },
   ...(officer

@@ -57,7 +57,7 @@ create function pg_temp.login(u uuid) returns void language sql as $$
 -- The keys shown, in order, with why.
 create function pg_temp.shown(place text, ctx text default null, q text default null, tired uuid[] default null)
 returns text language sql as $$
-  select coalesce(string_agg(a.k || coalesce('/' || s.why, ''), ',' order by s.ord), '')
+  select coalesce(string_agg(a.k || coalesce('/' || nullif(s.why, 'turn'), ''), ',' order by s.ord), '')
     from public.ads_for_place(place, case when ctx is null then null else array[pg_temp.cat(ctx)] end, q, tired)
          with ordinality s(ad_id, product_id, title, placement, product_name, price_value, currency, image_url, vendor_id,
                            vendor_name, category_name, is_bumped, why, why_category, ord)
@@ -99,6 +99,7 @@ do $$ declare p record; v_new text; v_old text; v_bad text := ''; begin
     if v_new is distinct from v_old then v_bad := v_bad || p.id || '(search) '; end if;
   end loop;
   perform pg_temp.chk('switch off: the same ads in the same order as today, in every place', v_bad = '', v_bad);
+  perform pg_temp.chk('switch off: no reason, so no menu on the ads', (select bool_and(why is null) from public.ads_for_place('newArrivalsSponsored')));
 end $$;
 update public.feature_flags set enabled = true where key in ('ad_rotation', 'ad_personalised');
 
@@ -174,6 +175,7 @@ do $$ declare b uuid; f uuid; begin
   perform pg_temp.login(pg_temp.buyer('{cosmetics}'));
   perform pg_temp.chk('nothing matches: no ad', pg_temp.shown('newArrivalsSponsored') = '', pg_temp.shown('newArrivalsSponsored'));
   perform pg_temp.login(pg_temp.buyer('{}'));
+  perform pg_temp.chk('an ad chosen by nothing but its turn says so', (select bool_and(why = 'turn' and why_category is null) from public.ads_for_place('newArrivalsSponsored')));
   perform pg_temp.chk('nothing known about the buyer: every campaign', pg_temp.sorted(pg_temp.shown('newArrivalsSponsored')) = 'aimed,belt,denim,poly,saree,sew,shirt', pg_temp.shown('newArrivalsSponsored'));
   perform pg_temp.login(pg_temp.buyer('{others}'));
   perform pg_temp.chk('only "Others" picked: as if nothing is known', pg_temp.shown('newArrivalsSponsored') like '%poly%', pg_temp.shown('newArrivalsSponsored'));
@@ -273,6 +275,11 @@ do $$ declare b1 uuid := pg_temp.buyer('{fabrics}'); b2 uuid := pg_temp.buyer('{
   perform pg_temp.chk('still shown to others', pg_temp.sorted(pg_temp.shown('newArrivalsSponsored')) = 'keep/interest,one/interest,two/interest', pg_temp.shown('newArrivalsSponsored'));
   perform pg_temp.login(b1); perform public.ad_hide(v_one, false);
   perform pg_temp.chk('undone: back again', pg_temp.shown('newArrivalsSponsored') like '%one%', pg_temp.shown('newArrivalsSponsored'));
+  perform public.ad_hide(v_one);
+  execute 'set local session_replication_role = origin';
+  update public.profiles set account_status = 'deleted' where id = b1;
+  execute 'set local session_replication_role = replica';
+  perform pg_temp.chk('a deleted account keeps no hidden ads', not exists (select 1 from public.ad_hides where buyer_id = b1));
   perform pg_temp.login(null);
   begin perform public.ad_hide(v_one); perform pg_temp.chk('a visitor can''t hide', false);
   exception when insufficient_privilege then perform pg_temp.chk('a visitor can''t hide', true); end;

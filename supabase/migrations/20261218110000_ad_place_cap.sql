@@ -140,7 +140,7 @@ begin
               then nullif(admin.ad_next_start(string_to_array(replace(coalesce(a.placement, ''), ' ', ''), ','),
                                               admin.ad_campaign_cats(a.target_categories, a.product_id),
                                               a.ends_at - a.starts_at, greatest(now(), a.starts_at), a.id, 0), greatest(now(), a.starts_at)) end,
-         (select (o.spec ->> 'startsTold')::timestamptz from public.ad_orders o where o.order_id = a.ad_order_id)
+         (select (o.spec -> 'startsTold' ->> a.product_id::text)::timestamptz from public.ad_orders o where o.order_id = a.ad_order_id)
     from public.advertisements a where a.id = p_ad;
 end
 $function$;

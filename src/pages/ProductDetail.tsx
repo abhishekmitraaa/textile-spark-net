@@ -964,13 +964,12 @@ const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
           </motion.div>
         )}
 
-        {/* Real category-targeted sponsored ads (vendor campaigns targeting this
-            product's category, plus untargeted campaigns). Renders nothing when
-            there are no matching active ads. */}
+        {/* Real sponsored ads that match this product's category (its place is "productPage"). Renders nothing when
+            none does. */}
         {/* Not in the seller's preview: showing an ad there would count an impression no buyer made. */}
         {!preview && row?.categoryId && (
           <motion.div variants={sect} className="pt-2">
-            <SponsoredRail category={row.categoryId} max={10} />
+            <SponsoredRail category={row.categoryId} />
           </motion.div>
         )}
 

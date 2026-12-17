@@ -791,9 +791,9 @@ const SearchResults = () => {
   // named what they want. Category context is taken from the facet they picked
   // if there is one, otherwise the category most of the matched products sit in,
   // otherwise the raw term — resolved against the one taxonomy, so an ad
-  // targeting "Jeans" serves on a jeans search and nowhere else. Unresolved
-  // means no context, which active_ads() treats as "do not let category exclude
-  // anything" rather than "match nothing".
+  // targeting "Jeans" serves on a jeans search and nowhere else. Campaigns near
+  // the words typed match too, whatever their category. Nothing resolved and
+  // nothing near: the ads go by the buyer.
   const dominantCategory = useMemo(() => {
     const counts = new Map<string, number>();
     for (const p of products) {
@@ -804,9 +804,11 @@ const SearchResults = () => {
     for (const [name, n] of counts) if (n > bestN) { best = name; bestN = n; }
     return best;
   }, [products]);
-  const { data: adCategoryId } = useResolvedCategoryId(
+  const { data: adCategoryId, isLoading: resolvingAdCategory } = useResolvedCategoryId(
     // A tile of several categories: the category most of its results are in, not its first one.
-    [tileCategories && tileCategories.length > 1 ? null : selections.category?.[0], dominantCategory, query.trim() || null],
+    // Browsing everything is about no category, whatever the first page of results happens to hold.
+    [tileCategories && tileCategories.length > 1 ? null : selections.category?.[0],
+      hasQuery || tileCategories ? dominantCategory : null, query.trim() || null],
   );
   const adSlot = AD_SLOTS.searchResultsSponsored;
 
@@ -879,7 +881,7 @@ const SearchResults = () => {
       if (block < adSlot.repeat.blocks) {
         feedNodes.push(
           <div key={`ad-${block}`} className="col-span-full my-1">
-            <SponsoredRail slot="searchResultsSponsored" block={block} category={adCategoryId} searchQuery={query} />
+            <SponsoredRail slot="searchResultsSponsored" block={block} category={adCategoryId} searchQuery={query} ready={!isLoading && !resolvingAdCategory} />
           </div>
         );
       }
@@ -1059,7 +1061,7 @@ const SearchResults = () => {
                 hardcoded listings in USD with a Call Now button wired to
                 nothing, labelled sponsored despite no ad ever having been sold
                 against it. Real sponsored placement belongs to the ad system
-                (advertisements / ad_orders), which serves through active_ads —
+                (advertisements / ad_orders), which serves through ads_for_place —
                 not to a literal array in a page component. */}
 
               {/* Video Close-Ups — related to the search */}

@@ -28,6 +28,9 @@ type Res = {
 
 const RPCS = new Set([
   "active_ads",
+  // Ads by place: for a visitor they depend only on the place and the page's category. Every visitor of a minute sees
+  // one set, and the next minute's set is the next in turn.
+  "ads_for_place",
   "featured_listings_on",
   "sample_vendor_ids",
   "top_vendors",

@@ -375,6 +375,25 @@ create policy ad_hides_select on public.ad_hides for select to authenticated usi
 revoke all on public.ad_hides from anon, authenticated;
 grant select on public.ad_hides to authenticated;
 
+-- A deleted account is scrubbed, not removed, so the rows don't go with it (trg_profiles_registration_draft_deleted's way).
+create or replace function admin.ad_hides_account_deleted()
+returns trigger
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+begin
+  if new.account_status = 'deleted' and old.account_status is distinct from 'deleted' then
+    delete from public.ad_hides h where h.buyer_id = new.id;
+  end if;
+  return null;
+end
+$function$;
+revoke all on function admin.ad_hides_account_deleted() from public, anon, authenticated;
+drop trigger if exists trg_profiles_ad_hides_deleted on public.profiles;
+create trigger trg_profiles_ad_hides_deleted after update of account_status on public.profiles
+  for each row execute function admin.ad_hides_account_deleted();
+
 create or replace function public.ad_hide(p_ad uuid, p_hide boolean default true)
 returns void
 language plpgsql
@@ -559,7 +578,7 @@ begin
   select a.id, a.product_id, a.title, a.placement, p.name, p.price_value, p.currency,
          coalesce(a.image_url, (select i.url from public.product_images i where i.product_id = p.id order by i.position limit 1)),
          a.vendor_id, vp.brand_name, c.name, s.boosted,
-         case when v_known = 'page' then 'page' when v_known = 'buyer' and s.far < 2 then 'activity' when v_known = 'buyer' then 'interest' end,
+         case when v_known = 'page' then 'page' when v_known = 'buyer' and s.far < 2 then 'activity' when v_known = 'buyer' then 'interest' else 'turn' end,
          case when v_known = 'none' then null when s.grp like 'c:%' or s.grp = '*' then c.name else s.grp end
     from short s
     join public.advertisements a on a.id = s.ad_id and a.status = 'active' and (a.ends_at is null or a.ends_at > now())

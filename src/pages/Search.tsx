@@ -293,9 +293,8 @@ const Search = () => {
   //
   // Category context is the chip the buyer has selected, resolved to a real
   // taxonomy row so targeting is evaluated against the ONE taxonomy. No chip
-  // means no category context, which active_ads() reads as "do not let category
-  // exclude anything" rather than "match nothing".
-  const { data: searchCategoryId } = useResolvedCategoryId([selectedCat]);
+  // means the page is about nothing in particular: the ads go by the buyer.
+  const { data: searchCategoryId, isLoading: resolvingCategory } = useResolvedCategoryId([selectedCat]);
   const adSlot = AD_SLOTS.searchSponsored;
 
   // The slot recurs down the feed instead of appearing once. Each block is a
@@ -319,7 +318,7 @@ const Search = () => {
     if (block >= adSlot.repeat.blocks) return;
     feedNodes.push(
       <div key={`ad-${block}`} className="col-span-full my-1">
-        <SponsoredRail slot="searchSponsored" block={block} category={searchCategoryId} />
+        <SponsoredRail slot="searchSponsored" block={block} category={searchCategoryId} ready={!resolvingCategory} />
       </div>
     );
   });

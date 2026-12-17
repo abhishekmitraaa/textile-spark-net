@@ -373,6 +373,12 @@ export type Database = {
           },
         ]
       }
+      ad_hides: {
+        Row: { ad_id: string; buyer_id: string; created_at: string; product_id: string | null }
+        Insert: { ad_id: string; buyer_id: string; created_at?: string; product_id?: string | null }
+        Update: { ad_id?: string; buyer_id?: string; created_at?: string; product_id?: string | null }
+        Relationships: []
+      }
       ad_orders: {
         Row: {
           amount: number
@@ -849,6 +855,7 @@ export type Database = {
           pan: string | null
           postal_code: string | null
           preferred_categories: string[]
+          personalised_ads: boolean
           preferred_interest_other: string | null
           preferred_locations: string[]
           regional: Json | null
@@ -877,6 +884,7 @@ export type Database = {
           pan?: string | null
           postal_code?: string | null
           preferred_categories?: string[]
+          personalised_ads?: boolean
           preferred_interest_other?: string | null
           preferred_locations?: string[]
           regional?: Json | null
@@ -905,6 +913,7 @@ export type Database = {
           pan?: string | null
           postal_code?: string | null
           preferred_categories?: string[]
+          personalised_ads?: boolean
           preferred_interest_other?: string | null
           preferred_locations?: string[]
           regional?: Json | null
@@ -4952,9 +4961,33 @@ export type Database = {
         Args: { ad: string; p_session?: string }
         Returns: undefined
       }
-      ad_impressions: {
-        Args: { p_ads: string[]; p_session?: string }
-        Returns: undefined
+      ad_impressions:
+        | { Args: { p_ads: string[]; p_session?: string }; Returns: undefined }
+        | { Args: { p_ads: string[]; p_place: string; p_session: string | null }; Returns: undefined }
+      ads_for_place: {
+        Args: { p_place: string; p_context?: string[]; p_query?: string; p_tired?: string[] }
+        Returns: {
+          ad_id: string
+          category_name: string
+          currency: string
+          image_url: string
+          is_bumped: boolean
+          placement: string
+          price_value: number
+          product_id: string
+          product_name: string
+          title: string
+          vendor_id: string
+          vendor_name: string
+          why: string
+          why_category: string
+        }[]
+      }
+      ad_hide: { Args: { p_ad: string; p_hide?: boolean }; Returns: undefined }
+      ad_audience: { Args: { p_categories: string[]; p_states?: string[] }; Returns: number }
+      ad_start_estimate: {
+        Args: { p_types: string[]; p_products: string[]; p_days: number; p_targets?: string[] }
+        Returns: { product_id: string; starts_at: string | null }[]
       }
       product_review_summary: { Args: { p_product: string }; Returns: Json }
       seller_home_chats: { Args: never; Returns: Json }

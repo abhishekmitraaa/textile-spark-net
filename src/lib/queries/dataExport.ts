@@ -339,6 +339,10 @@ export async function buildAllDataJson(userId: string): Promise<AllDataExport> {
   const follows = await allPages((from, to) =>
     supabase.from("follows").select("vendor_id, created_at").eq("follower_id", userId)
       .order("created_at", { ascending: true }).order("vendor_id").range(from, to));
+  // Ads hidden with "Not interested" (2026-12-18). Whether ads are personalised is in buyer_profile.
+  const hiddenAds = await allPages((from, to) =>
+    supabase.from("ad_hides").select("ad_id, product_id, created_at").eq("buyer_id", userId)
+      .order("created_at", { ascending: true }).order("ad_id").range(from, to));
   // Saved sellers (2026-11-19, review M-16), apart from follows.
   const savedVendors = await allPages((from, to) =>
     supabase.from("saved_vendors").select("vendor_id, created_at").eq("buyer_id", userId)
@@ -456,6 +460,7 @@ export async function buildAllDataJson(userId: string): Promise<AllDataExport> {
     blocks: blocks.length,
     marketing_consent: marketingConsent.length,
     recently_viewed: recentlyViewed.length,
+    hidden_ads: hiddenAds.length,
     following: following.length,
     ...(seller ? {
       seller_listings: (seller.listings as Row[]).length,
@@ -498,6 +503,9 @@ export async function buildAllDataJson(userId: string): Promise<AllDataExport> {
     saved,
     saved_videos: savedVideosOut,
     recently_viewed: recentlyViewedOut,
+    hidden_ads: hiddenAds.map((h) => ({
+      ad_id: h.ad_id, link: h.product_id ? siteLink(`/product/${String(h.product_id)}`) : null, hidden_at: h.created_at,
+    })),
     following,
     blocks: blocksOut,
     marketing_consent: marketingConsent,

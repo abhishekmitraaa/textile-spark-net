@@ -9,7 +9,7 @@
 import { takeEarly } from "@/lib/earlyReads";
 
 const RPCS = new Set([
-  "active_ads", "featured_listings_on", "sample_vendor_ids", "top_vendors", "video_closeups_feed", "feed_products",
+  "active_ads", "ads_for_place", "featured_listings_on", "sample_vendor_ids", "top_vendors", "video_closeups_feed", "feed_products",
   "related_products", "product_review_summary", "vendor_review_stats",
   // Signed-out search since 2026-11-29 (api/public-data.ts says why it may be cached).
   "search_products",
@@ -48,6 +48,8 @@ export function proxiedUrl(
     if (method !== "POST" || !RPCS.has(rpc[1])) return null;
     b = typeof body === "string" ? body : body == null ? "{}" : null;
     if (b === null || b.length > 4000) return null;
+    // The ads of a search go direct, as search_ads() did: what was typed has no place in an address for an ad.
+    if (rpc[1] === "ads_for_place" && b.includes('"p_query"')) return null;
   } else {
     if (method !== "GET" || !TABLES.has(route)) return null;
   }

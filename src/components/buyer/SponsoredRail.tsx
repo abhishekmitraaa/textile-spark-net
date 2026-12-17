@@ -3,9 +3,11 @@ import { useMemo } from "react";
 import { useAdImpressions } from "@/hooks/useAdImpressions";
 import { useNavigate } from "react-router-dom";
 import { m as motion, useReducedMotion } from "framer-motion";
-import { useActiveAds, logAdClick, adDestination, type ActiveAd } from "@/lib/queries/ads";
+import AdMenu from "@/components/buyer/AdMenu";
+import { useVisibleAds } from "@/lib/adHides";
+import { useAdsForPlace, logAdClick, adDestination, type ActiveAd } from "@/lib/queries/ads";
 import { logEngagement, markNavSource } from "@/lib/queries/engagement";
-import { AD_SLOTS, ON_PLATFORM_CARD_TYPES, adSlotBlock, type AdSlotId } from "@/lib/adSlots";
+import { AD_SLOTS, adSlotBlock, type AdSlotId } from "@/lib/adSlots";
 import SponsoredNote, { AdMark } from "@/components/buyer/SponsoredNote";
 import { ThumbImg } from "@/components/buyer/CardPhotos";
 import { useFeedSlice } from "@/lib/queries/feed";
@@ -20,36 +22,32 @@ import { useFeedSlice } from "@/lib/queries/feed";
 // database: approved by an admin, inside its schedule, from a vendor in good
 // standing, matching the category/city context. Nothing is filtered here.
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
+const NONE: ActiveAd[] = [];
 
 // Two ways to ask for inventory:
 //   `slot`      — a Phase 5 placement. Ad types, size and heading come from
 //                 AD_SLOTS, so a page cannot render an ad type the placement
 //                 plan never gave it a slot for.
-//   `max`       — a general rail, used by ProductDetail, which predates the
-//                 slot map and is not one of the five artboards. It still does
-//                 NOT accept every ad type: it falls back to
-//                 ON_PLATFORM_CARD_TYPES, because an unfiltered call returns
-//                 every eligible campaign including the off-platform ones
-//                 (fbInsta, googleProduct, socialCombo) and the undeliverable
-//                 ones (searchListing, directBroadcast, webMobileCombo). Those
-//                 were rendering here as ordinary product cards — a vendor who
-//                 bought Facebook reach got a card on a Cosora product page.
+//   no slot     — the product page's rail ("productPage", lib/adSlots.ts): the
+//                 ad types that may be a card anywhere (ON_PLATFORM_CARD_TYPES),
+//                 never one bought for Facebook or for search.
 //
-// `category` (optional) filters serving to ads targeting that category plus
-// untargeted ads — pass a real category context to make targeting take effect.
+// `category` is what the page itself is about, or the category the buyer chose:
+// only ads that match it are shown. Leave it out on a page about nothing in
+// particular; the database then goes by the buyer (adsForPlaceQuery). `ready`
+// is false while that category is still being looked up.
 //
 // `block` is which repetition of the slot this instance renders (Mitra,
 // 2026-09-13: slots must recur down a page, not sit as one rail at the top).
 // Every instance of the same slot on a page shares ONE fetch — React Query keys
-// on (max, category, types), so mounting three of these is one request — and
+// on the place, the page's subject and the viewer — and
 // each renders a DISJOINT slice of it via adSlotBlock. A buyer scrolling the
 // page therefore meets more sponsored positions but never the same campaign
 // twice, and each ad logs exactly one impression. Blocks past the end of the
 // available inventory render nothing rather than looping back to the start.
 export default function SponsoredRail({
-  max = 10, className, category, slot, label, block = 0, searchQuery,
+  className, category, slot, label, block = 0, searchQuery, ready = true,
 }: {
-  max?: number;
   className?: string;
   category?: string | null;
   slot?: AdSlotId;
@@ -57,22 +55,24 @@ export default function SponsoredRail({
   block?: number;
   /** The buyer's search, on the search results page: campaigns near it in meaning come first. */
   searchQuery?: string | null;
+  ready?: boolean;
 }) {
   const navigate = useNavigate();
   const reduced = useReducedMotion();
   const { showText } = useDisplayCurrency();
   const spec = slot ? AD_SLOTS[slot] : null;
-  const { data: window = [] } = useActiveAds(spec?.max ?? max, category, spec?.types ?? ON_PLATFORM_CARD_TYPES, null, searchQuery);
+  const place = slot ?? "productPage";
+  const { data: window = NONE } = useAdsForPlace(place, { context: category ? [category] : null, query: searchQuery }, ready);
   // An untyped rail (ProductDetail) has no slot and so no blocks: it is the
   // whole window, exactly as before. Memoised because adSlotBlock returns a new
   // array each call, and the impression effect below keys on this identity.
-  const ads = useMemo(
+  const ads = useVisibleAds(useMemo(
     () => (slot ? adSlotBlock(slot, window, block) : window),
     [slot, window, block],
-  );
+  ));
   const heading = label ?? spec?.label ?? "Featured products";
   // Counted once each card is on screen (review M-33), not when the rail renders.
-  const track = useAdImpressions();
+  const track = useAdImpressions(place);
   // On Sale's rail a promoted listing that really is discounted says so (Mitra, 2026-12-07: "only when the listing
   // really is discounted in its own data, never because the seller says so in the ad"). feed_products(p_on_sale)
   // decides from the listing's own prices, exactly as the Sale page's cards do; a seller can't badge an ad.
@@ -116,13 +116,12 @@ export default function SponsoredRail({
       </div>
       <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-1 px-1">
         {ads.map((a) => (
+          <div key={a.adId} ref={track(a.adId)} className="relative w-36 shrink-0">
           <motion.button
-            key={a.adId}
-            ref={track(a.adId)}
             onClick={() => open(a)}
             whileTap={reduced ? undefined : { scale: 0.97 }}
             transition={{ duration: 0.13, ease: E }}
-            className="group relative w-36 shrink-0 overflow-hidden rounded-2xl border border-gray-200 bg-white text-left"
+            className="group relative block h-full w-full overflow-hidden rounded-2xl border border-gray-200 bg-white text-left"
           >
             <div className="relative aspect-[3/4] bg-gray-100">
               {a.imageUrl && <ThumbImg src={a.imageUrl} alt={a.productName ?? "Sponsored product"} className="h-full w-full object-cover" loading="lazy" />}
@@ -143,6 +142,8 @@ export default function SponsoredRail({
               </div>
             </div>
           </motion.button>
+          <AdMenu ad={a} className="absolute right-0 top-0" />
+          </div>
         ))}
       </div>
     </section>

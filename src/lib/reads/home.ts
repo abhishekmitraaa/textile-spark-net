@@ -2,8 +2,8 @@
 // data only after its first render, and drew the whole page again as each answer arrived. Each read is the page's own
 // query, under the page's own key, so nothing is asked for twice.
 import type { QueryClient } from "@tanstack/react-query";
-import { AD_SLOTS } from "@/lib/adSlots";
-import { activeAdsQuery } from "@/lib/queries/ads";
+import { adsForPlaceQuery } from "@/lib/queries/ads";
+import { storedUserId } from "@/lib/storedUser";
 import { feedQuery, feedSliceQuery, HOME_TRENDING_COUNT } from "@/lib/queries/feed";
 import { PREF_MAP_QUERY } from "@/lib/queries/forYou";
 import { topVendorsQuery } from "@/lib/queries/vendor";
@@ -24,8 +24,8 @@ export function startNewArrivalsReads(qc: QueryClient): Promise<unknown> {
   return Promise.all([
     hero,
     qc.prefetchInfiniteQuery(feedQuery({ sort: "newest" })),
-    ...[AD_SLOTS.newArrivalsSponsored, AD_SLOTS.newArrivalsBrandPicks].map((slot) =>
-      qc.prefetchQuery(activeAdsQuery(slot.max, null, slot.types))),
+    ...(["newArrivalsSponsored", "newArrivalsBrandPicks"] as const).map((place) =>
+      qc.prefetchQuery(adsForPlaceQuery(place, { viewer: storedUserId() }))),
     qc.prefetchQuery(topVendorsQuery(4)),
     qc.prefetchQuery(videoCloseUpsQuery),
     qc.prefetchQuery(PREF_MAP_QUERY),
