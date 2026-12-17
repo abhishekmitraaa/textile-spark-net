@@ -12,6 +12,17 @@ short list of things someone has to *decide*.
 
 ## High priority
 
+- **Ads that take turns and match the buyer: four answers, then the release (added 2026-12-18).** Built and tested on the
+  local stack, not released (`documentation/ad-rotation-personalised-plan-2026-12-18.md`; release steps in its section 10).
+  - Mitra decides: the cap per group of categories (default) or across Cosora; a boosted Wholesaler Pick in at most half a
+    place (default); an ad goes to the back after 4 views by one buyer in a day (default); personalised ads on by default.
+  - The last one needs counsel first: India's data protection law, the two Privacy Policy sentences (`PERSONALISED_ADS` in
+    `src/data/privacyPolicy.ts`), and whether existing buyers must be told. Turns don't wait for it.
+
+- **169 of the 282 live listings are in sub-categories no buyer interest covers (found 2026-12-18).** 49 sub-categories have
+  no row in `pref_category_map`, so a buyer's picks never bring those listings into For You. Ads work round it for clothing
+  (`admin.ad_group_extras`). Decide which interest each belongs to, or add interests; then it is one migration.
+
 - **Seller registration: two answers from Mitra (added 2026-12-09).**
   - A Google Maps Platform API key with the Geocoding API (restricted to cosora.in), for street-level addresses on "Use
     current location". Today it uses OpenStreetMap, then BigDataCloud (`src/lib/sellerLocation.ts`): Mitra, "i'll give

@@ -41,6 +41,15 @@ Fixed and closed flags are removed from this file (pruned 2026-11-28, after chec
 
 ## Log
 
+### 2026-12-18 — Ads chosen by a buyer's interests and activity — Severity: Medium (privacy), not released
+- Built behind the switch `ad_personalised`, off. It reads what a buyer already gave or did on Cosora (interests, listings
+  viewed and saved, requirements) and nothing from outside; a buyer can turn it off (Profile › Interest Preference). It
+  would be on by default, which counsel has to confirm before the switch goes on, with the Privacy Policy wording.
+- Who saw an ad is no longer kept at all: views are stored as counts in 64 groups. Checked 2026-12-18: no function or
+  grant gives a seller a viewer's identity (`engagement_events.viewer_id` and `session_id` aren't readable by browsers).
+- Anyone can report a false view of any running ad, as before. It inflates that seller's total, but can't cost a rival its
+  turn: each group of viewers counts for at most 4 times the middle one.
+
 ### 2026-12-09 — Seller registration pre-ticks the WhatsApp updates and promotional offers boxes — Severity: Medium, accepted
 - Mitra asked for every tick box on Business Details to start ticked. Told that India's DPDP Act 2023 (s. 6: consent by a
   clear affirmative action) and WhatsApp Business's opt-in policy don't count a pre-ticked box, and that claude.md said

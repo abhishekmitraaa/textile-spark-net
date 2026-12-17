@@ -3911,6 +3911,23 @@ Built on `subscriptions/p5-ad-reach`; applied 2026-10-09. Migration `20261009175
    so the migration comes first).
 3. Merge with the switch off; list test accounts on `ad_state_targeting`; then turn it on for everyone.
 
+## Ads by place (built 2026-12-18, not released)
+
+Order and matching: `ranking.md` §4.6. Design, numbers and release steps: `ad-rotation-personalised-plan-2026-12-18.md`.
+
+- **Write path.** `ad_impressions(ads, place, session)` inserts one row per page batch into `admin.ad_view_queue` (an
+  insert: nobody waits on a campaign's row). Every minute `admin.ad_impressions_fold()` empties it into `advertisements.impressions`,
+  `admin.ad_place_views` (per place and India day), `admin.ad_view_buckets` (per group of viewers, two days) and
+  `admin.ad_view_minutes` (Live Activity). The two-argument `ad_impressions()` is for tabs opened before the release.
+- **Turns.** `admin.ad_turns_refresh()` (job `ad-turns-refresh`, every minute) writes `admin.ad_turns`: a row per place, group
+  and campaign with its step, boost and targeting; group `*` is every campaign of the place. `admin.ad_vectors` keeps the
+  promoted listings' vectors inline for the search page.
+- **Read path.** `ads_for_place()` finds the groups (the page's, else the buyer's), reads them by primary key, ranks, and checks
+  only the chosen few against the live tables, so a campaign stopped since the last minute isn't shown. It is plpgsql with a
+  forced generic plan: nested SQL functions were planned again on every call, more than the query itself cost.
+- **Cap.** `admin.ad_next_start()` lays the running and scheduled campaigns of the groups on one timeline and returns the first
+  moment with room for the whole run. `approve_ad_campaign()` calls it under one advisory lock.
+
 ## Ad auction: pay per click (longer run, not built; noted 2026-12-18)
 
 Option D of `ad-serving-research-2026-12-18.md`. Mitra asked for it to be recorded for later; `todo.md` says when to look

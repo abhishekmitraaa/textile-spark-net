@@ -1113,8 +1113,26 @@ undocumented. Deep technical rationale for each lives in
 - **A campaign's line says "being shown to buyers" only when buyers can meet it in the app** (2026-12-18, ten campaigns
   of every type, `documentation/ads-all-types-test-2026-12-18.md`). `showsInApp()` (`src/lib/campaignRunState.ts`, read
   from `AD_SLOTS`): a campaign made only of by-hand types, the printed certificate or a deferred banner says "Running
-  until …". A per-message campaign (Direct Broadcast) shows no per-day figure. Slots take a fixed number of running
-  campaigns, newest first, with no rotation: a full slot gives later buyers of a type no place (open, in that doc).
+  until …". A per-message campaign (Direct Broadcast) shows no per-day figure. One that has run a day with no view says so.
+- **Ads are asked for by place, take turns, and match the buyer** (2026-12-18, built, NOT released; migrations
+  `20261218100000` and `20261218110000`, `documentation/ad-rotation-personalised-plan-2026-12-18.md`, `ranking.md` §4.6).
+  Switches `ad_rotation`, `ad_personalised`, `ad_place_cap`, all off: until they are on, ads are the newest 8 or 12, as before.
+  - A page calls `useAdsForPlace(place, { context })` (`src/lib/queries/ads.ts`), never `active_ads()` or `search_ads()`. A new
+    place is a row in `admin.ad_places` and a slot in `adSlots.ts` (`scripts/ad-slot-map-check.mjs` compares them).
+  - `context` is what the page itself is about, or a category the buyer chose. **Never send a signed-in buyer's interests**:
+    the database reads them, and only while their own switch (`buyer_profiles.personalised_ads`) is on.
+  - A visitor's request carries only the place and the page's category, so the edge answers it. Adding anything about the
+    person (a session id, a seen list) would put every visitor's ads on the database.
+  - Count a view with `useAdImpressions(place)`. Views are counts (`admin.ad_view_queue`, folded each minute), never a row per
+    person; sellers and staff see how many, never who. Don't log `ad_impression` events again.
+  - Draw cards through `useVisibleAds()` with an `<AdMenu>` beside the card's button, never inside it. One set of ads per
+    visit: nothing refetches them while the page is open.
+  - "Matches" is decided by groups (the 17 interests, `admin.ad_category_groups`), not main categories. A new clothing
+    sub-category with no interest needs its row in `admin.ad_group_extras`.
+  - The order never uses price or amount paid, and a boosted Wholesaler Pick takes at most half a place.
+  - A seller is told a likely start before paying (`ad_start_estimate()`), kept in `ad_orders.spec.startsTold` by the server.
+    Approval decides the start, under one lock; a paid campaign is never refused a place, only started later.
+  - Tests: `scripts/ads/serving.sql`, `cap.sql`, `cap-race.sh`, `bench.sh`, `tests/local/ads-serving.spec.ts`.
 - **`advertisements.placement` is a comma-joined CSV, not a single value** (`"openListing,
   trustedSeal"`). Anything branching on placement must test membership, not equality.
 - **An ad click must honour the campaign goal the vendor paid for.** `SponsoredRail.tsx` and

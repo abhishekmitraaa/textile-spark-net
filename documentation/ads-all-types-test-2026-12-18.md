@@ -45,7 +45,8 @@ everything is working and also do a code review of the same".
 
 ## Found, not changed (needs a decision)
 
-**Paid campaigns can get no place at all.** Every slot takes a fixed number (8 or 12) of running campaigns, newest
+**Paid campaigns can get no place at all.** (Mitra chose turns, matching and a cap the same day: built, not released,
+`ad-rotation-personalised-plan-2026-12-18.md`. With them every campaign below gets its turn.) Every slot takes a fixed number (8 or 12) of running campaigns, newest
 first, with no rotation. With ten of every type running:
 
 | Slot | Running for it | Places | Never shown |
