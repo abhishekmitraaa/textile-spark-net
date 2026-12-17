@@ -31,7 +31,7 @@ import { useFeatureFlag } from "@/lib/queries/featureFlags";
 import { INDIA_STATES } from "@/data/indiaStates";
 import { useLang } from "@/lib/i18n";
 import { runStateOf, moderationReasonText } from "@/lib/campaignRunState";
-import { AdTypeArt } from "@/components/vendor/AdTypeArt";
+import { AdTypePicture, hasAdTypeShot } from "@/components/vendor/AdPlacementShot";
 import { EditCampaignDialog } from "@/components/vendor/EditCampaignDialog";
 import { paidAdOutcome, freeAdOutcome, type AdCheckoutMessage } from "@/lib/adPaymentOutcome";
 import { useMyProducts, type VendorProductRow } from "@/lib/queries/products";
@@ -547,8 +547,8 @@ function AdCreationSteps({
                       "group flex flex-col overflow-hidden rounded-2xl border-2 text-left transition-colors",
                       on ? "border-brand-vendor bg-brand-vendor/5" : "border-gray-100 bg-white hover:border-gray-200"
                     )}>
-                    <div className="relative h-28 w-full overflow-hidden bg-gray-100">
-                      <AdTypeArt id={ad.id} className="h-full w-full pt-6" />
+                    <div className="relative h-56 w-full overflow-hidden bg-gray-100">
+                      <AdTypePicture id={ad.id} variant="card" className="h-full w-full pt-6" />
                       <span className="absolute left-3 top-3 flex h-7 w-7 items-center justify-center rounded-lg bg-white/95 shadow-sm">
                         <ad.Icon className="h-4 w-4 text-brand-vendor" />
                       </span>
@@ -622,8 +622,8 @@ function AdCreationSteps({
                   {expandedId === ad.id && (
                     <div className="mx-1 overflow-hidden bg-white border border-brand-vendor/20 rounded-2xl shadow-sm">
                       <div className="flex flex-col md:flex-row">
-                        <div className="w-full md:w-48 h-32 md:h-auto overflow-hidden">
-                          <AdTypeArt id={ad.id} className="h-full w-full py-4" />
+                        <div className={cn("w-full overflow-hidden", hasAdTypeShot(ad.id) ? "md:w-80" : "md:w-48 h-32 md:h-auto")}>
+                          <AdTypePicture id={ad.id} variant="panel" className="h-full w-full py-4" />
                         </div>
                         <div className="flex-1 p-5 flex flex-col justify-between bg-gradient-to-br from-white to-brand-vendor/5">
                           <div>

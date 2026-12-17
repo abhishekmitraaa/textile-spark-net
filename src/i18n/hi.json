@@ -9708,5 +9708,9 @@
   "Sign in with your vendor account to see your listings as buyers see them.": "अपनी लिस्टिंग खरीदारों की तरह देखने के लिए अपने विक्रेता खाते से साइन इन करें।",
   "Couldn't open the buyer view": "खरीदार व्यू नहीं खुल सका",
   "This isn't one of your listings": "यह आपकी लिस्टिंग नहीं है",
-  "Buyer view shows your own listings. Pick one from Products.": "खरीदार व्यू केवल आपकी अपनी लिस्टिंग दिखाता है। प्रोडक्ट्स से कोई एक चुनें।"
+  "Buyer view shows your own listings. Pick one from Products.": "खरीदार व्यू केवल आपकी अपनी लिस्टिंग दिखाता है। प्रोडक्ट्स से कोई एक चुनें।",
+ "Shown on": "यहाँ दिखता है",
+ "Tap to enlarge": "बड़ा देखने के लिए टैप करें",
+ "Where this ad shows to buyers": "यह विज्ञापन खरीदारों को कहाँ दिखता है",
+ "Search results": "खोज परिणाम"
 }

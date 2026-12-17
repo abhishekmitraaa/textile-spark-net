@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
  * (2026-12-12, seller-side feature test). The ad types used to carry Unsplash office photos (laptops, meetings, a
  * hand on a tablet) hotlinked from images.unsplash.com: nothing about where the ad appears, and not Cosora's.
  * Pure markup, so it follows the theme and costs no request.
+ * Since 2026-12-17 the types that show inside the app use a real screenshot instead (AdPlacementShot.tsx); this
+ * drawing stays for the ones the Cosora team runs outside it (Facebook and Instagram, Google Shopping, Direct Broadcast).
  */
 const Bar = ({ className }: { className?: string }) => <span className={cn("block h-1.5 rounded-full bg-gray-200", className)} />;
 const Card = ({ on, className }: { on?: boolean; className?: string }) => (
