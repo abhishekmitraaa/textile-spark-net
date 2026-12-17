@@ -5208,6 +5208,8 @@
  "Run your first ad": "अपना पहला विज्ञापन चलाएँ",
  "Running and being shown to buyers until {0}.": "चल रहा है और {0} तक खरीदारों को दिखाया जा रहा है।",
  "Running and being shown to buyers.": "चल रहा है और खरीदारों को दिखाया जा रहा है।",
+ "Running until {0}.": "{0} तक चल रहा है।",
+ "Running.": "चल रहा है।",
  "s": "",
  "s are": "हैं",
  "s or shorter, and we can't publish a clip we weren't able to check. Re-export it as an MP4 (H.264) and select it again.": "सेकंड या उससे कम, और जो क्लिप हम जाँच न सके उसे प्रकाशित नहीं कर सकते। इसे MP4 (H.264) के रूप में फिर से एक्सपोर्ट करें और दोबारा चुनें।",

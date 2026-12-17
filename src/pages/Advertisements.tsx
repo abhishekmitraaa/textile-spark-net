@@ -104,6 +104,12 @@ const AD_TYPES: AdType[] = [
   { id: "verifiedCertificate",  name: "Cosora Verified Certificate", price: "₹199", period: "",     Icon: BadgeCheck,   description: "Official premium trust signal. Verified certificate displayed on your full profile." },
 ];
 
+/** A campaign sold only per message (Direct Broadcast): a per-day figure would be the order spread over its days. */
+function perMessageOnly(placement: string | null | undefined): boolean {
+  const ps = (placement ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  return ps.length > 0 && ps.every((p) => PER_MESSAGE_TYPES.has(p));
+}
+
 // Ad types that grant a time-bound trust seal (mirrors the edge function).
 const SEAL_AD_TYPES = new Set(["trustedSeal", "verifiedCertificate"]);
 // What the campaign builder offers (SH-093, SH-094): ad types buyers actually see. The seal and the certificate are
@@ -1550,7 +1556,8 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
                 <div className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-0">
                   <p className="text-sm font-semibold text-gray-900 truncate">{a.title}</p>
                   <p className="text-[11px] text-gray-400">
-                    {a.dailyBudget != null ? `₹${a.dailyBudget}/day · ` : ""}{a.impressions.toLocaleString("en-IN")} impressions · {a.clicks.toLocaleString("en-IN")} clicks · {ctr(a.clicks, a.impressions)}% CTR
+                    {/* Direct Broadcast is sold per message, not per day: its line under the campaign says how many. */}
+                    {a.dailyBudget != null && !perMessageOnly(a.placement) ? `₹${a.dailyBudget}/day · ` : ""}{a.impressions.toLocaleString("en-IN")} impressions · {a.clicks.toLocaleString("en-IN")} clicks · {ctr(a.clicks, a.impressions)}% CTR
                   </p>
                 </div>
                 <div className="ml-12 flex shrink-0 items-center gap-3 sm:ml-0">

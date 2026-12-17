@@ -1110,6 +1110,11 @@ undocumented. Deep technical rationale for each lives in
   item, so per-campaign attribution divides the amount across items and matches on product +
   nearest start date, reporting anything unmatched rather than hiding it. Campaigns published
   through the demo path create no `ad_orders` row at all and genuinely booked ₹0.
+- **A campaign's line says "being shown to buyers" only when buyers can meet it in the app** (2026-12-18, ten campaigns
+  of every type, `documentation/ads-all-types-test-2026-12-18.md`). `showsInApp()` (`src/lib/campaignRunState.ts`, read
+  from `AD_SLOTS`): a campaign made only of by-hand types, the printed certificate or a deferred banner says "Running
+  until …". A per-message campaign (Direct Broadcast) shows no per-day figure. Slots take a fixed number of running
+  campaigns, newest first, with no rotation: a full slot gives later buyers of a type no place (open, in that doc).
 - **`advertisements.placement` is a comma-joined CSV, not a single value** (`"openListing,
   trustedSeal"`). Anything branching on placement must test membership, not equality.
 - **An ad click must honour the campaign goal the vendor paid for.** `SponsoredRail.tsx` and

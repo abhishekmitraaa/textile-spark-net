@@ -6,10 +6,11 @@
 // this module is where that distinction turns into something readable: a label,
 // a tone, a sentence saying WHY, and whether the vendor can do anything about it.
 //
-// Dependency-free (no React, no supabase) so `scripts/ad-run-state-check.mjs`
-// can exercise every state, and so importing it from a component file cannot
-// trip react-refresh/only-export-components.
+// Dependency-free (no React, no supabase; adSlots.ts is data only), so importing it from a component file cannot trip
+// react-refresh/only-export-components.
 // ─────────────────────────────────────────────────────────────
+
+import { AD_SLOTS, BADGE_AD_TYPES, type AdSlot } from "./adSlots";
 
 export type RunTone = "live" | "waiting" | "stopped" | "attention";
 
@@ -66,6 +67,24 @@ export function moderationReasonText(raw: string | null | undefined, labels: Rec
 
 const SEAL_PLACEMENTS = ["trustedSeal", "verifiedCertificate"];
 const PAUSED = ["paused_by_vendor", "paused_by_admin", "paused"];
+
+/**
+ * Types that put something on Cosora's buyer pages (2026-12-18, ten-of-every-type test): a slot that renders, or the
+ * Trusted Seal's badge. The rest have nothing in the app: the ones the Cosora team runs outside it, the printed
+ * certificate, and the banners whose slot is deferred. A live campaign made only of those is running, but it isn't
+ * "being shown to buyers" in the app, so its line doesn't say so. Read from adSlots.ts (dependency-free too), so a new
+ * slot or type can't leave this behind.
+ */
+const IN_APP_PLACEMENTS: ReadonlySet<string> = new Set<string>([
+  ...(Object.values(AD_SLOTS) as AdSlot[]).filter((s) => !s.deferred).flatMap((s) => [...s.types]),
+  ...BADGE_AD_TYPES,
+]);
+
+/** True when the campaign has a placement buyers meet in the app (an empty placement counts as in-app, as before). */
+export function showsInApp(placement: string | null | undefined): boolean {
+  const ps = (placement ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  return ps.length === 0 || ps.some((p) => IN_APP_PLACEMENTS.has(p));
+}
 
 /** Trusted Seal and Verified Certificate: the badge stays on the profile while paused, so the days keep running. */
 export function isSealCampaign(placement: string | null | undefined): boolean {
@@ -192,6 +211,13 @@ export function runStateOf(c: CampaignLike, now: Date = new Date(), reasonLabels
       };
     }
     const on = fmt(c.endsAt);
+    if (!showsInApp(c.placement)) {
+      return {
+        label: "Live", tone: "live",
+        reason: on ? `Running until ${on}.` : "Running.",
+        serving: false, action: "pause",
+      };
+    }
     return {
       label: "Live", tone: "live",
       reason: on ? `Running and being shown to buyers until ${on}.` : "Running and being shown to buyers.",
