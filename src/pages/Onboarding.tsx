@@ -1922,13 +1922,10 @@ export default function Onboarding() {
                     </div>
                   </div>
                 )}
-                {/* Drawn by the app (review M-70): the picture here said "it takes only 10 minutes" and "0% commission",
-                    neither of which Cosora promises (the Supplier Agreement has a commission clause). */}
+                {/* Drawn by the app, never a picture with words in it (review M-70). The wording is Mitra's (2026-12-17). */}
                 <div className="w-full rounded-2xl bg-gradient-to-b from-[#0b1f4a] to-brand-vendor px-5 py-6 text-center text-white">
-                  <h2 className="text-lg font-bold">Register your business on Cosora</h2>
-                  <p className="mt-1.5 text-sm text-white/85">
-                    Your business details, your documents and the Supplier Agreement. Cosora checks your documents, usually in 3–5 days.
-                  </p>
+                  <h2 className="text-lg font-bold">Get started, it takes only 10 minutes</h2>
+                  <p className="mt-1.5 text-sm text-white/85">0% commission, get sales across the globe.</p>
                 </div>
 
                 <div className="space-y-3">

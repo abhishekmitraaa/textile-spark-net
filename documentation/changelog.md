@@ -1,3 +1,13 @@
+- 2026-12-17 (built, not released) **Registration banner wording; Cosora-Admin's alerts on their own page; a Tech team
+  role** (user's screenshot of the banner and of Cosora-Admin's alert stack).
+  - Seller registration's blue banner: "Get started, it takes only 10 minutes" / "0% commission, get sales across the
+    globe." (the user's words, spelling corrected), with Hindi and Gujarati.
+  - Cosora-Admin: a new Alerts page lists every alert (system alerts sent to the person, Unread / All, Mark as read,
+    Mark all as read; overdue requirements for reviewers). Nothing sits above every page any more; the sidebar's Alerts
+    entry and a bell in the phone's top bar carry the count.
+  - Tech team role (`tech_team`, migrations `20261217120000` enum and `20261217120100` access): gets every system alert
+    and reads Alerts and System Health (the seven System Health functions widened from their own bodies); a manager may
+    give it; admin-invite and admin-staff list it.
 - 2026-12-16 (LIVE 2026-12-16, user: "release": migration `20261216120000` applied to production with the CLI + ledger row,
   then main 2253601..1011d23; Checks and Vercel green, E2E green on its third run (the first two each failed one
   different seller-page test, /my-store's colour sweep then /kyc, both untouched here and both passing against the live

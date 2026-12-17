@@ -1,6 +1,6 @@
 # Cosora — Project Memory (read this first, every session)
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 ## What Cosora Is
 
@@ -348,6 +348,13 @@ undocumented. Deep technical rationale for each lives in
   - A new detail page in Cosora-Admin calls `useRecordView()`; anything that changes what is recorded changes `ACTIVITY_NOTICE` in the same release.
 - **A seller's GSTIN and PAN are checked by the database, not only by the form** (2026-10-13; migration `20261013100000_vendor_tax_ids_guard.sql`). `trg_vendor_profiles_tax_ids` stores both upper-cased with spaces removed and, for a browser's write, refuses a new or changed value that fails `gstin_is_valid()` or `pan_is_valid()`, or a GSTIN that doesn't contain the PAN. A value saved before the guard stays until its owner changes it. `/onboarding` and `/subscription` run the same checks first (`src/lib/taxIds.ts`). Buyers' own GSTIN and PAN (`buyer_profiles`) are not checked.
 - **The delivery team fulfils certificates and nothing else** (2026-10-13; migrations `20261013100300` and `20261013100400`). Three places name who fulfils and change together: `certificate_fulfiller()`, the `certificate_orders_read` policy, and Cosora-Admin's `SECTION_READ` / `SECTION_WRITE` for certificates. It is a team role, so a manager can give it.
+- **The tech team gets the system alerts and reads System Health** (Mitra, 2026-12-17: "make a seperate alerts option and
+  all the alerts should come there and the tech team should have access to that"; migrations `20261217120000` and
+  `20261217120100`). Role `tech_team`, a team role (a manager may give it). `admin.system_alert_recipients()` is the
+  people ticked on Admins › System alerts (every super admin while nobody is) and every active tech team member. The
+  seven System Health functions admit super admins, vendor ops and the tech team; change them with `SECTION_READ` in
+  Cosora-Admin's `roles.ts` together. Cosora-Admin shows every alert on its Alerts page (`/alerts`, every role, each
+  person's own), never above every page; the sidebar entry and the phone's top bar carry the count.
 - **A new feature ships behind a feature switch** (subscriptions P0, 2026-10-08; migration `20261009171435_subscriptions_p0_foundations.sql`).
   - `public.feature_flags`: on for everyone (`enabled`) or only for `allow_profile_ids`. The migration that ships
     the code reading a switch creates it, switched off. Super admins change it on Cosora-Admin's Feature switches
@@ -1659,7 +1666,9 @@ undocumented. Deep technical rationale for each lives in
 - **An open chat follows the hub** (2026-11-19, review M-44, M-45): with `live_updates_hub` on, a "chat" event refreshes
   the chat list and the open thread's newest page; the thread opens no postgres_changes channel then.
 - **Seller Home's banners are text the app draws** (2026-11-19, review M-70, M-71): no picture with words baked in (they
-  promised "0% commission", "only 10 minutes", "proven strategies", and one showed another marketplace's app).
+  promised "0% commission", "only 10 minutes", "proven strategies", and one showed another marketplace's app).
+  The registration's first banner says "Get started, it takes only 10 minutes" and "0% commission, get sales across the
+  globe." by Mitra's word (2026-12-17, sent as a picture); it was "Register your business on Cosora" before.
 - **A product view is queued, and counted every minute** (Mitra, 2026-11-19, review M-35, "Add the job";
   `20261120100000`). `increment_product_view()` keeps its daily dedupe and signed-out cap, then queues a row in
   `admin.product_view_queue`; the job `product-views-fold` adds the queue into `views_count`, recent demand and Standing's

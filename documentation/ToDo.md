@@ -373,8 +373,9 @@ with no need to dictate format, context, or reference each time.
 - Context: Mitra, 2026-12-07: "the embedding alerts will come to the admin account i'll create for myself plus the
   tech team account and me and then tech team on email". Since migration `20261207100000` an embedding-pipeline
   failure goes to the staff ticked in Cosora-Admin › Admins › System alerts (every super admin while nobody is
-  ticked): a notice above every Cosora-Admin page, and an email to their sign-in address through the outbox, which
-  waits until Resend is set up. Once Mitra's and the tech team's admin accounts exist, tick both. The webhook
+  ticked): a notice on Cosora-Admin's Alerts page, and an email to their sign-in address through the outbox, which
+  waits until Resend is set up. Once Mitra's admin account exists, tick it; the tech team's accounts get the alerts by
+  their role (`tech_team`, 2026-12-17) and see them on Cosora-Admin's Alerts page. The webhook
   (`embedding_alert_webhook_url`) stays unset and unused.
 - Priority: High
 - Status: Open
