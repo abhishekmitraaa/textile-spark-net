@@ -124,6 +124,18 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
 
 ## Low priority / blocked
 
+- **Ads, longer run: pay per click, ranked by bid (added 2026-12-18, Mitra: "make a note of implementing D in the longer
+  run").** Option D of `documentation/ad-serving-research-2026-12-18.md`: sellers bid per click and set a daily budget,
+  and each page view goes to the best mix of bid and relevance, as on Amazon and Instagram. Not now: it needs far more
+  buyers and ads than Cosora has. Rotation, personalised ads and the cap come first
+  (`documentation/ad-rotation-personalised-plan-2026-12-18.md`).
+  - Look at it again when the cap has kept ad places full in several categories for a month or more, and campaigns get
+    enough clicks to compare (as a starting point: about 1,000 signed-in buyers a month).
+  - Mitra decides then: whether to drop the rule "never price or bid: Cosora ads are flat-rate" (`documentation/claude.md`),
+    whether flat-rate ads stay on sale beside it, and the lowest bid.
+  - Ask the accountant first: GST when a seller pays in advance and it is spent click by click.
+  - What it takes: `documentation/technicalimplementation.md` → "Ad auction".
+
 - **Decide how the knowledge graph stays current** (added 2026-11-05). `graphify-out/` in the `cosora testing` folder
   goes stale with every merge: nothing reruns `graphify update .`, because that folder isn't a git repo and so can't
   carry a commit hook. Choose between running it by hand after each release (code is free; changed docs cost tokens),
