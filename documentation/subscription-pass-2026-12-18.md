@@ -1,0 +1,107 @@
+# Subscription pass and code review — 2026-12-18
+
+Asked by Mitra (2026-12-18): "run an actual pass with all the subscriptions of the vendor side and check each feature of
+each subscription; also do a code review of the same". Done inline in one session (Pro plan: no subagents), on the local
+stack, progress saved here after each step.
+
+## 0. Set-up and parity with production
+
+- Production (`fjvwzcvaycjbzazcfpkj`) read only. Local stack function bodies compared with production's (public and
+  admin schemas, md5 without CR): 829 production, 827 local; 5 differ and 2 are production-only, none of them a
+  subscription function (product thumbnails, blog revalidation, `admin_vendor_registration_decide`). Plan limits are
+  identical (md5 per plan). Plan copy (`display`) differs locally (older copy); the pass uses production's.
+- Production switches: all on except `bulk_import` and `careers_page`. The browser pass runs with the same.
+- Another session was using the local stack at the same time (`ads-all-types.spec.ts`, vite :8096). This pass uses its
+  own accounts (`subpass-*`) and doesn't run other specs' cleanups.
+
+## 1. What each plan gives (production `subscription_plans.limits`, read 2026-12-18)
+
+| Feature | Free | Basic ₹699 | Silver ₹1,499 | Gold ₹2,299 | VIP ₹22,000 |
+|---|---|---|---|---|---|
+| Listings (`product_cap`) | 10 | 10 | 19 | 200 | unlimited |
+| Ad reach (`ad_location_scope`) | none | 1 state | 4 states | pan-India | global |
+| Seal (`vendor_entitlements().seal_tier`) | none | verified | verified | gold | vip |
+| Search boost tier | 0 | 1 | 2 | 3 | 4 |
+| Featured place | none | none | top 10 | top 5 | spotlight |
+| Lead alert channels | none | digest | app, digest | app, email, WhatsApp, SMS | same + priority |
+| CRM level | none | none | pipeline | analytics | success |
+| Account manager | none | none | shared | named | vip |
+| Overseas requirements | no | no | no | gold (after VIP's 24 h) | vip (first) |
+| Catalogue | 1 PDF | PDFs | bulk (switch off) | bulk (switch off) | bulk (switch off) |
+
+## 2. Database rules: the 17 subscription harnesses
+
+`node scripts/subscriptions/run-harnesses.mjs` on the local stack: 10 harnesses pass, 7 report failures. Every failure
+is the test environment, not the product:
+
+- The local switches were all on (another session had set them like production); the harnesses expect them off.
+  `p0` cases 10, 11, 18 ("flags off by default", allowlist, "gate switch off").
+- With `seller_registration_required` on, the harnesses' throwaway sellers aren't registered, so quotes, listings and ads
+  are refused with "Finish your seller registration first" (`p0` 7, `p5` 15, `p7` 11, `p8` 9 and 16, `p11` 2–5,
+  `subs_review_leftovers`).
+- Rerun with every switch off inside each harness's own transaction: all of p0, p5, p7, p8, p11 and leftovers pass.
+- `p6` case 2 ("VIP is told first, then the bigger plan") still expects Gold before Silver. Since Standing (2026-11-15)
+  the order within the instant tier is match + 0.1 × Standing first, then plan (documented in `ranking.md` §7); with
+  Standing equal for every seller, case 2 passes. The harness predates Standing.
+
+Result: every plan rule in the database holds. The harnesses need updating for the registration gate, the switches and
+Standing (finding T-1 below).
+
+## 3. The pass per plan (`tests/local/subscription-pass-2026-12-18.spec.ts`)
+
+One fresh seller per plan, on the plan through `subscription_activate` (what a paid order runs), switches as production.
+**23 of 23 pass** (the 20 per-plan tests passed twice; the 3 purchase tests passed alone, then once lost port 8787 to the
+other session's Razorpay mock).
+
+| Checked | Free | Basic | Silver | Gold | VIP |
+|---|---|---|---|---|---|
+| `vendor_entitlements` = the table in §1 (16 fields) and `get_vendor_plan` names the plan | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Listing limit, publishing as the seller (batch, then one more): refused at the limit; a draft always kept | 10 ✓ | 10 ✓ | 19 ✓ | 200 ✓ | 206, none refused ✓ |
+| Sidebar lists exactly the plan's pages (Lead alerts, Overseas leads, CRM, Account manager, Visibility) | none ✓ | 2 ✓ | 4 ✓ | 5 ✓ | 5 ✓ |
+| Each gated page opens, or sends the seller away (6 routes incl. CRM analytics) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Lead alerts page lists the plan's channels | — | digest ✓ | app, digest ✓ | 4 ✓ | 4 ✓ |
+| Subscription page names the plan | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Ads page: paid plans see no paid-plan notice | — | ✓ | ✓ | ✓ | ✓ |
+| Store page (signed out): TrustedSEAL; Gold / VIP chip; "Plan: …" | none ✓ | seal ✓ | seal ✓ | seal + Gold ✓ | seal + VIP ✓ |
+| No page errors | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+Buying through the real payment functions (f3_edge_runtime, Razorpay test keys, a Razorpay mock): **Free → Basic**
+(Razorpay asked for exactly the dialog's ₹824.82; invoice issued; seal and Visibility on), **Basic → Gold** (an upgrade,
+charged less than Gold's full price, CRM analytics, overseas leads and 200 listings on), **Gold → Silver** (a downgrade:
+paid now, Gold stays in force, Silver scheduled).
+
+The existing per-phase browser specs (`subscriptions-p0…p13`, `plans-and-refunds`): 27 pass, 3 skipped, 9 fail. Each
+failing assertion needs a state this stack didn't have, not a product fault (finding T-2): a switch off for a seller
+not on its list (p0 checkout closed, p3 no autopay, p5 city chips, p10 another buyer sees no featured tag; p2 expects
+the sentence without "plan reminders", shown when `subscription_lifecycle` is on), demo mode with no Razorpay key
+(p1, plans-and-refunds ×2: the edge runtime has test keys), and an unregistered seller quoting (p7: the registration
+gate is on).
+
+Production, read only: no paid subscription exists yet; email, WhatsApp and SMS aren't live (no provider keys), so
+Basic's only alert channel (the daily digest email) and Gold's email / WhatsApp / SMS show "Starting soon". Basic's copy
+says "Alerts: No" and Gold's "Instant, in the app", so nothing promises more than is sent. The jobs exist and run:
+`lead-alert-digest`, `subscription-expiry-sweep`, `billing-reconcile`, `notification-dispatch`, `engagement-retention`,
+`vendor-standing-refresh`.
+
+## 4. Code review
+
+Inline review of the subscription code (Pro plan: no review agents): the payment functions
+(`subscription-create-order`, `-verify-payment`, `-webhook`, `_shared/fulfil.ts`), `vendor_entitlements()`,
+`enforce_product_cap()`, `admin.lead_alert_fanout()`, `src/lib/plan.ts`, `TierGate`, the sidebar's plan entries and the
+Subscription page's purchase handling, plus every change to them since the 2026-12-05 review (seller loader, phone
+layouts, CRM wording, invoice rows on a phone).
+
+**No high-signal bugs found.** Checked in particular: the amount is priced on the server and re-quoted at verify; the
+signature is checked before the order's owner; a ₹0 order is fulfilled only for its owner and only at amount 0; demo
+mode can't run while a Razorpay secret is set; the webhook answers 500 only when the database is unreachable; the cap
+trigger counts under a per-seller lock and a batch insert can't slip past it (tested: 200 at once, then one refused);
+the phone invoice row adds GST the same way the table does; the sidebar and `TierGate` read the same entitlement keys.
+
+## Findings
+
+| # | Severity | Where | Finding | Status |
+|---|---|---|---|---|
+| T-1 | Low (tests) | `scripts/subscriptions/*.sql`, `run-harnesses.mjs` | 7 harnesses fail on a stack whose switches are on: they assume every switch off and no registration gate, and p6 case 2 predates Standing. They pass with the switches off in the transaction and Standing equal. Fix: `run-harnesses.mjs` turns the switches off inside each harness's transaction; p6 case 2 sets Standing equal. | Open |
+| T-2 | Low (tests) | `tests/local/subscriptions-p0,p1,p2,p3,p5,p7,p10`, `plans-and-refunds` | 9 browser tests fail on a stack set like production: they assume a switch is off for sellers not on its list, demo mode, or a seller who needn't register. Fix: set the switches and the registration each test needs in its own set-up. | Open |
+| U-1 | Low (UX) | `src/pages/Advertisements.tsx` | A Free seller sees "Start Advertising — From ₹22 per day" and the ad types; "Advertising is a paid feature" appears only once a product is picked (the price panel). The Trusted Seal and certificate are on sale to Free, so the builder stays open. Fix: say "Campaigns need a paid plan; the seal and the certificate don't" at the top for Free. | Open |
+| Q-1 | Question | `subscription_plans.limits` | Silver allows 19 listings (copy says 19 too). The other caps are 10, 10, 200 and unlimited; 19 looks like it was meant to be 20. Mitra to confirm. | Open |
