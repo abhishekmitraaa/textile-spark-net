@@ -266,6 +266,8 @@ undocumented. Deep technical rationale for each lives in
   - **Buyer view** (`/products/:id/preview`): the buyer's own product page (`ProductDetail preview`) inside the seller
     shell (`BuyerViewShell`), with what buyers can't yet see said in its banner. It counts no view, logs nothing, shows no
     ad, and its buyer buttons only say it's a preview; a control that only changes the screen carries `data-preview-ok`.
+    Only the listing's own seller gets it (asked by id, `useOwnsListing`): signed out it says "You're signed out", on
+    another seller's listing "This isn't one of your listings", and neither shows the page.
   - **A listing's location suggests places as it's typed** (`PlaceInput`, `src/lib/placeSuggestions.ts`: Komoot's Photon,
     South Asia first; in the CSP and the Privacy Policy). A pick sets Country of Origin when the form asks it. A spec
     that fills `#location` presses Escape after, or the list covers the next field.

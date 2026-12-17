@@ -91,6 +91,34 @@ test("Buyer view shows the listing as buyers see it, inside the seller side, wit
   await ctx.close();
 });
 
+test("Buyer view is only for the listing's own seller: signed out, or another seller's listing, it says so", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const owner = await sellerWithLiveListing("bvo");
+  const other = await freshAccount(`bvx${tag}`, { seller: true });
+  made.push(other.id);
+  const url = `${BUYER_URL}/products/${owner.productId}/preview`;
+
+  const out = await browser.newContext({ viewport: { width: 390, height: 860 } });
+  const outPage = await out.newPage();
+  await outPage.goto(url);
+  await expect(outPage.getByTestId("buyer-view-state")).toContainText("You're signed out");
+  await expect(outPage.getByTestId("buyer-view-banner")).toHaveCount(0);
+  await expect(outPage.getByRole("heading", { name: owner.name })).toHaveCount(0);
+  await out.close();
+
+  const ctx = await contextWithSession(browser, other.session, { width: 390, height: 860 }, true);
+  const page = await ctx.newPage();
+  const errors = watchErrors(page);
+  await page.goto(url);
+  await expect(page.getByTestId("buyer-view-state")).toContainText("This isn't one of your listings");
+  await expect(page.getByTestId("buyer-view-banner")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: owner.name })).toHaveCount(0);
+  await page.getByRole("link", { name: "Go to Products" }).click();
+  await expect(page).toHaveURL(/\/products$/);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
 test("Upload: the last buttons clear the phone's bottom bar; the location suggests places and sets the country", async ({ browser }) => {
   test.setTimeout(120_000);
   const seller = await freshAccount(`up${tag}`, { seller: true });

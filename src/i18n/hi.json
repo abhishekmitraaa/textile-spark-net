@@ -9703,5 +9703,10 @@
  "Tap to sign": "हस्ताक्षर के लिए टैप करें",
  "Your signature": "आपका हस्ताक्षर",
  "Add an entrance image of your business along with interior images, for your Cosora page. You can skip this and add them later from Business Profile.": "अपने Cosora पेज के लिए अपने व्यवसाय के प्रवेश द्वार की फ़ोटो और अंदर की फ़ोटो जोड़ें। आप इसे छोड़कर बाद में बिज़नेस प्रोफ़ाइल से जोड़ सकते हैं।",
- "Skip photos for now": "फ़ोटो अभी छोड़ें"
+ "Skip photos for now": "फ़ोटो अभी छोड़ें",
+  "Go to Products": "प्रोडक्ट्स पर जाएँ",
+  "Sign in with your vendor account to see your listings as buyers see them.": "अपनी लिस्टिंग खरीदारों की तरह देखने के लिए अपने विक्रेता खाते से साइन इन करें।",
+  "Couldn't open the buyer view": "खरीदार व्यू नहीं खुल सका",
+  "This isn't one of your listings": "यह आपकी लिस्टिंग नहीं है",
+  "Buyer view shows your own listings. Pick one from Products.": "खरीदार व्यू केवल आपकी अपनी लिस्टिंग दिखाता है। प्रोडक्ट्स से कोई एक चुनें।"
 }

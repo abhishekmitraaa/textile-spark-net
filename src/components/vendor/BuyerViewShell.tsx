@@ -1,8 +1,11 @@
 import { useRef, type MouseEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Edit2, Eye } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { AlertCircle, ArrowLeft, Edit2, Eye, LogIn, PackageX } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { SellerLoader } from "@/components/vendor/SellerLoader";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/lib/supabase";
 import { useMyProducts, type VendorProductRow } from "@/lib/queries/products";
 import { toast } from "@/lib/toast";
 
@@ -21,9 +24,102 @@ const HIDDEN_BECAUSE: Record<Exclude<VendorProductRow["status"], "active">, stri
  * here, except the ones that only change what's on screen (photos, tabs, colours, sizes, the specifications), which
  * carry `data-preview-ok`. Sheets and the photo viewer open in a portal, outside this box, and work as usual.
  */
+/** Is this listing the signed-in seller's own? Asked by id, so a seller with many listings gets a true answer. */
+function useOwnsListing(productId: string | undefined, userId: string | undefined) {
+  return useQuery({
+    queryKey: ["products", "owns", productId, userId],
+    enabled: Boolean(productId && userId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id")
+        .eq("id", productId as string)
+        .eq("vendor_id", userId as string)
+        .maybeSingle();
+      if (error) throw error;
+      return Boolean(data);
+    },
+  });
+}
+
+/** What the page shows instead of the listing when it isn't the seller's to preview. */
+function PreviewState({ icon: Icon, title, body, action }: {
+  icon: typeof Eye;
+  title: string;
+  body: string;
+  action?: ReactNode;
+}) {
+  return (
+    <DashboardLayout>
+      <div className="mx-auto max-w-xl">
+        <div data-testid="buyer-view-state" className="rounded-xl border border-gray-200 bg-white px-6 py-16 text-center">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-brand-vendor/10 text-brand-vendor">
+            <Icon className="h-5 w-5" />
+          </div>
+          <p className="mt-3 text-sm font-semibold text-gray-800">{title}</p>
+          <p className="mx-auto mt-1 max-w-sm text-xs text-gray-500 lg:text-sm">{body}</p>
+          {action}
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}
+
+const TO_PRODUCTS = (
+  <Link to="/products" className="mt-3 inline-block text-sm font-semibold text-brand-vendor hover:underline">
+    Go to Products
+  </Link>
+);
+
+/**
+ * Only the seller who owns a listing previews it (2026-12-17, after the release: signed out, or on another seller's
+ * listing, the page showed the Buyer view strip around someone else's public page). Signed out it says so, as
+ * Products does; on a listing that isn't theirs it says that, and the buyer's own page is the place to see it.
+ */
 export function BuyerViewShell({ productId, children }: { productId: string | undefined; children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const owns = useOwnsListing(productId, user?.id);
   const { data: mine } = useMyProducts(user?.id);
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  if (authLoading || (user && productId && owns.isLoading)) {
+    return <DashboardLayout><SellerLoader /></DashboardLayout>;
+  }
+  if (!user) {
+    return (
+      <PreviewState
+        icon={LogIn}
+        title="You're signed out"
+        body="Sign in with your vendor account to see your listings as buyers see them."
+        action={<Link to="/login" className="mt-3 inline-block text-sm font-semibold text-brand-vendor hover:underline">Sign in</Link>}
+      />
+    );
+  }
+  if (owns.isError) {
+    return (
+      <PreviewState
+        icon={AlertCircle}
+        title="Couldn't open the buyer view"
+        body="Check your connection and try again."
+        action={
+          <button type="button" onClick={() => owns.refetch()} className="mt-3 text-sm font-semibold text-brand-vendor hover:underline">
+            Try again
+          </button>
+        }
+      />
+    );
+  }
+  if (!productId || !owns.data) {
+    return (
+      <PreviewState
+        icon={PackageX}
+        title="This isn't one of your listings"
+        body="Buyer view shows your own listings. Pick one from Products."
+        action={TO_PRODUCTS}
+      />
+    );
+  }
+
   const listing = productId ? mine?.find((p) => p.id === productId) : undefined;
   const removed = listing?.moderation?.state === "removed";
   const note = listing
@@ -33,7 +129,6 @@ export function BuyerViewShell({ productId, children }: { productId: string | un
         ? "Buyers can't see it while Cosora reviews it."
         : listing.status !== "active" ? HIDDEN_BECAUSE[listing.status] : null
     : null;
-  const pageRef = useRef<HTMLDivElement>(null);
 
   const holdBuyerActions = (e: MouseEvent<HTMLDivElement>) => {
     const box = pageRef.current;
