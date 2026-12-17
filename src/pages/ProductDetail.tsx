@@ -513,7 +513,8 @@ const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
   // categories (fallback: this product's category); "Brand Picks" = the same
   // vendor's other live products. Both exclude the current product and only
   // surface live listings; empty results hide the section (Part 3, no padding).
-  const { data: relatedRaw } = useYouMightLike(row?.id);
+  // Not read in the seller's Buyer view (Mitra, 2026-12-17): other sellers' listings are no part of their own page.
+  const { data: relatedRaw } = useYouMightLike(preview ? undefined : row?.id);
   const { data: brandPicksRaw } = useVendorOtherProducts(row?.vendorId, row?.id);
   const likeProducts: ListingProduct[] = (relatedRaw ?? []).map(cardToListing);
   const brandPickProducts: ListingProduct[] = (brandPicksRaw ?? []).map(cardToListing);
@@ -975,8 +976,9 @@ const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
 
         {/* You might also like — the buyer's preferred categories (or this
             product's category as a fallback), ranked by real engagement. Hidden
-            when there are no other live products to show. */}
-        {likeProducts.length > 0 && (
+            when there are no other live products to show, and never in the
+            seller's Buyer view (Mitra, 2026-12-17). */}
+        {!preview && likeProducts.length > 0 && (
           <motion.div variants={sect} className="pt-2">
             <h2 className="mb-3 text-sm font-bold text-gray-900">You might also like</h2>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" onClickCapture={markRecommendationClick}>
