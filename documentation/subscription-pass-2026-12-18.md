@@ -61,7 +61,7 @@ other session's Razorpay mock).
 | Each gated page opens, or sends the seller away (6 routes incl. CRM analytics) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Lead alerts page lists the plan's channels | — | digest ✓ | app, digest ✓ | 4 ✓ | 4 ✓ |
 | Subscription page names the plan | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Ads page: paid plans see no paid-plan notice | — | ✓ | ✓ | ✓ | ✓ |
+| Ads builder, with a product picked: only Free is told campaigns need a paid plan; the builder names the plan's reach | notice ✓ | 1 state ✓ | up to 4 states ✓ | pan-India ✓ | custom / global ✓ |
 | Store page (signed out): TrustedSEAL; Gold / VIP chip; "Plan: …" | none ✓ | seal ✓ | seal ✓ | seal + Gold ✓ | seal + VIP ✓ |
 | No page errors | ✓ | ✓ | ✓ | ✓ | ✓ |
 
@@ -73,9 +73,13 @@ paid now, Gold stays in force, Silver scheduled).
 The existing per-phase browser specs (`subscriptions-p0…p13`, `plans-and-refunds`): 27 pass, 3 skipped, 9 fail. Each
 failing assertion needs a state this stack didn't have, not a product fault (finding T-2): a switch off for a seller
 not on its list (p0 checkout closed, p3 no autopay, p5 city chips, p10 another buyer sees no featured tag; p2 expects
-the sentence without "plan reminders", shown when `subscription_lifecycle` is on), demo mode with no Razorpay key
-(p1, plans-and-refunds ×2: the edge runtime has test keys), and an unregistered seller quoting (p7: the registration
-gate is on).
+the sentence without "plan reminders", shown when `subscription_lifecycle` is on), and an
+unregistered seller (p7 quoting; p1 and plans-and-refunds ×2 buying a plan: the registration gate is on). A first reading
+blamed Razorpay keys in the edge runtime for the last three; the runtime they call holds none, and they pass in demo mode
+once the switches are off.
+
+The ads row was corrected the same day: the first version looked for the notice before a product was picked, when no
+plan shows it, so it could not have failed for a paid plan. It now picks a product first; 23 of 23 pass again.
 
 Production, read only: no paid subscription exists yet; email, WhatsApp and SMS aren't live (no provider keys), so
 Basic's only alert channel (the daily digest email) and Gold's email / WhatsApp / SMS show "Starting soon". Basic's copy
@@ -91,7 +95,13 @@ Inline review of the subscription code (Pro plan: no review agents): the payment
 Subscription page's purchase handling, plus every change to them since the 2026-12-05 review (seller loader, phone
 layouts, CRM wording, invoice rows on a phone).
 
-**No high-signal bugs found.** Checked in particular: the amount is priced on the server and re-quoted at verify; the
+**Not read:** `subscription-autopay`, `_shared/autopay.ts`, `_shared/discounts.ts`, `_shared/gst.ts`,
+`admin.subscription_quote()` and `subscription_fulfil()` in full, `src/lib/queries/subscriptions.ts`, the rest of
+`Subscription.tsx`, and Cosora-Admin's subscription screens. They are covered by the harnesses and specs above, not by
+this reading.
+
+**No high-signal bugs found in what was read.** Checked in particular: the amount is priced on the server, never taken
+from the browser; the
 signature is checked before the order's owner; a ₹0 order is fulfilled only for its owner and only at amount 0; demo
 mode can't run while a Razorpay secret is set; the webhook answers 500 only when the database is unreachable; the cap
 trigger counts under a per-seller lock and a batch insert can't slip past it (tested: 200 at once, then one refused);
@@ -102,7 +112,7 @@ the phone invoice row adds GST the same way the table does; the sidebar and `Tie
 | # | Severity | Where | Finding | Status |
 |---|---|---|---|---|
 | T-1 | Low (tests) | `scripts/subscriptions/*.sql`, `run-harnesses.mjs` | 7 harnesses fail on a stack whose switches are on: they assume every switch off and no registration gate, and p6 case 2 predates Standing. They pass with the switches off in the transaction and Standing equal. Fixed: `run-harnesses.mjs` turns the switches off inside each harness's transaction (rolled back, so the stack's switches never change); p6 case 2 gives the four sellers the same Standing. All 17 pass (283 cases). | Fixed |
-| T-2 | Low (tests) | `tests/local/subscriptions-p0,p1,p2,p3,p5,p7,p10`, `plans-and-refunds` | 9 browser tests fail on a stack set like production: they assume a switch is off for sellers not on its list, demo mode, or a seller who needn't register. Fixed: `switchesOff()` / `restoreSwitches()` in `tests/local/stack.ts`, called in each of the 14 files' beforeAll / afterAll (every switch off for the file, the earlier state kept in a file beside the stack's keys so a restarted worker restores it). 36 pass, 3 skipped by design (two need a side runtime with a Razorpay mock for autopay and ad payments; one runs only on a stack without billing details); switches back as they were. | Fixed |
+| T-2 | Low (tests) | `tests/local/subscriptions-p0,p1,p2,p3,p5,p7,p10`, `plans-and-refunds` | 9 browser tests fail on a stack set like production: they assume a switch is off for sellers not on its list, or a seller who needn't register. Fixed: `switchesOff()` / `restoreSwitches()` in `tests/local/stack.ts`, called in each of the 14 files' beforeAll / afterAll (every switch off for the file, the earlier state kept in a file beside the stack's keys so a restarted worker restores it). 36 pass, 3 skipped by design (two need a side runtime with a Razorpay mock for autopay and ad payments; one runs only on a stack without billing details); switches back as they were. | Fixed |
 | U-1 | Low (UX) | `src/pages/Advertisements.tsx` | A Free seller sees "Start Advertising — From ₹22 per day" and the ad types; "Advertising is a paid feature" appears only once a product is picked (the price panel). The Trusted Seal and certificate are on sale to Free, so the builder stays open. Fix: say "Campaigns need a paid plan; the seal and the certificate don't" at the top for Free. | Open |
 | Q-1 | Question | `subscription_plans.limits` | Silver allows 19 listings (copy says 19 too). The other caps are 10, 10, 200 and unlimited; 19 looks like it was meant to be 20. Mitra to confirm. | Open |
 

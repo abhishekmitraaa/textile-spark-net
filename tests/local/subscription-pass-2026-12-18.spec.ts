@@ -228,17 +228,21 @@ for (const plan of PLANS) {
         }
       }
 
-      // Ads: Free can't run campaigns; paid plans can.
+      // Ads: the notice is in the price panel, which appears once a product is picked, so one has to be picked for this
+      // to tell the plans apart (until 2026-12-18 this looked before that, and could not fail on a paid plan).
+      const advertised = `Subpass ${plan} cotton 1`;
+      sql(`update public.products set status = 'live' where vendor_id = '${sellers[plan].id}' and name = '${advertised}'`);
       await page.goto(`${BUYER_URL}/advertisements`);
       await settle(page);
-      const start = page.getByRole("button", { name: "Start Advertising" }).first();
-      if (await start.isVisible().catch(() => false)) { await start.click(); await settle(page); }
+      const builder = page.locator("#adCreationSteps");
+      await builder.getByRole("button", { name: new RegExp(`${advertised}(?!\\d)`) }).first().click();
+      await settle(page);
       const paidWall = await page.getByText("Advertising is a paid feature").count();
       results[`${plan}.ads.paidWall`] = paidWall;
-      await page.screenshot({ path: `${SHOTS}/${plan}-advertisements.png` });
-      // Finding U-1: a Free seller isn't told campaigns need a paid plan until the builder's last step (the notice is
-      // in the price panel, shown once an ad type, a product and a duration are picked). Recorded, not asserted.
-      if (plan !== "free") expect.soft(paidWall, "no paid-plan notice on a paid plan").toBe(0);
+      await page.screenshot({ path: `${SHOTS}/${plan}-advertisements.png`, fullPage: true });
+      expect.soft(paidWall > 0, "only Free is told campaigns need a paid plan").toBe(plan === "free");
+      const reach = { none: "No ad targeting", state_1: "1 state", state_4: "Up to 4 states", pan_india: "Pan-India", global: "Custom / global" }[w.scope as "none"];
+      await expect.soft(page.getByTestId("ad-states"), "ad reach in the builder").toContainText(`Plan: ${reach}`);
 
       results[`${plan}.errors`] = errs;
       expect.soft(errs, "page errors").toEqual([]);
