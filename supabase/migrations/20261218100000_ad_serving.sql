@@ -249,11 +249,20 @@ create table if not exists admin.ad_turns (
 ) with (fillfactor = 70);
 alter table admin.ad_turns enable row level security;
 
+-- The listings' embeddings, in the row itself (a products row keeps its own out of line, 15 times slower to compare):
+-- for search, the only place that compares them.
+create table if not exists admin.ad_vectors (
+  ad_id     uuid primary key references public.advertisements(id) on delete cascade,
+  embedding extensions.halfvec(1536) not null
+);
+alter table admin.ad_vectors alter column embedding set storage plain;
+alter table admin.ad_vectors enable row level security;
+
 create or replace function admin.ad_turns_refresh(p_wait boolean default false)
 returns integer
 language plpgsql
 security definer
-set search_path to 'public', 'pg_temp'
+set search_path to 'public', 'extensions', 'pg_temp'
 as $function$
 declare
   v_today date := (now() at time zone 'Asia/Kolkata')::date;
@@ -332,6 +341,15 @@ begin
         is distinct from (excluded.step, excluded.boost_until, excluded.ends_at, excluded.cats, excluded.target_states,
                           excluded.target_countries, excluded.target_cities);
   get diagnostics v_rows = row_count;
+
+  delete from admin.ad_vectors x where not exists (select 1 from admin.ad_turns t where t.ad_id = x.ad_id);
+  insert into admin.ad_vectors as x (ad_id, embedding)
+  select a.id, p.embedding
+    from (select distinct t.ad_id from admin.ad_turns t) t
+    join public.advertisements a on a.id = t.ad_id
+    join public.products p on p.id = a.product_id and p.embedding is not null
+   where not exists (select 1 from admin.ad_vectors v where v.ad_id = a.id and v.embedding = p.embedding)
+  on conflict (ad_id) do update set embedding = excluded.embedding;
   return v_rows;
 end
 $function$;
@@ -340,31 +358,6 @@ $function$;
 alter table public.buyer_profiles add column if not exists personalised_ads boolean not null default true;
 comment on column public.buyer_profiles.personalised_ads is
   'Off: ads are chosen by the page only, never by this buyer''s interests or activity (Profile › Interest Preference).';
-
--- What the buyer has acted on lately, with For You's weights and fading (view 1, save 3, requirement 5; half gone every
--- 30 days): a category counts while its total is at least 0.5, so a view counts for 30 days, a save 78, a requirement 100.
-create or replace function admin.buyer_ad_activity(p_buyer uuid)
-returns table (category_id uuid)
-language sql
-stable security definer
-set search_path to ''
-as $function$
-  with acted as (
-    (select r.product_id, null::uuid as category_id, 1.0 as w, r.viewed_at as ts from public.recently_viewed r
-      where r.buyer_id = p_buyer and r.viewed_at > now() - interval '100 days' order by r.viewed_at desc limit 100)
-    union all
-    (select s.product_id, null, 3.0, s.created_at from public.saved_items s
-      where s.buyer_id = p_buyer and s.created_at > now() - interval '100 days' order by s.created_at desc limit 100)
-    union all
-    (select q.product_id, q.category_id, 5.0, q.created_at from public.rfqs q
-      where q.buyer_id = p_buyer and q.created_at > now() - interval '101 days' order by q.created_at desc limit 50)
-  )
-  select coalesce(p.category_id, a.category_id)
-    from acted a left join public.products p on p.id = a.product_id
-   where coalesce(p.category_id, a.category_id) is not null
-   group by 1
-  having sum(a.w * exp(-0.023 * extract(epoch from now() - a.ts) / 86400)) >= 0.5
-$function$;
 
 -- ── "Not interested" ────────────────────────────────────────────────────────────────────────────────────────────────
 -- The buyer's own list: that campaign, and any campaign for the same listing, is never shown to them again.
@@ -420,14 +413,18 @@ returns table (ad_id uuid, product_id uuid, title text, placement text, product_
 language plpgsql
 stable security definer
 set search_path to 'public', 'extensions', 'pg_temp'
+set plan_cache_mode to 'force_generic_plan'   -- planned once per connection, not once per page view
 as $function$
 declare
   v_uid     uuid := auth.uid();
   v_place   admin.ad_places%rowtype;
+  v_turns   boolean;
+  v_person  boolean;
   v_context uuid[] := nullif((array_remove(p_context, null))[1:100], '{}');
   v_tired   uuid[] := coalesce(p_tired[1:100], '{}');
   v_query   text := nullif(btrim(left(p_query, 200)), '');
   v_near    extensions.halfvec(1536);
+  v_cutoff  double precision := admin.search_ads_cutoff();
   v_page    text[];
   v_allowed boolean;
   v_prefs   text[];
@@ -443,12 +440,20 @@ begin
   select * into v_place from admin.ad_places p where p.id = p_place;
   if not found then return; end if;
 
+  -- admin.feature_on_for()'s rule, both switches in one read.
+  select bool_or(f.key = 'ad_rotation' and (f.enabled or coalesce(v_uid = any (f.allow_profile_ids), false))),
+         bool_or(f.key = 'ad_personalised' and (f.enabled or coalesce(v_uid = any (f.allow_profile_ids), false)))
+    into v_turns, v_person
+    from public.feature_flags f where f.key in ('ad_rotation', 'ad_personalised');
   if v_uid is not null then
-    select b.personalised_ads, b.preferred_categories into v_allowed, v_prefs
+    -- The buyer's choice and interests, and where they are (ad_viewer_location()'s rule), in one read.
+    select b.personalised_ads, b.preferred_categories, lower(nullif(btrim(b.city), '')), nullif(btrim(b.state_code), ''),
+           upper(nullif(btrim(b.country_code), ''))
+      into v_allowed, v_prefs, v_city, v_state, v_country
       from public.buyer_profiles b where b.id = v_uid;
   end if;
 
-  if not admin.feature_on_for('ad_rotation', v_uid) then
+  if not coalesce(v_turns, false) then
     -- Exactly as before. For You used to pass the buyer's interests itself; now it doesn't, so they are read here.
     if v_context is null and p_place = 'forYouSponsored' and coalesce(v_allowed, true) and cardinality(v_prefs) > 0 then
       select array_agg(distinct m.category_id) into v_context from public.pref_category_map m where m.pref_id = any (v_prefs);
@@ -468,16 +473,34 @@ begin
      where c.id = any (v_context) or c.parent_id = any (v_context);
   end if;
   if v_query is not null then
-    select e.embedding into v_near from public.search_query_embeddings e
+    -- l2_normalize: the same angle, as a fresh value in memory; the stored one would be unpacked again for every ad.
+    select l2_normalize(e.embedding) into v_near from public.search_query_embeddings e
      where e.query_norm = public.normalise_search_query(v_query);
   end if;
 
   if v_page is not null or v_near is not null then
     v_known := 'page';
     v_groups := coalesce(v_page, '{}');
-  elsif v_uid is not null and coalesce(v_allowed, true) and admin.feature_on_for('ad_personalised', v_uid) then
-    -- 2. Else, what we know about the buyer.
-    select coalesce(array_agg(x.category_id), '{}') into v_cats from admin.buyer_ad_activity(v_uid) x;
+  elsif v_uid is not null and coalesce(v_allowed, true) and coalesce(v_person, false) then
+    -- 2. Else, what we know about the buyer. First what they have acted on lately, with For You's weights and fading (view
+    -- 1, save 3, requirement 5; half gone every 30 days): a category counts while its total is at least 0.5, so a view
+    -- counts for 30 days, a save 78 and a requirement 100.
+    with acted as (
+      (select r.product_id, null::uuid as cat, 1.0 as w, r.viewed_at as ts from public.recently_viewed r
+        where r.buyer_id = v_uid and r.viewed_at > now() - interval '100 days' order by r.viewed_at desc limit 100)
+      union all
+      (select i.product_id, null, 3.0, i.created_at from public.saved_items i
+        where i.buyer_id = v_uid and i.created_at > now() - interval '100 days' order by i.created_at desc limit 100)
+      union all
+      (select q.product_id, q.category_id, 5.0, q.created_at from public.rfqs q
+        where q.buyer_id = v_uid and q.created_at > now() - interval '101 days' order by q.created_at desc limit 50)
+    ), faded as (
+      select coalesce((select p.category_id from public.products p where p.id = a.product_id), a.cat) as cat
+        from acted a
+       group by 1
+      having sum(a.w * exp(-0.023 * extract(epoch from now() - a.ts) / 86400)) >= 0.5
+    )
+    select coalesce(array_agg(f.cat) filter (where f.cat is not null), '{}') into v_cats from faded f;
     if cardinality(v_cats) > 0 then
       select coalesce(array_agg(distinct g.grp), '{}') into v_active from admin.ad_category_groups g where g.category_id = any (v_cats);
     end if;
@@ -487,7 +510,6 @@ begin
   if v_known = 'none' then v_groups := '{*}'; end if;
 
   if v_uid is not null then
-    select l.city, l.state_code, l.country_code into v_city, v_state, v_country from public.ad_viewer_location() l;
     select coalesce(array_agg(x.id), '{}') into v_hidden
       from (select h.ad_id as id from public.ad_hides h where h.buyer_id = v_uid
             union
@@ -509,10 +531,9 @@ begin
     -- Search: near the words typed, whatever the category.
     select t.ad_id, t.step, coalesce(t.boost_until > now(), false), 0, t.grp, t.target_states, t.target_countries, t.target_cities
       from admin.ad_turns t
-      join public.advertisements a on a.id = t.ad_id
-      join public.products p on p.id = a.product_id
+      join admin.ad_vectors x on x.ad_id = t.ad_id
      where v_near is not null and t.place = p_place and t.grp = '*' and (t.ends_at is null or t.ends_at > now())
-       and (p.embedding <=> v_near) <= admin.search_ads_cutoff()
+       and (x.embedding <=> v_near) <= v_cutoff
   ), allowed as (
     -- ad_targeting_matches()'s location rule, written out: a call per row doesn't scale. The harness compares them.
     select distinct on (f.ad_id) f.ad_id, f.step, f.boosted, f.far, f.grp
@@ -818,9 +839,9 @@ select cron.schedule('ad-audience-refresh', '17 * * * *', 'select admin.ad_audie
 
 -- ── Who may run what ────────────────────────────────────────────────────────────────────────────────────────────────
 revoke all on admin.ad_places, admin.ad_group_extras, admin.ad_category_groups, admin.ad_view_queue, admin.ad_place_views,
-  admin.ad_view_buckets, admin.ad_view_minutes, admin.ad_turns, admin.ad_audience_counts from public, anon, authenticated;
+  admin.ad_view_buckets, admin.ad_view_minutes, admin.ad_turns, admin.ad_vectors, admin.ad_audience_counts from public, anon, authenticated;
 revoke all on function admin.ad_viewer_bucket(text), admin.ad_turns_refresh(boolean), admin.ad_impressions_fold(),
-  admin.buyer_ad_activity(uuid), admin.ad_audience_refresh() from public, anon, authenticated;
+  admin.ad_audience_refresh() from public, anon, authenticated;
 revoke all on function public.ads_for_place(text, uuid[], text, uuid[]), public.ad_impressions(uuid[], text, text),
   public.ad_hide(uuid, boolean), public.ad_audience(uuid[], text[]), public.admin_ad_places() from public, anon, authenticated;
 grant execute on function public.ads_for_place(text, uuid[], text, uuid[]), public.ad_impressions(uuid[], text, text)
@@ -858,7 +879,6 @@ begin
     raise exception 'self-check: a running campaign has no turn';
   end if;
   if has_table_privilege('anon', 'admin.ad_turns', 'select') or has_table_privilege('authenticated', 'admin.ad_view_buckets', 'select')
-     or has_function_privilege('authenticated', 'admin.buyer_ad_activity(uuid)', 'execute')
      or has_function_privilege('anon', 'public.ad_hide(uuid,boolean)', 'execute') then
     raise exception 'self-check: something private is open to a browser';
   end if;

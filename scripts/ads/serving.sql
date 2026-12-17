@@ -240,7 +240,63 @@ do $$ declare q text := 'zzqx denim'; begin
   perform pg_temp.chk('search with no category: only what is near', pg_temp.shown('searchResultsSponsored', null, q) = 'near/page', pg_temp.shown('searchResultsSponsored', null, q));
 end $$;
 
--- ── 7. who may do what ──
+-- ── 7. the location rule is ad_targeting_matches()'s, for every kind of buyer and campaign ──
+do $$ declare v_bad text := ''; b record; v_got text; v_want text; v_id uuid; begin
+  perform pg_temp.clear();
+  perform pg_temp.ad('lany', 'openListing', 'Denim'); perform pg_temp.ad('lgj', 'openListing', 'Denim', interval '1 day', null, '{GJ,MH}');
+  v_id := pg_temp.ad('lcity', 'openListing', 'Denim'); update public.advertisements set target_cities = '["surat"]' where id = v_id;
+  v_id := pg_temp.ad('lae', 'openListing', 'Denim', interval '1 day', null, '{GJ}'); update public.advertisements set target_countries = '{AE}' where id = v_id;
+  perform admin.ad_turns_refresh(true);
+  for b in select * from (values (null, null, null), (null, 'GJ', 'IN'), ('Surat', 'GJ', null), (' surat ', null, null), ('Pune', 'KL', 'IN'), (null, null, 'AE'), ('Dubai', null, 'ae'), (null, 'GJ', 'US')) x(city, st, country) loop
+    v_id := pg_temp.buyer('{fabrics}');
+    update public.buyer_profiles set city = b.city, state_code = b.st, country_code = b.country where id = v_id;
+    perform pg_temp.login(v_id);
+    v_got := pg_temp.sorted(pg_temp.shown('newArrivalsSponsored'));
+    select string_agg(a.k || '/interest', ',' order by a.k) into v_want from _a a join public.advertisements ad on ad.id = a.id cross join public.ad_viewer_location() l
+     where public.ad_targeting_matches(ad, null, l.city, l.state_code, l.country_code);
+    if v_got is distinct from coalesce(v_want, '') then v_bad := v_bad || format('[%s: %s, want %s]', b, v_got, v_want); end if;
+  end loop;
+  perform pg_temp.chk('eight kinds of buyer, four kinds of campaign', v_bad = '', v_bad);
+end $$;
+
+-- ── 8. not interested, audience, counts for Cosora ──
+do $$ declare b1 uuid := pg_temp.buyer('{fabrics}'); b2 uuid := pg_temp.buyer('{fabrics}'); v_one uuid; v_two uuid; v_n bigint; begin
+  perform pg_temp.clear();
+  v_one := pg_temp.ad('one', 'openListing', 'Denim'); v_two := pg_temp.ad('two', 'openListing', 'Denim'); perform pg_temp.ad('keep', 'openListing', 'Denim');
+  update public.advertisements set product_id = (select product_id from public.advertisements where id = v_one) where id = v_two;
+  perform admin.ad_turns_refresh(true);
+  perform pg_temp.login(b1);
+  insert into public.profiles (id, account_status) values (b1, 'active'), (b2, 'active') on conflict do nothing;
+  perform public.ad_hide(v_one);
+  perform pg_temp.chk('hidden: gone, with any other campaign for the same listing', pg_temp.shown('newArrivalsSponsored') = 'keep/interest', pg_temp.shown('newArrivalsSponsored'));
+  perform pg_temp.login(b2);
+  perform pg_temp.chk('still shown to others', pg_temp.sorted(pg_temp.shown('newArrivalsSponsored')) = 'keep/interest,one/interest,two/interest', pg_temp.shown('newArrivalsSponsored'));
+  perform pg_temp.login(b1); perform public.ad_hide(v_one, false);
+  perform pg_temp.chk('undone: back again', pg_temp.shown('newArrivalsSponsored') like '%one%', pg_temp.shown('newArrivalsSponsored'));
+  perform pg_temp.login(null);
+  begin perform public.ad_hide(v_one); perform pg_temp.chk('a visitor can''t hide', false);
+  exception when insufficient_privilege then perform pg_temp.chk('a visitor can''t hide', true); end;
+
+  delete from admin.ad_audience_counts where true;
+  insert into admin.ad_audience_counts values ('fabrics', 'GJ', 18), ('fabrics', '', 9), ('fabrics', 'KL', 40), ('kidswear', 'GJ', 9);
+  perform pg_temp.chk('audience: rounded down to tens, unknown states counted', public.ad_audience(array[pg_temp.cat('Denim')], '{GJ}') = 20 and public.ad_audience(array[pg_temp.cat('Denim')]) = 60,
+    public.ad_audience(array[pg_temp.cat('Denim')], '{GJ}') || ', ' || public.ad_audience(array[pg_temp.cat('Denim')]));
+  perform pg_temp.chk('audience: 9 buyers reads as 0', public.ad_audience(array[pg_temp.cat('Kids Wear')]) = 0);
+
+  perform pg_temp.login('33333333-3333-3333-3333-333333333333');
+  v_n := coalesce((admin.live_activity_compute(60) #>> '{by_type,ad_impression}')::bigint, 0);
+  perform public.ad_impressions(array[v_one, v_two], 'newArrivalsSponsored', null); perform admin.ad_impressions_fold();
+  perform pg_temp.chk('Live Activity still counts ad views', (admin.live_activity_compute(60) #>> '{by_type,ad_impression}')::bigint = v_n + 2);
+  perform pg_temp.chk('Cosora-Admin reads the places', exists (select 1 from public.admin_ad_places() where place = 'newArrivalsSponsored' and grp = 'fabrics' and running = 3 and most_views = 1));
+  perform pg_temp.login('22222222-2222-2222-2222-222222222222');
+  begin perform public.admin_ad_places(); perform pg_temp.chk('a seller can''t', false);
+  exception when insufficient_privilege then perform pg_temp.chk('a seller can''t', true); end;
+  insert into admin.ad_place_views values (v_one, 'newArrivalsSponsored', current_date - 100, 5); insert into admin.ad_view_buckets values (v_one, 'newArrivalsSponsored', current_date - 5, 1, 5);
+  perform admin.engagement_retention_run(0);
+  perform pg_temp.chk('old counts are deleted', not exists (select 1 from admin.ad_place_views where day < current_date - 91) and not exists (select 1 from admin.ad_view_buckets where day < current_date - 2));
+end $$;
+
+-- ── 9. who may do what ──
 select pg_temp.chk('browsers can''t read the turns or the counts',
   not has_schema_privilege('anon', 'admin', 'usage') or not (has_table_privilege('anon', 'admin.ad_turns', 'select') or has_table_privilege('authenticated', 'admin.ad_view_buckets', 'select')));
 select pg_temp.chk('visitors and buyers can ask for a place', has_function_privilege('anon', 'public.ads_for_place(text,uuid[],text,uuid[])', 'execute')
