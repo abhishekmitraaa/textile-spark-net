@@ -171,10 +171,12 @@ Why each part is there:
     never the middle of a word;
   - weight 2 lets a whole-brand hit outrank one stray meaning hit (both would be 1/61); a brand-only row has `fts_rank`
     and `vec_rank` null. Sellers are found through an index of their names' keys
-    (`brand_search_keys()`, GIN, migration `20261217150000`): a name's keys are `w:` + the whole brand (3+ characters,
-    up to 12 words, with and without a possessive 's) and `p:` + every start of the brand from one of its words (2+
+    (`brand_search_keys()`, GIN, migration `20261217150000`): a name's keys are `w:` + the whole brand (3 to 120 characters,
+    up to 12 words, with and without a possessive 's) and `p:` + every start of the brand from one of its first 12 words (2 to 120
     characters); a phrase asks for `w:` + each run of up to 12 of its first 50 words, and `p:` + the whole phrase. The
-    lookup takes under 1 ms over 8,638 sellers locally; the scan it replaced took 22–43 ms.
+    lookup takes under 1 ms over 8,638 sellers locally; the scan it replaced took 22–43 ms. Only a name's first 500
+    characters are read, so a seller can't make the keys (computed on every save) large; changing the key function
+    means `reindex index vendor_profiles_brand_search_keys_idx`.
   - Tests: `scripts/search/brand-search.sql` (local stack, 18 checks, rolls back).
 
 ### 5.3 The first search of a new phrase
