@@ -601,6 +601,11 @@ undocumented. Deep technical rationale for each lives in
 - **Subscription tests: `node scripts/subscriptions/run-harnesses.mjs` on the local stack** (VS-T1, 2026-12-05) runs
   every SQL harness and fails on any FAIL; CI's Checks job runs the offline edge-function checks (discounts, autopay,
   notification sending). A change to plans, billing, alerts or the CRM runs both.
+  Both turn every switch off for their run (2026-12-18): the runner inside each harness's own transaction, the
+  per-phase specs per file through `switchesOff()` / `restoreSwitches()` (`tests/local/stack.ts`), because they test a
+  switch on for listed accounts only. What a seller on each plan gets with production's switches is
+  `tests/local/subscription-pass-2026-12-18.spec.ts`. A test seller is put on a plan with `subscription_activate()`
+  (service role), never a bare `vendor_subscriptions` insert: that leaves the cached plan on the profile empty.
 - **Lead alert places go VIP first, then sellers told as it happens, then digest-only** (Mitra, 2026-12-05, "Instant
   first"; VS-H2). `admin.lead_alert_fanout()` takes every paid seller listing in the category plus the vector-near
   ones, so a busy category can't push a VIP seller out.

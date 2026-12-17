@@ -101,7 +101,19 @@ the phone invoice row adds GST the same way the table does; the sidebar and `Tie
 
 | # | Severity | Where | Finding | Status |
 |---|---|---|---|---|
-| T-1 | Low (tests) | `scripts/subscriptions/*.sql`, `run-harnesses.mjs` | 7 harnesses fail on a stack whose switches are on: they assume every switch off and no registration gate, and p6 case 2 predates Standing. They pass with the switches off in the transaction and Standing equal. Fix: `run-harnesses.mjs` turns the switches off inside each harness's transaction; p6 case 2 sets Standing equal. | Open |
-| T-2 | Low (tests) | `tests/local/subscriptions-p0,p1,p2,p3,p5,p7,p10`, `plans-and-refunds` | 9 browser tests fail on a stack set like production: they assume a switch is off for sellers not on its list, demo mode, or a seller who needn't register. Fix: set the switches and the registration each test needs in its own set-up. | Open |
+| T-1 | Low (tests) | `scripts/subscriptions/*.sql`, `run-harnesses.mjs` | 7 harnesses fail on a stack whose switches are on: they assume every switch off and no registration gate, and p6 case 2 predates Standing. They pass with the switches off in the transaction and Standing equal. Fixed: `run-harnesses.mjs` turns the switches off inside each harness's transaction (rolled back, so the stack's switches never change); p6 case 2 gives the four sellers the same Standing. All 17 pass (283 cases). | Fixed |
+| T-2 | Low (tests) | `tests/local/subscriptions-p0,p1,p2,p3,p5,p7,p10`, `plans-and-refunds` | 9 browser tests fail on a stack set like production: they assume a switch is off for sellers not on its list, demo mode, or a seller who needn't register. Fixed: `switchesOff()` / `restoreSwitches()` in `tests/local/stack.ts`, called in each of the 14 files' beforeAll / afterAll (every switch off for the file, the earlier state kept in a file beside the stack's keys so a restarted worker restores it). 36 pass, 3 skipped by design (two need a side runtime with a Razorpay mock for autopay and ad payments; one runs only on a stack without billing details); switches back as they were. | Fixed |
 | U-1 | Low (UX) | `src/pages/Advertisements.tsx` | A Free seller sees "Start Advertising — From ₹22 per day" and the ad types; "Advertising is a paid feature" appears only once a product is picked (the price panel). The Trusted Seal and certificate are on sale to Free, so the builder stays open. Fix: say "Campaigns need a paid plan; the seal and the certificate don't" at the top for Free. | Open |
 | Q-1 | Question | `subscription_plans.limits` | Silver allows 19 listings (copy says 19 too). The other caps are 10, 10, 200 and unlimited; 19 looks like it was meant to be 20. Mitra to confirm. | Open |
+
+## 5. The old tests, fixed (2026-12-18, Mitra: "check the old test and fix what needs to be fixed")
+
+Nothing in the product changed. The tests now set the switches they were written for, and say why:
+
+- `scripts/subscriptions/run-harnesses.mjs`: each harness runs inside `begin; update feature_flags set enabled = false
+  …; <harness>; rollback;`. 17 of 17 pass on a stack whose switches are all on, and the switches are unchanged after.
+- `scripts/subscriptions/p6_lead_alerts.sql` case 2: the four sellers get the same Standing, so the plan decides, as the
+  case means to test.
+- `tests/local/stack.ts`: `switchesOff()` / `restoreSwitches()`; the 14 per-phase spec files call them. 36 passed, 3
+  skipped (by design), 0 failed; the switches were back to 18 of 20 on afterwards.
+- The production-like check is `tests/local/subscription-pass-2026-12-18.spec.ts` (switches as production): 23 of 23.

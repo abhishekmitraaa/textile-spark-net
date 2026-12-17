@@ -116,6 +116,9 @@ begin
                || ' free=' || (select count(*) from admin.lead_alerts a where a.vendor_id = free);
         want := 'basic::digest_only gold:app+email:- silver:app:- vip:app+email:- bell=gold,silver,vip mail=gold/email,vip/email free=0';
       elsif i = 2 then
+        -- The same Standing for all four, so the plan decides (since 2026-11-15 the order inside the instant tier is
+        -- match + 0.1 x Standing first, then the plan: ranking.md section 7; subscription pass 2026-12-18, T-1).
+        delete from admin.vendor_standing where vendor_id in (gold, basic, silver, vip);
         update admin.lead_alert_config set max_vendors = 2;
         insert into public.rfqs (id, buyer_id, title, category_id) values (rfq, buyer, 'P6 priority', c1);
         got := (select string_agg(a.plan_id, ',' order by a.plan_id) from admin.lead_alerts a where a.rfq_id = rfq);
