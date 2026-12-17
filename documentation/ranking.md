@@ -275,11 +275,13 @@ Full detail is in `documentation/search.md` §5. In short:
 2. **Meaning hits:** listings within cosine distance **0.80** of the phrase's embedding, nearest first, to the same
    depth. The cutoff matters: nearest-neighbour search always returns something, so without it a nonsense phrase
    would return the whole catalogue.
-3. **Fusion (reciprocal rank fusion, k = 60):** `rrf = 1/(60 + word rank) + 1/(60 + meaning rank)`. A listing found
-   only one way gets only that term.
-4. **Plan and trade lift:** `score = rrf × (1 + 0.05 × boost tier) × (1.10 for a trade buyer's view of an approved
+3. **Brand hits** (2026-12-17): the live listings of sellers whose brand name matches the phrase (the whole brand, or
+   the phrase starting one of its words), whole-brand matches first, then recent demand ↓, newest, to the same depth.
+4. **Fusion (reciprocal rank fusion, k = 60):** `rrf = 1/(60 + word rank) + 1/(60 + meaning rank) + w/(60 + brand
+   rank)`, `w` = 2 for a whole-brand match, 1 for a word start. A listing found only one way gets only that term.
+5. **Plan and trade lift:** `score = rrf × (1 + 0.05 × boost tier) × (1.10 for a trade buyer's view of an approved
    international seller)`.
-5. **Order:** score ↓, recent demand ↓, id.
+6. **Order:** score ↓, recent demand ↓, id.
 
 Seller suggestions in the search box are a separate function (section 5).
 

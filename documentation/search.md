@@ -140,7 +140,10 @@ keyword hits : p.status = 'live' and p.fts @@ websearch_to_tsquery('english', q)
                ordered by ts_rank, then recent demand            → top 40 (depth = max(match_count, 40))
 vector hits  : p.status = 'live' and (p.embedding <=> qvec) < 0.80
                ordered by distance                                → top 40
+brand hits   : live listings of sellers whose brand_name matches q (2026-12-17, migration 20261217140000)
+               whole brand first, then recent demand, then newest → top 40
 fused score  : 1/(60 + keyword rank) + 1/(60 + vector rank)        (RRF, k = 60, a listing in both lists gets both)
+               + w/(60 + brand rank), w = 2 for a whole-brand match, 1 for a brand word start
 final score  : fused × (1 + 0.05 × search_boost_tier)              (tier 0–4 from the seller's live plan → at most ×1.20)
 order        : final score, then recent demand (product_trend.log2_score), then id
 ```
@@ -157,6 +160,18 @@ Why each part is there:
   seller's plan is live (`plan_expires_at` in the future).
 - **Recent demand** (`product_trend.log2_score`, 2026-10-17): enquiries weigh 10, a signed-in view 1, a signed-out view
   0.25, and every event fades with time (log2 scale, half-lives). It breaks ties; it doesn't override relevance.
+- **Brand hits** (Mitra, 2026-12-17: the seller "Homey" had a live listing, and searching "homey" found nothing). A
+  listing's text and embedding never hold its seller's name, so a submitted search couldn't find a seller by name, and
+  the Brands tab (built from the product results) missed it; only the autocomplete knew store names. Now:
+  - both sides are compared lower-cased, apostrophes dropped, every other run of non-letters/digits one space (so no
+    LIKE wildcard can come from the phrase); a brand's possessive 's is optional ("Homey's" is found by "homey");
+  - **whole brand** (weight 2): the phrase is the brand or holds it as whole words ("homey belts"); the brand must be
+    3+ letters, so a two-letter name doesn't match half of every phrase;
+  - **brand word start** (weight 1): the phrase starts a word of the brand ("thread" → "ThreadOps Software"), 2+ letters;
+    never the middle of a word;
+  - weight 2 lets a whole-brand hit outrank one stray meaning hit (both would be 1/61); a brand-only row has `fts_rank`
+    and `vec_rank` null. It reads every seller's name once per search (27–43 ms over 8,631 sellers locally).
+  - Tests: `scripts/search/brand-search.sql` (local stack, 18 checks, rolls back).
 
 ### 5.3 The first search of a new phrase
 If the query had no cached vector, the results were keyword-only. The app then calls `embed-query`, which asks
@@ -357,6 +372,7 @@ To watch as the catalogue grows (none is a problem at 27 live listings):
 | What | How |
 |---|---|
 | Search relevance, cutoff | `node scripts/search-relevance-check.mjs`, `scripts/search-smoke.mjs` |
+| Search by brand name (18 checks, rolled back) | `docker exec -i supabase_db_localstack psql -U postgres -At < scripts/search/brand-search.sql` |
 | Photo search | `node scripts/image-search-check.mjs` |
 | Trending: SQL harness (38 cases, rolled back) | `docker exec -i supabase_db_localstack psql -U postgres -v ON_ERROR_STOP=1 -q < scripts/search-trends/trends.sql` |
 | Trending: through PostgREST | `scripts/search-trends/rest-check.mjs` (local tokens) |
@@ -382,3 +398,4 @@ To watch as the catalogue grows (none is a problem at 27 live listings):
 | 2026-10-18 | Trending searches (own searches; categories only); greeting by name or "Guest"; search capped at 200 for signed-out callers (2026-10-19) |
 | 2026-10-22 | Seller suggestions ordered by plan, then profile score |
 | 2026-11-15 | Seller suggestions ordered by plan, then Standing (profile score is one of its parts); every ranking on Cosora is described in `documentation/ranking.md` |
+| 2026-12-17 | A submitted search finds a seller by its brand name (brand hits in `match_products`), so the results and the Brands tab show it |

@@ -276,6 +276,8 @@ undocumented. Deep technical rationale for each lives in
     waits for it.
   - Seller pages' bottom padding follows the phone bar's measured height (`--bottom-nav-h`), so a page's last buttons
     clear it at any text size. "Browse RFQs" on Quotes opens Leads.
+  - The Buyer view shows no "You might also like" strip and doesn't read it (Mitra, 2026-12-17): other sellers'
+    listings are no part of a seller's own page. Brand Picks (the seller's own other listings) stays.
 - **"Documents missing" is one count** (2026-12-13): `seller_home_summary().review.documents_missing`, which Seller Home,
   KYC and My Business all show; a tile never says Verified while a required document is missing.
 - **The seller side's Blogs page is the Journal** (2026-12-12): `/seller/blogs` lists published `blog_posts`
@@ -1167,6 +1169,10 @@ undocumented. Deep technical rationale for each lives in
   cannot see relevance, so any re-sort silently discards the ranking it was given. (The
   browse feeds order by boost in `feed_products()` — a different surface with nothing to
   rank against.)
+  **A seller is found by its brand name** (Mitra, 2026-12-17; migration `20261217140000`): `match_products` fuses a
+  third list, the live listings of sellers whose name matches the phrase (whole brand ×2, a brand word start ×1), so
+  the results and the Brands tab show the seller. A listing's own text still never holds the brand.
+  `documentation/search.md` §5.2; tests `scripts/search/brand-search.sql`.
 - **No fabricated data on the search surfaces, ever again.** Search.tsx and SearchResults.tsx
   previously shipped invented search volumes, **real trademarked brands (H&M, Zara, Levi's)
   that are not vendors here**, invented follower counts, a "Popular keywords" list stamped
