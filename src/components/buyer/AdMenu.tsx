@@ -58,7 +58,7 @@ export default function AdMenu({ ad, className }: { ad: ActiveAd; className?: st
           </span>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-64 p-3 text-left">
+      <PopoverContent align="end" collisionPadding={12} className="w-64 p-3 text-left">
         <p className="text-sm font-semibold text-gray-900">Why this ad?</p>
         <p className="mt-1 text-xs text-gray-600">{reason(ad)}</p>
         {viewer !== "anon" && (
@@ -67,7 +67,7 @@ export default function AdMenu({ ad, className }: { ad: ActiveAd; className?: st
               Not interested
             </button>
             {personalised && (
-              <Link to="/profile/interest-preference" className="flex min-h-10 items-center text-sm font-medium text-gray-900">
+              <Link to="/profile/interest-preference#personalised-ads" className="flex min-h-10 items-center text-sm font-medium text-gray-900">
                 Ad settings
               </Link>
             )}

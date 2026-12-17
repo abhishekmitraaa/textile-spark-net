@@ -648,6 +648,7 @@ export interface VendorProductRow {
   /** Denormalised category label off the product row. Drives the real
    *  "Views by Category" breakdown on Analytics; null when uncategorised. */
   categoryName: string | null;
+  categoryId: string | null;
   views: number;
   inquiries: number;
   profileScore: number;
@@ -677,7 +678,7 @@ interface RawMyProduct {
   rejection_reason: string | null; removed_at: string | null; removed_reason: string | null;
   flagged_at: string | null; flag_reason: string | null;
   enquiries_count: number; views_count: number; description: string | null; fabric: string | null;
-  category_name: string | null; unit: string | null; currency: string | null; moq: string | null;
+  category_name: string | null; category_id: string | null; unit: string | null; currency: string | null; moq: string | null;
   gsm: string | null; fit_type: string | null; gender: string | null; location: string | null;
   sold_count: number | null; rating_avg: number | null; reviews_count: number | null; created_at: string;
   product_images: RawImage[] | null;
@@ -728,7 +729,7 @@ export function sellingUnit(unit: string | null | undefined): string {
 async function fetchMyProducts(vendorId: string): Promise<VendorProductRow[]> {
   const { data, error } = await supabase
     .from("products")
-    .select("id, name, price_value, status, rejection_reason, removed_at, removed_reason, flagged_at, flag_reason, enquiries_count, views_count, description, fabric, category_name, unit, currency, moq, gsm, fit_type, gender, location, sold_count, rating_avg, reviews_count, created_at, product_images ( url, position )")
+    .select("id, name, price_value, status, rejection_reason, removed_at, removed_reason, flagged_at, flag_reason, enquiries_count, views_count, description, fabric, category_name, category_id, unit, currency, moq, gsm, fit_type, gender, location, sold_count, rating_avg, reviews_count, created_at, product_images ( url, position )")
     .eq("vendor_id", vendorId)
     .order("created_at", { ascending: false });
   if (error) throw error;
@@ -748,6 +749,7 @@ async function fetchMyProducts(vendorId: string): Promise<VendorProductRow[]> {
       rejectionReason: p.status === "rejected" ? p.rejection_reason : null,
       moderation: moderationOf(p),
       categoryName: p.category_name,
+      categoryId: p.category_id,
       views: p.views_count ?? 0,
       inquiries: p.enquiries_count,
       profileScore: completeness(p),

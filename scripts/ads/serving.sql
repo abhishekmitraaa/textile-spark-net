@@ -268,6 +268,7 @@ do $$ declare b1 uuid := pg_temp.buyer('{fabrics}'); b2 uuid := pg_temp.buyer('{
   update public.advertisements set product_id = (select product_id from public.advertisements where id = v_one) where id = v_two;
   perform admin.ad_turns_refresh(true);
   perform pg_temp.login(b1);
+  insert into auth.users (id) values (b1), (b2) on conflict do nothing;
   insert into public.profiles (id, account_status) values (b1, 'active'), (b2, 'active') on conflict do nothing;
   perform public.ad_hide(v_one);
   perform pg_temp.chk('hidden: gone, with any other campaign for the same listing', pg_temp.shown('newArrivalsSponsored') = 'keep/interest', pg_temp.shown('newArrivalsSponsored'));

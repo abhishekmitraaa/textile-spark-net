@@ -9,10 +9,9 @@ import { useFeatureFlag } from "@/lib/queries/featureFlags";
 interface Category { id: string; name: string }
 
 /** What the campaign is about: the categories chosen in the builder, else those of the listings picked. */
-export function campaignCategories(chosen: string[], listingNames: (string | null)[], mine: Category[]): Category[] {
-  if (chosen.length) return mine.filter((c) => chosen.includes(c.id));
-  const names = new Set(listingNames.filter(Boolean));
-  return mine.filter((c) => names.has(c.name));
+export function campaignCategories(chosen: string[], ofListings: (string | null)[], mine: Category[]): Category[] {
+  const ids = chosen.length ? chosen : ofListings;
+  return mine.filter((c) => ids.includes(c.id));
 }
 
 /** "Denim", "Denim, Cotton", or null when there are more than two to name. */

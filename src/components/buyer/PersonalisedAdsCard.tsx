@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { Switch } from "@/components/ui/switch";
 import { errorMessage } from "@/lib/errorMessage";
 import { ADS_KEY } from "@/lib/queries/ads";
@@ -26,10 +28,16 @@ export default function PersonalisedAdsCard({ userId }: { userId: string }) {
       toast.error("Couldn't save", { description: errorMessage(e) });
     },
   });
+  // "Ad settings" on an ad leads here; the card is below the interests.
+  const card = useRef<HTMLElement>(null);
+  const asked = useLocation().hash === "#personalised-ads";
+  useEffect(() => {
+    if (offered && asked) card.current?.scrollIntoView({ block: "center" });
+  }, [offered, asked]);
   if (!offered) return null;
 
   return (
-    <section className="mt-6 rounded-xl border border-gray-200 px-4 py-3.5">
+    <section ref={card} className="mt-6 rounded-xl border border-gray-200 px-4 py-3.5">
       <div className="flex items-center justify-between gap-4">
         <h2 id="personalised-ads" className="text-sm font-semibold text-gray-900">Personalised ads</h2>
         {isError ? (

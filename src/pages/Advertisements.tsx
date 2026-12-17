@@ -827,7 +827,7 @@ function AdCreationSteps({
                 types={selectedAdTypes}
                 states={stateTargeting ? selectedCities : []}
                 categories={campaignCategories(selectedCategories,
-                  products.filter((p) => selectedProducts.includes(p.id)).map((p) => p.categoryName), vendorCats)}
+                  products.filter((p) => selectedProducts.includes(p.id)).map((p) => p.categoryId), vendorCats)}
               />
 
               {/* Where the ad reaches (subscriptions P5): states, held to the plan, and on
@@ -1353,7 +1353,7 @@ function CostSummary({
       <AdStartNote
         types={selectedAdTypes} products={selectedProducts} days={days} chosen={selectedCategories}
         categories={campaignCategories(selectedCategories,
-          products.filter((p) => selectedProducts.includes(p.id)).map((p) => p.categoryName), vendorCats)}
+          products.filter((p) => selectedProducts.includes(p.id)).map((p) => p.categoryId), vendorCats)}
       />
 
       <button onClick={startCheckout} disabled={busy || requoting}
