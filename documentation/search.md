@@ -170,7 +170,11 @@ Why each part is there:
   - **brand word start** (weight 1): the phrase starts a word of the brand ("thread" → "ThreadOps Software"), 2+ letters;
     never the middle of a word;
   - weight 2 lets a whole-brand hit outrank one stray meaning hit (both would be 1/61); a brand-only row has `fts_rank`
-    and `vec_rank` null. It reads every seller's name once per search (27–43 ms over 8,631 sellers locally).
+    and `vec_rank` null. Sellers are found through an index of their names' keys
+    (`brand_search_keys()`, GIN, migration `20261217150000`): a name's keys are `w:` + the whole brand (3+ characters,
+    up to 12 words, with and without a possessive 's) and `p:` + every start of the brand from one of its words (2+
+    characters); a phrase asks for `w:` + each run of up to 12 of its first 50 words, and `p:` + the whole phrase. The
+    lookup takes under 1 ms over 8,638 sellers locally; the scan it replaced took 22–43 ms.
   - Tests: `scripts/search/brand-search.sql` (local stack, 18 checks, rolls back).
 
 ### 5.3 The first search of a new phrase
@@ -399,3 +403,4 @@ To watch as the catalogue grows (none is a problem at 27 live listings):
 | 2026-10-22 | Seller suggestions ordered by plan, then profile score |
 | 2026-11-15 | Seller suggestions ordered by plan, then Standing (profile score is one of its parts); every ranking on Cosora is described in `documentation/ranking.md` |
 | 2026-12-17 | A submitted search finds a seller by its brand name (brand hits in `match_products`), so the results and the Brands tab show it |
+| 2026-12-17 | Brand names are looked up through an index of their keys (`brand_search_keys`, migration `20261217150000`), not read one by one per search |

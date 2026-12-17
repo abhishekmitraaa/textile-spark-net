@@ -277,6 +277,8 @@ Full detail is in `documentation/search.md` §5. In short:
    would return the whole catalogue.
 3. **Brand hits** (2026-12-17): the live listings of sellers whose brand name matches the phrase (the whole brand, or
    the phrase starting one of its words), whole-brand matches first, then recent demand ↓, newest, to the same depth.
+   Sellers are found through an index of their names (`brand_search_keys()`, `20261217150000`); a whole-brand match
+   needs a brand of up to 12 words.
 4. **Fusion (reciprocal rank fusion, k = 60):** `rrf = 1/(60 + word rank) + 1/(60 + meaning rank) + w/(60 + brand
    rank)`, `w` = 2 for a whole-brand match, 1 for a word start. A listing found only one way gets only that term.
 5. **Plan and trade lift:** `score = rrf × (1 + 0.05 × boost tier) × (1.10 for a trade buyer's view of an approved

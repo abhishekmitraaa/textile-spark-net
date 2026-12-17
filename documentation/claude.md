@@ -1175,6 +1175,8 @@ undocumented. Deep technical rationale for each lives in
   third list, the live listings of sellers whose name matches the phrase (whole brand ×2, a brand word start ×1), so
   the results and the Brands tab show the seller. A listing's own text still never holds the brand.
   `documentation/search.md` §5.2; tests `scripts/search/brand-search.sql`.
+  The names are looked up through an index (`brand_search_keys()`, migration `20261217150000`), never read one by one
+  per search; a seller's save computes the keys, so both key functions stay executable by `authenticated`.
 - **No fabricated data on the search surfaces, ever again.** Search.tsx and SearchResults.tsx
   previously shipped invented search volumes, **real trademarked brands (H&M, Zara, Levi's)
   that are not vendors here**, invented follower counts, a "Popular keywords" list stamped
