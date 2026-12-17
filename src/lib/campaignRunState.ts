@@ -77,10 +77,10 @@ const PAUSED = ["paused_by_vendor", "paused_by_admin", "paused"];
  * "being shown to buyers" in the app, so its line doesn't say so. Read from adSlots.ts (dependency-free too), so a new
  * slot or type can't leave this behind.
  */
-const IN_APP_PLACEMENTS: ReadonlySet<string> = new Set<string>([
-  ...(Object.values(AD_SLOTS) as AdSlot[]).filter((s) => !s.deferred).flatMap((s) => [...s.types]),
-  ...BADGE_AD_TYPES,
-]);
+const SLOT_PLACEMENTS: ReadonlySet<string> = new Set<string>(
+  (Object.values(AD_SLOTS) as AdSlot[]).filter((s) => !s.deferred).flatMap((s) => [...s.types]),
+);
+const IN_APP_PLACEMENTS: ReadonlySet<string> = new Set<string>([...SLOT_PLACEMENTS, ...BADGE_AD_TYPES]);
 
 /** True when the campaign has a placement buyers meet in the app (an empty placement counts as in-app, as before). */
 export function showsInApp(placement: string | null | undefined): boolean {
@@ -221,8 +221,10 @@ export function runStateOf(c: CampaignLike, now: Date = new Date(), reasonLabels
       };
     }
     // Running a day and nobody has seen it: "being shown to buyers" would not be true (2026-12-18). An ad is shown only
-    // to buyers it suits, in the states it reaches, so a narrow one can wait for its first.
-    if (c.impressions === 0 && starts && now.getTime() - starts.getTime() > 86_400_000) {
+    // to buyers it suits, in the states it reaches, so a narrow one can wait for its first. Only for a card in a slot:
+    // the Trusted Seal is a badge, whose views nobody counts.
+    const hasCard = (c.placement ?? "").split(",").some((p) => SLOT_PLACEMENTS.has(p.trim()));
+    if (c.impressions === 0 && hasCard && starts && now.getTime() - starts.getTime() > 86_400_000) {
       return {
         label: "Live", tone: "live",
         reason: on ? `Running until ${on}. No buyer has seen it yet.` : "Running. No buyer has seen it yet.",

@@ -132,6 +132,27 @@ test("a page about something shows ads for that, whoever is looking", async ({ b
   sql(`delete from public.recently_viewed where buyer_id = '${denim.id}'`);
 });
 
+test("search results show ads for what was searched, asked for once the results are known", async ({ browser }) => {
+  // The listing means what was searched: the local stack makes no embeddings, so give both the same one.
+  sql(`set session_replication_role = replica;
+    insert into public.search_query_embeddings (query_norm, embedding)
+      select public.normalise_search_query('denim'), ('[1' || repeat(',0', 1535) || ']')::extensions.halfvec on conflict do nothing;
+    update public.products set embedding = (select e.embedding from public.search_query_embeddings e
+      where e.query_norm = public.normalise_search_query('denim')) where id = '${listing.fabrics}'`);
+  refresh();
+  const ctx = await sellerContext(browser, packer, true);
+  const { page, asks } = await open(ctx, "/search/results?q=denim");
+  await page.waitForTimeout(1500);
+  expect(asks.length, "asked once, not again when the category is worked out").toBe(1);
+  expect(asks[0].body).toMatchObject({ p_place: "searchResultsSponsored", p_query: "denim" });
+  const ours = asks[0].ads.map((a) => groupOf.get(a.ad_id)).filter(Boolean);
+  expect(ours).toContain("fabrics");
+  expect(ours, "not this buyer's own interest: the search is the subject").not.toContain("packaging");
+  await ctx.close();
+  sql(`delete from public.search_query_embeddings where query_norm = public.normalise_search_query('denim')
+         and embedding = ('[1' || repeat(',0', 1535) || ']')::extensions.halfvec`);
+});
+
 test("a visitor's request says only the place, and the views are counted there", async ({ browser }) => {
   sql("select admin.ad_impressions_fold()");
   const day = "(now() at time zone 'Asia/Kolkata')::date";
@@ -306,10 +327,14 @@ test("the seller is told who will see it, when a full place has room, and when n
   for (let i = 0; i < 24; i++) campaign(listing.fabrics, "openListing", `Adsv filler ${i}`, i === 0 ? 3 : 6);
   const quiet = campaign(listing.fabrics, "brandAd", "Adsv unseen", 5, "30 hours");
   expect(quiet).toBeTruthy();
+  // The seal is a badge on every listing: it has no views to count, so "nobody has seen it" would be wrong.
+  campaign(listing.fabrics, "trustedSeal", "Adsv seal only", 5, "30 hours");
   const ctx = await sellerContext(browser, shop, false);
   const page = await ctx.newPage();
   await page.goto(`${BUYER_URL}/advertisements`);
-  await expect(page.getByText(/Running until .*\. No buyer has seen it yet\./).first()).toBeVisible({ timeout: 30_000 });
+  const line = (title: string) => page.getByText(title, { exact: true }).locator("xpath=ancestor::div[contains(@class,'rounded-xl')][1]");
+  await expect(line("Adsv unseen").getByText(/Running until .*\. No buyer has seen it yet\./)).toBeVisible({ timeout: 30_000 });
+  await expect(line("Adsv seal only").getByText(/Running and being shown to buyers until/)).toBeVisible();
   const b = page.locator("#adCreationSteps");
   await b.getByRole("button", { name: /Adsv indigo denim/ }).first().click();
   await expect(b.getByTestId("ad-audience")).toContainText("Shown to buyers interested in Denim");

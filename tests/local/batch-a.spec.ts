@@ -225,7 +225,7 @@ test("10. a sponsored rail is quiet: plain heading, a small Sponsored, 'Ad' as t
     price_value: 250 + i, currency: "₹", image_url: `${BUYER_URL}/og-image.jpg`, vendor_id: crypto.randomUUID(), vendor_name: "Ad Seller",
     category_name: null, is_bumped: i === 0,
   }));
-  await page.route(/rpc\/(active_ads|search_ads)/, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(ads) }));
+  await page.route(/rpc\/ads_for_place/, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(ads) }));
   await page.route(/rpc\/log_ad_impression/, (r) => r.fulfill({ status: 200, contentType: "application/json", body: "null" }));
   await page.goto(`${BUYER_URL}/home/new-arrivals`);
   const rail = page.locator("section").filter({ has: page.getByRole("heading", { name: "Featured products" }) }).first();
