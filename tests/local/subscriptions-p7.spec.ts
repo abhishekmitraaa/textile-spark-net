@@ -13,8 +13,12 @@
  */
 import { expect, test } from "@playwright/test";
 import {
-  ADMIN_URL, BUYER_URL, allowFeature, contextWithSession, disallowFeature, freshAccount, signedInContext, sql, watchErrors,
+  ADMIN_URL, BUYER_URL, allowFeature, contextWithSession, disallowFeature, freshAccount, signedInContext, sql, watchErrors, restoreSwitches, switchesOff
 } from "./stack";
+
+// The switches as these tests were built for: each on only for the accounts a test lists (stack.ts switchesOff).
+test.beforeAll(() => switchesOff());
+test.afterAll(() => restoreSwitches());
 
 const FLAG = "overseas_leads";
 const sellers: string[] = [];

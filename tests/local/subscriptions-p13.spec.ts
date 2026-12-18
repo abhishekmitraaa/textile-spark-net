@@ -8,7 +8,11 @@
  * The copy is checked against every plan's limits by scripts/subscriptions/p13_truth_pass.sql.
  */
 import { expect, test } from "@playwright/test";
-import { BUYER_URL, contextWithSession, freshAccount, watchErrors } from "./stack";
+import { BUYER_URL, contextWithSession, freshAccount, watchErrors, restoreSwitches, switchesOff } from "./stack";
+
+// The switches as these tests were built for: each on only for the accounts a test lists (stack.ts switchesOff).
+test.beforeAll(() => switchesOff());
+test.afterAll(() => restoreSwitches());
 
 test("the comparison says what each plan gives, and the autopay FAQ is true", async ({ browser }) => {
   test.setTimeout(120_000);

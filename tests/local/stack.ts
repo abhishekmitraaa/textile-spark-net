@@ -7,7 +7,8 @@
  * scripts/local-stack/bootstrap.mjs writes (LOCAL_STACK_ENV, default
  * .claude/tmp/local-stack-env.json).
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
@@ -131,6 +132,37 @@ export function allowFeature(key: string, id: string): void {
 }
 export function disallowFeature(key: string, id: string): void {
   sql(`update public.feature_flags set allow_profile_ids = array_remove(allow_profile_ids, '${id}'::uuid) where key = '${key}';`);
+}
+
+/**
+ * Every feature switch off for one spec file, and back as it was after (2026-12-18, subscription pass T-2).
+ *
+ * The per-phase specs (subscriptions-p0…p13, plans-and-refunds) test a switch the way it was built: on for the accounts
+ * on its list, off for everyone else, with the seller-registration gate off. Production has every switch on, and so does
+ * a stack another run has set like it; there those specs failed on what they were never testing ("open for everyone",
+ * "Finish your seller registration first"). They call this in beforeAll and restoreSwitches() in afterAll. What a seller
+ * on each plan gets with production's switches is tests/local/subscription-pass-2026-12-18.spec.ts.
+ *
+ * The switches' state is kept in a file beside the stack's keys, so a worker restarted after a failed test restores the
+ * state from before the spec, not the "all off" it found. It flips the switches for everyone on the stack: another run
+ * using the stack at the same time sees them off.
+ */
+function switchesFile(): string {
+  return join(dirname(process.env.LOCAL_STACK_ENV ?? ".claude/tmp/local-stack-env.json"), "switches-before-spec.json");
+}
+export function switchesOff(): void {
+  const file = switchesFile();
+  if (!existsSync(file)) {
+    writeFileSync(file, sql(`select coalesce(json_agg(json_build_object('k', key, 'e', enabled)), '[]') from public.feature_flags`));
+  }
+  sql(`update public.feature_flags set enabled = false where enabled`);
+}
+export function restoreSwitches(): void {
+  const file = switchesFile();
+  if (!existsSync(file)) return;
+  const rows = JSON.parse(readFileSync(file, "utf8")) as { k: string; e: boolean }[];
+  for (const r of rows) sql(`update public.feature_flags set enabled = ${r.e} where key = '${r.k.replace(/'/g, "''")}'`);
+  rmSync(file);
 }
 
 /**

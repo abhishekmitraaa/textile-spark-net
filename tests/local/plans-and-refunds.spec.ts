@@ -10,7 +10,11 @@
  * once each payment is refunded.
  */
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN_URL, BUYER_URL, allowFeature, contextWithSession, disallowFeature, freshAccount, signedInContext, sql, watchErrors } from "./stack";
+import { ADMIN_URL, BUYER_URL, allowFeature, contextWithSession, disallowFeature, freshAccount, signedInContext, sql, watchErrors, restoreSwitches, switchesOff } from "./stack";
+
+// The switches as these tests were built for: each on only for the accounts a test lists (stack.ts switchesOff).
+test.beforeAll(() => switchesOff());
+test.afterAll(() => restoreSwitches());
 
 // Fresh sellers put on the checkout switch's list come off it after each test.
 const listed: string[] = [];

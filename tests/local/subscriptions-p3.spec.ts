@@ -16,8 +16,12 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 import { createHmac } from "node:crypto";
 import {
-  BUYER_URL, allowFeature, contextWithSession, disallowFeature, freshAccount, sql, stack, watchErrors,
+  BUYER_URL, allowFeature, contextWithSession, disallowFeature, freshAccount, sql, stack, watchErrors, restoreSwitches, switchesOff
 } from "./stack";
+
+// The switches as these tests were built for: each on only for the accounts a test lists (stack.ts switchesOff).
+test.beforeAll(() => switchesOff());
+test.afterAll(() => restoreSwitches());
 
 const SIDE = process.env.LOCAL_SIDE_FUNCTIONS_URL;
 const KEY_SECRET = process.env.LOCAL_RAZORPAY_KEY_SECRET ?? "local_mock_secret";

@@ -32,7 +32,15 @@ for (const f of files) {
   // The P-series harnesses report their cases in the error they raise to roll back (stderr); the newer ones print
   // them (stdout). psql exits 0 either way, so both streams are read.
   const run = spawnSync("docker", ["exec", "-i", container, "psql", "-U", "postgres", "-At"], {
-    input: readFileSync(path.join(dir, f)),
+    // Every switch off inside the harness's own transaction (subscription pass 2026-12-18, T-1): the harnesses test
+    // each switch on for the accounts they list and off for the rest, with the registration gate off. A stack set like
+    // production (every switch on) failed them on what they don't test. The transaction is rolled back, so the stack's
+    // switches are never changed. A harness that ends its own transaction (rollback) ends this one with it.
+    input: Buffer.concat([
+      Buffer.from("begin;\nupdate public.feature_flags set enabled = false where enabled;\n"),
+      readFileSync(path.join(dir, f)),
+      Buffer.from("\nrollback;\n"),
+    ]),
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
   });

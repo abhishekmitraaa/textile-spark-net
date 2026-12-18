@@ -115,8 +115,8 @@ begin
                      from jsonb_array_elements(j -> 'results') e);
         want := '1/7 1:name,2:category,3:price,4:ok,5:image_urls:,6:gender,7:price,8:not';
       elsif i = 4 then
-        -- Silver lists 19. With 18 in review or live, three more in review: one fits.
-        insert into public.products (vendor_id, name, status, category_id) select silver, 'P11 existing ' || g, 'live', child from generate_series(1, 18) g;
+        -- Silver lists 20. With 19 in review or live, three more in review: one fits.
+        insert into public.products (vendor_id, name, status, category_id) select silver, 'P11 existing ' || g, 'live', child from generate_series(1, 19) g;
         set local role authenticated;
         j := public.import_products(jsonb_build_array(
           jsonb_build_object('name', 'P11 a', 'category', 'Activewear'), jsonb_build_object('name', 'P11 b', 'category', 'Activewear'),
