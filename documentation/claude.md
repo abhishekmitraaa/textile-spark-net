@@ -1127,6 +1127,36 @@ undocumented. Deep technical rationale for each lives in
   item, so per-campaign attribution divides the amount across items and matches on product +
   nearest start date, reporting anything unmatched rather than hiding it. Campaigns published
   through the demo path create no `ad_orders` row at all and genuinely booked ₹0.
+- **A campaign's line says "being shown to buyers" only when buyers can meet it in the app** (2026-12-18, ten campaigns
+  of every type, `documentation/ads-all-types-test-2026-12-18.md`). `showsInApp()` (`src/lib/campaignRunState.ts`, read
+  from `AD_SLOTS`): a campaign made only of by-hand types, the printed certificate or a deferred banner says "Running
+  until …". A per-message campaign (Direct Broadcast) shows no per-day figure. One that has run a day with no view says so.
+- **Ads are asked for by place, take turns, and match the buyer** (Mitra, 2026-12-18; LIVE 2026-12-18; migrations
+  `20261218100000`, `20261218110000` and `20261218160000`, `documentation/ad-rotation-personalised-plan-2026-12-18.md`,
+  `ranking.md` §4.6). `ad_rotation` is on for everyone; off, ads are the newest 8 or 12, as before. `ad_place_cap` is off
+  until Cosora-Admin › Ads › Places says "filling up".
+  `ad_personalised` ships ON (Mitra, 2026-12-18, an exception to "a new switch ships off"), with the Privacy Policy's
+  wording (`PERSONALISED_ADS` in `src/data/privacyPolicy.ts`): change the switch and the wording together.
+  - **A listing is in a row once** (Mitra, 2026-12-18), however many campaigns its seller bought for it; they take turns.
+  - A page calls `useAdsForPlace(place, { context })` (`src/lib/queries/ads.ts`), never `active_ads()` or `search_ads()`. A new
+    place is a row in `admin.ad_places` and a slot in `adSlots.ts` (`scripts/ad-slot-map-check.mjs` compares them).
+  - `context` is what the page itself is about, or a category the buyer chose. **Never send a signed-in buyer's interests**:
+    the database reads them, and only while their own switch (`buyer_profiles.personalised_ads`) is on.
+  - A visitor's request carries only the place and the page's category, so the edge answers it. Adding anything about the
+    person (a session id, a seen list) would put every visitor's ads on the database.
+  - Count a view with `useAdImpressions(place)`. Views are counts (`admin.ad_view_queue`, folded each minute), never a row per
+    person; sellers and staff see how many, never who. Don't log `ad_impression` events again.
+  - Draw cards through `useVisibleAds()` with an `<AdMenu>` beside the card's button, never inside it. One set of ads per
+    visit: nothing refetches them while the page is open.
+  - "Matches" is decided by groups (the 17 interests, `admin.ad_category_groups`), not main categories. A new clothing
+    sub-category with no interest needs its row in `admin.ad_group_extras`.
+  - The order never uses price or amount paid, and a boosted Wholesaler Pick takes at most a third of a place, rounded
+    down (Mitra, 2026-12-18, "make it one third for now").
+  - A seller is told a likely start before paying (`ad_start_estimate()`), kept in `ad_orders.spec.startsTold` by the server.
+    Approval decides the start, under one lock; a paid campaign is never refused a place, only started later.
+  - A place is full at 5 × its size in one group of categories (Mitra, 2026-12-18: per group, and "from just 3 to 5"):
+    `admin.ad_cap_multiple()`, and Cosora-Admin's `LIMIT` in `AdPlaces.tsx`. Change both together.
+  - Tests: `scripts/ads/serving.sql`, `cap.sql`, `cap-race.sh`, `bench.sh`, `tests/local/ads-serving.spec.ts`.
 - **`advertisements.placement` is a comma-joined CSV, not a single value** (`"openListing,
   trustedSeal"`). Anything branching on placement must test membership, not equality.
 - **An ad click must honour the campaign goal the vendor paid for.** `SponsoredRail.tsx` and

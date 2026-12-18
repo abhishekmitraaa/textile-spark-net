@@ -3,7 +3,11 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { logEngagement, sessionId } from "@/lib/queries/engagement";
-import { AD_SLOTS, adSlotBlock, type AdSlot, type AdSlotId } from "@/lib/adSlots";
+import { AD_SLOTS, adSlotBlock, type AdPlaceId, type AdSlot, type AdSlotId } from "@/lib/adSlots";
+import { countAdView, tiredAds } from "@/lib/adViews";
+import { interestsSaved } from "@/lib/preferencesStore";
+import { storedUserId } from "@/lib/storedUser";
+import { useAuth } from "@/contexts/AuthContext";
 import { resolveCategoryIdByName } from "@/lib/queries/products";
 
 // (buyer-facing active-ads + analytics helpers are exported at the bottom)
@@ -295,12 +299,19 @@ export interface ActiveAd {
   categoryName: string | null;
   /**
    * True while a `wholesalerPick` campaign is inside its paid 72-hour
-   * guaranteed-exposure window, during which active_ads() orders it ahead of
-   * every non-bumped campaign in the slot. Surfaced so the card can say so —
+   * guaranteed-exposure window, during which it goes first (in at most a third of
+   * the place since 2026-12-18, once ads take turns). Surfaced so the card can say so —
    * a placement that outranks everything else should be visibly labelled, not
    * silently privileged.
    */
   isBumped: boolean;
+  /**
+   * Why this buyer sees it: it matches the `page`, what they did lately (`activity`), an `interest` they picked, or
+   * only because it is its `turn`. Null while ads don't take turns (the switch `ad_rotation`): no menu is shown then.
+   */
+  why: "page" | "activity" | "interest" | "turn" | null;
+  /** What it matched: a buyer interest's id (lib/buyerCategories.ts) or a category's name. */
+  whyCategory: string | null;
 }
 
 interface RawActiveAd {
@@ -308,130 +319,103 @@ interface RawActiveAd {
   product_name: string | null; price_value: number | null; currency: string | null;
   image_url: string | null; vendor_id: string | null; vendor_name: string | null;
   category_name: string | null; is_bumped: boolean | null;
+  why: ActiveAd["why"]; why_category: string | null;
 }
 
-// categoryId (optional) filters serving to ads targeting that category, plus
-// untargeted ads — real category targeting where a buyer category signal exists
-// (e.g. the product-detail page's own category).
-//
-// placements (optional) restricts the slot to specific ad types, matched
-// SERVER-SIDE against the comma-joined `placement` column. Filtering client-side
-// after the LIMIT would let a rail come back empty purely because its ad types
-// happened to fall outside the first N rows.
-//
-// categoryIds (optional) is the plural form, for a page whose context is a SET
-// of categories — For You, where the context is the buyer's stored preferences
-// and each preference covers several taxonomy rows. UNIONed with categoryId,
-// not intersected: both describe context the viewer is in.
-//
-// searchQuery (optional) is what the buyer searched for, on the search results
-// page only. The rail then asks search_ads() (2026-10-13), which puts campaigns
-// whose promoted product is semantically near the search first and fills the
-// rest exactly as active_ads() would. The comparison happens in the database:
-// the query's embedding never reaches the browser, and neither does how near a
-// campaign was. A search with no embedding gets active_ads()'s rows unchanged.
-async function fetchActiveAds(
-  max: number,
-  categoryId?: string | null,
-  placements?: readonly string[] | null,
-  categoryIds?: readonly string[] | null,
-  searchQuery?: string | null,
-): Promise<ActiveAd[]> {
-  const filter_placements = placements && placements.length ? [...placements] : undefined;
-  const { data, error } = searchQuery
-    ? await supabase.rpc("search_ads", {
-        query: searchQuery,
-        max_count: max,
-        filter_placements,
-        // search_ads() takes one list: the single category and the set are the same context.
-        filter_categories: [...(categoryId ? [categoryId] : []), ...(categoryIds ?? [])].length
-          ? [...(categoryId ? [categoryId] : []), ...(categoryIds ?? [])]
-          : undefined,
-      })
-    : await supabase.rpc("active_ads", {
-        max_count: max,
-        filter_category: categoryId ?? undefined,
-        filter_placements,
-        filter_categories: categoryIds && categoryIds.length ? [...categoryIds] : undefined,
-      });
-  if (error) throw error;
-  return ((data ?? []) as RawActiveAd[]).map((a) => ({
-    adId: a.ad_id,
-    productId: a.product_id,
-    title: a.title,
-    placement: a.placement,
-    productName: a.product_name,
-    price: a.price_value != null ? priceText(a.currency ?? "₹", Number(a.price_value)) : null,
-    imageUrl: a.image_url,
-    vendorId: a.vendor_id,
-    vendorName: a.vendor_name,
-    categoryName: a.category_name,
-    isBumped: Boolean(a.is_bumped),
-  }));
+/**
+ * Ads by place (2026-12-18, documentation/ad-rotation-personalised-plan-2026-12-18.md). A page says where it is and, when
+ * it is about something, what: `ads_for_place()` (migration 20261218100000) does the rest. The ad types and the size
+ * come from the database's list of places, so a browser can't ask for other types.
+ *
+ *  - `context`: the page's OWN subject, as categories.id values: the product's category, or a category the buyer chose.
+ *    Never the buyer's interests: the database reads those from the account, and only while personalised ads are on.
+ *    (Signed out on For You it is the interests picked in this browser: there is no account to read.)
+ *  - `query`: what the buyer searched for, on the results page. Compared by meaning in the database; nothing about how
+ *    near a campaign was reaches the browser.
+ *  - `interests`: For You, signed in: the picks on screen. They are part of the key, so a new pick brings new ads, and
+ *    the read waits for the pick to be saved; they are not sent.
+ *
+ * One set per visit: an ad must not change under a thumb about to tap it, so nothing refetches while the page is open,
+ * and coming back within two minutes shows the same set. The viewer is part of the key: the next person on this phone
+ * never sees ads chosen for the last one.
+ */
+export interface AdAsk {
+  context?: readonly string[] | null;
+  query?: string | null;
+  viewer?: string;
+  interests?: readonly string[] | null;
 }
 
-export function useActiveAds(
-  max = 12,
-  categoryId?: string | null,
-  placements?: readonly string[] | null,
-  categoryIds?: readonly string[] | null,
-  searchQuery?: string | null,
-) {
-  return useQuery(activeAdsQuery(max, categoryId, placements, categoryIds, searchQuery));
-}
+export const ADS_KEY = "ads_for_place";
 
-/** The same read as useActiveAds(), for starting it before the page renders (lib/reads/home.ts). */
-export function activeAdsQuery(
-  max: number,
-  categoryId?: string | null,
-  placements?: readonly string[] | null,
-  categoryIds?: readonly string[] | null,
-  searchQuery?: string | null,
-) {
-  const search = searchQuery?.trim() || null;
+export function adsForPlaceQuery(place: AdPlaceId, { context, query, viewer = "anon", interests }: AdAsk = {}) {
+  const about = context?.length ? [...new Set(context)].sort() : null;
+  const search = query?.trim().slice(0, 200) || null;
   return {
-    queryKey: [
-      "advertisements", "active", max, categoryId ?? null,
-      placements ? [...placements].sort().join(",") : null,
-      categoryIds ? [...categoryIds].sort().join(",") : null,
-      search,
-    ] as const,
-    queryFn: () => fetchActiveAds(max, categoryId, placements, categoryIds, search),
-    staleTime: 60_000,
+    queryKey: [ADS_KEY, place, viewer, about?.join(",") ?? null, search, interests ? [...interests].sort().join(",") : null] as const,
+    queryFn: async (): Promise<ActiveAd[]> => {
+      if (interests) await interestsSaved();
+      const tired = tiredAds(viewer);
+      // Arguments that say nothing are left out: a visitor's request is then the same for every visitor, and is
+      // answered by the edge (lib/publicData.ts).
+      const { data, error } = await supabase.rpc("ads_for_place", {
+        p_place: place,
+        ...(about ? { p_context: about } : {}),
+        ...(search ? { p_query: search } : {}),
+        ...(tired.length ? { p_tired: tired } : {}),
+      });
+      if (error) throw error;
+      return ((data ?? []) as RawActiveAd[]).map((a) => ({
+        adId: a.ad_id,
+        productId: a.product_id,
+        title: a.title,
+        placement: a.placement,
+        productName: a.product_name,
+        price: a.price_value != null ? priceText(a.currency ?? "₹", Number(a.price_value)) : null,
+        imageUrl: a.image_url,
+        vendorId: a.vendor_id,
+        vendorName: a.vendor_name,
+        categoryName: a.category_name,
+        isBumped: Boolean(a.is_bumped),
+        why: a.why,
+        whyCategory: a.why_category,
+      }));
+    },
+    staleTime: Infinity,
+    gcTime: 2 * 60_000,
   };
 }
 
-/**
- * The way every Phase 5 rail should ask for inventory: name the slot, and the
- * ad types and size come from AD_SLOTS. A page cannot then quietly render an
- * ad type the placement plan never gave it a slot for.
- */
-export function useAdSlot(slot: AdSlotId, categoryId?: string | null, categoryIds?: readonly string[] | null) {
-  const spec = AD_SLOTS[slot];
-  return useActiveAds(spec.max, categoryId, spec.types, categoryIds);
+/** Who is looking: the account, or "anon". While the session is being read, the account stored in this browser. */
+export function useAdViewer(): string {
+  const { user, loading } = useAuth();
+  return user?.id ?? (loading ? storedUserId() : "anon");
 }
 
 /**
- * The same inventory, already cut into the slot's repeating blocks — for pages
- * that render the ad markup themselves (New Arrivals' Brand Picks, For You)
- * rather than mounting SponsoredRail, which does its own slicing.
- *
- * One fetch, N disjoint slices: `blocks[0]` and `blocks[1]` never share a
- * campaign, so putting them at different depths of a feed gives the page more
- * sponsored positions without showing any vendor's ad twice. Short inventory
- * yields fewer non-empty blocks, never a repeat — three live campaigns across a
- * 3x4 slot is one block of three, not three blocks of the same three.
+ * The ads of one place. `ready: false` while the page's subject is still being looked up: asking twice would change the
+ * cards on screen.
  */
-export function useAdSlotBlocks(
-  slot: AdSlotId,
-  categoryId?: string | null,
-  categoryIds?: readonly string[] | null,
-): ActiveAd[][] {
+export function useAdsForPlace(place: AdPlaceId, ask: Omit<AdAsk, "viewer"> = {}, ready = true) {
+  const viewer = useAdViewer();
+  return useQuery({ ...adsForPlaceQuery(place, { ...ask, viewer }), enabled: ready });
+}
+
+/**
+ * The same ads, already cut into the slot's repeating blocks — for pages that render the ad markup themselves (New
+ * Arrivals' Brand Picks, For You) rather than mounting SponsoredRail, which does its own slicing.
+ *
+ * One fetch, N disjoint slices: `blocks[0]` and `blocks[1]` never share a campaign, so putting them at different depths
+ * of a feed gives the page more sponsored positions without showing any vendor's ad twice. Few ads make fewer non-empty
+ * blocks, never a repeat — three live campaigns across a 3x4 slot is one block of three, not three blocks of the same
+ * three.
+ */
+export function useAdSlotBlocks(slot: AdSlotId, ask: Omit<AdAsk, "viewer"> = {}, ready = true): ActiveAd[][] {
   // Annotated rather than inferred: AD_SLOTS[slot] on a generic AdSlotId is the
   // union of every slot's literal type, and `repeat` is absent from the deferred
   // one, so the union has no such property.
   const spec: AdSlot = AD_SLOTS[slot];
-  const { data } = useActiveAds(spec.max, categoryId, spec.types, categoryIds);
+  const { data } = useAdsForPlace(slot, ask, ready);
   return useMemo(() => {
     const count = spec.repeat ? spec.repeat.blocks : 1;
     return Array.from({ length: count }, (_, i) => adSlotBlock(slot, data ?? [], i));
@@ -444,9 +428,9 @@ export function useAdSlotBlocks(
  * row so targeting can be evaluated against the one taxonomy.
  *
  * Returns undefined while loading and null when nothing matched — the caller
- * passes that straight through, and `null` means "no category context", which
- * active_ads() treats as "do not let category exclude anything" rather than
- * "match nothing".
+ * passes that straight through, and `null` means "the page isn't about a
+ * category", never "match nothing". `isLoading` is true only while a name is
+ * being looked up: pass it on as `ready`, or the ads are asked for twice.
  */
 export function useResolvedCategoryId(candidates: readonly (string | null | undefined)[]) {
   const key = candidates.filter(Boolean).join("|");
@@ -533,33 +517,43 @@ export { isProfileGoalAd, adDestination, PROFILE_GOAL_PLACEMENTS } from "@/lib/a
 //
 // Impressions are gathered for a second and sent in one ad_impressions() call (review M-33): a page showing a rail
 // of ads made one request per ad. Call it when the ad is on screen (useAdImpressions()), never on mount. A tab going
-// to the background sends what is waiting. The same call records each ad's `ad_impression` engagement event
-// (20261120150000): the app no longer sends one log_engagement_event() per ad.
+// to the background sends what is waiting.
+//
+// Since 2026-12-18 the call names the place (one call per place), because ads take turns by the views they had there,
+// and the database keeps views as counts (admin.ad_view_queue), not as an engagement event per person: the two-argument
+// ad_impressions() is for tabs opened before that. `p_session` is always sent, null when there is none: it is what
+// tells the two functions apart.
 const IMPRESSION_BATCH_MS = 1000;
 const IMPRESSION_BATCH_MAX = 48; // ad_impressions() refuses more in one call
-const pendingImpressions: string[] = [];
+const pendingImpressions = new Map<AdPlaceId, string[]>();
 let impressionTimer: ReturnType<typeof setTimeout> | null = null;
 let flushOnHide = false;
 
 function flushImpressions(): void {
   if (impressionTimer) clearTimeout(impressionTimer);
   impressionTimer = null;
-  while (pendingImpressions.length) {
-    const ads = pendingImpressions.splice(0, IMPRESSION_BATCH_MAX);
-    // A supabase-js call is sent only once it is awaited or then'd.
-    supabase.rpc("ad_impressions", { p_ads: ads, p_session: sessionId() ?? undefined }).then(() => undefined, () => undefined);
+  for (const [place, waiting] of pendingImpressions) {
+    while (waiting.length) {
+      const ads = waiting.splice(0, IMPRESSION_BATCH_MAX);
+      // A supabase-js call is sent only once it is awaited or then'd.
+      supabase.rpc("ad_impressions", { p_ads: ads, p_place: place, p_session: sessionId() ?? null }).then(() => undefined, () => undefined);
+    }
   }
+  pendingImpressions.clear();
 }
 
-export function logAdImpression(adId: string): void {
-  pendingImpressions.push(adId);
+export function logAdImpression(adId: string, place: AdPlaceId, viewer: string): void {
+  countAdView(viewer, adId);
+  const waiting = pendingImpressions.get(place) ?? [];
+  waiting.push(adId);
+  pendingImpressions.set(place, waiting);
   if (!flushOnHide && typeof document !== "undefined") {
     flushOnHide = true;
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") flushImpressions();
     });
   }
-  if (pendingImpressions.length >= IMPRESSION_BATCH_MAX) flushImpressions();
+  if (waiting.length >= IMPRESSION_BATCH_MAX) flushImpressions();
   else if (!impressionTimer) impressionTimer = setTimeout(flushImpressions, IMPRESSION_BATCH_MS);
 }
 

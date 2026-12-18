@@ -3911,6 +3911,53 @@ Built on `subscriptions/p5-ad-reach`; applied 2026-10-09. Migration `20261009175
    so the migration comes first).
 3. Merge with the switch off; list test accounts on `ad_state_targeting`; then turn it on for everyone.
 
+## Ads by place (built 2026-12-18, not released)
+
+Order and matching: `ranking.md` §4.6. Design, numbers and release steps: `ad-rotation-personalised-plan-2026-12-18.md`.
+
+- **Write path.** `ad_impressions(ads, place, session)` inserts one row per page batch into `admin.ad_view_queue` (an
+  insert: nobody waits on a campaign's row). Every minute `admin.ad_impressions_fold()` empties it into `advertisements.impressions`,
+  `admin.ad_place_views` (per place and India day), `admin.ad_view_buckets` (per group of viewers, two days) and
+  `admin.ad_view_minutes` (Live Activity). The two-argument `ad_impressions()` is for tabs opened before the release.
+- **Turns.** `admin.ad_turns_refresh()` (job `ad-turns-refresh`, every minute) writes `admin.ad_turns`: a row per place, group
+  and campaign with its step, boost and targeting; group `*` is every campaign of the place. `admin.ad_vectors` keeps the
+  promoted listings' vectors inline for the search page.
+- **Read path.** `ads_for_place()` finds the groups (the page's, else the buyer's), reads them by primary key, ranks, and checks
+  only the chosen few against the live tables, so a campaign stopped since the last minute isn't shown. It is plpgsql with a
+  forced generic plan: nested SQL functions were planned again on every call, more than the query itself cost.
+- **Cap.** `admin.ad_next_start()` lays the running and scheduled campaigns of the groups on one timeline and returns the first
+  moment with room for the whole run. `approve_ad_campaign()` calls it under one advisory lock.
+
+## Ad auction: pay per click (longer run, not built; noted 2026-12-18)
+
+Option D of `ad-serving-research-2026-12-18.md`. Mitra asked for it to be recorded for later; `todo.md` says when to look
+again. It changes a project rule ("never price or bid: Cosora ads are flat-rate"), so it needs Mitra's yes first.
+
+**How it would choose.** Per page view: the same gate as today (`is_ad_eligible()`, then relevance), then
+`score = max bid × expected click rate × listing quality`. The winner pays the least that keeps its place
+(`next score ÷ (own click rate × own quality)`, rounded up to a paisa), never more than its bid, and only for a click.
+
+**What the rotation work leaves ready** (`ad-rotation-personalised-plan-2026-12-18.md`):
+- `ads_for_place()`: one function for every place. The auction replaces its ordering step, nothing in the pages.
+- `admin.ad_place_views`: views per campaign, place and day, the bottom half of a click rate per place.
+- `admin.ad_places`, the relevance gate, "Not interested" and the personalised ads switch carry over unchanged.
+
+**What it still needs:**
+- **Click rate:** clicks by place and day (`ad_click_daily` has no place), smoothed towards the place's average, so a new
+  campaign starts at the average and not at zero. Some views must go to new campaigns, or they never prove themselves.
+- **Money:** a prepaid balance per seller with an append-only ledger in paise, topped up through Razorpay. A click is
+  charged in one transaction under the seller's lock; a balance never goes below zero. `budget_exhausted` already exists
+  as a status and nothing sets it today.
+- **Pacing:** the daily budget spread over the day by entering only a share of the auctions, not by lowering the bid.
+- **Click quality:** never charge for a repeat click by the same buyer that day, a seller's own click, staff, or a burst
+  from one address. Refund what is found later. Signed-out clicks need their own rule: a session id can be invented.
+- **Tax documents:** GST on an advance against GST on use, and a monthly statement. Ask the accountant before designing it.
+- **Seller pages:** bids, budgets, a suggested range from real recent prices, cost per click. `claude.md`'s rule that ad
+  money is "revenue booked, never CPC or ROAS" changes for these campaigns only.
+- **Moving over:** running flat-rate campaigns finish as bought. The two kinds must not compete for one place: keep some
+  places for each, or stop selling flat-rate in a place before the auction starts there.
+- **Never:** a bid that widens state or country targeting, or that beats the relevance gate.
+
 ## Subscriptions P6: lead alerts and lead channels (2026-10-09)
 
 Built on `subscriptions/p6-lead-alerts`; the first applied 2026-10-09, the job not. Migrations `20261009175832_subscriptions_p6_lead_alerts.sql`

@@ -164,6 +164,9 @@ export interface AdSpec {
   targetCountries?: string[];
   /** Direct Broadcast's messages per listing (clampMessages). Absent when the order has no broadcast. */
   messages?: number;
+  /** Set by razorpay-create-order, never by the browser: when each listing's campaign was expected to start, for those
+   *  that had to wait for a place (_shared/adStart.ts). */
+  startsTold?: Record<string, string>;
 }
 
 /**

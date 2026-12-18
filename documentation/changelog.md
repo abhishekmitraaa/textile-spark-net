@@ -1,3 +1,12 @@
+- 2026-12-18 (LIVE 2026-12-18, Mitra: "release": migrations `20261218100000`, `110000` and `160000` via CLI + ledger,
+  `razorpay-create-order` deployed, main dca2cb1..0fa2035 merged with f804c01, Checks and E2E green; Cosora-Admin main
+  62e35e2) **Ads take turns and match the buyer.** Every running campaign gets its turn in each ad place, the least shown
+  first, instead of the newest 8 or 12; a page about one thing shows ads that match it, and a signed-in buyer's ads follow
+  their interests and activity unless they turn personalised ads off (Profile › Interest Preference; the Privacy Policy
+  says so). A listing is in a row once. A boosted Wholesaler Pick takes at most a third of a place. Each ad has a menu:
+  why it was shown, Not interested. Sellers are told a likely start before paying; a place is full at 5 × its size in
+  one group of categories (`ad_place_cap`, off). Cosora-Admin › Ads › Places shows who shares each place. Switches:
+  `ad_rotation` on for everyone (direct SQL, no Admin Log row), `ad_personalised` on, `ad_place_cap` off.
 - 2026-12-17 (built, not released) **Supplier Agreement 2026-12-v2** (user: "fix the wording of the agreement"). Clause 1
   said sellers agree to "Cosora's commission and payment terms", which disagreed with the "0% commission" banner and
   with Cosora taking no commission; it now says "the fees for the plans and services you buy from Cosora". Migration

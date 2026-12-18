@@ -222,6 +222,15 @@ export function hasManualAdType(placement: string | null | undefined): boolean {
   return (placement ?? "").split(",").some((p) => (MANUAL_AD_TYPES as readonly string[]).includes(p.trim()));
 }
 
+/**
+ * A place that shows ads, by the id the database knows it by (`admin.ad_places`, migration 20261218100000: types, size,
+ * and whether the number of campaigns in it is limited). scripts/ad-slot-map-check.mjs holds the two lists equal.
+ */
+export type AdPlaceId = AdSlotId | "productPage";
+
+/** How many ads the product page's rail shows (its types are ON_PLATFORM_CARD_TYPES). */
+export const PRODUCT_PAGE_ADS = 10;
+
 /** Ad types that have at least one real buyer-side slot. */
 export const PLACED_AD_TYPES: readonly AdType[] =
   Array.from(new Set(Object.values(AD_SLOTS).flatMap((s) => s.types as readonly AdType[]))).sort();

@@ -33,6 +33,10 @@ try {
   eq("analytics rpc", p(`${U}/rest/v1/rpc/log_engagement_event`, "POST", anon, "{}"), null);
   eq("signed-out search passes", p(`${U}/rest/v1/rpc/search_products`, "POST", anon, '{"query":"shirt","match_count":200}'), "url");
   eq("search ads stay direct", p(`${U}/rest/v1/rpc/search_ads`, "POST", anon, '{"query":"shirt"}'), null);
+  eq("ads of a place", p(`${U}/rest/v1/rpc/ads_for_place`, "POST", anon, '{"p_place":"newArrivalsSponsored"}'), "url");
+  eq("a signed-in buyer's ads stay direct", p(`${U}/rest/v1/rpc/ads_for_place`, "POST", { ...anon, authorization: "Bearer usertoken" }, '{"p_place":"newArrivalsSponsored"}'), null);
+  eq("the ads of a search stay direct", p(`${U}/rest/v1/rpc/ads_for_place`, "POST", anon, '{"p_place":"searchResultsSponsored","p_query":"shirt"}'), null);
+  eq("ad views stay direct", p(`${U}/rest/v1/rpc/ad_impressions`, "POST", anon, '{"p_ads":[],"p_place":"x","p_session":null}'), null);
   eq("signed-in search stays direct", p(`${U}/rest/v1/rpc/search_products`, "POST", { authorization: "Bearer user-token", accept: "application/json" }, '{"query":"shirt"}'), null);
   eq("anon table listed", p(`${U}/rest/v1/products?select=id&id=eq.1`, "GET", anon), "url");
   eq("private table", p(`${U}/rest/v1/profiles?select=id`, "GET", anon), null);
@@ -60,7 +64,7 @@ try {
   eq("cache: pref_category_map 10 min", life("pref_category_map?select=*"), "public, s-maxage=600, stale-while-revalidate=86400");
   eq("cache: subscription_plans 10 min", life("subscription_plans?select=*"), "public, s-maxage=600, stale-while-revalidate=86400");
   for (const path of ["products?select=id", "vendor_profiles?select=id", "reviews?select=id", "product_reviews?select=id",
-    "product_videos?select=id", "product_documents?select=id", "catalogues?select=id", "rpc/feed_products", "rpc/active_ads",
+    "product_videos?select=id", "product_documents?select=id", "catalogues?select=id", "rpc/feed_products", "rpc/active_ads", "rpc/ads_for_place",
     "rpc/related_products", "rpc/top_vendors"]) eq(`cache: ${path.split("?")[0]} stays 60 s`, life(path), LIVE);
 } finally {
   rmSync(dir, { recursive: true, force: true });

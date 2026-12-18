@@ -16,7 +16,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { build } from "esbuild";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -35,7 +35,7 @@ await build({
 
 const {
   AD_TYPES, AD_SLOTS, PLACED_AD_TYPES, UNPLACED_AD_TYPES, BADGE_AD_TYPES,
-  ON_PLATFORM_CARD_TYPES, FULFILMENT_AD_TYPES, SLOT_ONLY_AD_TYPES, adSlotBlock,
+  ON_PLATFORM_CARD_TYPES, FULFILMENT_AD_TYPES, SLOT_ONLY_AD_TYPES, PRODUCT_PAGE_ADS, adSlotBlock,
 } = await import(pathToFileURL(outfile).href);
 
 let failures = 0;
@@ -109,13 +109,12 @@ const collisions = [...perPage.entries()].filter(([, slots]) => slots.length > 1
   .map(([key, slots]) => `${key} in ${slots.join(" + ")}`);
 check("no ad type is in two slots on one page", collisions.length === 0, collisions.join("; "));
 
-// 6. Slots have sane sizes and a label that reads as advertising. A rail that
-//    does not say it is sponsored is the problem, whatever it renders.
+// 6. Slots have sane sizes and a label. The heading no longer has to say "Sponsored" (Mitra, 2026-10-17): every rail
+//    carries SponsoredNote or an "Ad" mark instead, so this only checks that there is a heading.
 const badSize = Object.values(AD_SLOTS).filter((s) => !Number.isInteger(s.max) || s.max < 1 || s.max > 24);
 check("slot sizes are sane", badSize.length === 0, badSize.map((s) => `${s.id}=${s.max}`).join(", "));
 
-const unlabelled = Object.values(AD_SLOTS).filter(
-  (s) => !/sponsored|brand picks|new brands|most popular/i.test(s.label));
+const unlabelled = Object.values(AD_SLOTS).filter((s) => !s.label?.trim());
 check("every slot label is set", unlabelled.length === 0,
   unlabelled.map((s) => `${s.id}="${s.label}"`).join(", "));
 
@@ -227,6 +226,24 @@ for (const s of Object.values(AD_SLOTS)) {
 }
 check("blocks partition the window, never repeat an ad", partitionFaults.length === 0,
   partitionFaults.slice(0, 4).join("; "));
+
+// 11. The database's list of places (admin.ad_places, 2026-12-18) is this file's live slots and the product page: the
+//     same types and sizes. The app only names a place; the database decides what goes in it, so a slot changed here
+//     alone would cut its blocks from a list of another length, and a place missing there shows nothing.
+//     Read from the newest migration that writes the list.
+const migration = readdirSync("supabase/migrations").sort().reverse()
+  .map((f) => readFileSync(path.join("supabase/migrations", f), "utf8"))
+  .find((sql) => /insert into admin\.ad_places\b/.test(sql)) ?? "";
+const placeRows = (migration.match(/insert into admin\.ad_places[\s\S]*?;/)?.[0] ?? "")
+  .matchAll(/\('(\w+)',\s*'\{([\w,]+)\}',\s*(\d+),/g);
+const inDatabase = new Map([...placeRows].map(([, id, types, size]) => [id, `${types.split(",").sort()} x${size}`]));
+const inApp = new Map([
+  ...Object.values(AD_SLOTS).filter((s) => !s.deferred).map((s) => [s.id, `${[...s.types].sort()} x${s.max}`]),
+  ["productPage", `${[...ON_PLATFORM_CARD_TYPES].sort()} x${PRODUCT_PAGE_ADS}`],
+]);
+const placeDrift = [...new Set([...inApp.keys(), ...inDatabase.keys()])].filter((id) => inApp.get(id) !== inDatabase.get(id))
+  .map((id) => `${id}: app ${inApp.get(id) ?? "nothing"}, database ${inDatabase.get(id) ?? "nothing"}`);
+check("the database's ad places are the app's slots", placeDrift.length === 0, placeDrift.join("; "));
 
 const deferredSlots = Object.values(AD_SLOTS).filter((s) => s.deferred).map((s) => s.id);
 

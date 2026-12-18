@@ -12,6 +12,17 @@ short list of things someone has to *decide*.
 
 ## High priority
 
+- **Ads that take turns and match the buyer: what is left after the release (added 2026-12-18, live 2026-12-18).**
+  (`documentation/ad-rotation-personalised-plan-2026-12-18.md`.)
+  - Mitra confirms or changes the default: an ad goes to the back after 4 views by one buyer in a day.
+  - Turn `ad_place_cap` on when Cosora-Admin › Ads › Places shows a place "filling up" (4 × its size in one group).
+  - Counsel to review personalised ads on by default and its wording (securityflags.md, 2026-12-18), and whether existing
+    buyers are told in the app (the policy promises it for a significant change).
+
+- **169 of the 282 live listings are in sub-categories no buyer interest covers (found 2026-12-18).** 49 sub-categories have
+  no row in `pref_category_map`, so a buyer's picks never bring those listings into For You. Ads work round it for clothing
+  (`admin.ad_group_extras`). Decide which interest each belongs to, or add interests; then it is one migration.
+
 - **Seller registration: two answers from Mitra (added 2026-12-09).**
   - A Google Maps Platform API key with the Geocoding API (restricted to cosora.in), for street-level addresses on "Use
     current location". Today it uses OpenStreetMap, then BigDataCloud (`src/lib/sellerLocation.ts`): Mitra, "i'll give
@@ -123,6 +134,18 @@ centre to find the real ceiling (one machine can't push past ~135 req/s).
 ---
 
 ## Low priority / blocked
+
+- **Ads, longer run: pay per click, ranked by bid (added 2026-12-18, Mitra: "make a note of implementing D in the longer
+  run").** Option D of `documentation/ad-serving-research-2026-12-18.md`: sellers bid per click and set a daily budget,
+  and each page view goes to the best mix of bid and relevance, as on Amazon and Instagram. Not now: it needs far more
+  buyers and ads than Cosora has. Rotation, personalised ads and the cap come first
+  (`documentation/ad-rotation-personalised-plan-2026-12-18.md`).
+  - Look at it again when the cap has kept ad places full in several categories for a month or more, and campaigns get
+    enough clicks to compare (as a starting point: about 1,000 signed-in buyers a month).
+  - Mitra decides then: whether to drop the rule "never price or bid: Cosora ads are flat-rate" (`documentation/claude.md`),
+    whether flat-rate ads stay on sale beside it, and the lowest bid.
+  - Ask the accountant first: GST when a seller pays in advance and it is spent click by click.
+  - What it takes: `documentation/technicalimplementation.md` → "Ad auction".
 
 - **Decide how the knowledge graph stays current** (added 2026-11-05). `graphify-out/` in the `cosora testing` folder
   goes stale with every merge: nothing reruns `graphify update .`, because that folder isn't a git repo and so can't

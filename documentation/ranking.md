@@ -32,7 +32,7 @@ function, so `grep` finds both.
    - 4.3 Search (`match_products`)
    - 4.4 Similar listings (`related_products`)
    - 4.5 Spotlight and featured listings
-   - 4.6 Sponsored search ads (`search_ads`)
+   - 4.6 Ads (`ads_for_place`)
    - 4.7 Video Closeups
    - 4.8 Trending searches
 5. [Sellers for buyers: Standing](#5-sellers-for-buyers-standing)
@@ -56,7 +56,7 @@ function, so `grep` finds both.
 | Similar listings | everyone | a listing's page | `related_products` | closeness of meaning; recent demand |
 | Spotlight | everyone | spotlight rails | `spotlight_listings` | VIP sellers' best listing each, rotated daily |
 | Featured candidates | Cosora-Admin | featured slots | `admin.featured_candidates` | plan's featured tier, then each seller's best listing |
-| Sponsored results | everyone | Search page sponsored row | `search_ads` → `admin.search_ads_ranked` | meaning match first, then category match, bumped, newest |
+| Ads | everyone | every sponsored row and the product page | `ads_for_place` | `ad_rotation` on: matches the page or the buyer; then boosted (at most a third), not seen often today, least shown in this place, closest, random. Off: newest first (§4.6) |
 | Videos | everyone | Video Closeups | `video_closeups_feed`; `match_videos` for "more like this" | tagged listing's recent demand with the video's own age; closeness of meaning |
 | Trending searches | everyone | `/search` | `trending_searches` | distinct visitors, then searches |
 | Sellers in lists | buyers, visitors | Recommended Premium Brands, brand suggestions on Following, sellers in search suggestions | `top_vendors`, `new_brand_suggestions`, `search_suggestions` | **paid plan**, then **Standing**, then rating / recency / followers |
@@ -311,9 +311,37 @@ The seller's page sorts "Most Enquired" on the listing's enquiry count (`enquiri
 - **`admin.featured_candidates`** (for Cosora-Admin's featured slots): sellers on featured plans, tiered spotlight 3 >
   top 5 2 > top 10 1. Each seller's best listing is chosen the same way (demand, rating, newest).
 
-### 4.6 Sponsored search ads (`search_ads` → `admin.search_ads_ranked`)
+### 4.6 Ads (`ads_for_place`)
 
-The sponsored row on the search page. `is_ad_eligible()` decides who can show at all:
+Every sponsored row and the product page's ads (2026-12-18; migration `20261218100000`; built, **not released**; reasons in
+`ad-rotation-personalised-plan-2026-12-18.md`). The app names the place; `admin.ad_places` holds its ad types and size.
+Never by price or amount paid. With the switch `ad_rotation` off, the order is today's: "Before ads took turns" below.
+
+1. **Allowed:** `is_ad_eligible()`'s rules (running, in date, seller in good standing, listing live, the viewer's state,
+   country or city), and not hidden by this buyer ("Not interested").
+2. **It matches.** A *group* is one of the 17 sign-up interests (`pref_category_map`); clothing with no interest of its own
+   joins one for ads only (`admin.ad_group_extras`); other categories go by their main category. A campaign's categories
+   are those its seller aimed at, else its listing's.
+   - The page has a subject (the product, a chosen category, a search): the ad shares a group with it, or is within cosine
+     distance **0.60** (`admin.search_ads_cutoff()`) of the words searched.
+   - Else a signed-in buyer, with `ad_personalised` and their own switch on: the ad shares a group with what they viewed (1),
+     saved (3) or asked for (5), fading `exp(−0.023 × days)` and counting while the total is at least 0.5, or with an interest.
+   - Else (nothing known): every allowed campaign.
+   - Nothing matches: no ad.
+3. **A listing once per row:** of several campaigns for one listing, the one whose turn it is (Mitra, 2026-12-18).
+   **Boosted** Wholesaler Picks (72 hours) go first, in at most **a third** of the place, rounded down (Mitra, 2026-12-18).
+4. Ads this buyer has seen **4 times today** go last. The browser keeps that count and sends the ids.
+5. **Least shown in this place**, by views today and yesterday per day running, in doubling steps (0, 1–2, 3–6, 7–14 …).
+   Viewers are counted in 64 groups and each group at up to 4 × the middle one, so one script can't use up a rival's turn.
+6. **Closest:** the very sub-category the buyer acted on, then its group, then an interest only. Then random.
+
+Turns are worked out every minute (`admin.ad_turns_refresh()`, job `ad-turns-refresh`), so a page view reads a few rows by key.
+**A full place** (`ad_place_cap`, migration `20261218110000`): at most 5 × its size of campaigns per group (Mitra, 2026-12-18); the next one
+approved starts when there is room for its whole run. The product page has no limit of its own.
+
+#### Before ads took turns (`active_ads`, `search_ads` → `admin.search_ads_ranked`)
+
+What the switch off gives, and what tabs opened before the release ask for. `is_ad_eligible()` decides who can show at all:
 - the ad's status and dates;
 - the seller's account in good standing;
 - the viewer's state, country or city against the ad's targeting.
@@ -733,7 +761,7 @@ doesn't depend on seller ids.
 | Feeds | `feed_products`; app `src/lib/queries/products.ts` | `scripts/feeds/harness.sql` |
 | For You | `for_you_products`, `buyer_taste_embedding`, `buyer_cold_start_embedding` | For You specs |
 | Search | `search_products`, `match_products`, `search_suggestions`; edge `embed-query` | see search.md §12 |
-| Ads | `search_ads`, `admin.search_ads_ranked`, `is_ad_eligible` | `scripts/todo-batch/search_ads.sql` |
+| Ads | `ads_for_place`, `admin.ad_turns_refresh`, `admin.ad_next_start`; before them `active_ads`, `search_ads`, `is_ad_eligible` | `scripts/ads/serving.sql`, `scripts/ads/cap.sql`, `scripts/ads/cap-race.sh`, `scripts/ads/bench.sh`; `scripts/todo-batch/search_ads.sql` |
 | Standing | `admin.vendor_standing_parts`, `admin.refresh_vendor_standing`, `public.vendor_standing`, `quote_order_for_rfq`, `top_vendors`, `new_brand_suggestions`; app `src/pages/MyQuotes.tsx`, `useQuoteOrder` | `scripts/ranking/standing.sql` (22), `tests/local/ranking-standing.spec.ts`, `profile-score-ranking.spec.ts` |
 | Fit | `match_vendor_rfqs`, `admin.rfq_fit_set` (and its one-pair reference `admin.rfq_fit`), `admin.fit_values`, `public.category_root_of`, `admin.vendor_location_history`; app `src/lib/queries/rfqs.ts`, `OpenRfqLeads.tsx`, `BuyerStateNudge.tsx` | `scripts/ranking/fit_match.sql` (21), `scripts/upload-qa/fit_columns.sql` (6), `scripts/seller-home/lead_ranking_equivalence.sql`, `tests/local/ranking-fit.spec.ts` |
 | Attributes (F1/F3) | `attribute_definitions`, `attributes_problem`, `match_key` / `match_weight` | `scripts/ranking/f1_attributes.sql`, `f3_attribute_definitions.sql`, `tests/local/ranking-f3.spec.ts` |

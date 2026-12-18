@@ -41,6 +41,25 @@ Fixed and closed flags are removed from this file (pruned 2026-11-28, after chec
 
 ## Log
 
+### 2026-12-18 — Ads chosen by a buyer's interests and activity, on by default — Severity: Medium (privacy), accepted, released 2026-12-18
+- Mitra, 2026-12-18: "turn the switch on and add this with the right wording to the privacy policy", after being told
+  that a lawyer should confirm it first. So `ad_personalised` ships on and the Privacy Policy says so (§2, §4, §10, §13,
+  §15). It reads what a buyer already gave or did on Cosora (interests, listings viewed and saved, requirements), nothing
+  from outside, and a buyer can turn it off (Profile › Interest Preference).
+- Not reviewed by counsel. India's DPDP Act 2023 generally wants consent given by a clear action, and an off switch is not
+  that; counsel should confirm, or the default goes to off. The policy also promises to tell people in the app about a
+  significant change: nothing tells existing buyers yet.
+- Who saw an ad is no longer kept at all: views are stored as counts in 64 groups. Checked 2026-12-18: no function or
+  grant gives a seller a viewer's identity (`engagement_events.viewer_id` and `session_id` aren't readable by browsers).
+- Anyone can report a false view of any running ad, as before. It inflates that seller's total, but can't cost a rival its
+  turn: each group of viewers counts for at most 4 times the middle one.
+- The push's security review (2026-12-18) found that a signed-out viewer's group fell back to `x-forwarded-for` and then
+  the session id the caller sends, so a caller without Cloudflare's address could spread false views over every group.
+  Not reachable through Supabase today (`cf-connecting-ip` arrives on every request; forged forwarded-for never reached a
+  function, 2026-09-11), fixed anyway: `20261218160000_ad_viewer_bucket_edge_only.sql` groups by `cf-connecting-ip` only,
+  and puts callers without it in one shared group (harness `scripts/ads/serving.sql`, red first). Accounts are still cheap
+  while the dummy sign-in code is on, so a script with many accounts gets many groups: the cap per group bounds it.
+
 ### 2026-12-09 — Seller registration pre-ticks the WhatsApp updates and promotional offers boxes — Severity: Medium, accepted
 - Mitra asked for every tick box on Business Details to start ticked. Told that India's DPDP Act 2023 (s. 6: consent by a
   clear affirmative action) and WhatsApp Business's opt-in policy don't count a pre-ticked box, and that claude.md said

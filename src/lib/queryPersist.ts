@@ -1,5 +1,6 @@
 import { dehydrate, hydrate, type DehydratedState, type Query, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { storedUserId } from "@/lib/storedUser";
 
 /**
  * Public page data kept between visits (speed plan 4.5, 2026-11-28; documentation/speed-build-plan-2026-11-27.md §3).
@@ -63,18 +64,6 @@ export function isPublicQueryKey(key: readonly unknown[]): boolean {
 }
 
 interface SavedRecord { build: string; uid: string; savedAt: number; state: DehydratedState }
-
-/** The signed-in account at start, read from supabase-js's own storage (its default key), without waiting for a refresh. */
-function storedUserId(): string {
-  try {
-    const host = new URL(import.meta.env.VITE_SUPABASE_URL as string).hostname.split(".")[0];
-    const raw = localStorage.getItem(`sb-${host}-auth-token`);
-    const id = raw ? (JSON.parse(raw) as { user?: { id?: unknown } }).user?.id : undefined;
-    return typeof id === "string" && id ? id : "anon";
-  } catch {
-    return "anon";
-  }
-}
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {

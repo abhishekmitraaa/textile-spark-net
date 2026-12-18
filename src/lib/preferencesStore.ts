@@ -172,6 +172,11 @@ function dbSaveCategories(): Promise<void> {
   return mine;
 }
 
+/** Resolves when every save so far has reached the database (or been refused): a read that depends on them waits here. */
+export function interestsSaved(): Promise<void> {
+  return saveChain;
+}
+
 /** A background save (a tile tap on For You): a refusal is logged, the screen carries on. */
 function saveInBackground() {
   dbSaveCategories().catch((e: { message?: string }) => console.warn("Saving interests failed:", e?.message));

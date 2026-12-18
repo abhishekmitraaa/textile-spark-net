@@ -15,7 +15,8 @@ import { useAuth } from "@/contexts/AuthContext";
 // ─────────────────────────────────────────────────────────────
 
 export type FeatureKey = "subscription_checkout" | "subscription_lifecycle" | "ad_state_targeting" | "search_trending"
-  | "seller_registration_required" | "overseas_seller_registration" | "buyer_signup_required" | "live_updates_hub";
+  | "seller_registration_required" | "overseas_seller_registration" | "buyer_signup_required" | "live_updates_hub"
+  | "ad_rotation" | "ad_personalised" | "ad_place_cap";
 
 async function fetchMyFeatureFlags(): Promise<Record<string, boolean>> {
   const { data, error } = await supabase.rpc("my_feature_flags");

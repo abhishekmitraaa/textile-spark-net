@@ -8,6 +8,8 @@ import { type Brand } from "@/lib/followingStore";
 import { logAdClick, adDestination, type ActiveAd } from "@/lib/queries/ads";
 import { logEngagement, markNavSource } from "@/lib/queries/engagement";
 import { AdMark } from "@/components/buyer/SponsoredNote";
+import AdMenu from "@/components/buyer/AdMenu";
+import { useVisibleAds } from "@/lib/adHides";
 import BrandAvatar from "@/components/buyer/BrandAvatar";
 import { cdnUrl } from "@/lib/imageCdn";
 
@@ -38,12 +40,14 @@ import { cdnUrl } from "@/lib/imageCdn";
 /** One paid slide per this many organic slides. 3 → a paid slide is 1 in 4. */
 const AD_RATIO = 3;
 
+const NONE: ActiveAd[] = [];
+
 type Slide =
   | { kind: "organic"; key: string; brand: Brand }
   | { kind: "ad"; key: string; ad: ActiveAd; brand: Brand | undefined };
 
 export default function NewBrandsCarousel({
-  brands, onFollow, sponsored = [],
+  brands, onFollow, sponsored: served = NONE,
 }: {
   brands: Brand[];
   onFollow: (b: Brand) => void;
@@ -51,6 +55,7 @@ export default function NewBrandsCarousel({
   sponsored?: ActiveAd[];
 }) {
   const navigate = useNavigate();
+  const sponsored = useVisibleAds(served);
   const { showText } = useDisplayCurrency();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [active, setActive] = useState(0);
@@ -105,7 +110,7 @@ export default function NewBrandsCarousel({
 
   // Once per campaign per mount, when its slide is swiped into view (review M-33): a re-render or a swipe back
   // doesn't count again, and a slide never shown isn't counted.
-  const track = useAdImpressions();
+  const track = useAdImpressions("followingBrands");
 
   const onScroll = () => {
     const el = trackRef.current;
@@ -267,6 +272,7 @@ function SponsoredSlide({
           >
             Visit
           </button>
+          <AdMenu ad={ad} className="-mx-2 -my-2" />
         </div>
 
         {tiles.length > 0 && (

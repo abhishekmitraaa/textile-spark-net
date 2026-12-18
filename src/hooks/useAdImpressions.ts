@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
-import { logAdImpression } from "@/lib/queries/ads";
+import { logAdImpression, useAdViewer } from "@/lib/queries/ads";
+import type { AdPlaceId } from "@/lib/adSlots";
 
 /** Half the card on screen counts as seen (review M-33). */
 const SEEN_RATIO = 0.5;
@@ -13,8 +14,12 @@ type TrackRef = (el: Element | null) => void;
  * Once per ad per mount of the component (a re-render or a scroll back doesn't count again). Visibility is the
  * viewport's, clipped by scrolling parents, so a rail's hidden cards wait until they are scrolled in. Without
  * IntersectionObserver (very old browsers) a card counts when it mounts, as before.
+ *
+ * `place` is where the cards are: ads take turns by the views they had in each place.
  */
-export function useAdImpressions(): (adId: string) => TrackRef {
+export function useAdImpressions(place: AdPlaceId): (adId: string) => TrackRef {
+  const viewer = useRef("");
+  viewer.current = useAdViewer();
   const logged = useRef(new Set<string>());
   const idOf = useRef(new Map<Element, string>());
   const elOf = useRef(new Map<string, Element>());
@@ -24,8 +29,8 @@ export function useAdImpressions(): (adId: string) => TrackRef {
   const seen = useCallback((adId: string) => {
     if (logged.current.has(adId)) return;
     logged.current.add(adId);
-    logAdImpression(adId);
-  }, []);
+    logAdImpression(adId, place, viewer.current);
+  }, [place]);
 
   const getObserver = useCallback((): IntersectionObserver | null => {
     if (observer.current) return observer.current;

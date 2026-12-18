@@ -18,6 +18,8 @@ import { type ProductCardData } from "@/lib/queries/products";
 import { useFeed, useFeedSlice } from "@/lib/queries/feed";
 import { useAuth } from "@/contexts/AuthContext";
 import { useForYouRanking, usePrefCategoryMap } from "@/lib/queries/forYou";
+import AdMenu from "@/components/buyer/AdMenu";
+import { useVisibleAds } from "@/lib/adHides";
 import { useAdSlotBlocks, logAdClick, adDestination, type ActiveAd } from "@/lib/queries/ads";
 import { logEngagement, markNavSource, markRecommendationClick } from "@/lib/queries/engagement";
 import { interestLabel, OTHER_INTEREST_ID, tidyOtherInterest } from "@/lib/buyerCategories";
@@ -177,11 +179,12 @@ const PRODUCTS_PER_RECENT_VIEW = 16; // 8 mobile rows / 4 desktop rows
 // emit the slot at all. Returning null from inside a grid cell still leaves an
 // empty cell that consumes a `gap` row, which reads as an unexplained blank
 // band in the middle of the feed.
-function RecentViewsAd({ ads }: { ads: ActiveAd[] }) {
+function RecentViewsAd({ ads: served }: { ads: ActiveAd[] }) {
+  const ads = useVisibleAds(served);
   const { showText } = useDisplayCurrency();
   const navigate = useNavigate();
   // Once per ad per mount, when the card is on screen (review M-33), matching SponsoredRail.
-  const track = useAdImpressions();
+  const track = useAdImpressions("forYouSponsored");
 
   if (ads.length === 0) return null;
 
@@ -210,11 +213,10 @@ function RecentViewsAd({ ads }: { ads: ActiveAd[] }) {
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-5">
         {ads.map((a) => (
+          <div key={a.adId} ref={track(a.adId)} className="relative aspect-[4/5]">
           <button
-            key={a.adId}
-            ref={track(a.adId)}
             onClick={() => open(a)}
-            className="relative aspect-[4/5] rounded-xl lg:rounded-2xl overflow-hidden bg-gray-100 text-left"
+            className="relative h-full w-full rounded-xl lg:rounded-2xl overflow-hidden bg-gray-100 text-left"
           >
             {a.imageUrl && (
               <img
@@ -230,6 +232,8 @@ function RecentViewsAd({ ads }: { ads: ActiveAd[] }) {
               {a.price && <p className="text-[11px] lg:text-sm font-bold text-white">{showText(a.price)}</p>}
             </div>
           </button>
+          <AdMenu ad={a} className="absolute right-0 top-0" />
+          </div>
         ))}
       </div>
     </div>
@@ -428,15 +432,12 @@ const ForYou = () => {
   // inside the block so the feed can skip emitting the slot entirely when there
   // is nothing to serve — see feedItems below.
   //
-  // Phase 3.3: targeted on the buyer's OWN stored preferences, resolved through
-  // the same PrefCategoryMap the ranking uses, so "what For You shows you" and
-  // "what For You advertises to you" cannot disagree about what a preference
-  // means. One preference covers several taxonomy rows, which is why this is
-  // the plural parameter — targeting on just the first would have silently
-  // ignored every interest the buyer picked after the first one.
-  //
-  // Empty preferences → empty array → no category context, and untargeted
-  // campaigns still serve. That is "we don't know", not "match nothing".
+  // Signed in, the page says nothing about the buyer: the database reads their
+  // interests and their activity from the account, and only while personalised
+  // ads are on (2026-12-18). The picks on screen are only part of the key, so a
+  // new pick brings new ads. Signed out there is no account to read, so the
+  // picks made in this browser are the page's subject, resolved through the same
+  // PrefCategoryMap the ranking uses.
   const prefCategoryIds = useMemo(
     () => Array.from(new Set(prefs.categories.flatMap((p) => (prefMap ?? {})[p] ?? []))),
     [prefs.categories, prefMap],
@@ -451,7 +452,11 @@ const ForYou = () => {
   // while the buyer saw one set of ads repeated. Blocks are disjoint slices of
   // one fetch, so the second block is four DIFFERENT campaigns and each ad is
   // counted once.
-  const recentAdBlocks = useAdSlotBlocks("forYouSponsored", null, prefCategoryIds);
+  const recentAdBlocks = useAdSlotBlocks(
+    "forYouSponsored",
+    user ? { interests: prefs.categories } : { context: prefCategoryIds },
+    user ? prefsSync === "ready" || prefsSync === "error" : !authLoading && (prefs.categories.length === 0 || prefMap !== undefined),
+  );
 
   // THE FEED (2026-10-14; it was the whole catalogue, filtered and paged in the browser, so
   // past 1,000 live listings older ones were never ranked or shown). Two parts, both filtered

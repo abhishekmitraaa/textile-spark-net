@@ -293,6 +293,7 @@ const Trends = () => {
   const t = useT();
 
   const [categoryId, setCategoryId] = useState(CATEGORIES[0].id);
+  const [categoryChosen, setCategoryChosen] = useState(false);
   const [styledIndex, setStyledIndex] = useState(0);
   const [styledSpin, setStyledSpin] = useState(false);
   const [apparelGroup, setApparelGroup] = useState(APPAREL_GROUPS[0]);
@@ -315,10 +316,11 @@ const Trends = () => {
   // The chips are EDITORIAL ("Denim", "Long Dress"): `category.id` is a slug,
   // not a categories.id, so it cannot be handed to active_ads(filter_category
   // uuid). Each chip names its categories row (`category.category`, a top-level
-  // name; `featured.sub` is only the card's caption). If it stopped resolving,
-  // this would be null and the rail would have no category context: untargeted
-  // ads still serve. scripts/trends-chips-check.mjs holds every chip to a row.
-  const { data: trendCategoryId = null } = useResolvedCategoryId([category.category]);
+  // name; `featured.sub` is only the card's caption). scripts/trends-chips-check.mjs
+  // holds every chip to a row. Only a chip the buyer tapped is what the page is
+  // about: the first one is open by default, and says nothing about them, so
+  // until they choose, the ads go by the buyer (2026-12-18).
+  const { data: trendCategoryId = null, isLoading: resolvingChip } = useResolvedCategoryId([categoryChosen ? category.category : null]);
   const styled = STYLED_TRENDS[styledIndex];
   const keywords = HOT_KEYWORDS[apparelGroup] ?? [];
 
@@ -326,6 +328,7 @@ const Trends = () => {
     const next = CATEGORIES.find((c) => c.id === id);
     if (!next) return;
     setCategoryId(id);
+    setCategoryChosen(true);
   };
 
   const selectGroup = (group: string) => {
@@ -382,6 +385,7 @@ const Trends = () => {
               slot="trendsSponsored"
               block={block}
               category={trendCategoryId}
+              ready={!resolvingChip}
             />
           </div>
         );
@@ -510,6 +514,7 @@ const Trends = () => {
         <SponsoredRail
           slot="trendsSponsored"
           category={trendCategoryId}
+          ready={!resolvingChip}
         />
 
         {/* "Top Brands for #hashtag" was here: six invented brand names per

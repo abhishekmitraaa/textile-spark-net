@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import SignupHeader from "@/components/auth/SignupHeader";
 import { cn } from "@/lib/utils";
 import CategoryPickerGrid from "@/components/buyer/CategoryPickerGrid";
+import PersonalisedAdsCard from "@/components/buyer/PersonalisedAdsCard";
 import { toast } from "@/lib/toast";
 import { usePreferences, usePreferencesSync, retryPreferences, setCategories } from "@/lib/preferencesStore";
 import { useAuth } from "@/contexts/AuthContext";
 import { errorMessage } from "@/lib/errorMessage";
+import { ADS_KEY } from "@/lib/queries/ads";
 import { useStepBack } from "@/hooks/useStepBack";
 import { OTHER_INTEREST_ID, tidyOtherInterest } from "@/lib/buyerCategories";
 
@@ -23,6 +26,7 @@ import { OTHER_INTEREST_ID, tidyOtherInterest } from "@/lib/buyerCategories";
 
 const InterestPreference = () => {
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const reduced = useReducedMotion();
   // Same screen serves two routes: the registration step (/auth/...) and the
   // later "edit my interests" flow (/profile/...). Branch navigation so a buyer
@@ -85,6 +89,7 @@ const InterestPreference = () => {
       toast.error("Couldn't save your interests", { description: errorMessage(e) });
       return;
     }
+    qc.removeQueries({ queryKey: [ADS_KEY] }); // chosen by the interests as they were
     setSaving(false);
     // Registration → continue to terms; profile edit → back to the profile page.
     navigate(inProfile ? "/profile" : "/auth/terms");
@@ -149,6 +154,7 @@ const InterestPreference = () => {
             onOtherTextChange={editOther}
           />
         </fieldset>
+        {inProfile && user && <PersonalisedAdsCard userId={user.id} />}
       </motion.main>
 
       <div ref={barRef} className="fixed inset-x-0 bottom-0 z-10 border-t border-gray-100 bg-white/95 backdrop-blur">
