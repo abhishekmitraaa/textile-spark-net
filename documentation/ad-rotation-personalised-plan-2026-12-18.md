@@ -4,8 +4,11 @@ Mitra: "yes write the plan for rotation plus cap with personalised ads and make 
 run". This is option C of `ad-serving-research-2026-12-18.md`, with ads chosen for each buyer. Option D (pay per click) is
 recorded in `todo.md` and `technicalimplementation.md` → "Ad auction".
 
-**Status, 2026-12-18: all three stages are built and tested on the local stack. Nothing is released**. Every switch is off
-but `ad_personalised`, which its migration creates on (decision 3). Branches: buyer app `test/ads-all-types-2026-12-18`, Cosora-Admin `ads/places-2026-12-18`. Building changed some of the
+**Status, 2026-12-18: RELEASED** (Mitra: "release"). Migrations `20261218100000`, `20261218110000` and the follow-up
+`20261218160000` (viewer groups, from the push's security review) on production with ledger rows; buyer main 0fa2035,
+`razorpay-create-order` deployed, Cosora-Admin main 62e35e2. `ad_rotation` on for two test accounts, then for everyone;
+`ad_personalised` on (decision 3); `ad_place_cap` off. No campaign was running at release. Branches: buyer app
+`test/ads-all-types-2026-12-18`, Cosora-Admin `ads/places-2026-12-18`. Building changed some of the
 design; sections 2 to 5 describe what was built, section 8 what differs from the first version of this plan, and section 9
 how it holds 10,000 people at once.
 

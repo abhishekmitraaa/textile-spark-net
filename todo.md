@@ -12,11 +12,10 @@ short list of things someone has to *decide*.
 
 ## High priority
 
-- **Ads that take turns and match the buyer: four answers, then the release (added 2026-12-18).** Built and tested on the
-  local stack, not released (`documentation/ad-rotation-personalised-plan-2026-12-18.md`; release steps in its section 10).
-  - Mitra decides: the cap per group of categories (default) or across Cosora; a boosted Wholesaler Pick in at most half a
-    place (default); an ad goes to the back after 4 views by one buyer in a day (default). Decided 2026-12-18: personalised
-    ads on by default, with the Privacy Policy's wording; a listing once in a row.
+- **Ads that take turns and match the buyer: what is left after the release (added 2026-12-18, live 2026-12-18).**
+  (`documentation/ad-rotation-personalised-plan-2026-12-18.md`.)
+  - Mitra confirms or changes the default: an ad goes to the back after 4 views by one buyer in a day.
+  - Turn `ad_place_cap` on when Cosora-Admin › Ads › Places shows a place "filling up" (4 × its size in one group).
   - Counsel to review personalised ads on by default and its wording (securityflags.md, 2026-12-18), and whether existing
     buyers are told in the app (the policy promises it for a significant change).
 

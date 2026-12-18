@@ -1122,9 +1122,10 @@ undocumented. Deep technical rationale for each lives in
   of every type, `documentation/ads-all-types-test-2026-12-18.md`). `showsInApp()` (`src/lib/campaignRunState.ts`, read
   from `AD_SLOTS`): a campaign made only of by-hand types, the printed certificate or a deferred banner says "Running
   until …". A per-message campaign (Direct Broadcast) shows no per-day figure. One that has run a day with no view says so.
-- **Ads are asked for by place, take turns, and match the buyer** (2026-12-18, built, NOT released; migrations
-  `20261218100000` and `20261218110000`, `documentation/ad-rotation-personalised-plan-2026-12-18.md`, `ranking.md` §4.6).
-  Switches `ad_rotation` and `ad_place_cap` off; until `ad_rotation` is on, ads are the newest 8 or 12, as before.
+- **Ads are asked for by place, take turns, and match the buyer** (Mitra, 2026-12-18; LIVE 2026-12-18; migrations
+  `20261218100000`, `20261218110000` and `20261218160000`, `documentation/ad-rotation-personalised-plan-2026-12-18.md`,
+  `ranking.md` §4.6). `ad_rotation` is on for everyone; off, ads are the newest 8 or 12, as before. `ad_place_cap` is off
+  until Cosora-Admin › Ads › Places says "filling up".
   `ad_personalised` ships ON (Mitra, 2026-12-18, an exception to "a new switch ships off"), with the Privacy Policy's
   wording (`PERSONALISED_ADS` in `src/data/privacyPolicy.ts`): change the switch and the wording together.
   - **A listing is in a row once** (Mitra, 2026-12-18), however many campaigns its seller bought for it; they take turns.
