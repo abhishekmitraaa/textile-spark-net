@@ -102,7 +102,8 @@ New Arrivals.
 
 **False views can't cost a rival its turn.** Anyone can report a view, so a script could have "shown" a rival's ad 3,000
 times and sent it to the back. Viewers are put in 64 groups, and no group counts for more than 4 times the middle one. The
-seller's own total still counts every view (Mitra, 2026-11-18).
+seller's own total still counts every view (Mitra, 2026-11-18). A signed-out viewer's group is the address Cloudflare sets,
+never one the caller sends; without it, one shared group (`20261218160000`).
 
 ## 4. Global constraints
 

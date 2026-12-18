@@ -211,6 +211,20 @@ do $$ declare v_rival uuid; v_seen int := 0; begin
   for i in 1..40 loop if pg_temp.shown('followingPopular') ~ '(^|,)f1(,|$)' then v_seen := v_seen + 1; end if; end loop;
   perform pg_temp.chk('3,000 false views from one caller don''t cost a rival its turn', v_seen >= 8, v_seen || ' of 40 (a fair share is 16)');
 end $$;
+-- Through the API, a signed-out caller's group is the address Cloudflare sets, never one it sends (20261218160000).
+do $$ declare v_b smallint[] := '{}'; v_same boolean; begin
+  perform pg_temp.login(null);
+  for i in 1..40 loop
+    perform set_config('request.headers', json_build_object('x-forwarded-for', i || '.0.0.1', 'user-agent', 'x')::text, true);
+    v_b := v_b || admin.ad_viewer_bucket('s' || i);
+  end loop;
+  perform pg_temp.chk('through the API without Cloudflare''s address, forwarded-for and the session don''t choose the group', (select count(distinct x) from unnest(v_b) x) = 1, (select count(distinct x) from unnest(v_b) x) || ' groups');
+  perform set_config('request.headers', '{"cf-connecting-ip":"203.0.113.7","x-forwarded-for":"1.0.0.1"}', true);
+  v_same := admin.ad_viewer_bucket('a') = admin.ad_viewer_bucket('b');
+  perform set_config('request.headers', '{"cf-connecting-ip":"203.0.113.7","x-forwarded-for":"2.0.0.1"}', true);
+  perform pg_temp.chk('Cloudflare''s address decides the group', v_same and admin.ad_viewer_bucket('c') = admin.ad_viewer_bucket('a'));
+  perform set_config('request.headers', '', true);
+end $$;
 
 -- ── 4. relevance ──
 do $$ declare b uuid; f uuid; begin
