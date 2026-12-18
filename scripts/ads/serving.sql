@@ -100,6 +100,24 @@ do $$ declare p record; v_new text; v_old text; v_bad text := ''; begin
   end loop;
   perform pg_temp.chk('switch off: the same ads in the same order as today, in every place', v_bad = '', v_bad);
   perform pg_temp.chk('switch off: no reason, so no menu on the ads', (select bool_and(why is null) from public.ads_for_place('newArrivalsSponsored')));
+  -- For You read the buyer's interests before turns, and still does then: only while personalised ads are on, Cosora's
+  -- switch and the buyer's own (the policy promises the buyer's switch works). Before turns, interests only leave out a
+  -- campaign aimed at other categories: here one aimed at Polybags.
+  declare b uuid := pg_temp.buyer('{fabrics}'); v_me text; v_all text; begin
+    perform pg_temp.ad('aim', 'openListing', 'Polybags', interval '1 hour', jsonb_build_array(pg_temp.cat('Polybags')));
+    perform pg_temp.login(null);
+    v_all := pg_temp.sorted(pg_temp.shown('forYouSponsored'));
+    perform pg_temp.login(b);
+    update public.feature_flags set enabled = true where key = 'ad_personalised';
+    v_me := pg_temp.sorted(pg_temp.shown('forYouSponsored'));
+    perform pg_temp.chk('before turns, For You goes by the buyer''s interests, as it did', v_all like '%aim%' and v_me not like '%aim%', v_me || ' / ' || v_all);
+    update public.buyer_profiles set personalised_ads = false where id = b;
+    perform pg_temp.chk('before turns, the buyer''s off switch works', pg_temp.sorted(pg_temp.shown('forYouSponsored')) = v_all, pg_temp.shown('forYouSponsored'));
+    update public.buyer_profiles set personalised_ads = true where id = b;
+    update public.feature_flags set enabled = false where key = 'ad_personalised';
+    perform pg_temp.chk('before turns, with personalised ads off at Cosora: not by interests', pg_temp.sorted(pg_temp.shown('forYouSponsored')) = v_all, pg_temp.shown('forYouSponsored'));
+    perform pg_temp.login(null);
+  end;
 end $$;
 update public.feature_flags set enabled = true where key in ('ad_rotation', 'ad_personalised');
 

@@ -480,8 +480,10 @@ begin
   end if;
 
   if not coalesce(v_turns, false) then
-    -- Exactly as before. For You used to pass the buyer's interests itself; now it doesn't, so they are read here.
-    if v_context is null and p_place = 'forYouSponsored' and coalesce(v_allowed, true) and cardinality(v_prefs) > 0 then
+    -- As before. For You used to pass the buyer's interests itself; now it doesn't, so they are read here, and only while
+    -- personalised ads are on, Cosora's switch and the buyer's own: the Privacy Policy says the buyer's switch works.
+    if v_context is null and p_place = 'forYouSponsored' and coalesce(v_person, false) and coalesce(v_allowed, true)
+       and cardinality(v_prefs) > 0 then
       select array_agg(distinct m.category_id) into v_context from public.pref_category_map m where m.pref_id = any (v_prefs);
     end if;
     if v_query is not null then

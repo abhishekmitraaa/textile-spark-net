@@ -11,14 +11,14 @@ import { toast } from "@/lib/toast";
 /**
  * The buyer's own switch for personalised ads (2026-12-18), on Profile › Interest Preference. It saves at once, apart from
  * the page's Save. The database reads it in ads_for_place(); off means the ads go by the page, and take turns otherwise.
- * Not shown while Cosora's switches `ad_personalised` or `ad_rotation` are off: nothing is personalised then, so there is
- * nothing to turn off.
+ * Not shown while Cosora's switch `ad_personalised` is off: nothing is personalised then (ads_for_place() reads interests
+ * only while it is on, with ads taking turns or not), so there is nothing to turn off. The Privacy Policy follows the same
+ * switch (PERSONALISED_ADS).
  */
 export default function PersonalisedAdsCard({ userId }: { userId: string }) {
   const qc = useQueryClient();
-  // Personalising acts only while ads take turns: before that, the switch would change nothing.
-  const rotation = useFeatureFlag("ad_rotation");
-  const offered = Boolean(useFeatureFlag("ad_personalised") && rotation);
+  // Shown whenever Cosora may personalise: before ads take turns, For You's ads already follow the buyer's interests.
+  const offered = Boolean(useFeatureFlag("ad_personalised"));
   const key = ["buyer_profile", "personalised_ads", userId];
   const { data: on, isError, refetch } = useQuery({ queryKey: key, queryFn: () => fetchPersonalisedAds(userId), enabled: offered });
   const save = useMutation({

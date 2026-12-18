@@ -312,7 +312,7 @@ test("the Privacy Policy says what is done, and how to turn it off", async ({ br
   await ctx.close();
 });
 
-test("switched off: today's ads, with no menu and no switch", async ({ browser }) => {
+test("switched off: today's ads and no menu; the buyer's switch only while personalised ads are on", async ({ browser }) => {
   flag("ad_rotation", false);
   flag("ad_personalised", false);
   const ctx = await sellerContext(browser, denim, true);
@@ -322,11 +322,12 @@ test("switched off: today's ads, with no menu and no switch", async ({ browser }
   await expect(page.getByRole("button", { name: "About this ad" })).toHaveCount(0);
   await page.goto(`${BUYER_URL}/profile/interest-preference`);
   await expect(page.getByRole("heading", { name: "Your Interest" })).toBeVisible();
-  flag("ad_personalised", true); // its own default; without turns the buyer's switch still isn't shown
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "Your Interest" })).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(page.getByText("Personalised ads")).toHaveCount(0);
+  // Personalised ads on, turns not yet: For You's ads already follow the interests, so the buyer's switch is there.
+  flag("ad_personalised", true);
+  await page.reload();
+  await expect(page.getByRole("switch", { name: "Personalised ads" })).toBeVisible({ timeout: 30_000 });
   await ctx.close();
   flag("ad_rotation", true);
   flag("ad_personalised", true);
