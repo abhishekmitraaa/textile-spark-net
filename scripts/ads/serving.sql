@@ -123,6 +123,43 @@ do $$ declare v_min int; v_max int; v_first int; v_pos text; begin
   perform pg_temp.chk('20 campaigns, 8 places, 1,000 page views: nobody at 0, most at most 2.5 x least', v_min > 0 and v_max <= 2.5 * v_min, v_min || '..' || v_max);
   perform pg_temp.chk('a new campaign is in the next minute''s views', v_first >= 20, v_first::text);
 end $$;
+-- A listing is in a row once (Mitra, 2026-12-18), however many campaigns its seller bought for it; they take turns.
+do $$ declare v_twice int := 0; v_one int := 0; v_two int := 0; v_ids uuid[]; begin
+  perform pg_temp.clear();
+  perform pg_temp.ad('same1', 'openListing', 'Denim'); perform pg_temp.ad('same2', 'openListing', 'Denim');
+  perform pg_temp.ad('same3', 'openListing', 'Denim', interval '3 days');
+  update public.advertisements set product_id = (select product_id from public.advertisements where id = (select id from _a where k = 'same1'))
+   where id in (select id from _a where k in ('same2', 'same3'));
+  for i in 1..9 loop perform pg_temp.ad('d' || i, 'openListing', 'Denim'); end loop;
+  for m in 1..12 loop
+    perform admin.ad_turns_refresh(true);
+    select array_agg(s.ad_id) into v_ids from public.ads_for_place('followingPopular') s;
+    if (select count(*) - count(distinct a.product_id) from public.advertisements a where a.id = any (v_ids)) > 0 then v_twice := v_twice + 1; end if;
+    if (select id from _a where k = 'same1') = any (v_ids) then v_one := v_one + 1; end if;
+    if (select id from _a where k = 'same2') = any (v_ids) then v_two := v_two + 1; end if;
+    perform public.ad_impressions(v_ids, 'followingPopular', 'm' || m);
+    perform admin.ad_impressions_fold();
+  end loop;
+  perform pg_temp.chk('a listing is in a row once, whatever its seller bought', v_twice = 0, v_twice || ' rows had a listing twice');
+  perform pg_temp.chk('its campaigns take turns', v_one > 0 and v_two > 0, 'first ' || v_one || ', second ' || v_two || ' of 12');
+  perform pg_temp.chk('a row still fills from other listings', (select count(*) from public.ads_for_place('followingPopular')) = 8);
+end $$;
+-- Its campaigns take turns even while one of them is boosted: each of them is paid for, and a campaign kept off the page
+-- for three days would tell its seller nobody saw it.
+do $$ declare v_plain int := 0; v_ids uuid[]; begin
+  perform pg_temp.clear();
+  perform pg_temp.ad('pick', 'wholesalerPick', 'Denim', interval '1 hour'); perform pg_temp.ad('feat', 'featuredProduct', 'Denim');
+  update public.advertisements set product_id = (select product_id from public.advertisements where id = (select id from _a where k = 'pick'))
+   where id = (select id from _a where k = 'feat');
+  for m in 1..6 loop
+    perform admin.ad_turns_refresh(true);
+    select array_agg(s.ad_id) into v_ids from public.ads_for_place('trendsSponsored') s;
+    if (select id from _a where k = 'feat') = any (v_ids) then v_plain := v_plain + 1; end if;
+    perform public.ad_impressions(v_ids, 'trendsSponsored', 'b' || m);
+    perform admin.ad_impressions_fold();
+  end loop;
+  perform pg_temp.chk('a boosted campaign doesn''t keep its listing''s other campaign off the page', v_plain >= 2, v_plain || ' of 6');
+end $$;
 -- The edge cache gives every visitor in a minute the same set: 60 sets of 500 views each.
 do $$ declare v_min int; v_max int; begin
   perform pg_temp.clear();
@@ -273,9 +310,10 @@ do $$ declare b1 uuid := pg_temp.buyer('{fabrics}'); b2 uuid := pg_temp.buyer('{
   perform public.ad_hide(v_one);
   perform pg_temp.chk('hidden: gone, with any other campaign for the same listing', pg_temp.shown('newArrivalsSponsored') = 'keep/interest', pg_temp.shown('newArrivalsSponsored'));
   perform pg_temp.login(b2);
-  perform pg_temp.chk('still shown to others', pg_temp.sorted(pg_temp.shown('newArrivalsSponsored')) = 'keep/interest,one/interest,two/interest', pg_temp.shown('newArrivalsSponsored'));
+  -- 'one' and 'two' promote one listing, so it is shown once, by either.
+  perform pg_temp.chk('still shown to others', pg_temp.sorted(pg_temp.shown('newArrivalsSponsored')) in ('keep/interest,one/interest', 'keep/interest,two/interest'), pg_temp.shown('newArrivalsSponsored'));
   perform pg_temp.login(b1); perform public.ad_hide(v_one, false);
-  perform pg_temp.chk('undone: back again', pg_temp.shown('newArrivalsSponsored') like '%one%', pg_temp.shown('newArrivalsSponsored'));
+  perform pg_temp.chk('undone: the listing is back', pg_temp.shown('newArrivalsSponsored') ~ '(one|two)/', pg_temp.shown('newArrivalsSponsored'));
   perform public.ad_hide(v_one);
   execute 'set local session_replication_role = origin';
   update public.profiles set account_status = 'deleted' where id = b1;

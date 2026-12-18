@@ -1116,7 +1116,10 @@ undocumented. Deep technical rationale for each lives in
   until …". A per-message campaign (Direct Broadcast) shows no per-day figure. One that has run a day with no view says so.
 - **Ads are asked for by place, take turns, and match the buyer** (2026-12-18, built, NOT released; migrations
   `20261218100000` and `20261218110000`, `documentation/ad-rotation-personalised-plan-2026-12-18.md`, `ranking.md` §4.6).
-  Switches `ad_rotation`, `ad_personalised`, `ad_place_cap`, all off: until they are on, ads are the newest 8 or 12, as before.
+  Switches `ad_rotation` and `ad_place_cap` off; until `ad_rotation` is on, ads are the newest 8 or 12, as before.
+  `ad_personalised` ships ON (Mitra, 2026-12-18, an exception to "a new switch ships off"), with the Privacy Policy's
+  wording (`PERSONALISED_ADS` in `src/data/privacyPolicy.ts`): change the switch and the wording together.
+  - **A listing is in a row once** (Mitra, 2026-12-18), however many campaigns its seller bought for it; they take turns.
   - A page calls `useAdsForPlace(place, { context })` (`src/lib/queries/ads.ts`), never `active_ads()` or `search_ads()`. A new
     place is a row in `admin.ad_places` and a slot in `adSlots.ts` (`scripts/ad-slot-map-check.mjs` compares them).
   - `context` is what the page itself is about, or a category the buyer chose. **Never send a signed-in buyer's interests**:

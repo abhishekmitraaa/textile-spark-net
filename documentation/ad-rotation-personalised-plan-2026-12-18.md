@@ -54,9 +54,9 @@ Each has a default the plan uses unless you say otherwise.
 2. **Wholesaler Pick's 72-hour boost takes at most half of a place (default).** It goes first today with no limit. In the
    ten-of-every-type test, ten boosted ads filled all 10 places on the product page and 10 of 12 on Trends. Rotation
    alone would not fix that.
-3. **Personalised ads are on by default, with an off switch (default).** Your lawyer should confirm this and the wording
-   in Task 5 against India's data protection law, including whether existing buyers must be told or asked first. The
-   `ad_personalised` switch stays off until you say they have. Rotation doesn't depend on it.
+3. **Personalised ads are on by default, with an off switch.** Decided (Mitra, 2026-12-18): "turn the switch on and add
+   this with the right wording to the privacy policy". `ad_personalised` is created on, and the Privacy Policy says so
+   (§2, §4, §10, §13, §15). Counsel hasn't reviewed it (`securityflags.md`, 2026-12-18).
 4. **The same ad goes to the back after one buyer has seen it 4 times in a day (default).** It is not hidden, so a quiet
    category isn't left empty.
 
@@ -74,10 +74,11 @@ In this order, inside the database:
      meaning to the words searched (0.60).
    - Otherwise a signed-in buyer with personalised ads on → it matches their **activity** or their **interests**.
    - Otherwise, or if we know nothing about the buyer → every allowed campaign.
-3. **Boosted** Wholesaler Picks first, up to half the place.
-4. **Not tired:** ads this buyer has seen 4 times today go last. Their own browser keeps that count.
-5. **Least shown:** by views in this place today and yesterday, per day running, in doubling steps (0, 1–2, 3–6, 7–14 …).
-6. **Closest** within a step: the very sub-category the buyer acted on, then one in its group, then an interest. Then random.
+3. **One campaign per listing** in a row: the one whose turn it is.
+4. **Boosted** Wholesaler Picks first, up to half the place.
+5. **Not tired:** ads this buyer has seen 4 times today go last. Their own browser keeps that count.
+6. **Least shown:** by views in this place today and yesterday, per day running, in doubling steps (0, 1–2, 3–6, 7–14 …).
+7. **Closest** within a step: the very sub-category the buyer acted on, then one in its group, then an interest. Then random.
 
 **Activity** uses For You's weights and fading (view 1, save 3, requirement 5; `exp(−0.023 × days)`). A category counts
 while its total is at least 0.5, so one view counts for about 30 days, a save for 78 and a requirement for 100.
@@ -326,10 +327,11 @@ Choosing ads by gender, age or anything in a message.
 | Trends sends its chip as the page's subject | Only a chip the buyer tapped | The first chip is open by default and says nothing about them. |
 | "No matching buyer has seen it yet." | "No buyer has seen it yet." | True whether the switch is on or off. |
 | The start estimate stored as one date | One per listing in the order | An order can hold listings from several categories. |
-| Privacy Policy sentences published | Written, behind `PERSONALISED_ADS` in `src/data/privacyPolicy.ts`, off | The policy mustn't describe a switch buyers can't see yet. |
+| Privacy Policy sentences for the lawyer | Published, with `ad_personalised` on (`PERSONALISED_ADS`) | Mitra's decision 3. |
 | The reviewer warned on the card | Warned on the Approve click | No extra read per campaign in the queue. |
 
-Also built: the menu shows only while ads take turns, and the "Personalised ads" card only while `ad_personalised` is on.
+Also built: **a listing is in a row once** (Mitra, 2026-12-18), however many campaigns its seller bought for it; those
+campaigns take turns. The menu shows only while ads take turns, and the "Personalised ads" card only while `ad_personalised` is on.
 `scripts/ad-slot-map-check.mjs` holds the app's slots and the database's places equal, and had a stale check on rail
 headings, now fixed.
 
@@ -366,5 +368,6 @@ from a laptop, not a load test.
    `razorpay-create-order`, push Cosora-Admin. The app needs the migrations first: it asks for `ads_for_place()` even with
    the switches off, and gets today's ads.
 3. Turn `ad_rotation` on for two accounts, then everyone. Off again undoes it, with no deploy.
-4. `ad_personalised`: after decision 3. In the same release set `PERSONALISED_ADS` in `src/data/privacyPolicy.ts`.
+4. `ad_personalised` is on from the migration, and the Privacy Policy with it: it acts once `ad_rotation` is on. To undo,
+   turn it off and set `PERSONALISED_ADS` false together.
 5. `ad_place_cap`: when Places says "filling up".

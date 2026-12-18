@@ -14,8 +14,9 @@ import { DESKTOP, PHONE, probe, type ProbeIssue } from "./vendor-ui-probe";
 export type Who = { id: string; email: string; session: Session };
 export type Plan = "free" | "basic" | "silver" | "gold" | "vip";
 
-// The ad switches (2026-12-18) are built and not released; the ads specs turn them on themselves.
-const PROD_OFF = new Set(["bulk_import", "careers_page", "ad_rotation", "ad_personalised", "ad_place_cap"]);
+// Ads taking turns and the cap per place (2026-12-18) wait for their release; the ads specs turn them on themselves.
+// ad_personalised ships on, but does nothing while ad_rotation is off.
+const PROD_OFF = new Set(["bulk_import", "careers_page", "ad_rotation", "ad_place_cap"]);
 let savedFlags: string | null = null;
 
 export function flagsLikeProduction(): void {

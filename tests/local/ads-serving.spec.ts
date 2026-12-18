@@ -55,10 +55,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(() => {
-  restoreFlags();
-  flag("ad_rotation", false);
-  flag("ad_personalised", false);
-  flag("ad_place_cap", false);
+  restoreFlags(); // every switch as this spec found it
   cleanup();
   sql("select admin.ad_turns_refresh(true)");
 });
@@ -303,6 +300,18 @@ test("a new interest picked on For You brings ads for it", async ({ browser }) =
   await ctx.close();
 });
 
+test("the Privacy Policy says what is done, and how to turn it off", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: PHONE });
+  const page = await ctx.newPage();
+  await page.goto(`${BUYER_URL}/privacy`);
+  await expect(page.getByText(/^Personalised ads\. We choose the sponsored listings you see from the page you're on/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/a seller sees how many people saw and tapped their ad, never who/)).toBeVisible();
+  await expect(page.getByText(/turn personalised ads off, and refuse location access/)).toBeVisible();
+  await expect(page.getByText(/counts how many times you've seen each ad today/)).toBeVisible();
+  await expect(page.getByText(/Ads you hide with "Not interested"/)).toBeVisible();
+  await ctx.close();
+});
+
 test("switched off: today's ads, with no menu and no switch", async ({ browser }) => {
   flag("ad_rotation", false);
   flag("ad_personalised", false);
@@ -312,6 +321,9 @@ test("switched off: today's ads, with no menu and no switch", async ({ browser }
   await expect(page.getByRole("heading", { name: "Featured deals" }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "About this ad" })).toHaveCount(0);
   await page.goto(`${BUYER_URL}/profile/interest-preference`);
+  await expect(page.getByRole("heading", { name: "Your Interest" })).toBeVisible();
+  flag("ad_personalised", true); // its own default; without turns the buyer's switch still isn't shown
+  await page.reload();
   await expect(page.getByRole("heading", { name: "Your Interest" })).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(page.getByText("Personalised ads")).toHaveCount(0);

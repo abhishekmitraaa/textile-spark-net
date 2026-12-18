@@ -279,7 +279,10 @@ test("every campaign of every in-app type gets its turn, and each slot serves on
       const { data, error } = await anon.rpc("ads_for_place", { p_place: slot.id });
       expect(error, slot.id).toBeNull();
       const rows = data as { ad_id: string; placement: string }[];
-      expect(rows.length, `${slot.id}: as many as it holds or as are running`).toBeGreaterThanOrEqual(Math.min(slot.max, slot.types.length * 10));
+      // A listing is in a row once, whatever its seller bought for it (2026-12-18): Gold and VIP's ten listings each have
+      // a campaign of every type, so a slot of two types fills with ten.
+      expect(rows.length, `${slot.id}: as many as it holds or as there are listings`).toBeGreaterThanOrEqual(Math.min(slot.max, 10));
+      expect(new Set(rows.map((r) => (r as { product_id?: string }).product_id)).size, `${slot.id}: each listing once`).toBe(rows.length);
       for (const r of rows) if (ours.has(r.ad_id)) seen.set(r.ad_id, r.placement);
       const counted = await anon.rpc("ad_impressions", { p_ads: rows.map((r) => r.ad_id), p_place: slot.id, p_session: `adt-${round}` });
       expect(counted.error, "views are counted").toBeNull();

@@ -328,7 +328,8 @@ Never by price or amount paid. With the switch `ad_rotation` off, the order is t
      saved (3) or asked for (5), fading `exp(−0.023 × days)` and counting while the total is at least 0.5, or with an interest.
    - Else (nothing known): every allowed campaign.
    - Nothing matches: no ad.
-3. **Boosted** Wholesaler Picks (72 hours) go first, in at most **half** the place.
+3. **A listing once per row:** of several campaigns for one listing, the one whose turn it is (Mitra, 2026-12-18).
+   **Boosted** Wholesaler Picks (72 hours) go first, in at most **half** the place.
 4. Ads this buyer has seen **4 times today** go last. The browser keeps that count and sends the ids.
 5. **Least shown in this place**, by views today and yesterday per day running, in doubling steps (0, 1–2, 3–6, 7–14 …).
    Viewers are counted in 64 groups and each group at up to 4 × the middle one, so one script can't use up a rival's turn.

@@ -28,7 +28,9 @@ begin;
 
 insert into public.feature_flags (key, description, enabled) values
   ('ad_rotation', 'Ads take turns: each ad place shows its running campaigns least-shown first, and only those that match the page or the buyer. Off: the newest campaigns fill the place (as before 2026-12-18).', false),
-  ('ad_personalised', 'Ads are chosen by the buyer''s interests and what they viewed, saved and asked for on Cosora. Needs ad_rotation. Keep off until the Privacy Policy wording is confirmed.', false)
+  -- On from the start (Mitra, 2026-12-18: "turn the switch on and add this with the right wording to the privacy policy"),
+  -- an exception to "a new switch ships off". It acts only once ad_rotation is on.
+  ('ad_personalised', 'Ads are chosen by the buyer''s interests and what they viewed, saved and asked for on Cosora, unless the buyer turned personalised ads off. Needs ad_rotation. The Privacy Policy says so (PERSONALISED_ADS in src/data/privacyPolicy.ts): change both together.', true)
 on conflict (key) do nothing;
 
 -- ── The places ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -245,8 +247,10 @@ create table if not exists admin.ad_turns (
   target_states    text[] not null,
   target_countries text[] not null,
   target_cities    jsonb,
+  product_id       uuid,     -- the listing: it is in a row once, whatever its seller bought for it
   primary key (place, grp, ad_id)
 ) with (fillfactor = 70);
+alter table admin.ad_turns add column if not exists product_id uuid;  -- a stack that had the table before 2026-12-18's change
 alter table admin.ad_turns enable row level security;
 
 -- The listings' embeddings, in the row itself (a products row keeps its own out of line, 15 times slower to compare):
@@ -281,7 +285,7 @@ begin
      where public.vendor_account_in_good_standing(v.vendor_id)
   ), live as materialized (
     select a.id, string_to_array(replace(coalesce(a.placement, ''), ' ', ''), ',') as types, a.starts_at, a.ends_at,
-           a.target_categories, a.target_states, a.target_countries, a.target_cities, p.category_id,
+           a.target_categories, a.target_states, a.target_countries, a.target_cities, p.category_id, a.product_id,
            case when public.ad_is_bumped(a) then a.starts_at + public.ad_bump_window() end as boost_until
       from public.advertisements a
       join standing s on s.vendor_id = a.vendor_id
@@ -320,7 +324,8 @@ begin
     select pl.id as place, g.grp, l.id as ad_id,
            floor(ln(1 + coalesce(s.views, 0)::double precision
                       / greatest(extract(epoch from now() - greatest(l.starts_at, v_since)) / 86400, 0.25)) / ln(2))::smallint as step,
-           l.boost_until, l.ends_at, coalesce(cl.cats, '{}') as cats, l.target_states, l.target_countries, l.target_cities
+           l.boost_until, l.ends_at, coalesce(cl.cats, '{}') as cats, l.target_states, l.target_countries, l.target_cities,
+           l.product_id
       from live l
       join admin.ad_places pl on pl.types && l.types
       join grps g on g.id = l.id
@@ -331,15 +336,17 @@ begin
      where not exists (select 1 from next n where n.place = t.place and n.grp = t.grp and n.ad_id = t.ad_id)
   )
   insert into admin.ad_turns as t
-    (place, grp, ad_id, step, boost_until, ends_at, cats, target_states, target_countries, target_cities)
-  select n.place, n.grp, n.ad_id, n.step, n.boost_until, n.ends_at, n.cats, n.target_states, n.target_countries, n.target_cities
+    (place, grp, ad_id, step, boost_until, ends_at, cats, target_states, target_countries, target_cities, product_id)
+  select n.place, n.grp, n.ad_id, n.step, n.boost_until, n.ends_at, n.cats, n.target_states, n.target_countries, n.target_cities,
+         n.product_id
     from next n
   on conflict (place, grp, ad_id) do update
     set step = excluded.step, boost_until = excluded.boost_until, ends_at = excluded.ends_at, cats = excluded.cats,
-        target_states = excluded.target_states, target_countries = excluded.target_countries, target_cities = excluded.target_cities
-  where (t.step, t.boost_until, t.ends_at, t.cats, t.target_states, t.target_countries, t.target_cities)
+        target_states = excluded.target_states, target_countries = excluded.target_countries, target_cities = excluded.target_cities,
+        product_id = excluded.product_id
+  where (t.step, t.boost_until, t.ends_at, t.cats, t.target_states, t.target_countries, t.target_cities, t.product_id)
         is distinct from (excluded.step, excluded.boost_until, excluded.ends_at, excluded.cats, excluded.target_states,
-                          excluded.target_countries, excluded.target_cities);
+                          excluded.target_countries, excluded.target_cities, excluded.product_id);
   get diagnostics v_rows = row_count;
 
   delete from admin.ad_vectors x where not exists (select 1 from admin.ad_turns t where t.ad_id = x.ad_id);
@@ -543,19 +550,20 @@ begin
                 when t.cats && v_cats then 0              -- the very category they acted on
                 when t.grp = any (v_active) then 1        -- one like it
                 else 2 end as far,                        -- one they said they like
-           t.grp, t.target_states, t.target_countries, t.target_cities
+           t.grp, t.target_states, t.target_countries, t.target_cities, t.product_id
       from admin.ad_turns t
      where t.place = p_place and t.grp = any (v_groups) and (t.ends_at is null or t.ends_at > now())
     union all
     -- Search: near the words typed, whatever the category.
-    select t.ad_id, t.step, coalesce(t.boost_until > now(), false), 0, t.grp, t.target_states, t.target_countries, t.target_cities
+    select t.ad_id, t.step, coalesce(t.boost_until > now(), false), 0, t.grp, t.target_states, t.target_countries, t.target_cities,
+           t.product_id
       from admin.ad_turns t
       join admin.ad_vectors x on x.ad_id = t.ad_id
      where v_near is not null and t.place = p_place and t.grp = '*' and (t.ends_at is null or t.ends_at > now())
        and (x.embedding <=> v_near) <= v_cutoff
   ), allowed as (
     -- ad_targeting_matches()'s location rule, written out: a call per row doesn't scale. The harness compares them.
-    select distinct on (f.ad_id) f.ad_id, f.step, f.boosted, f.far, f.grp
+    select distinct on (f.ad_id) f.ad_id, f.step, f.boosted, f.far, f.grp, f.product_id
       from found f
      where f.ad_id <> all (v_hidden) and case
              when v_country is not null and v_country <> 'IN' then v_country = any (f.target_countries)
@@ -565,9 +573,15 @@ begin
              else true
            end
      order by f.ad_id, f.far, f.grp
+  ), one as (
+    -- A listing is in a row once (Mitra, 2026-12-18), whatever its seller bought for it: the campaign whose turn it is.
+    -- By turn alone, not boost: a boosted Wholesaler Pick would otherwise keep the listing's other campaigns off the page.
+    select distinct on (w.product_id) w.*
+      from (select x.*, x.ad_id = any (v_tired) as tired, random() as r from allowed x) w
+     order by w.product_id, w.tired, w.step, w.far, w.r
   ), ranked as (
     select w.*, row_number() over (partition by w.boosted order by w.tired, w.step, w.far, w.r) as n
-      from (select x.*, x.ad_id = any (v_tired) as tired, random() as r from allowed x) w
+      from one w
   ), short as (
     -- A few more than the place holds: some may have stopped since the last refresh.
     select k.*, row_number() over (order by (k.boosted and k.n <= v_place.size / 2) desc, k.tired, k.step, k.far, k.r) as pos

@@ -24,11 +24,11 @@ export interface PolicySection {
 export const PRIVACY_LAST_UPDATED = "18 December 2026";
 
 /**
- * Ads chosen by a buyer's interests and activity (2026-12-18). Set true in the release that turns on the feature switch
- * `ad_personalised`, after counsel has confirmed the two sentences it adds: until then nothing is personalised and the
- * buyer's own switch isn't shown, so the policy must not say it is.
+ * Ads chosen by a buyer's interests and activity (Mitra, 2026-12-18: "turn the switch on and add this with the right wording
+ * to the privacy policy"). Follows the feature switch `ad_personalised`, on from its migration (20261218100000): turn both
+ * off together. Not reviewed by counsel (securityflags.md, 2026-12-18).
  */
-const PERSONALISED_ADS: boolean = false;
+const PERSONALISED_ADS: boolean = true;
 
 export const PRIVACY_INTRO =
   "This policy explains what Cosora collects when you use our website and app, why, who else handles it, how we contact you, how long we keep it, and what you can ask us to do with it. It covers buyers, sellers and visitors. We've written it in plain English; if anything is unclear, ask us.";
@@ -87,7 +87,9 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
       "Marketing messages. Offers, promotions and news about new products and features, by WhatsApp and/or email. We send these only to people who have opted in, by ticking a box when they sign up or pay, or by switching offers on in their settings. The boxes are never ticked for you, and saying no changes nothing else on Cosora.",
       "We also use your data to run the marketplace: to show listings and stores, deliver requirements to sellers and let buyers and sellers quote and talk; to match requirements and listings by state, category and the details you give, and to rank what you see; to review listings, requirements, videos and ads before others see them and keep the platform safe from fraud and abuse; and to show sellers how their listings perform, as counts of views and enquiries.",
       ...(PERSONALISED_ADS
-        ? ["We use your interests and what you do on Cosora to choose the listings and ads you see. We don't use what you do on other sites or apps for this. Sellers see how many people saw their ad, never who. You can turn personalised ads off in Profile › Interest Preference."]
+        ? [
+            "Personalised ads. We choose the sponsored listings you see from the page you're on and, unless you turn this off, from the interests you picked and what you view, save and ask for on Cosora. We don't use what you do on other sites or apps, and we don't give it to advertisers: a seller sees how many people saw and tapped their ad, never who. Personalised ads are on until you turn them off in Profile › Interest Preference; you'll still see ads, chosen by the page you're on. Tap ⋯ on an ad to see why it was shown, or to hide it.",
+          ]
         : []),
     ],
   },
@@ -147,6 +149,9 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
     heading: "10. Cookies and storage",
     paragraphs: [
       "We keep your sign-in, language and a few preferences in your browser's storage so you stay signed in and the site remembers your choices. Clearing your browser's storage signs you out.",
+      ...(PERSONALISED_ADS
+        ? ["When you're signed in, your browser also counts how many times you've seen each ad today, so the same ad doesn't keep coming back. We receive only the ads you've seen several times today, when we choose your next ads, and don't keep that list."]
+        : []),
     ],
   },
   {
@@ -180,6 +185,9 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
       "Message logs (records of the WhatsApp, SMS and email messages we send you): for [PLACEHOLDER: X months].",
       "Fraud reports for one year, and a confirmed fraud record for as long as it is needed to protect the platform.",
       "A record of each marketing choice you make, so we can show what you agreed to and when. When your account is deleted, the phone number or email in it is removed.",
+      ...(PERSONALISED_ADS
+        ? ["Ads you hide with \"Not interested\": until you bring them back or your account is deleted (we keep your latest 300). How many times each ad was seen is kept as counts that don't say by whom."]
+        : []),
     ],
     after: ["After that we delete your data or anonymise it, so it no longer identifies you."],
   },
