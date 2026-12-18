@@ -56,16 +56,22 @@ export function normaliseSocialLink(key: string, raw: string): string | null {
   return url.toString();
 }
 
-/** What a buyer sees: each platform's links that pass the rules above, in platform order. */
-export function socialLinksForDisplay(social: unknown): { key: SocialKey; label: string; url: string }[] {
+/**
+ * What a buyer sees: each platform's links that pass the rules above, in platform order. A "Website" link that is
+ * the profile's own website (`website`, shown on its own row) is left out, so it isn't listed twice (2026-12-18).
+ */
+export function socialLinksForDisplay(social: unknown, website?: string | null): { key: SocialKey; label: string; url: string }[] {
   if (!social || typeof social !== "object" || Array.isArray(social)) return [];
+  const bare = (u: string) => u.replace(/\/+$/, "");
+  const site = website?.trim() ? normaliseSocialLink("other", website) : null;
   const out: { key: SocialKey; label: string; url: string }[] = [];
   for (const p of SOCIAL_PLATFORMS) {
     const list = (social as Record<string, unknown>)[p.key];
     if (!Array.isArray(list)) continue;
     for (const raw of list.slice(0, SOCIAL_MAX_PER_PLATFORM)) {
       const url = typeof raw === "string" ? normaliseSocialLink(p.key, raw) : null;
-      if (url) out.push({ key: p.key, label: p.label, url });
+      if (!url || (p.key === "other" && site && bare(url) === bare(site)) || out.some((o) => o.url === url)) continue;
+      out.push({ key: p.key, label: p.label, url });
     }
   }
   return out;

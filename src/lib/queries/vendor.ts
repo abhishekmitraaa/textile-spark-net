@@ -203,7 +203,7 @@ async function fetchVendorProfile(id: string): Promise<VendorProfileData | null>
     capacity: v.capacity ?? [],
     annualTurnover: v.annual_turnover,
     officePhotos: (v.office_photos ?? []).filter(Boolean),
-    socialLinks: socialLinksForDisplay(v.social),
+    socialLinks: socialLinksForDisplay(v.social, v.website),
     categories: v.category ?? [],
     countryCode: registeredCountry(vendorMini),
     products,

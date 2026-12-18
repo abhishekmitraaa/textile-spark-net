@@ -62,6 +62,10 @@ import {
 import { priceText } from "@/lib/currency";
 import { cdnUrl } from "@/lib/imageCdn";
 import { CdnImg } from "@/components/CdnImg";
+import { socialLinksForDisplay } from "@/lib/socialLinks";
+
+// The store's box, a little taller on a laptop: at 3:1 a seller's 1600 × 600 banner lost its top and bottom (2026-12-18).
+const HERO_BOX = STORE_HERO_BOX.replace("lg:h-64", "lg:h-72");
 
 // ─────────────────────────────────────────────────────────────
 // DATA
@@ -560,6 +564,7 @@ const BusinessProfile = () => {
   // invalidating the query, so the refetch is the single source of truth.
   const premises = useMyPremisesPhotos(user?.id);
   const officePhotos: PremisesPhoto[] = premises.data ?? [];
+  const socialLinks = useMemo(() => socialLinksForDisplay(store?.social, store?.website), [store?.social, store?.website]);
   const approvedPhotos = officePhotos.filter((p) => p.status === "live").length;
   const photoSlotsLeft = Math.max(0, PREMISES_PHOTO_LIMIT - countedPhotos(officePhotos));
   const photoInputRef = useRef<HTMLInputElement | null>(null);
@@ -826,7 +831,7 @@ const BusinessProfile = () => {
         <motion.section variants={section} className="rounded-2xl overflow-hidden relative">
           {/* Background: the vendor's real banner, or the drawn default, the same box buyers see on the store
               page (2026-10-17). Never a stock photo. */}
-          <div className={STORE_HERO_BOX}>
+          <div className={HERO_BOX}>
             <StoreHeroBackground bannerUrl={store?.bannerUrl} brandName={brandDisplay || "Brand"} tone="vendor" />
 
             {/* Trust seal — gated on the SAME rule the buyer side uses
@@ -838,13 +843,13 @@ const BusinessProfile = () => {
                 faded wordmark, which the banner draws just below the top row (2026-12-12). */}
             <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
               {isTrusted ? (
-                <span className="rounded-md bg-[#f59e0b] px-2.5 py-1 text-[10px] font-bold text-white tracking-wide italic">
+                <span className="rounded-md bg-[#f59e0b] px-2.5 py-1 text-[10px] font-bold text-white tracking-wide italic lg:px-3 lg:py-1.5 lg:text-xs">
                   TrustedSEAL
                 </span>
               ) : (
                 <button
                   onClick={() => navigate("/advertisements")}
-                  className="rounded-md bg-white/20 px-2.5 py-1 text-[10px] font-bold text-white tracking-wide backdrop-blur hover:bg-white/30 transition-colors"
+                  className="rounded-md bg-white/20 px-2.5 py-1 text-[10px] font-bold text-white tracking-wide backdrop-blur hover:bg-white/30 transition-colors lg:px-3 lg:py-1.5 lg:text-xs"
                 >
                   Get verified
                 </button>
@@ -856,57 +861,68 @@ const BusinessProfile = () => {
               disabled={uploadingBanner}
               aria-label={store?.bannerUrl ? "Change banner" : "Add banner"}
               title="Best at 1600 × 600 px. Phones show the middle of it, so keep your logo and text there."
-              className="flex h-7 items-center gap-1 rounded-full bg-white/20 px-2.5 text-white backdrop-blur hover:bg-white/30 transition-colors disabled:opacity-60"
+              className="flex h-7 items-center gap-1 rounded-full bg-white/20 px-2.5 text-white backdrop-blur hover:bg-white/30 transition-colors disabled:opacity-60 lg:h-8 lg:px-3"
             >
               <Pencil className="h-3 w-3" />
-              <span className="text-[10px] font-semibold">{uploadingBanner ? "Uploading…" : "Banner"}</span>
+              <span className="text-[10px] font-semibold lg:text-xs">{uploadingBanner ? "Uploading…" : "Banner"}</span>
             </button>
             </div>
 
             {/* All text content — bottom left */}
-            <div className="absolute bottom-0 left-0 right-0 px-4 pb-4 z-10">
+            {/* Phone layout unchanged; on a laptop (lg) the same block is set larger, so it reads at the banner's size
+                instead of a phone's text on a wide picture (2026-12-18, Mitra). */}
+            <div className="absolute bottom-0 left-0 right-0 px-4 pb-4 z-10 lg:px-7 lg:pb-6">
               {/* Brand name */}
-              <h1 className="line-clamp-2 break-words pr-2 text-xl sm:text-2xl font-extrabold text-white tracking-wide leading-tight uppercase">
+              <h1 className="line-clamp-2 break-words pr-2 text-xl sm:text-2xl lg:max-w-[62%] lg:text-4xl font-extrabold text-white tracking-wide leading-tight uppercase">
                 {brandDisplay}
               </h1>
 
               {/* City, Country */}
-              <div className="flex items-center gap-1 mt-0.5 mb-2">
-                <MapPin className="h-3 w-3 text-white/80 shrink-0" />
-                <span className="text-xs text-white/80">
+              <div className="flex items-center gap-1 mt-0.5 mb-2 lg:mt-1.5 lg:mb-3">
+                <MapPin className="h-3 w-3 text-white/80 shrink-0 lg:h-4 lg:w-4" />
+                <span className="text-xs text-white/80 lg:text-sm">
                   {storeLocation ? `${storeLocation} · ${storeCountry}` : storeCountry}
                 </span>
               </div>
 
               {/* Followers + All Items — real counts. Were "7,333" and "3,538". */}
-              <div className="flex items-center gap-6 mb-1">
+              <div className="flex items-center gap-6 mb-1 lg:gap-10 lg:mb-2">
                 <div>
-                  <p className="text-[10px] text-white/70 uppercase tracking-wider leading-none">Followers</p>
-                  <p className="text-lg font-bold text-white leading-tight">
+                  <p className="text-[10px] text-white/70 uppercase tracking-wider leading-none lg:text-xs">Followers</p>
+                  <p className="text-lg font-bold text-white leading-tight lg:mt-0.5 lg:text-2xl">
                     {(store?.followers ?? 0).toLocaleString("en-IN")}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-white/70 uppercase tracking-wider leading-none">All Items</p>
-                  <p className="text-lg font-bold text-white leading-tight">
+                  <p className="text-[10px] text-white/70 uppercase tracking-wider leading-none lg:text-xs">All Items</p>
+                  <p className="text-lg font-bold text-white leading-tight lg:mt-0.5 lg:text-2xl">
                     {productsTotal.toLocaleString("en-IN")}
                   </p>
                 </div>
               </div>
 
               {/* Vendor type */}
-              {vendorTypeLabel && <p className="text-xs text-white/80 font-medium">{vendorTypeLabel}</p>}
+              {vendorTypeLabel && <p className="text-xs text-white/80 font-medium lg:text-sm">{vendorTypeLabel}</p>}
             </div>
           </div>
 
           {/* Office photo strip — white card below banner */}
-          <div className="bg-white px-4 py-3">
+          <div className="bg-white px-4 py-3 lg:px-7 lg:py-5">
+            {/* Laptop only: a heading, so the strip isn't one lone tile on a wide white card. */}
+            <div className="mb-3 hidden items-baseline justify-between gap-4 lg:flex">
+              <div>
+                <h2 className="text-sm font-bold text-gray-900">Business photos</h2>
+                <p className="mt-0.5 text-xs text-gray-500">Buyers see your approved photos on your store.</p>
+              </div>
+              <span className="shrink-0 text-xs font-medium text-gray-400">{countedPhotos(officePhotos)}/{PREMISES_PHOTO_LIMIT}</span>
+            </div>
             <div
               className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-hide"
               onScroll={(e) => {
                 const el = e.currentTarget;
-                // 82px = 80px tile + 2.5 gap; keeps the dot in step with the tile scrolled to.
-                setPhotoPage(Math.round(el.scrollLeft / 82));
+                // One tile and its gap (80 + 10 px on a phone, 96 + 10 on a laptop); keeps the dot in step with the tile scrolled to.
+                const tile = el.firstElementChild instanceof HTMLElement ? el.firstElementChild.offsetWidth + 10 : 90;
+                setPhotoPage(Math.round(el.scrollLeft / tile));
               }}
             >
               {/* Add photo button */}
@@ -916,7 +932,7 @@ const BusinessProfile = () => {
                 disabled={uploadingPhotos > 0 || photoSlotsLeft === 0}
                 className="flex-shrink-0 flex flex-col items-center disabled:opacity-60"
               >
-                <div className="h-20 w-20 rounded-xl bg-gray-100 border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer hover:bg-gray-50">
+                <div className="h-20 w-20 lg:h-24 lg:w-24 rounded-xl bg-gray-100 border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer hover:bg-gray-50">
                   <Plus className="h-6 w-6 text-blue-500" />
                 </div>
                 <p className="mt-1 text-[10px] text-gray-400">Add Photo</p>
@@ -925,14 +941,14 @@ const BusinessProfile = () => {
               {/* Placeholder tiles while the picked files upload */}
               {Array.from({ length: uploadingPhotos }).map((_, i) => (
                 <div key={`up-${i}`} className="flex-shrink-0 text-center">
-                  <div className="h-20 w-20 animate-pulse rounded-xl bg-gray-200" />
+                  <div className="h-20 w-20 lg:h-24 lg:w-24 animate-pulse rounded-xl bg-gray-200" />
                   <p className="mt-1 text-[10px] text-gray-400">Uploading</p>
                 </div>
               ))}
 
               {officePhotos.map((photo, i) => (
                 <div key={photo.id} className="flex-shrink-0 text-center">
-                  <div className="relative h-20 w-20 overflow-hidden rounded-xl border border-gray-100 bg-gray-100">
+                  <div className="relative h-20 w-20 lg:h-24 lg:w-24 overflow-hidden rounded-xl border border-gray-100 bg-gray-100">
                     <img src={cdnUrl(photo.url)} alt={`Office photo ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
                     <PhotoStatusBadge status={photo.status} />
                   </div>
@@ -1072,12 +1088,36 @@ const BusinessProfile = () => {
               )}
             </div>
 
-            {/* Social Media */}
-            <div className="flex items-center justify-between pt-3">
-              <span className="text-sm font-semibold text-gray-800">Social Media</span>
-              <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/add-social-links")} className="text-xs font-semibold text-blue-600 underline">
-                Add your social links
-              </motion.button>
+            {/* Social Media: the links saved on Social Links (/add-social-links), as buyers see them on the store
+                (socialLinksForDisplay). This row only ever offered "Add your social links", so a seller who had added
+                them never saw them here (2026-12-18, Mitra: "those two options should be connected"). */}
+            <div className="pt-3" data-testid="profile-social-links">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-gray-800">Social Media</span>
+                {socialLinks.length > 0 ? (
+                  <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/add-social-links")}
+                    className="flex items-center gap-1 text-xs font-semibold text-blue-600">
+                    Edit <Pencil className="h-3 w-3" />
+                  </motion.button>
+                ) : (
+                  <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/add-social-links")} className="text-xs font-semibold text-blue-600 underline">
+                    Add your social links
+                  </motion.button>
+                )}
+              </div>
+              {socialLinks.length > 0 && (
+                <ul className="mt-2 space-y-2">
+                  {socialLinks.map((l) => (
+                    <li key={l.url} className="flex min-w-0 items-center gap-3 text-sm">
+                      <span className="w-24 shrink-0 text-xs font-semibold text-gray-500">{l.label}</span>
+                      <a href={l.url} target="_blank" rel="noopener noreferrer nofollow" data-no-translate
+                        className="min-w-0 truncate text-gray-700 hover:text-brand-vendor hover:underline">
+                        {l.url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         </motion.section>

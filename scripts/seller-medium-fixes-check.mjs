@@ -88,6 +88,10 @@ check("SH-044: the store shows only valid links, at most 3 per platform",
   shown.filter((l) => l.key === "facebook").length === 1 && shown.filter((l) => l.key === "instagram").length === 3 && !shown.some((l) => l.key === "nonsense"),
   JSON.stringify(shown));
 check("SH-044: a broken social value shows nothing", eq(social.socialLinksForDisplay(null), []) && eq(social.socialLinksForDisplay([1]), []));
+// 2026-12-18: the profile's own website isn't listed again under the social links; another website still is.
+const withSite = social.socialLinksForDisplay({ other: ["mybiz.in/", "https://shop.mybiz.in"], linkedin: ["linkedin.com/company/x"] }, "https://mybiz.in");
+check("Website box: the profile's website is listed once", eq(withSite.map((l) => l.url), ["https://linkedin.com/company/x", "https://shop.mybiz.in/"]), JSON.stringify(withSite));
+check("Website box: no website, every link shows", social.socialLinksForDisplay({ other: ["mybiz.in"] }, "").length === 1);
 
 // ── Upload ──
 const fields = [{ id: "bagType", label: "Bag Type", required: true }, { id: "material", label: "Material", required: true }, { id: "color", label: "Colour" }];

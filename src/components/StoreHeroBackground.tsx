@@ -17,7 +17,8 @@ import { cdnUrl } from "@/lib/imageCdn";
  * filled the whole box and ran behind the name and counts, so it read as a cropped store name ("T" of "Teenplus").
  * Below `sm` the default now shows the whole name as a faint wordmark across the top, sized to fit the width
  * (<FittedWordmark>), clear of the back button and of the text at the bottom; from `sm` up the monogram stays.
- * A seller's own banner is untouched.
+ * A seller's own banner is untouched. 2026-12-18: from `sm` up the default shows the whole name too, on the right
+ * half (the single letter was cut at the top on a laptop and read as a stray "L").
  *
  * The parent sets the box size; this fills it.
  */
@@ -31,7 +32,6 @@ export default function StoreHeroBackground({
   /** The side's brand colour: coral on the buyer side, blue on the seller's. */
   tone: "buyer" | "vendor";
 }) {
-  const initial = brandName.trim().charAt(0).toUpperCase() || "C";
   return (
     <>
       {bannerUrl ? (
@@ -65,13 +65,12 @@ export default function StoreHeroBackground({
           <div aria-hidden className="absolute inset-x-5 top-12 bottom-[58%] text-white/[0.16] sm:hidden">
             <FittedWordmark text={brandName.trim() || "Cosora"} />
           </div>
-          {/* Wider screens: the first letter as a monogram on the right. */}
-          <span
-            aria-hidden
-            className="absolute right-[6%] top-1/2 hidden -translate-y-[58%] select-none text-[15rem] font-extrabold leading-none text-white/[0.12] sm:block"
-          >
-            {initial}
-          </span>
+          {/* Wider screens: the whole name as a faint wordmark on the right, above the name block (2026-12-18, Mitra:
+              the business profile's picture "is optimised for mobile view … also optimise it for the desktop view").
+              The single letter it replaced filled the box's height and was cut at the top on a laptop. */}
+          <div aria-hidden className="absolute right-[5%] top-14 bottom-[46%] hidden w-[46%] text-white/[0.14] sm:block">
+            <FittedWordmark text={brandName.trim() || "Cosora"} align="end" />
+          </div>
         </div>
       )}
       {/* Readable text at the bottom only; the top two thirds of the banner stay as uploaded. */}
@@ -85,7 +84,7 @@ export default function StoreHeroBackground({
  * viewBox set to the text's own bounds, so the browser scales it to the box (`meet`). Measured again when the box
  * changes size (it is display:none on wider screens) and once the web font has loaded (other letter widths).
  */
-function FittedWordmark({ text }: { text: string }) {
+function FittedWordmark({ text, align = "middle" }: { text: string; align?: "middle" | "end" }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const textRef = useRef<SVGTextElement>(null);
   const [viewBox, setViewBox] = useState<string | null>(null);
@@ -111,7 +110,7 @@ function FittedWordmark({ text }: { text: string }) {
     <svg
       ref={svgRef}
       viewBox={viewBox ?? "0 0 1 1"}
-      preserveAspectRatio="xMidYMid meet"
+      preserveAspectRatio={align === "end" ? "xMaxYMid meet" : "xMidYMid meet"}
       className="h-full w-full select-none"
       style={{ visibility: viewBox ? "visible" : "hidden" }}
     >

@@ -344,13 +344,18 @@ export default function AddSocialLinks() {
       return;
     }
 
+    // The profile's Website (Contact Details) and this page's Website box are one thing to a seller: a website given
+    // here fills the profile's when it has none (2026-12-18, Mitra: "those two options should be connected"). One
+    // already set is never replaced from here; the store lists it once (socialLinksForDisplay).
+    const fillWebsite = !store?.website?.trim() && built.other?.length ? built.other[0].replace(/\/$/, "") : null;
+
     setSaving(true);
     try {
-      await saveVendorProfile(user.id, { social: built });
+      await saveVendorProfile(user.id, fillWebsite ? { social: built, website: fillWebsite } : { social: built });
       qc.invalidateQueries({ queryKey: ["vendor_profile", "mine", user.id] });
       qc.invalidateQueries({ queryKey: ["vendor_dashboard", user.id] });
       setSaved(true);
-      toast.success("Social links saved");
+      toast.success("Social links saved", fillWebsite ? { description: "Your website is on your business profile too." } : undefined);
       setTimeout(() => setSaved(false), 2500);
     } catch (e) {
       // Deliberately not setting `saved` here — the button must never claim a

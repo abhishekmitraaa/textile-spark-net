@@ -283,6 +283,15 @@ undocumented. Deep technical rationale for each lives in
     clear it at any text size. "Browse RFQs" on Quotes opens Leads.
   - The Buyer view shows no "You might also like" strip and doesn't read it (Mitra, 2026-12-17): other sellers'
     listings are no part of a seller's own page. Brand Picks (the seller's own other listings) stays.
+- **Social links and the Business Profile are one thing** (Mitra, 2026-12-18, "those two options should be connected").
+  The Business Profile's Social Media row lists what `/add-social-links` saved, as buyers see it
+  (`socialLinksForDisplay()`), with Edit; it only ever said "Add your social links" before. A link in the Website box
+  there fills the profile's Website when it has none, never replacing one; `socialLinksForDisplay(social, website)`
+  leaves out a Website link equal to the profile's website, so the store lists it once.
+- **The Business Profile's picture is set for a laptop too** (Mitra, 2026-12-18). From `lg` the hero is taller
+  (`lg:h-72`), its name, place, counts and buttons larger, and the photo strip has a "Business photos" heading; the
+  phone layout is unchanged. The drawn default banner (`StoreHeroBackground`, the store page's too) shows the whole name
+  as a faint wordmark from `sm` up, not a single letter cut at the top.
 - **"Documents missing" is one count** (2026-12-13): `seller_home_summary().review.documents_missing`, which Seller Home,
   KYC and My Business all show; a tile never says Verified while a required document is missing.
 - **The seller side's Blogs page is the Journal** (2026-12-12): `/seller/blogs` lists published `blog_posts`
