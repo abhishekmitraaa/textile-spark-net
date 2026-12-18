@@ -1,6 +1,6 @@
 # Cosora — Project Memory (read this first, every session)
 
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 
 ## What Cosora Is
 
@@ -68,7 +68,8 @@ Rules decided before or outside of Claude Code sessions.
   (`subscription_plans.display`) must say what the limits give; `scripts/subscriptions/p13_truth_pass.sql`
   checks it. **The Free plan allows 10 listings** (Mitra, 2026-11-16, "allow 10 lisitng for free plan", confirmed the same day
   knowing Basic also allows 10: "We'll give 10 free listing"; the other
-  plans unchanged; `20261116100200`, which also resumed Free sellers' paused listings up to 10). **Leads are the same on every plan** (Mitra, 2026-10-02): the same ranked feed and
+  plans unchanged; `20261116100200`, which also resumed Free sellers' paused listings up to 10). **Silver allows 20 listings**
+  (Mitra, 2026-12-18, "it should 20 listings"; it was 19; `20261218140000`). **Leads are the same on every plan** (Mitra, 2026-10-02): the same ranked feed and
   no cap on how many a vendor quotes on (RFQ/leads R2), except requirements from overseas buyers,
   which only Gold and VIP see, VIP 24 hours first (Mitra, 2026-10-08; subscriptions P7).
 - **Seller registration documents** (Seller Registration FAQ, Andy 2026-10-02; skippable at registration since 2026-12-08,
@@ -81,7 +82,9 @@ Rules decided before or outside of Claude Code sessions.
   before the seller can publish. Rules: "Seller registration" below.
 - **Plan changes** (Subscription FAQ): an upgrade starts now and the unused part of what's
   paid comes off; a downgrade (or yearly → monthly) is paid now and starts at the next period;
-  one period paid ahead at most. One rule, in `admin.subscription_quote`.
+  one period paid ahead at most. One rule, in `admin.subscription_quote`. A renewal is held to it too since 2026-12-18
+  (`20261218150000`, subscription review R-1: each Renew used to add a period): a renewal or downgrade while the period
+  end is more than one period away is refused as `already_scheduled`.
 - **7-day money-back guarantee** (Subscription FAQ): a first-time subscriber can ask for a
   full refund within 7 days of their first payment; finance refunds it through Razorpay and
   the plan ends. Once per seller. The Terms' wording is counsel's (ToDo.md).

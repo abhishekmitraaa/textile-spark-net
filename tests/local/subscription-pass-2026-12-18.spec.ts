@@ -37,7 +37,7 @@ const WANT: Record<Plan, {
     pages: { "/lead-alerts": false, "/overseas-leads": false, "/crm": false, "/crm/analytics": false, "/account-manager": false, "/visibility": false } },
   basic: { cap: 10, scope: "state_1", seal: "verified", boost: 1, featured: "none", channels: ["digest"], crm: "none", am: "none", overseas: "none",
     pages: { "/lead-alerts": true, "/overseas-leads": false, "/crm": false, "/crm/analytics": false, "/account-manager": false, "/visibility": true } },
-  silver: { cap: 19, scope: "state_4", seal: "verified", boost: 2, featured: "top10", channels: ["app", "digest"], crm: "pipeline", am: "shared", overseas: "none",
+  silver: { cap: 20, scope: "state_4", seal: "verified", boost: 2, featured: "top10", channels: ["app", "digest"], crm: "pipeline", am: "shared", overseas: "none",
     pages: { "/lead-alerts": true, "/overseas-leads": false, "/crm": true, "/crm/analytics": false, "/account-manager": true, "/visibility": true } },
   gold: { cap: 200, scope: "pan_india", seal: "gold", boost: 3, featured: "top5", channels: ["app", "email", "whatsapp", "sms"], crm: "analytics", am: "named", overseas: "gold",
     pages: { "/lead-alerts": true, "/overseas-leads": true, "/crm": true, "/crm/analytics": true, "/account-manager": true, "/visibility": true } },

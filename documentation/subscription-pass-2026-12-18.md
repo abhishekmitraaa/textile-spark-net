@@ -18,7 +18,7 @@ stack, progress saved here after each step.
 
 | Feature | Free | Basic ₹699 | Silver ₹1,499 | Gold ₹2,299 | VIP ₹22,000 |
 |---|---|---|---|---|---|
-| Listings (`product_cap`) | 10 | 10 | 19 | 200 | unlimited |
+| Listings (`product_cap`) | 10 | 10 | 20 (19 until 2026-12-18, Q-1) | 200 | unlimited |
 | Ad reach (`ad_location_scope`) | none | 1 state | 4 states | pan-India | global |
 | Seal (`vendor_entitlements().seal_tier`) | none | verified | verified | gold | vip |
 | Search boost tier | 0 | 1 | 2 | 3 | 4 |
@@ -56,7 +56,7 @@ other session's Razorpay mock).
 | Checked | Free | Basic | Silver | Gold | VIP |
 |---|---|---|---|---|---|
 | `vendor_entitlements` = the table in §1 (16 fields) and `get_vendor_plan` names the plan | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Listing limit, publishing as the seller (batch, then one more): refused at the limit; a draft always kept | 10 ✓ | 10 ✓ | 19 ✓ | 200 ✓ | 206, none refused ✓ |
+| Listing limit, publishing as the seller (batch, then one more): refused at the limit; a draft always kept | 10 ✓ | 10 ✓ | 19 ✓, 20 ✓ after Q-1 | 200 ✓ | 206, none refused ✓ |
 | Sidebar lists exactly the plan's pages (Lead alerts, Overseas leads, CRM, Account manager, Visibility) | none ✓ | 2 ✓ | 4 ✓ | 5 ✓ | 5 ✓ |
 | Each gated page opens, or sends the seller away (6 routes incl. CRM analytics) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Lead alerts page lists the plan's channels | — | digest ✓ | app, digest ✓ | 4 ✓ | 4 ✓ |
@@ -95,10 +95,10 @@ Inline review of the subscription code (Pro plan: no review agents): the payment
 Subscription page's purchase handling, plus every change to them since the 2026-12-05 review (seller loader, phone
 layouts, CRM wording, invoice rows on a phone).
 
-**Not read:** `subscription-autopay`, `_shared/autopay.ts`, `_shared/discounts.ts`, `_shared/gst.ts`,
+**Not read in the first reading:** `subscription-autopay`, `_shared/autopay.ts`, `_shared/discounts.ts`, `_shared/gst.ts`,
 `admin.subscription_quote()` and `subscription_fulfil()` in full, `src/lib/queries/subscriptions.ts`, the rest of
-`Subscription.tsx`, and Cosora-Admin's subscription screens. They are covered by the harnesses and specs above, not by
-this reading.
+`Subscription.tsx`, and Cosora-Admin's subscription screens. Read the same day at Mitra's word ("do the code review"):
+§4b.
 
 **No high-signal bugs found in what was read.** Checked in particular: the amount is priced on the server, never taken
 from the browser; the
@@ -107,6 +107,27 @@ mode can't run while a Razorpay secret is set; the webhook answers 500 only when
 trigger counts under a per-seller lock and a batch insert can't slip past it (tested: 200 at once, then one refused);
 the phone invoice row adds GST the same way the table does; the sidebar and `TierGate` read the same entitlement keys.
 
+## 4b. The rest of the subscription code (2026-12-18, Mitra: "do the code review and release")
+
+Read: `subscription-autopay` (start, verify, cancel, admin_cancel), `_shared/autopay.ts`, `_shared/discounts.ts`,
+`_shared/gst.ts`, `subscription-create-order`'s pricing, the production bodies of `admin.subscription_quote()`,
+`subscription_fulfil()`, `subscription_activate()`, `autopay_charge()`, `autopay_mandate_event()`,
+`autopay_mandate_create()`, `autopay_vendor_open()` and `admin.autopay_sync()` (production and the local stack have the same
+md5 for the first three), `src/lib/queries/subscriptions.ts` (purchase, autopay), `Subscription.tsx` (purchase, renew,
+autopay handling) and `PlanCheckoutDialog`, and Cosora-Admin's Subscriptions page (plan change, cancel, refund) with a scan
+of Discounts, Payments and Billing details for money arithmetic.
+
+Checked and sound: the autopay signature (HMAC of payment|subscription, constant-time compare) is checked before the
+mandate's owner; a code is held under the code's lock and given back when anything after it fails; a Razorpay
+subscription nobody can pay for is cancelled; the first period is priced by the same quote as a one-off order and each
+renewal at list price with GST; an order's list and discount are what was charged, so the invoice's taxable value and GST
+add up to the payment; an upgrade's credit is the unused share of paid, unrefunded, unsuperseded invoices, and the upgrade
+supersedes them, so credit can't be counted twice; a ₹0 order needs its code confirmed or a ₹0 price; a paid order that
+can't activate opens a billing incident instead of being lost; an autopay charge of the wrong amount opens one too;
+Cosora-Admin changes and cancels plans only through the database functions, after turning the seller's autopay off.
+
+One bug found (R-1 below), fixed and tested.
+
 ## Findings
 
 | # | Severity | Where | Finding | Status |
@@ -114,7 +135,8 @@ the phone invoice row adds GST the same way the table does; the sidebar and `Tie
 | T-1 | Low (tests) | `scripts/subscriptions/*.sql`, `run-harnesses.mjs` | 7 harnesses fail on a stack whose switches are on: they assume every switch off and no registration gate, and p6 case 2 predates Standing. They pass with the switches off in the transaction and Standing equal. Fixed: `run-harnesses.mjs` turns the switches off inside each harness's transaction (rolled back, so the stack's switches never change); p6 case 2 gives the four sellers the same Standing. All 17 pass (283 cases). | Fixed |
 | T-2 | Low (tests) | `tests/local/subscriptions-p0,p1,p2,p3,p5,p7,p10`, `plans-and-refunds` | 9 browser tests fail on a stack set like production: they assume a switch is off for sellers not on its list, or a seller who needn't register. Fixed: `switchesOff()` / `restoreSwitches()` in `tests/local/stack.ts`, called in each of the 14 files' beforeAll / afterAll (every switch off for the file, the earlier state kept in a file beside the stack's keys so a restarted worker restores it). 36 pass, 3 skipped by design (two need a side runtime with a Razorpay mock for autopay and ad payments; one runs only on a stack without billing details); switches back as they were. | Fixed |
 | U-1 | Low (UX) | `src/pages/Advertisements.tsx` | A Free seller sees "Start Advertising — From ₹22 per day" and the ad types; "Advertising is a paid feature" appears only once a product is picked (the price panel). The Trusted Seal and certificate are on sale to Free, so the builder stays open. Fix: say "Campaigns need a paid plan; the seal and the certificate don't" at the top for Free. | Open |
-| Q-1 | Question | `subscription_plans.limits` | Silver allows 19 listings (copy says 19 too). The other caps are 10, 10, 200 and unlimited; 19 looks like it was meant to be 20. Mitra to confirm. | Open |
+| Q-1 | Question | `subscription_plans.limits` | Silver allows 19 listings (copy says 19 too). The other caps are 10, 10, 200 and unlimited; 19 looks like it was meant to be 20. Mitra: "it should 20 listings". Fixed: migration `20261218140000_silver_twenty_listings` sets the limit and the plans page copy to 20 and resumes any Silver seller's paused listings up to it; harness p11 and the pass spec expect 20. | Fixed |
+| R-1 | Medium | `admin.subscription_quote()` | "One period paid ahead at most" (Subscription FAQ, claude.md) held for a downgrade but not a renewal: each Renew moved the period end one more period on, so a seller could pay any number of periods ahead (local stack: three renewals in a row ran three months out). Fixed: migration `20261218150000_one_period_paid_ahead` refuses a renewal or downgrade while the period end is more than one of the current plan's periods away, with the answer a scheduled change already gets (`already_scheduled`: "You've already paid for your next plan period"), so no page or payment function changed. Autopay renewals are charged when the period ends and aren't affected; upgrades are unchanged. The migration checks itself (renew 20 days before the end: allowed; 50 days: refused; upgrade: allowed). | Fixed |
 
 ## 5. The old tests, fixed (2026-12-18, Mitra: "check the old test and fix what needs to be fixed")
 
