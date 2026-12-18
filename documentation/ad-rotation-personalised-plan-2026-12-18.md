@@ -109,7 +109,9 @@ seller's own total still counts every view (Mitra, 2026-11-18).
 - Never price or rank by bid or amount paid. Never widen a campaign's state or country targeting.
 - The buyer is always `auth.uid()`, never an argument. Distances, cut-offs and view counts never reach the browser.
 - Every view of a running campaign is still counted (Mitra, 2026-11-18). "Tired" changes the order, not the count.
-- With `ad_rotation` off, `ads_for_place()` returns exactly what `active_ads()` / `search_ads()` return today.
+- With `ad_rotation` off, `ads_for_place()` returns exactly what `active_ads()` / `search_ads()` return today. For You reads
+  the buyer's interests there only while `ad_personalised` and the buyer's own switch are on, so the switch shows whenever
+  `ad_personalised` is on (a commit security review, 2026-12-18).
 - `active_ads()`, `search_ads()` and the two-argument `ad_impressions()` stay, for open tabs. Nothing is dropped.
 - A page view costs at most 20 ms in the database, with 1,000 running campaigns and a buyer with 100 viewed listings.
   Built: 3.4 ms with eight at once (section 9).
