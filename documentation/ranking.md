@@ -56,7 +56,7 @@ function, so `grep` finds both.
 | Similar listings | everyone | a listing's page | `related_products` | closeness of meaning; recent demand |
 | Spotlight | everyone | spotlight rails | `spotlight_listings` | VIP sellers' best listing each, rotated daily |
 | Featured candidates | Cosora-Admin | featured slots | `admin.featured_candidates` | plan's featured tier, then each seller's best listing |
-| Ads | everyone | every sponsored row and the product page | `ads_for_place` | `ad_rotation` on: matches the page or the buyer; then boosted (at most half), not seen often today, least shown in this place, closest, random. Off: newest first (§4.6) |
+| Ads | everyone | every sponsored row and the product page | `ads_for_place` | `ad_rotation` on: matches the page or the buyer; then boosted (at most a third), not seen often today, least shown in this place, closest, random. Off: newest first (§4.6) |
 | Videos | everyone | Video Closeups | `video_closeups_feed`; `match_videos` for "more like this" | tagged listing's recent demand with the video's own age; closeness of meaning |
 | Trending searches | everyone | `/search` | `trending_searches` | distinct visitors, then searches |
 | Sellers in lists | buyers, visitors | Recommended Premium Brands, brand suggestions on Following, sellers in search suggestions | `top_vendors`, `new_brand_suggestions`, `search_suggestions` | **paid plan**, then **Standing**, then rating / recency / followers |
@@ -329,14 +329,14 @@ Never by price or amount paid. With the switch `ad_rotation` off, the order is t
    - Else (nothing known): every allowed campaign.
    - Nothing matches: no ad.
 3. **A listing once per row:** of several campaigns for one listing, the one whose turn it is (Mitra, 2026-12-18).
-   **Boosted** Wholesaler Picks (72 hours) go first, in at most **half** the place.
+   **Boosted** Wholesaler Picks (72 hours) go first, in at most **a third** of the place, rounded down (Mitra, 2026-12-18).
 4. Ads this buyer has seen **4 times today** go last. The browser keeps that count and sends the ids.
 5. **Least shown in this place**, by views today and yesterday per day running, in doubling steps (0, 1–2, 3–6, 7–14 …).
    Viewers are counted in 64 groups and each group at up to 4 × the middle one, so one script can't use up a rival's turn.
 6. **Closest:** the very sub-category the buyer acted on, then its group, then an interest only. Then random.
 
 Turns are worked out every minute (`admin.ad_turns_refresh()`, job `ad-turns-refresh`), so a page view reads a few rows by key.
-**A full place** (`ad_place_cap`, migration `20261218110000`): at most 3 × its size of campaigns per group; the next one
+**A full place** (`ad_place_cap`, migration `20261218110000`): at most 5 × its size of campaigns per group (Mitra, 2026-12-18); the next one
 approved starts when there is room for its whole run. The product page has no limit of its own.
 
 #### Before ads took turns (`active_ads`, `search_ads` → `admin.search_ads_ranked`)

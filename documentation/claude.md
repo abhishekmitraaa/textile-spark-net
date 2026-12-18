@@ -1132,9 +1132,12 @@ undocumented. Deep technical rationale for each lives in
     visit: nothing refetches them while the page is open.
   - "Matches" is decided by groups (the 17 interests, `admin.ad_category_groups`), not main categories. A new clothing
     sub-category with no interest needs its row in `admin.ad_group_extras`.
-  - The order never uses price or amount paid, and a boosted Wholesaler Pick takes at most half a place.
+  - The order never uses price or amount paid, and a boosted Wholesaler Pick takes at most a third of a place, rounded
+    down (Mitra, 2026-12-18, "make it one third for now").
   - A seller is told a likely start before paying (`ad_start_estimate()`), kept in `ad_orders.spec.startsTold` by the server.
     Approval decides the start, under one lock; a paid campaign is never refused a place, only started later.
+  - A place is full at 5 × its size in one group of categories (Mitra, 2026-12-18: per group, and "from just 3 to 5"):
+    `admin.ad_cap_multiple()`, and Cosora-Admin's `LIMIT` in `AdPlaces.tsx`. Change both together.
   - Tests: `scripts/ads/serving.sql`, `cap.sql`, `cap-race.sh`, `bench.sh`, `tests/local/ads-serving.spec.ts`.
 - **`advertisements.placement` is a comma-joined CSV, not a single value** (`"openListing,
   trustedSeal"`). Anything branching on placement must test membership, not equality.

@@ -585,8 +585,9 @@ begin
     select w.*, row_number() over (partition by w.boosted order by w.tired, w.step, w.far, w.r) as n
       from one w
   ), short as (
-    -- A few more than the place holds: some may have stopped since the last refresh.
-    select k.*, row_number() over (order by (k.boosted and k.n <= v_place.size / 2) desc, k.tired, k.step, k.far, k.r) as pos
+    -- A few more than the place holds: some may have stopped since the last refresh. Boosted Wholesaler Picks go first in
+    -- at most a third of the place (Mitra, 2026-12-18): 4 of 12, 3 of 10, 2 of 8.
+    select k.*, row_number() over (order by (k.boosted and k.n <= v_place.size / 3) desc, k.tired, k.step, k.far, k.r) as pos
       from ranked k
      order by pos
      limit v_place.size + 6

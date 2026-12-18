@@ -23,7 +23,7 @@ update public.feature_flags set enabled = false, allow_profile_ids = array['$V']
 do \$\$ declare c uuid; p uuid; n int := 0; begin
   select id into c from public.categories where name = 'Polybags' and parent_id is not null limit 1;
   loop
-    n := n + 1; exit when n > 60;
+    n := n + 1; exit when n > 100;
     p := gen_random_uuid();
     insert into public.products (id, vendor_id, name, status, price_value, category_id) values (p, '$V', '[ADRACE]', 'live', 100, c);
     if admin.ad_next_start('{brandAd}', array[c], interval '7 days', now(), null, 1) > now() then

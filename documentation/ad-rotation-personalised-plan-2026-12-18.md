@@ -4,8 +4,8 @@ Mitra: "yes write the plan for rotation plus cap with personalised ads and make 
 run". This is option C of `ad-serving-research-2026-12-18.md`, with ads chosen for each buyer. Option D (pay per click) is
 recorded in `todo.md` and `technicalimplementation.md` → "Ad auction".
 
-**Status, 2026-12-18: all three stages are built and tested on the local stack. Nothing is released**, and every switch is
-off. Branches: buyer app `test/ads-all-types-2026-12-18`, Cosora-Admin `ads/places-2026-12-18`. Building changed some of the
+**Status, 2026-12-18: all three stages are built and tested on the local stack. Nothing is released**. Every switch is off
+but `ad_personalised`, which its migration creates on (decision 3). Branches: buyer app `test/ads-all-types-2026-12-18`, Cosora-Admin `ads/places-2026-12-18`. Building changed some of the
 design; sections 2 to 5 describe what was built, section 8 what differs from the first version of this plan, and section 9
 how it holds 10,000 people at once.
 
@@ -33,27 +33,27 @@ local stack.
 | A page about one thing (a product, a search) | Mostly any ad. | Ads that match that page. |
 | A new or signed-out visitor | Any ad. | The page's category if it has one, otherwise every ad in turn. |
 | Nothing matches | An unrelated ad. | No ad. |
-| Too many sellers for one place | No limit. | At most 3 × its size per group of categories; the next one starts later. |
+| Too many sellers for one place | No limit. | At most 5 × its size per group of categories; the next one starts later. |
 
 It is released in three stages. Each works on its own and has its own switch, off at first:
 
 1. **Rotation and relevance** (`ad_rotation`, `ad_personalised`), with the buyer's off switch and the privacy wording.
 2. **"Why this ad?", "Not interested", and honest numbers for sellers.**
-3. **The cap** (`ad_place_cap`), turned on when a place in one group reaches twice its size (Cosora-Admin › Ads › Places
-   says "filling up"). No ads are running today.
+3. **The cap** (`ad_place_cap`), turned on when a place in one group reaches four times its size (Cosora-Admin › Ads ›
+   Places says "filling up"). No ads are running today.
 
 ## 2. Decisions for Mitra
 
 Each has a default the plan uses unless you say otherwise.
 
-1. **Is the cap counted per group of categories (default) or across all of Cosora?** I said a cap of 3× gives every ad at
-   least 1 in 3 views. **That is only true for a buyer interested in one group.** If two of a buyer's groups are both
-   full, it is about 1 in 6. Counting across all of Cosora keeps 1 in 3 for everyone, but then 24 packaging sellers could
-   shut out a denim seller who isn't competing for the same buyers. Per group is the better trade; we then never promise
-   "1 in 3" at checkout, and show sellers measured views instead.
-2. **Wholesaler Pick's 72-hour boost takes at most half of a place (default).** It goes first today with no limit. In the
-   ten-of-every-type test, ten boosted ads filled all 10 places on the product page and 10 of 12 on Trends. Rotation
-   alone would not fix that.
+1. **The cap is counted per group of categories, at 5 × a place's size.** Decided (Mitra, 2026-12-18): per group, and
+   "increase the limit from just 3 to 5". Brand Picks, Looking for New Brands? and Most popular take 40 campaigns per
+   group, the other five places 60. A buyer with one full group sees each ad in about 1 page view in 5; with two full
+   groups, about 1 in 10. Counted across all of Cosora, packaging sellers could shut out a denim seller who isn't
+   competing for the same buyers. Checkout never promises a share; sellers see their measured views.
+2. **A boosted Wholesaler Pick takes at most a third of a place.** Decided (Mitra, 2026-12-18): "make it one third for
+   now". Rounded down: 4 of 12, 3 of the product page's 10, 2 of 8. It goes first today with no limit: in the
+   ten-of-every-type test, ten boosted ads filled all 10 places on the product page and 10 of 12 on Trends.
 3. **Personalised ads are on by default, with an off switch.** Decided (Mitra, 2026-12-18): "turn the switch on and add
    this with the right wording to the privacy policy". `ad_personalised` is created on, and the Privacy Policy says so
    (§2, §4, §10, §13, §15). Counsel hasn't reviewed it (`securityflags.md`, 2026-12-18).
@@ -75,7 +75,7 @@ In this order, inside the database:
    - Otherwise a signed-in buyer with personalised ads on → it matches their **activity** or their **interests**.
    - Otherwise, or if we know nothing about the buyer → every allowed campaign.
 3. **One campaign per listing** in a row: the one whose turn it is.
-4. **Boosted** Wholesaler Picks first, up to half the place.
+4. **Boosted** Wholesaler Picks first, in at most a third of the place.
 5. **Not tired:** ads this buyer has seen 4 times today go last. Their own browser keeps that count.
 6. **Least shown:** by views in this place today and yesterday, per day running, in doubling steps (0, 1–2, 3–6, 7–14 …).
 7. **Closest** within a step: the very sub-category the buyer acted on, then one in its group, then an interest. Then random.
@@ -277,7 +277,8 @@ the last 30 days, rounded down to tens, 0 when fewer than 10. `public.admin_ad_p
 
 ## Stage 3: the cap
 
-Start it when Places shows any place at twice its size in one category (16 for Brand Picks, 24 for most others).
+Start it when Places shows any place at four times its size in one group ("filling up": 32 for Brand Picks, 48 for most
+others). The limit is five times (40 and 60).
 
 ### Task 8: a full place gives a later start
 
@@ -285,14 +286,14 @@ Start it when Places shows any place at twice its size in one category (16 for B
 harness `scripts/ads/cap.sql`.
 
 **Produces:**
-- `admin.ad_cap_multiple() returns int` → 3. Limits per main category: Brand Picks, Looking for New Brands? and Most
-  popular 24; the other five 36. The product page has no limit of its own.
+- `admin.ad_cap_multiple() returns int` → 5 (Mitra, 2026-12-18; 3 in the first version). Limits per group: Brand Picks,
+  Looking for New Brands? and Most popular 40; the other five 60. The product page has no limit of its own.
 - `admin.ad_next_start(p_types text[], p_categories uuid[], p_days int) returns timestamptz`: the first moment every
   capped place of those types has room for the whole run, counting `active` and `scheduled` campaigns
 - `public.ad_start_estimate(p_types text[], p_products uuid[], p_days int) returns table (product_id uuid, starts_on date)`
 
 - [x] **Harness, failing first:**
-  - 24 running, approve a 25th → `scheduled` for the day the first one ends, its 7 paid days intact; `sweep_ad_schedules()`
+  - 40 running, approve a 41st → `scheduled` for the day the first one ends, its 7 paid days intact; `sweep_ad_schedules()`
     starts it then.
   - Another main category isn't affected. An Open Listing + Brand Ad campaign waits until both have room.
   - A resumed campaign always resumes, even over the limit: its days were paid for.
@@ -331,6 +332,7 @@ Choosing ads by gender, age or anything in a message.
 | The start estimate stored as one date | One per listing in the order | An order can hold listings from several categories. |
 | Privacy Policy sentences for the lawyer | Published, with `ad_personalised` on (`PERSONALISED_ADS`) | Mitra's decision 3. |
 | The reviewer warned on the card | Warned on the Approve click | No extra read per campaign in the queue. |
+| A cap of 3 × a place's size; boost up to half | 5 ×; boost up to a third | Mitra's decisions 1 and 2. |
 
 Also built: **a listing is in a row once** (Mitra, 2026-12-18), however many campaigns its seller bought for it; those
 campaigns take turns. The menu shows only while ads take turns, and the "Personalised ads" card only while `ad_personalised` is on.

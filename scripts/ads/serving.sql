@@ -271,7 +271,7 @@ do $$ declare v text; v_ids uuid[]; begin
   insert into admin.ad_view_buckets (ad_id, place, day, bucket, views) select id, 'productPage', (now() at time zone 'Asia/Kolkata')::date, b, 50 from _a, generate_series(0, 63) b where k like 'b%';
   perform admin.ad_turns_refresh(true);
   v := pg_temp.shown('productPage', 'Denim');
-  perform pg_temp.chk('boosted ads take the first half of a place, no more', v ~ '^(b\d+/page,){5}(p\d+/page,){4}p\d+/page$', v);
+  perform pg_temp.chk('boosted ads take the first third of a place, no more (3 of 10)', v ~ '^(b\d+/page,){3}(p\d+/page,){6}p\d+/page$', v);
 
   perform pg_temp.clear();
   perform pg_temp.ad('run', 'openListing', 'Denim'); perform pg_temp.ad('stop', 'openListing', 'Denim'); perform pg_temp.ad('gone', 'openListing', 'Denim'); perform pg_temp.ad('end', 'openListing', 'Denim');

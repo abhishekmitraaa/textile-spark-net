@@ -299,7 +299,7 @@ export interface ActiveAd {
   categoryName: string | null;
   /**
    * True while a `wholesalerPick` campaign is inside its paid 72-hour
-   * guaranteed-exposure window, during which it goes first (in at most half of
+   * guaranteed-exposure window, during which it goes first (in at most a third of
    * the place since 2026-12-18, once ads take turns). Surfaced so the card can say so —
    * a placement that outranks everything else should be visibly labelled, not
    * silently privileged.

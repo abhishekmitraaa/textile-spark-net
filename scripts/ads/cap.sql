@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────────────────────
--- HARNESS: at most 3 × a place's size in one group of categories; the next campaign starts later
+-- HARNESS: at most 5 × a place's size in one group of categories (Mitra, 2026-12-18); the next campaign starts later
 -- (ad-rotation-personalised-plan-2026-12-18.md, stage 3). PASS or FAIL per line, then the tally. Never commits.
 -- HOW TO RUN (local stack only): docker exec -i supabase_db_localstack psql -U postgres -At < scripts/ads/cap.sql
 -- Two approvals at the same moment: bash scripts/ads/cap-race.sh
@@ -32,22 +32,22 @@ set local session_replication_role = origin;
 
 update public.feature_flags set enabled = true where key = 'ad_place_cap';
 do $$ declare a uuid; r public.advertisements; v text; begin
-  perform pg_temp.chk('3 × the place', admin.ad_cap_multiple() = 3);
+  perform pg_temp.chk('5 × the place', admin.ad_cap_multiple() = 5);
 
-  perform pg_temp.fill(23, 'brandAd', 'Denim');
+  perform pg_temp.fill(39, 'brandAd', 'Denim');
   a := pg_temp.ad('brandAd', 'Denim', 'pending_review', '-1 day', '6 days');
   v := public.approve_ad_campaign(a, null);
-  perform pg_temp.chk('the 24th in fabrics starts at once', v = 'active', v);
+  perform pg_temp.chk('the 40th in fabrics (5 × 8) starts at once', v = 'active', v);
 
   a := pg_temp.ad('storePromotion', 'Denim', 'pending_review', '-1 day', '6 days');
   v := public.approve_ad_campaign(a, null); select * into r from public.advertisements where id = a;
-  perform pg_temp.chk('the 25th waits for the first to end, with its 7 days whole', v = 'scheduled' and pg_temp.day(r.starts_at) = 3 and r.ends_at - r.starts_at = interval '7 days', v || ' day ' || pg_temp.day(r.starts_at));
+  perform pg_temp.chk('the 41st waits for the first to end, with its 7 days whole', v = 'scheduled' and pg_temp.day(r.starts_at) = 3 and r.ends_at - r.starts_at = interval '7 days', v || ' day ' || pg_temp.day(r.starts_at));
   perform pg_temp.chk('the seller is told when', exists (select 1 from public.notifications where profile_id = r.vendor_id and title = 'Your campaign was approved and is scheduled'
     and body = 'This place is full in your category for now. Your campaign starts on ' || to_char(r.starts_at at time zone 'Asia/Kolkata', 'FMDD Mon YYYY') || ', and you still get all your days.'));
 
   a := pg_temp.ad('brandAd', 'Denim', 'pending_review', '-1 day', '6 days');
   perform public.approve_ad_campaign(a, null); select * into r from public.advertisements where id = a;
-  perform pg_temp.chk('the 26th waits longer: the first gap is taken', pg_temp.day(r.starts_at) = 6, 'day ' || pg_temp.day(r.starts_at));
+  perform pg_temp.chk('the 42nd waits longer: the first gap is taken', pg_temp.day(r.starts_at) = 6, 'day ' || pg_temp.day(r.starts_at));
 
   a := pg_temp.ad('brandAd', 'Polybags', 'pending_review', '-1 day', '6 days');
   perform pg_temp.chk('packaging isn''t affected', public.approve_ad_campaign(a, null) = 'active');
@@ -65,13 +65,13 @@ end $$;
 
 do $$ declare a uuid; r public.advertisements; v text; begin
   perform pg_temp.clear();
-  perform pg_temp.fill(24, 'brandAd', 'Denim', interval '2 days');
+  perform pg_temp.fill(40, 'brandAd', 'Denim', interval '2 days');
   a := pg_temp.ad('brandAd', 'Denim', 'paused_by_vendor', '-1 day', '6 days');
   update public.advertisements set paused_at = now() - interval '1 hour' where id = a;
   perform pg_temp.chk('a paused campaign always resumes: its days are paid for', public.resume_ad_campaign(a) = 'active');
 
   perform pg_temp.clear();
-  perform pg_temp.fill(24, 'brandAd', 'Denim', interval '2 days');
+  perform pg_temp.fill(40, 'brandAd', 'Denim', interval '2 days');
   -- What the checkout tells the seller: two listings in one order don't share one gap.
   create temp table est as select * from public.ad_start_estimate('{brandAd}',
     (select array_agg(id) from (select id from public.products where name = 'AdC' limit 2) x), 7);

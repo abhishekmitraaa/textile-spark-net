@@ -1,4 +1,4 @@
--- At most 3 × its size of campaigns in one ad place, per group of categories (Mitra, 2026-12-18; plan:
+-- At most 5 × its size of campaigns in one ad place, per group of categories (Mitra, 2026-12-18: per group, and 5 not 3; plan:
 -- documentation/ad-rotation-personalised-plan-2026-12-18.md, stage 3). Turns (20261218100000) give every campaign its
 -- share; this keeps the share from shrinking without end. The next campaign is approved with a later start, when there is
 -- room for its whole run. Switch: ad_place_cap (by seller), off.
@@ -10,11 +10,11 @@
 begin;
 
 insert into public.feature_flags (key, description, enabled) values
-  ('ad_place_cap', 'An ad place takes at most 3 times its size of campaigns in one group of categories; the next campaign starts when there is room, with all its days.', false)
+  ('ad_place_cap', 'An ad place takes at most 5 times its size of campaigns in one group of categories; the next campaign starts when there is room, with all its days.', false)
 on conflict (key) do nothing;
 
 create or replace function admin.ad_cap_multiple()
-returns integer language sql immutable set search_path to '' as $$ select 3 $$;
+returns integer language sql immutable set search_path to '' as $$ select 5 $$;
 
 -- A campaign's categories: those its seller aimed at (a main one covers its sub-categories), else its listing's.
 -- admin.ad_turns_refresh()'s rule.
