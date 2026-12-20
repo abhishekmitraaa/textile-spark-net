@@ -1,5 +1,5 @@
-- 2026-12-20 (built on `fix/vendor-feedback-2026-12-20`, not released; needs migration `20261220150000`) **Seller registration
-  and Upload ask for less** (Mitra).
+- 2026-12-20 (released 2026-12-20, Mitra: "release everything now": migration `20261220150000` via CLI + ledger) **Seller
+  registration and Upload ask for less** (Mitra).
   - Registration: the steps that can be skipped (categories, business photos, documents, first product) say so at the top with
     a "Skip this step" button; the small "Skip documents" link is a full button. Each step opens at its top.
   - A product needs only a photo and a name, in registration and on Upload. Price, minimum order, category, description and
@@ -11,8 +11,8 @@
     and the database still took only the old words, so a registration with a first product was refused.
   - Tests: `tests/local/registration-upload-2026-12-20.spec.ts` (3), `scripts/listing-edit-roundtrip-check.mjs` (382),
     5 new cases in `registration-tweaks.sql`.
-- 2026-12-20 (built on `fix/vendor-feedback-2026-12-20`, not released; needs migrations `20261220100000`, `20261220110000`
-  and `bunny-upload-url` deployed) **Seller side: Mitra's phone screenshots.**
+- 2026-12-20 (released 2026-12-20 with the entry above: migrations `20261220100000` and `20261220110000` via CLI + ledger,
+  `bunny-upload-url` deployed) **Seller side: Mitra's phone screenshots.**
   - Video Closeups upload again. Bunny has refused the account since its free period ended (401); the clip now goes to
     Supabase Storage until the account is paid. The product picker shows each listing's photo and scrolls.
   - My Store: a language reloads the page by itself; Rate Us opens Cosora's Google listing; Share App clears the bottom bar,
