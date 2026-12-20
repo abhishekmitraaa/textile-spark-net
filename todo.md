@@ -23,6 +23,12 @@ short list of things someone has to *decide*.
   no row in `pref_category_map`, so a buyer's picks never bring those listings into For You. Ads work round it for clothing
   (`admin.ad_group_extras`). Decide which interest each belongs to, or add interests; then it is one migration.
 
+- **Delete records after 2 years, as the Privacy Policy says since 2026-12-21 (nothing is due before December 2028).**
+  - Message logs: a line in `admin.engagement_retention_run()` for `admin.notification_outbox` rows older than 2 years
+    (oldest row: 2026-12-16). Needs Mitra's yes: it deletes user data by itself every day.
+  - Accounts closed for 2 years (sellers closed by support): no clean-up exists. Invoices, credit notes, payment orders and the
+    ledger are never part of it (GST: 72 months after the annual return is due; Companies Act: 8 financial years).
+  - Counsel or the CA confirms the wording of section 13 with the rest of the policy.
 - **Country of origin is optional on listings since 2026-12-20 (Mitra: only the photo and the name are compulsory).** It was
   required on every product. India's e-commerce and packaged-goods rules may ask a marketplace to show it: ask counsel whether
   it must be collected before a listing goes live. Until then buyers see it only where the seller filled it in.

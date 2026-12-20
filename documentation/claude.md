@@ -1598,6 +1598,10 @@ undocumented. Deep technical rationale for each lives in
     Policy (`src/data/refundPolicy.ts`), the buyer Terms (`src/data/terms.ts`, accepted by version) and the company
     facts, as the Supplier Agreement is. They render with `data-no-translate` and the i18n check skips those files.
     `[PLACEHOLDER: …]` in them is highlighted on the page until Mitra gives the value.
+  - **Account, order and message records are kept 2 years** (Mitra, 2026-12-21): account and order data for 2 years after the
+    account closes, message logs for 2 years after each message. Invoices, payment records and accounts stay as long as
+    tax and company law requires (72 months under GST, 8 financial years for a company): never delete them on the 2-year rule.
+    Nothing deletes by this rule yet (todo.md).
   - **Marketing consent is its own record, apart from `contact_consent`** (consent to service messages). Offers by
     WhatsApp and email need a yes in `marketing_consent`, given through `set_marketing_consent()` (sources signup,
     checkout, settings; the server takes the address and the words shown); `admin.marketing_consent_log` keeps every

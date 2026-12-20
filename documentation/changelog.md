@@ -1,3 +1,6 @@
+- 2026-12-21 **Privacy Policy: how long records are kept** (Mitra: "keep both for 2 years"). Account and order data for 2 years
+  after the account closes; message logs for 2 years; invoices and payment records as long as tax and company law requires.
+  The page has no blanks left. Last updated: 21 December 2026.
 - 2026-12-20 (released 2026-12-20, Mitra: "release everything now": migration `20261220150000` via CLI + ledger) **Seller
   registration and Upload ask for less** (Mitra).
   - Registration: the steps that can be skipped (categories, business photos, documents, first product) say so at the top with

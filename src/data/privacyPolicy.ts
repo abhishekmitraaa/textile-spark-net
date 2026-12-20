@@ -21,7 +21,7 @@ export interface PolicySection {
   links?: { label: string; href: string; external?: boolean }[];
 }
 
-export const PRIVACY_LAST_UPDATED = "18 December 2026";
+export const PRIVACY_LAST_UPDATED = "21 December 2026";
 
 /**
  * Ads chosen by a buyer's interests and activity (Mitra, 2026-12-18: "turn the switch on and add this with the right wording
@@ -181,8 +181,11 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
     heading: "13. How long we keep it",
     bullets: [
       "What you post: while your account is open.",
-      "Account and order data (your account, requirements, quotes, purchases, invoices and payment records): for [PLACEHOLDER: X years / as required by tax and accounting law].",
-      "Message logs (records of the WhatsApp, SMS and email messages we send you): for [PLACEHOLDER: X months].",
+      // 2 years for both: Mitra, 2026-12-21. GST law (CGST Act s.36, 72 months) and company law (Companies Act s.128(5),
+      // 8 financial years) keep invoices and accounts longer, so the policy says so.
+      "Account and order data (your account, requirements, quotes and purchases): while your account is open, and for 2 years after it's closed. If you delete your account, your personal details are removed sooner (see section 14).",
+      "Invoices, payment records and our accounts: tax and company law makes us keep these for longer than 2 years, so they stay for as long as the law requires.",
+      "Message logs (records of the WhatsApp, SMS and email messages we send you): for 2 years after each message.",
       "Fraud reports for one year, and a confirmed fraud record for as long as it is needed to protect the platform.",
       "A record of each marketing choice you make, so we can show what you agreed to and when. When your account is deleted, the phone number or email in it is removed.",
       ...(PERSONALISED_ADS
