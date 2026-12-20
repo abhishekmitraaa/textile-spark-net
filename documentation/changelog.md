@@ -1,4 +1,4 @@
-- 2026-12-20 (built on `fix/center-business-name-2026-12-20`, not released) **Business Profile: the name is centred on
+- 2026-12-20 (released 2026-12-20, Mitra: "merge and push") **Business Profile: the name is centred on
   the picture** (Mitra's screenshot: "the brand name is on the side and it should be centered"). Name, place, counts and
   business type are centred on phone and laptop; the faint wordmark sits centred above them, clear of a two-line name.
   The buyer's store page is unchanged. `tests/local/social-banner-2026-12-18.spec.ts` checks it.
