@@ -832,7 +832,7 @@ const BusinessProfile = () => {
           {/* Background: the vendor's real banner, or the drawn default, the same box buyers see on the store
               page (2026-10-17). Never a stock photo. */}
           <div className={HERO_BOX}>
-            <StoreHeroBackground bannerUrl={store?.bannerUrl} brandName={brandDisplay || "Brand"} tone="vendor" />
+            <StoreHeroBackground bannerUrl={store?.bannerUrl} brandName={brandDisplay || "Brand"} tone="vendor" centered />
 
             {/* Trust seal — gated on the SAME rule the buyer side uses
                 (trustSealFromParts: admin verification, an active paid plan, or
@@ -868,17 +868,17 @@ const BusinessProfile = () => {
             </button>
             </div>
 
-            {/* All text content — bottom left */}
+            {/* All text content — centred at the bottom (2026-12-20, Mitra; it was on the left) */}
             {/* Phone layout unchanged; on a laptop (lg) the same block is set larger, so it reads at the banner's size
                 instead of a phone's text on a wide picture (2026-12-18, Mitra). */}
-            <div className="absolute bottom-0 left-0 right-0 px-4 pb-4 z-10 lg:px-7 lg:pb-6">
+            <div className="absolute bottom-0 left-0 right-0 px-4 pb-4 z-10 text-center lg:px-7 lg:pb-6">
               {/* Brand name */}
-              <h1 className="line-clamp-2 break-words pr-2 text-xl sm:text-2xl lg:max-w-[62%] lg:text-4xl font-extrabold text-white tracking-wide leading-tight uppercase">
+              <h1 className="line-clamp-2 break-words text-xl sm:text-2xl lg:text-4xl font-extrabold text-white tracking-wide leading-tight uppercase">
                 {brandDisplay}
               </h1>
 
               {/* City, Country */}
-              <div className="flex items-center gap-1 mt-0.5 mb-2 lg:mt-1.5 lg:mb-3">
+              <div className="flex items-center justify-center gap-1 mt-0.5 mb-2 lg:mt-1.5 lg:mb-3">
                 <MapPin className="h-3 w-3 text-white/80 shrink-0 lg:h-4 lg:w-4" />
                 <span className="text-xs text-white/80 lg:text-sm">
                   {storeLocation ? `${storeLocation} · ${storeCountry}` : storeCountry}
@@ -886,7 +886,7 @@ const BusinessProfile = () => {
               </div>
 
               {/* Followers + All Items — real counts. Were "7,333" and "3,538". */}
-              <div className="flex items-center gap-6 mb-1 lg:gap-10 lg:mb-2">
+              <div className="flex items-center justify-center gap-6 mb-1 lg:gap-10 lg:mb-2">
                 <div>
                   <p className="text-[10px] text-white/70 uppercase tracking-wider leading-none lg:text-xs">Followers</p>
                   <p className="text-lg font-bold text-white leading-tight lg:mt-0.5 lg:text-2xl">

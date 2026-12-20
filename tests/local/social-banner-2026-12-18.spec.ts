@@ -70,6 +70,15 @@ test("social links saved on Social Links show on the Business Profile, and the W
   expect(sql(`select website from public.vendor_profiles where id = '${who.id}'`)).toBe("https://main.example.in");
 });
 
+/** How far the middle of the name's own text (not its full-width box) is from the middle of the picture, in px. */
+const nameOffCentre = (page: Page) => page.evaluate(() => {
+  const range = document.createRange();
+  range.selectNodeContents(document.querySelector("h1")!);
+  const t = range.getBoundingClientRect();
+  const p = document.querySelector('[data-testid="store-default-banner"]')!.getBoundingClientRect();
+  return Math.abs(t.x + t.width / 2 - (p.x + p.width / 2));
+});
+
 test("the Business Profile picture: set for a laptop, the phone's unchanged, a long name stays inside", async ({ browser }) => {
   const who = await seller("sb-hero");
   sql(`update public.vendor_profiles set brand_name = 'Shree Laxmi Narayan Handloom Weaving Mills' where id = '${who.id}'`);
@@ -89,6 +98,9 @@ test("the Business Profile picture: set for a laptop, the phone's unchanged, a l
   await expect(mark).toBeVisible();
   const m = (await mark.boundingBox())!;
   expect(m.x + m.width).toBeLessThanOrEqual(h.x + h.width + 0.5);
+  // Centred (Mitra, 2026-12-20), and a two-line name stays clear of the faint one above it.
+  expect(await nameOffCentre(desk), "the name is centred on the picture").toBeLessThanOrEqual(1);
+  expect(m.y + m.height).toBeLessThanOrEqual(n.y + 0.5);
   await expect(desk.getByRole("heading", { name: "Business photos" })).toBeVisible();
   expect(await desk.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
@@ -97,6 +109,7 @@ test("the Business Profile picture: set for a laptop, the phone's unchanged, a l
     await expect(phone.getByTestId("store-default-banner")).toBeVisible({ timeout: 30_000 });
     const title = phone.getByRole("heading", { level: 1 });
     expect(await title.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)), `${width}px: the phone's name size`).toBe(20);
+    expect(await nameOffCentre(phone), `${width}px: the name is centred`).toBeLessThanOrEqual(1);
     await expect(phone.getByRole("heading", { name: "Business photos" })).toBeHidden();
     expect(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}px: no sideways scroll`).toBe(true);
   }

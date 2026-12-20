@@ -26,11 +26,14 @@ export default function StoreHeroBackground({
   bannerUrl,
   brandName,
   tone,
+  centered = false,
 }: {
   bannerUrl?: string | null;
   brandName: string;
   /** The side's brand colour: coral on the buyer side, blue on the seller's. */
   tone: "buyer" | "vendor";
+  /** The page centres its text over the picture, so the wide-screen wordmark is centred above it too. */
+  centered?: boolean;
 }) {
   return (
     <>
@@ -68,8 +71,15 @@ export default function StoreHeroBackground({
           {/* Wider screens: the whole name as a faint wordmark on the right, above the name block (2026-12-18, Mitra:
               the business profile's picture "is optimised for mobile view … also optimise it for the desktop view").
               The single letter it replaced filled the box's height and was cut at the top on a laptop. */}
-          <div aria-hidden className="absolute right-[5%] top-14 bottom-[46%] hidden w-[46%] text-white/[0.14] sm:block">
-            <FittedWordmark text={brandName.trim() || "Cosora"} align="end" />
+          <div
+            aria-hidden
+            className={cn(
+              "absolute hidden text-white/[0.14] sm:block",
+              // Centred: a band level with the top buttons and between them, so a two-line name never runs into it.
+              centered ? "inset-x-[28%] top-4 bottom-[78%]" : "right-[5%] top-14 bottom-[46%] w-[46%]",
+            )}
+          >
+            <FittedWordmark text={brandName.trim() || "Cosora"} align={centered ? "middle" : "end"} />
           </div>
         </div>
       )}

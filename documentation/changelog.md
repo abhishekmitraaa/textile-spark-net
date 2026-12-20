@@ -1,3 +1,7 @@
+- 2026-12-20 (built on `fix/center-business-name-2026-12-20`, not released) **Business Profile: the name is centred on
+  the picture** (Mitra's screenshot: "the brand name is on the side and it should be centered"). Name, place, counts and
+  business type are centred on phone and laptop; the faint wordmark sits centred above them, clear of a two-line name.
+  The buyer's store page is unchanged. `tests/local/social-banner-2026-12-18.spec.ts` checks it.
 - 2026-12-18 (LIVE 2026-12-18, Mitra: "release": migrations `20261218100000`, `110000` and `160000` via CLI + ledger,
   `razorpay-create-order` deployed, main dca2cb1..0fa2035 merged with f804c01, Checks and E2E green; Cosora-Admin main
   62e35e2) **Ads take turns and match the buyer.** Every running campaign gets its turn in each ad place, the least shown

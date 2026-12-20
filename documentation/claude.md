@@ -290,7 +290,8 @@ undocumented. Deep technical rationale for each lives in
   leaves out a Website link equal to the profile's website, so the store lists it once.
 - **The Business Profile's picture is set for a laptop too** (Mitra, 2026-12-18). From `lg` the hero is taller
   (`lg:h-72`), its name, place, counts and buttons larger, and the photo strip has a "Business photos" heading; the
-  phone layout is unchanged. The drawn default banner (`StoreHeroBackground`, the store page's too) shows the whole name
+  phone layout is unchanged. **Its name, place and counts are centred at every width** (Mitra, 2026-12-20: "it should be
+  centered"), and so is the faint wordmark (`centered`); the buyer's store page keeps them on the left. The drawn default banner (`StoreHeroBackground`, the store page's too) shows the whole name
   as a faint wordmark from `sm` up, not a single letter cut at the top.
 - **"Documents missing" is one count** (2026-12-13): `seller_home_summary().review.documents_missing`, which Seller Home,
   KYC and My Business all show; a tile never says Verified while a required document is missing.
