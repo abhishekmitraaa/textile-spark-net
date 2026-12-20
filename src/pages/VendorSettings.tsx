@@ -16,7 +16,7 @@ import {
   type VendorNotificationSettings,
 } from "@/lib/queries/vendorStore";
 import { useLang, LANG_OPTIONS, type Lang } from "@/lib/i18n";
-import { chooseLang } from "@/lib/languagePreference";
+import { chooseLangAndReload } from "@/lib/languagePreference";
 import { cn } from "@/lib/utils";
 import { NOTIFICATION_DELIVERY_LIVE } from "@/lib/notificationDelivery";
 import LoadFailed from "@/components/LoadFailed";
@@ -197,7 +197,7 @@ const VendorSettings = () => {
   // English, over the language they had picked. That column is no longer read.
   const changeLang = async (code: Lang) => {
     try {
-      await chooseLang(code); // switches the UI at once, then saves
+      await chooseLangAndReload(code); // switches the UI at once, saves, then reloads the page
     } catch (e) {
       toast.error("Couldn't save your language to your account", { description: errorMessage(e) });
     }

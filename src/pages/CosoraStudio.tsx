@@ -1,7 +1,7 @@
 import { m as motion, useReducedMotion } from "framer-motion";
 import { entrance } from "@/lib/entrance";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { Camera, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import heroImage from "@/assets/cosora-studio-hero.webp";
 import { useUserRole } from "@/contexts/UserRoleContext";
 import BuyerShell from "@/components/buyer/BuyerShell";
@@ -61,11 +61,7 @@ const CosoraStudio = () => {
           className="grid overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm md:grid-cols-[1.05fr_1fr]"
         >
           <div className="order-2 flex flex-col justify-center p-6 md:order-1 md:p-9">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-brand-vendor/10 px-3 py-1 text-xs font-medium text-brand-vendor">
-              <Camera className="h-3.5 w-3.5" strokeWidth={2} />
-              Coming soon
-            </span>
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-brand-ink md:text-4xl">Cosora Studio</h1>
+            <h1 className="text-3xl font-bold tracking-tight text-brand-ink md:text-4xl">Cosora Studio</h1>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-gray-500">
               Product photography for your Cosora listings. We're bringing photographers on board now; no studio can be
               booked through Cosora yet.

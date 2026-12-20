@@ -17,6 +17,8 @@ export const SUPPORT_HOURS_LABEL = "Mon–Fri, 10:00–19:00 IST. Closed on week
 /** Cosora's Instagram (Mitra, 2026-10-14). The one place the app names it: the Help page and the
  *  vendor landing page's footer link here, so a new handle is a change to this line only. */
 export const SUPPORT_INSTAGRAM = "https://www.instagram.com/cosora.in/";
+/** Cosora's Google listing, where "Rate Us" sends people (Mitra, 2026-12-20). */
+export const COSORA_GOOGLE_REVIEW = "https://share.google/xXXgESyZNpf4kf0x1";
 
 /**
  * A link that starts a support chat about something (plan P3e): the topic, and the

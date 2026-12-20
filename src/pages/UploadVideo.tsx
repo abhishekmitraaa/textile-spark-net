@@ -694,7 +694,11 @@ const UploadVideo = () => {
                   )}
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <Tag className={cn("w-3.5 h-3.5 shrink-0", selectedProduct ? "text-brand-vendor" : "text-gray-400")} />
+                    {selectedProductObj ? (
+                      <CdnImg src={selectedProductObj.image} alt="" cdnWidth={96} className="h-7 w-7 shrink-0 rounded-lg bg-gray-100 object-cover" />
+                    ) : (
+                      <Tag className="w-3.5 h-3.5 shrink-0 text-gray-400" />
+                    )}
                     <span className="truncate">{selectedProductObj?.name ?? "Select a product"}</span>
                   </div>
                   <ChevronDown className="w-4 h-4 text-gray-400 shrink-0" />
@@ -708,7 +712,7 @@ const UploadVideo = () => {
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
-                        className="absolute left-0 right-0 top-12 z-20 bg-white border border-gray-100 rounded-2xl shadow-xl overflow-hidden"
+                        className="absolute left-0 right-0 top-full mt-1.5 z-20 max-h-72 overflow-y-auto overscroll-contain bg-white border border-gray-100 rounded-2xl shadow-xl"
                       >
                         {myProducts.length === 0 && (
                           <p className="px-4 py-3 text-xs text-gray-400">No live or in-review products yet. Upload a product first, then tag it here.</p>
@@ -718,19 +722,18 @@ const UploadVideo = () => {
                             key={p.id}
                             onClick={() => { setSelectedProduct(p.id); setProductOpen(false); }}
                             className={cn(
-                              "w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-0",
+                              "w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-0",
                               selectedProduct === p.id && "bg-brand-vendor/5"
                             )}
                           >
-                            <div className="w-6 h-6 rounded-lg bg-brand-vendor/10 flex items-center justify-center mt-0.5 shrink-0">
-                              <ShoppingBag className="w-3 h-3 text-brand-vendor" />
-                            </div>
+                            {/* The listing's own photo (Mitra, 2026-12-20), or the seller's no-photo picture. */}
+                            <CdnImg src={p.image} alt="" loading="lazy" cdnWidth={96} className="h-11 w-11 shrink-0 rounded-lg border border-gray-100 bg-gray-100 object-cover" />
                             <div className="min-w-0">
                               <p className="text-sm font-medium text-gray-900 leading-snug">{p.name}</p>
                               <p className="text-[10px] text-gray-400 mt-0.5">{p.productCode}{p.status === "pending" ? " · In review" : ""}</p>
                             </div>
                             {selectedProduct === p.id && (
-                              <CheckCircle2 className="w-4 h-4 text-brand-vendor ml-auto shrink-0 mt-0.5" />
+                              <CheckCircle2 className="w-4 h-4 text-brand-vendor ml-auto shrink-0" />
                             )}
                           </button>
                         ))}

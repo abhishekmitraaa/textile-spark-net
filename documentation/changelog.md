@@ -1,3 +1,12 @@
+- 2026-12-20 (built on `fix/vendor-feedback-2026-12-20`, not released; needs migration `20261220100000` and
+  `bunny-upload-url` deployed) **Seller side: Mitra's phone screenshots.**
+  - Video Closeups upload again. Bunny has refused the account since its free period ended (401); the clip now goes to
+    Supabase Storage until the account is paid. The product picker shows each listing's photo and scrolls.
+  - My Store: a language reloads the page by itself; Rate Us opens Cosora's Google listing; Share App clears the bottom bar,
+    shows Cosora's logo and sends the link once.
+  - Settings: the line under "Offers from Cosora" is gone (seller side only). Cosora Studio: no "Coming soon".
+  - Link preview: the picture's address no longer goes through a redirect and is kept at the edge for 30 days.
+  - Tests: `tests/local/vendor-feedback-2026-12-20.spec.ts` (4), the video one against the real function and Bunny's real 401.
 - 2026-12-20 (released 2026-12-20, Mitra: "merge and push") **Business Profile: the name is centred on
   the picture** (Mitra's screenshot: "the brand name is on the side and it should be centered"). Name, place, counts and
   business type are centred on phone and laptop; the faint wordmark sits centred above them, clear of a two-line name.

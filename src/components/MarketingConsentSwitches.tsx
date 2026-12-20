@@ -36,10 +36,13 @@ export function MarketingConsentSwitches({ accent = "buyer" }: { accent?: "buyer
     <section aria-labelledby="offers-heading" className="space-y-3">
       <div>
         <h2 id="offers-heading" className="text-sm font-semibold text-gray-900">Offers from Cosora</h2>
-        <p className="mt-0.5 text-xs text-gray-500">
-          Optional. Messages you need, such as sign-in codes, updates on your requests and receipts, still come either way.{" "}
-          <Link to="/privacy#opting-out" className="font-medium text-blue-600 hover:underline">Privacy Policy</Link>
-        </p>
+        {/* Not on the seller's Settings (Mitra, 2026-12-20: "Remove the entire line below"). */}
+        {accent === "buyer" && (
+          <p className="mt-0.5 text-xs text-gray-500">
+            Optional. Messages you need, such as sign-in codes, updates on your requests and receipts, still come either way.{" "}
+            <Link to="/privacy#opting-out" className="font-medium text-blue-600 hover:underline">Privacy Policy</Link>
+          </p>
+        )}
       </div>
       {consent.isError ? (
         <p className="text-xs text-gray-600" role="alert">

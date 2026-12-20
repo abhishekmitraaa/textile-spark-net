@@ -293,6 +293,13 @@ undocumented. Deep technical rationale for each lives in
   phone layout is unchanged. **Its name, place and counts are centred at every width** (Mitra, 2026-12-20: "it should be
   centered"), and so is the faint wordmark (`centered`); the buyer's store page keeps them on the left. The drawn default banner (`StoreHeroBackground`, the store page's too) shows the whole name
   as a faint wordmark from `sm` up, not a single letter cut at the top.
+- **Seller-side fixes of 2026-12-20** (Mitra's phone screenshots; migration `20261220100000`).
+  - A language picked on My Store or Settings reloads the page by itself (`chooseLangAndReload()`), after the account save.
+  - "Rate Us" opens Cosora's Google listing (`COSORA_GOOGLE_REVIEW`, `src/lib/supportContact.ts`), not the seller's reviews.
+  - Share App is drawn into `<body>` above the phone's bar (`z-[60]`), with Cosora's logo. `navigator.share` gets the link in
+    `url` only: in `text` as well, WhatsApp sent it twice.
+  - Cosora Studio has no "Coming soon" badge; its text still says no studio can be booked yet.
+  - **The link preview's picture is named on www.cosora.in** (`og:image`), never the bare domain, which redirects.
 - **"Documents missing" is one count** (2026-12-13): `seller_home_summary().review.documents_missing`, which Seller Home,
   KYC and My Business all show; a tile never says Verified while a required document is missing.
 - **The seller side's Blogs page is the Journal** (2026-12-12): `/seller/blogs` lists published `blog_posts`
@@ -978,6 +985,10 @@ undocumented. Deep technical rationale for each lives in
   edge function here — every other upload goes browser→Supabase Storage under RLS.
   The **Library ID is not a secret and cannot be one**: Bunny requires it as a plain
   `LibraryId` header on the client's own request and it appears in every playback URL.
+- **A provider that refuses Cosora's account falls back too** (2026-12-20: Bunny's free period ended on 2026-12-06 and
+  sellers read its raw 401). When Bunny answers 401, 402 or 403 to creating the video, `bunny-upload-url` answers
+  `not_configured`, so the clip goes to Supabase Storage, and records the slot as `not-created`: it counts towards the 10
+  a day, not the 3 open (`20261220100000`). Any other Bunny failure is an error in Cosora's own words; Bunny's go to the log.
 - **An unconfigured provider must fall back, not fail.** `bunny-upload-url` returns
   `not_configured` as a **200** (the razorpay-create-order convention) and
   `createProductVideo` then takes the original Supabase Storage path. That keeps

@@ -22,7 +22,7 @@
 
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { isLang, setLang, type Lang } from "@/lib/i18n";
+import { getLang, isLang, setLang, type Lang } from "@/lib/i18n";
 
 const SIGNED_OUT_PICK = "cosora.lang.pickedSignedOut";
 
@@ -50,6 +50,17 @@ export async function chooseLang(l: Lang): Promise<void> {
   }
   try { sessionStorage.removeItem(SIGNED_OUT_PICK); } catch { /* ignore */ }
   if (accountLang(user) !== l) await saveToAccount(l);
+}
+
+/**
+ * chooseLang(), then the page reloads by itself in the new language (Mitra, 2026-12-20; the seller's My Store and
+ * Settings). Only after the save: a reload applies the account's language, so reloading after a failed save would
+ * switch back. Then it rejects, and the app stays switched without a reload.
+ */
+export async function chooseLangAndReload(l: Lang): Promise<void> {
+  if (l === getLang()) return;
+  await chooseLang(l);
+  window.location.reload();
 }
 
 /** Apply the signed-in account's language (see the rules above). */

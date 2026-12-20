@@ -460,7 +460,8 @@ interface BunnyUploadSlot {
  *
  * Returns null ONLY for `not_configured`, which is the single response that may
  * fall back to the Supabase Storage path — it means Bunny was never set up on
- * this project, not that this upload failed. Every other error throws, exactly
+ * this project, or that it refuses Cosora's account (no credit, 2026-12-20), not
+ * that this upload failed. Every other error throws, exactly
  * as createRazorpayOrder distinguishes them, and for the same reason: swallowing
  * a real failure into the fallback branch would silently keep writing
  * provider='supabase' rows long after the migration was supposed to be done.

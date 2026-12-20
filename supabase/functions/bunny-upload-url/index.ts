@@ -96,6 +96,9 @@ async function sha256Hex(input: string): Promise<string> {
 // the other, or reconciliation starts listing live uploads as orphans.
 const UPLOAD_WINDOW_SECONDS = 6 * 3600;
 
+/** What a seller reads when Bunny fails; Bunny's own words go to the log. */
+const VIDEO_SERVICE_DOWN = "The video service isn't answering. Try again in a few minutes.";
+
 /**
  * Which play_<res>p.mp4 to point video_url at.
  *
@@ -269,6 +272,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // it returns is an input to the signature. It also means a Bunny asset now
   // exists that no product_videos row references yet — that window is real and
   // is what bunny-reconcile's age guard exists to tolerate.
+  // A slot whose video was never made isn't "waiting to finish" (20261220100000); it still counts for the day.
+  const notCreated = () => fetch(`${url}/rest/v1/rpc/bunny_upload_slot_record`, {
+    method: "POST", headers: REST(serviceKey), body: JSON.stringify({ p_slot: slotId, p_video: "not-created" }),
+  }).then(() => undefined, () => undefined);
+
   let createResp: Response;
   try {
     createResp = await fetch(`https://video.bunnycdn.com/library/${libraryId}/videos`, {
@@ -279,21 +287,31 @@ Deno.serve(async (req: Request): Promise<Response> => {
   } catch (e) {
     // Never interpolate the key into an error. Bunny is reached over the public
     // internet from the edge runtime; a DNS/TLS failure here is a gateway error.
-    return json({ error: "bunny_unreachable", detail: String(e).slice(0, 200) }, 502);
+    console.error("bunny_unreachable", String(e).slice(0, 200));
+    await notCreated();
+    return json({ error: "bunny_unreachable", detail: VIDEO_SERVICE_DOWN }, 502);
   }
 
   if (!createResp.ok) {
     const body = await createResp.text().catch(() => "");
-    return json(
-      { error: "bunny_create_failed", detail: `${createResp.status} ${body.slice(0, 300)}` },
-      502,
-    );
+    console.error("bunny_create_failed", createResp.status, body.slice(0, 300));
+    await notCreated();
+    // Bunny refuses Cosora's ACCOUNT (2026-12-20: its free period ended on 2026-12-06 with no credit, and every seller
+    // saw `401 {"Success":false,...}`). Nothing was uploaded and no retry helps, so answer as if Bunny weren't set up:
+    // the app then sends the clip to Supabase Storage, the path it already has. Uploads go back to Bunny by themselves
+    // once the account is paid. Any other failure is Bunny's own trouble and is still an error.
+    if ([401, 402, 403].includes(createResp.status)) {
+      return json({ error: "not_configured", detail: `Bunny refused the account (${createResp.status})` }, 200);
+    }
+    return json({ error: "bunny_create_failed", detail: VIDEO_SERVICE_DOWN }, 502);
   }
 
   const created = await createResp.json().catch(() => null);
   const videoId = created && typeof created.guid === "string" ? created.guid : "";
   if (!videoId) {
-    return json({ error: "bunny_create_failed", detail: "Bunny returned no video guid." }, 502);
+    console.error("bunny_create_failed", "no video guid");
+    await notCreated();
+    return json({ error: "bunny_create_failed", detail: VIDEO_SERVICE_DOWN }, 502);
   }
 
   // Tie the slot to its video, so a slot counts as "open" until a product_videos row uses it. Best-effort: a failed

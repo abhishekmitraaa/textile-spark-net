@@ -1,5 +1,6 @@
 import { errorMessage } from "@/lib/errorMessage";
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
@@ -34,11 +35,13 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLang, useT, LANG_OPTIONS } from "@/lib/i18n";
-import { chooseLang } from "@/lib/languagePreference";
+import { chooseLangAndReload } from "@/lib/languagePreference";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyVendorProfile, saveVendorProfile, uploadVendorImage } from "@/lib/queries/vendorStore";
 import { useProfileScoreState } from "@/lib/queries/vendorDashboard";
 import { cdnUrl } from "@/lib/imageCdn";
+import { COSORA_GOOGLE_REVIEW } from "@/lib/supportContact";
+import CosoraLogo from "@/components/CosoraLogo";
 
 // ─────────────────────────────────────────────────────────────
 // SHARE APP MODAL
@@ -51,7 +54,8 @@ function ShareAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
   // real, current URL. The previous hardcoded https://cosora.in/app pointed at a
   // path this SPA has no route for, so every share sent a 404 to a friend.
   const appUrl = window.location.origin;
-  const shareMsg = `Check out Cosora! Grow your textile business. ${appUrl}`;
+  const shareText = "Check out Cosora! Grow your textile business.";
+  const shareMsg = `${shareText} ${appUrl}`;
 
   const copyLink = () => {
     navigator.clipboard.writeText(appUrl);
@@ -61,12 +65,14 @@ function ShareAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50">
-      <div className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl flex flex-col max-h-[90vh]">
+  // Drawn into <body> above the phone's bottom bar (z-50), which covered the App Link at the end of the list
+  // (Mitra, 2026-12-20). dvh, not vh: a phone browser's own bars count against the height.
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label="Share App" className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50">
+      <div className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl flex flex-col max-h-[90dvh] pb-[env(safe-area-inset-bottom)]">
         {/* Header */}
         <div className="flex items-center gap-3 px-4 py-4 border-b border-gray-100">
-          <button onClick={onClose} className="text-gray-600 hover:text-gray-900">
+          <button onClick={onClose} aria-label="Back" className="text-gray-600 hover:text-gray-900">
             <ChevronRight className="w-6 h-6 rotate-180" />
           </button>
           <h1 className="text-lg font-bold text-gray-900">{t("Share App")}</h1>
@@ -75,8 +81,8 @@ function ShareAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
         <div className="flex-1 overflow-y-auto px-4 py-5 space-y-4">
           {/* App banner */}
           <div className="bg-gradient-to-br from-brand-vendor to-brand-vendor-deep rounded-2xl p-6 text-white text-center">
-            <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow">
-              <Share2 className="w-8 h-8 text-brand-vendor" />
+            <div className="mx-auto mb-3 flex h-16 w-fit items-center justify-center rounded-2xl bg-white px-5 shadow">
+              <CosoraLogo height={26} />
             </div>
             <p className="font-bold text-lg">{t("Share Cosora")}</p>
             <p className="text-white/85 text-sm mt-1">
@@ -96,7 +102,7 @@ function ShareAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                   label: "More", bg: "bg-purple-50", color: "text-purple-600",
                   onClick: async () => {
                     try {
-                      if (navigator.share) await navigator.share({ title: "Cosora", text: shareMsg, url: appUrl });
+                      if (navigator.share) await navigator.share({ title: "Cosora", text: shareText, url: appUrl });
                       else copyLink();
                     } catch {
                       // The user dismissing the OS share sheet rejects the
@@ -149,7 +155,8 @@ function ShareAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -445,7 +452,7 @@ const MyStore = () => {
                   <div className="flex gap-2 min-w-max">
                     {LANG_OPTIONS.map(l => (
                       <button key={l.code} data-no-translate
-                        onClick={() => chooseLang(l.code).catch((e) => toast.error("Couldn't save your language to your account", { description: errorMessage(e) }))}
+                        onClick={() => chooseLangAndReload(l.code).catch((e) => toast.error("Couldn't save your language to your account", { description: errorMessage(e) }))}
                         className={cn(
                           "px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all",
                           lang === l.code
@@ -477,15 +484,15 @@ const MyStore = () => {
             ═══════════════════════════ */}
             <motion.div variants={section} className="space-y-4">
 
-              {/* Rate Us */}
-              <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/reviews")}
+              {/* Rate Us: Cosora's own Google listing (Mitra, 2026-12-20); it opened the seller's own reviews. */}
+              <motion.a whileTap={TAP} transition={TAP_T} href={COSORA_GOOGLE_REVIEW} target="_blank" rel="noopener noreferrer"
                 className="w-full bg-white rounded-lg shadow-sm border border-gray-200 px-4 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
                 <div className="flex items-center gap-3">
                   <Star className="w-5 h-5 fill-gray-600 text-gray-600" />
                   <span className="text-sm font-medium text-gray-900">{t("Rate Us")}</span>
                 </div>
                 <ChevronRight className="w-5 h-5 text-gray-400" />
-              </motion.button>
+              </motion.a>
 
               {/* Was "App Feedback" → /app-feedback, a page whose Submit only
                   toasted. Relabelled rather than built: an unread feedback queue

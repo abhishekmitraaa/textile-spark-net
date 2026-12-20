@@ -32,13 +32,20 @@ short list of things someone has to *decide*.
     later". Today at least one entrance photo is required, by the form and by `submit_vendor_registration()`
     (`missing_premises_photo`).
 
-- **Bunny: the account's free period ended on 2026-12-06 and its balance is 0 (found 2026-12-06).** Bunny's
-  account API says free use ran to 2026-12-06 08:49 UTC. Since then its Stream API refuses Cosora's key (401, the key
-  itself is right), so a seller's video upload will fail (the same key creates the video), and the picture CDN zone `cosora-img` is switched off (403).
-  Pictures on cosora.in still load, straight from Supabase Storage; checked on New Arrivals and Trends. Mitra: add
-  credit in Bunny's billing, then run `node scripts/bunny-e2e-check.mjs` and open a product page to see pictures come
-  from `cosora-img.b-cdn.net` again. The two orphaned videos from September are gone with the old library: the only
-  library (825163) holds no videos.
+- **Edit the seller's Settings › Notifications page to Mitra's needs, once email sending works (added 2026-12-20,
+  Mitra).** Waits for the email service (`RESEND_API_KEY`). Then ask Mitra what the page should say and show, and at the
+  same time take down the "aren't live yet" note and "Saved for when Cosora starts sending email"
+  (`NOTIFICATION_DELIVERY_LIVE` in `src/lib/notificationDelivery.ts`, `src/pages/VendorSettings.tsx`).
+
+- **Bunny: pay for the account (free period ended 2026-12-06, balance still 0 on 2026-12-20).** Bunny's Stream API
+  refuses Cosora's key (401) and the picture zone `cosora-img` is off (403). Sellers' video uploads failed because of it
+  (Mitra, 2026-12-20); while Bunny refuses the account they now go to Supabase Storage, and pictures load from there too.
+  That uses Supabase's free allowance (5 GB of downloads a month, 1 GB stored, shared by the whole app), so it is a
+  stopgap. Mitra: fill in Bunny's billing profile and add credit, then run `node scripts/bunny-e2e-check.mjs` and open a
+  product page to see pictures come from `cosora-img.b-cdn.net`. Uploads go back to Bunny by themselves.
+
+- **Refund & Cancellation Policy still shows "[PLACEHOLDER: number of working days]" on the live page (seen 2026-12-20).**
+  Mitra to give the number of working days a refund usually takes.
 
 - **Five buyer fixes, after the release on 2026-12-03 IST (`documentation/buyer-five-fixes-plan-2026-12-02.md`).**
   The signed-out live checks passed. Still to do:
