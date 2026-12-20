@@ -146,7 +146,8 @@ export function matchFacet(p: FacetRow, f: Facet, picked?: string[]): boolean {
   if (f.field === "price") {
     const min = Number(picked[0]);
     const max = Number(picked[1]);
-    return p.priceValue >= min && p.priceValue <= max;
+    // A listing without a price isn't in any price range (it would read as ₹0).
+    return p.priceValue > 0 && p.priceValue >= min && p.priceValue <= max;
   }
   // Single-select facets that mean "at least": the lowest threshold picked.
   if (f.field === "rating") return (p.rating ?? 0) >= Math.min(...picked.map(ratingThreshold));

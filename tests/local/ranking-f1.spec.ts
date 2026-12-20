@@ -5,7 +5,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { productAttributes, requirementAttributes, attributeDetails } from "../../src/lib/formAttributes";
-import { ADMIN_URL, BUYER_URL, contextWithSession, freshAccount, signedInContext, sql } from "./stack";
+import { ADMIN_URL, BUYER_URL, contextWithSession, freshAccount, signedInContext, sql, openSections } from "./stack";
 
 // A dropdown on the Details step (its trigger carries the field's id since SH-063).
 async function pick(page: Page, id: string, option: string) {
@@ -21,6 +21,8 @@ test.describe("F1: the product form keeps every answer", () => {
   test("a new knitted fabric keeps its composition and location", async ({ browser }) => {
     test.setTimeout(120_000);
     const who = await freshAccount("f1-fabric", { seller: true });
+    // Saving a listing needs the signed agreement (seller_registration_required).
+    sql(`insert into public.vendor_contracts (vendor_id, signed_name, agreement_version) values ('${who.id}', 'Spec Owner', 'v1')`);
     const name = `F1 knit ${Date.now()}`;
     const ctx = await contextWithSession(browser, who.session, { width: 1280, height: 1000 });
     const page = await ctx.newPage();
@@ -31,10 +33,10 @@ test.describe("F1: the product form keeps every answer", () => {
       await page.getByRole("button", { name: /Knitted Fabrics/ }).first().click();
       await continueTo(page, 1);
       await page.locator("#name").fill(name);
+      await openSections(page);
       await page.locator("#composition").fill("Cotton 95% Spandex 5%");
       await page.locator("#location").fill("Surat");
       await page.locator("#location").press("Escape"); // closes the place suggestions (2026-12-17)
-      // Every starred answer is required before Continue (SH-054).
       await pick(page, "knitType", "Single Jersey");
       await page.locator("#gsm").fill("180");
       await page.locator("#moq").fill("100");

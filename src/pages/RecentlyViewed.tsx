@@ -1,3 +1,4 @@
+import { byPrice } from "@/lib/currency";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -185,8 +186,8 @@ const RecentlyViewed = () => {
     let list = [...recent];
     if (gender !== "all") list = list.filter((p) => p.gender === gender);
     if (verifiedOnly) list = list.filter((p) => p.verified);
-    if (sort === "price-asc") list.sort((a, b) => a.priceValue - b.priceValue);
-    else if (sort === "price-desc") list.sort((a, b) => b.priceValue - a.priceValue);
+    if (sort === "price-asc") list.sort(byPrice(1));
+    else if (sort === "price-desc") list.sort(byPrice(-1));
     else if (sort === "rating") list.sort((a, b) => b.rating - a.rating);
     else list.sort((a, b) => b.viewedAt - a.viewedAt);
     return list;

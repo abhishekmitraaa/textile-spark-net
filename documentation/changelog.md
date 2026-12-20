@@ -1,3 +1,16 @@
+- 2026-12-20 (built on `fix/vendor-feedback-2026-12-20`, not released; needs migration `20261220150000`) **Seller registration
+  and Upload ask for less** (Mitra).
+  - Registration: the steps that can be skipped (categories, business photos, documents, first product) say so at the top with
+    a "Skip this step" button; the small "Skip documents" link is a full button. Each step opens at its top.
+  - A product needs only a photo and a name, in registration and on Upload. Price, minimum order, category, description and
+    specifications are in closed sections marked Optional; colours, sizes and other multi-choice questions are dropdowns.
+  - Upload: after picking a category, Continue is pinned at the bottom of the screen. The sub-category can be left for later.
+  - Edit now asks the category's questions too, and the category itself when it was left out.
+  - Buyers see "Price on request" on cards for a listing without a price.
+  - **Bug fixed: no first product could be registered since 2026-12-16.** The form's units changed ("piece", "meter", "litre"…)
+    and the database still took only the old words, so a registration with a first product was refused.
+  - Tests: `tests/local/registration-upload-2026-12-20.spec.ts` (3), `scripts/listing-edit-roundtrip-check.mjs` (382),
+    5 new cases in `registration-tweaks.sql`.
 - 2026-12-20 (built on `fix/vendor-feedback-2026-12-20`, not released; needs migrations `20261220100000`, `20261220110000`
   and `bunny-upload-url` deployed) **Seller side: Mitra's phone screenshots.**
   - Video Closeups upload again. Bunny has refused the account since its free period ended (401); the clip now goes to

@@ -2,17 +2,21 @@ import { errorMessage } from "@/lib/errorMessage";
 import { useState, useRef, useEffect } from "react";
 import { shrinkImage } from "@/lib/shrinkImage";
 import {
-  LISTING_PHOTO_ACCEPT, LISTING_PHOTO_MAX_SIDE, isListingPhotoType, missingRequired, listOf,
+  LISTING_PHOTO_ACCEPT, LISTING_PHOTO_MAX_SIDE, isListingPhotoType, missingRequired,
   parseUploadDraft, uploadDraftKey, draftHasAnswers, type UploadDraft, splitAsked, subTypeAnswer, unitOptionsFor, nameExampleFor,
+  answeredCount,
 } from "@/lib/uploadForm";
-import { listingColumns } from "@/lib/listingColumns";
+import { formValuesFromListing, listingColumns } from "@/lib/listingColumns";
+import { PinnedBar } from "@/components/PinnedBar";
+import { OptionalSection } from "@/components/upload/OptionalSection";
+import { CategoryDropdowns } from "@/components/upload/CategoryDropdowns";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { supabase } from "@/lib/supabase";
 import { fileExt } from "@/lib/fileExt";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { resolveCategoryId, resolveSubcategoryId, sellerIdsForCategoryId, useProductForEdit, updateProduct } from "@/lib/queries/products";
+import { resolveCategoryId, resolveParentCategoryId, resolveSubcategoryId, sellerIdsForCategoryId, useProductForEdit, updateProduct } from "@/lib/queries/products";
 import { useVendorPlan } from "@/lib/queries/subscriptions";
 import { capReached, isUnlimited } from "@/lib/plan";
 import { Button } from "@/components/ui/button";
@@ -113,8 +117,7 @@ const Upload = () => {
   const productCap = vplan?.limits.product_cap ?? -1;
   const productsUsed = vplan?.usage.products_used ?? 0;
   const productCapReached = !isEdit && capReached(productsUsed, productCap);
-  // In edit mode the category/sub-category steps are skipped (the taxonomy
-  // isn't reverse-mappable); the vendor edits details/images/pricing directly.
+  // An edit starts at Details: the listing has its category, or Details asks it (asksCategory).
   const steps = isEdit ? ALL_STEPS.filter((s) => s.id !== "category" && s.id !== "subcategory") : ALL_STEPS;
   const [submitting, setSubmitting] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -132,13 +135,19 @@ const Upload = () => {
     if (isEdit) return s;
     const i = ALL_STEPS.findIndex((x) => x.id === s);
     if (i >= 1 && !selectedCategory) return "category";
-    if (i >= 2 && !selectedSubCategory) return "subcategory";
     return s;
   })();
   const setCurrentStep = (s: Step) => {
     if (s === currentStep) return;
     navigate(location.pathname + location.search, { state: { uploadStep: s } });
   };
+  // Each step opens at its top (2026-12-20): the steps share one address, so the page stayed as far down as before.
+  const shownStep = useRef(currentStep);
+  useEffect(() => {
+    if (shownStep.current === currentStep) return;
+    shownStep.current = currentStep;
+    window.scrollTo({ top: 0, left: 0 });
+  }, [currentStep]);
   // Required answers not given on the step being left, shown under the buttons (SH-054).
   const [stepProblem, setStepProblem] = useState<string[]>([]);
   // The listing's photos in display order. One list for both kinds (2026-10-21): a photo the listing already
@@ -210,39 +219,9 @@ const Upload = () => {
     setCustomizationAvailable(editing.customization_available);
     setUnit(editing.unit ?? "");
     setSku(typeof editing.attributes?.sku === "string" ? editing.attributes.sku : "");
-    // Edit mode skips the category/subcategory steps, so none of the dynamic
-    // fields render and the vendor never re-answers them. Seeding formValues
-    // here is what makes handleSubmit write the existing values straight back —
-    // without it every save would null out attributes set at listing time.
-    //
-    // The other category answers (Ranking F1) are seeded too, first, so the column
-    // fields below win on a shared key. A ticked checkbox comes back as "true", the
-    // form's own value for it.
-    const fromAttributes = Object.fromEntries(
-      Object.entries(editing.attributes ?? {}).map(([k, v]) => [k, v === true ? "true" : v]),
-    ) as Record<string, string | string[]>;
-    setFormValues((prev) => ({
-      ...prev,
-      ...fromAttributes,
-      location: editing.location ?? "",
-      fabric: editing.fabric ?? "",
-      gsm: editing.gsm ?? "",
-      fit: editing.fit_type ?? "",
-      // The seller's own words when they differ from the filter's ("Boys" for Kids), else the column.
-      gender: (typeof editing.attributes?.gender === "string" ? editing.attributes.gender : null) ?? editing.gender ?? "",
-      sizes: editing.sizes ?? [],
-      colors: Array.isArray(editing.attributes?.colours) && editing.attributes.colours.length
-        ? (editing.attributes.colours as string[])
-        : editing.colour ? [editing.colour] : [],
-      pattern: editing.pattern ?? [],
-      occasion: editing.occasion ?? [],
-      neckType: editing.neck_type ?? "",
-      sleeveType: editing.sleeve_type ?? "",
-      collarType: editing.collar_type ?? "",
-      originCountry: editing.country_of_origin ?? "",
-      waistSizes: editing.waist_sizes ?? [],
-      lengths: editing.lengths ?? [],
-    }));
+    // Every answer the listing has, as the form's own values: Details asks the category's questions on an edit too
+    // (2026-12-20), and what isn't changed is written straight back.
+    setFormValues((prev) => ({ ...prev, ...formValuesFromListing(editing) }));
     setEditHydrated(true);
   }, [editing]);
 
@@ -281,9 +260,7 @@ const Upload = () => {
   const optionalFields = selectedCategory
     ? getOptionalCategoryFields(selectedCategory, selectedSubCategory || undefined, vocabulary)
     : [];
-  const [showOptionalSpecs, setShowOptionalSpecs] = useState(false);
-  // A required category-level question is asked (and checked) in Details, not in the collapsed Optional box (upload QA
-  // M3: Cosmetics' "Brand Name *" was never required).
+  // Details' two closed sections: the sub-category's questions, then the category-wide ones.
   const { details: detailsFields, optional: optionalOnly } = splitAsked(dynamicFields, optionalFields);
 
   // Apparel-style categories already render a "sizes" size-selector among their
@@ -292,9 +269,8 @@ const Upload = () => {
   // its own (and always in edit mode, where the Details step is skipped).
   const hasDynamicSizes = [...dynamicFields, ...optionalFields].some((f) => f.id === "sizes" || f.id === "waistSizes");
   const selectedSizes = (formValues["sizes"] as string[] | undefined) ?? [];
-  // Edit mode: the listing's own sub-category, for its own sizes (it used to get the generic list, so a bra
-  // was offered XS–XXXL when edited).
-  const [editSeller, setEditSeller] = useState<{ categoryId: string; subCategoryId: string } | null>(null);
+  // Edit mode: the listing's own category and sub-category, so its own questions and sizes are asked.
+  const [editSeller, setEditSeller] = useState<{ categoryId: string; subCategoryId: string | null } | null>(null);
   // Whether that lookup has answered (or there was none to make): what the form saves depends on it, so the edit's
   // starting point is taken only once it has.
   const [editSellerDone, setEditSellerDone] = useState(false);
@@ -303,12 +279,18 @@ const Upload = () => {
     if (!editing.category_id) { setEditSellerDone(true); return; }
     let live = true;
     void sellerIdsForCategoryId(editing.category_id)
-      .then((r) => { if (live) setEditSeller(r); })
+      .then((r) => {
+        if (!live) return;
+        setEditSeller(r);
+        if (r) { setSelectedCategory(r.categoryId); setSelectedSubCategory(r.subCategoryId); }
+      })
       .catch(() => { /* the generic choices stay */ })
       .finally(() => { if (live) setEditSellerDone(true); });
     return () => { live = false; };
   }, [isEdit, editing]);
-  const editSub = editSeller ? getSubCategoryById(editSeller.categoryId, editSeller.subCategoryId, vocabulary) : undefined;
+  // A listing saved without a category, or under the main one alone, is asked for it here (2026-12-20).
+  const asksCategory = isEdit && editSellerDone && Boolean(editing) && (editSeller ? !editSeller.subCategoryId : !editing?.category_id);
+  const editSub = editSeller?.subCategoryId ? getSubCategoryById(editSeller.categoryId, editSeller.subCategoryId, vocabulary) : undefined;
   const editSizeField = editSub?.fields?.find((f) => f.id === "sizes" && f.type === "size-selector");
   // Product, service or freelancer: the Pricing step and the save follow it (a service has no colour, sizes or
   // customisation switch). In edit mode the listing's own category decides.
@@ -316,7 +298,7 @@ const Upload = () => {
   const isProductListing = (listingCategory?.type ?? "product") === "product";
   const unitChoices = unitOptionsFor(listingCategory?.id, listingCategory?.type, unit);
   // The Pricing step shows a colour only where the category asks one, and its customisation switch only where Details
-  // didn't ask it (an edit, which skips the category questions): one answer, asked once (upload QA L2, L4).
+  // didn't ask it (a listing in one of the old categories): one answer, asked once (upload QA L2, L4).
   const asksColour = [...dynamicFields, ...optionalFields].some((f) => f.id === "colors" || f.id === "color");
   const asksCustomization = dynamicFields.some((f) => f.id === "customizationAvailable");
 
@@ -326,7 +308,7 @@ const Upload = () => {
   const listingFields = () => {
     const cols = listingColumns(formValues, [...detailsFields, ...optionalOnly].map((f) => f.id), {
       subType: selectedSubType,
-      subCategoryId: isEdit ? editSeller?.subCategoryId ?? null : selectedSubCategory,
+      subCategoryId: selectedSubCategory,
       subTypeFields: detailsFields,
     });
     // Empty selection persists as NULL rather than {}, so "no value specified" and "value explicitly cleared" read
@@ -360,14 +342,18 @@ const Upload = () => {
       unit: unit || null,
     };
   };
-  const editMoq = () => (formValues["moq"] as string) || undefined;
+  // Undefined leaves the saved one as it is: only a changed minimum is written, an emptied one as none.
+  const editMoq = (): string | null | undefined => {
+    const now = typeof formValues["moq"] === "string" ? formValues["moq"].trim() : "";
+    return now === (editing?.moq ?? "").trim() ? undefined : now || null;
+  };
 
   // An edit goes back to review only when something in it changed (2026-12-17: Save Changes on an untouched listing
   // used to send it to review all the same). What the save would write, and the photos and files, are compared with
   // the same taken once the listing has loaded into the form.
   const [editHydrated, setEditHydrated] = useState(false);
   const editFingerprint = isEdit && editing
-    ? JSON.stringify([listingFields(), editMoq(), images.map((i) => i.rowId ?? "new"), videoFiles.length, pdfFiles.length])
+    ? JSON.stringify([listingFields(), editMoq() ?? null, editMoq() === undefined, asksCategory && [selectedCategory, selectedSubCategory], images.map((i) => i.rowId ?? "new"), videoFiles.length, pdfFiles.length])
     : null;
   const [editBaseline, setEditBaseline] = useState<string | null>(null);
   useEffect(() => {
@@ -460,20 +446,20 @@ const Upload = () => {
   };
 
   const missingOn = (step: Step, publishing: boolean) =>
-    missingRequired(step, detailsFields, formValues, { productName, price, publishing });
+    missingRequired(step, { productName, photos: images.length, publishing, isProduct: isProductListing });
 
   const canProceed = () => {
     switch (currentStep) {
       case "category":
         return !!selectedCategory;
       case "subcategory":
-        return !!selectedSubCategory;
+        return true; // optional since 2026-12-20
       case "details":
         return missingOn("details", false).length === 0;
       case "images":
         return true;
       case "pricing":
-        return !!price;
+        return true;
       default:
         return false;
     }
@@ -598,30 +584,20 @@ const Upload = () => {
       navigate("/products");
       return;
     }
-    // Price is required to publish (it's marked *); a draft can be saved without it.
-    if (intent === "review" && !price) {
-      toast.error("Add a price before publishing", { description: "Or use Save as Draft to finish it later." });
-      return;
-    }
-    // Every required Details answer, for both buttons (SH-054). In edit mode the Details fields aren't shown, so none apply.
-    const missingDetails = missingOn("details", false);
-    if (!isEdit && missingDetails.length) {
-      toast.error(`Add ${listOf(missingDetails)} first`, { description: "They're required on every listing." });
-      setStepProblem(missingDetails);
+    // Only the name, and a product's photo to publish, are needed (Mitra, 2026-12-20). A listing already out without a
+    // photo can still be edited.
+    const missingName = missingOn("details", false);
+    if (missingName.length) {
+      toast.error("Add the product name first");
+      setStepProblem(missingName);
       setCurrentStep("details");
       return;
     }
-    // Country of Origin is required on every product listing (it's in
-    // productCommonFields with required: true), so publishing without it is
-    // blocked the same way a missing price is — but only when the form is
-    // actually asking. Edit mode skips the category/subcategory steps and so
-    // renders no dynamic fields at all; an unconditional check would make every
-    // listing created before this column existed impossible to republish.
-    const asksOriginCountry = detailsFields.some((f) => f.id === "originCountry");
-    if (intent === "review" && asksOriginCountry && !(formValues["originCountry"] as string)?.trim()) {
-      toast.error("Add a country of origin before publishing", {
-        description: "It's required on every listing. Or use Save as Draft to finish it later.",
-      });
+    const missingPhoto = intent === "review" && (!isEdit || editing?.status === "draft") ? missingOn("images", true) : [];
+    if (missingPhoto.length) {
+      toast.error("Add a photo before publishing", { description: "Or use Save as Draft to finish it later." });
+      setStepProblem(missingPhoto);
+      setCurrentStep("images");
       return;
     }
     // Plan product-cap: block publishing a NEW listing beyond the vendor's cap
@@ -648,8 +624,10 @@ const Upload = () => {
 
       if (isEdit && editId) {
         // Edit: update the row, then the photos as the form now has them (saveEditedImages).
+        const newCategory = asksCategory && selectedCategory ? await pickedCategoryId() : null;
         await updateProduct(editId, {
           ...fields,
+          ...(newCategory ? { category_id: newCategory } : {}),
           moq: editMoq(),
           // A paused listing (over the plan's limit, subscriptions P4) stays paused: sending
           // it to review would count against the limit that paused it. The database marks
@@ -670,16 +648,8 @@ const Upload = () => {
         return;
       }
 
-      // Use the subcategory the vendor actually picked. resolveCategoryId is
-      // only a fallback for a taxonomy row that hasn't been seeded yet — it
-      // regex-matches the product NAME down to one of the 11 legacy buckets,
-      // which is what made the buyer-facing Categories filter useless.
-      const subName = selectedSubCategory
-        ? category?.subCategories.find((s) => s.id === selectedSubCategory)?.name
-        : undefined;
-      const category_id =
-        (await resolveSubcategoryId(category?.name, subName)) ??
-        (await resolveCategoryId(subName, category?.name, productName));
+      const subName = pickedSubName();
+      const category_id = await pickedCategoryId();
 
       // Photos first, then the listing (SH-058): the row used to be written first, so a failed photo left a listing
       // with no pictures holding a plan slot, and the still-filled form invited a second Publish. A failure now removes
@@ -750,8 +720,18 @@ const Upload = () => {
     }
   };
 
-  // The sub-category's name in edit mode, where the category steps are skipped.
-  const subNameForMedia = () => (editSub?.name ?? null);
+  // The sub-category's name on an edit.
+  const subNameForMedia = () => (pickedSubName() ?? editSub?.name ?? null);
+
+  const pickedSubName = () =>
+    selectedSubCategory ? category?.subCategories.find((s) => s.id === selectedSubCategory)?.name : undefined;
+  // The sub-category the seller picked; without one, the main category itself (2026-12-20: it can be added later).
+  // resolveCategoryId is only a fallback for a taxonomy row that isn't seeded: it guesses from words.
+  const pickedCategoryId = async () => {
+    const sub = pickedSubName();
+    return (sub ? await resolveSubcategoryId(category?.name, sub) : await resolveParentCategoryId(category?.name))
+      ?? (await resolveCategoryId(sub, category?.name, productName));
+  };
 
   // Videos and PDFs, after the listing row exists. A failure here doesn't undo the saved listing: it says which
   // file didn't go, so the vendor can add it again from Edit.
@@ -932,9 +912,10 @@ const Upload = () => {
               exit={{ opacity: 0, x: -20 }}
               className="rounded-xl border border-border bg-card p-4 lg:p-6"
             >
-              <h2 className="mb-4 text-lg font-semibold text-card-foreground">
-                Select Sub-category
+              <h2 className="mb-1 text-lg font-semibold text-card-foreground">
+                Select Sub-category <span className="text-sm font-medium text-muted-foreground">(optional)</span>
               </h2>
+              <p className="mb-4 text-xs text-muted-foreground">It helps the right buyers find you. You can add it later.</p>
               <SubCategorySelector
                 categoryId={selectedCategory}
                 selectedSubCategory={selectedSubCategory}
@@ -954,39 +935,48 @@ const Upload = () => {
               exit={{ opacity: 0, x: -20 }}
               className="space-y-4 lg:space-y-6"
             >
-              {/* Basic info */}
+              {/* The name is all this step needs; the rest waits in closed sections (Mitra, 2026-12-20). */}
               <div className="rounded-xl border border-border bg-card p-4 lg:p-6">
-                <h2 className="mb-4 text-lg font-semibold text-card-foreground">
-                  Basic Information
-                </h2>
+                <div className="space-y-2">
+                  <Label htmlFor="name">
+                    {category?.type === "service" ? "Service Name" : category?.type === "freelancer" ? "Profile Title" : "Product Name"}
+                    <span className="ml-1 text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="name"
+                    value={productName}
+                    onChange={(e) => setProductName(e.target.value)}
+                    placeholder={nameExampleFor(category?.id, category?.type)}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <h2 className="text-sm font-semibold text-foreground">Add more details</h2>
+                <p className="text-xs text-muted-foreground">None of this is needed to publish. Fill it in now, or later from Edit.</p>
+              </div>
+
+              {asksCategory && (
+                <OptionalSection
+                  title="Category"
+                  hint="Buyers browse by category, so this listing is easier to find with one"
+                  filled={(selectedCategory ? 1 : 0) + (selectedSubCategory ? 1 : 0)}
+                >
+                  <CategoryDropdowns
+                    category={selectedCategory}
+                    subCategory={selectedSubCategory}
+                    onCategory={(id) => { setSelectedCategory(id); setSelectedSubCategory(null); }}
+                    onSubCategory={setSelectedSubCategory}
+                  />
+                </OptionalSection>
+              )}
+
+              <OptionalSection
+                title="Description"
+                hint="What it is, what sets it apart, and your SKU"
+                filled={(productDescription.trim() ? 1 : 0) + (sku.trim() ? 1 : 0)}
+              >
                 <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">
-                      {category?.type === "service" ? "Service Name" : category?.type === "freelancer" ? "Profile Title" : "Product Name"}
-                      <span className="ml-1 text-destructive">*</span>
-                    </Label>
-                    <Input
-                      id="name"
-                      value={productName}
-                      onChange={(e) => setProductName(e.target.value)}
-                      placeholder={nameExampleFor(category?.id, category?.type)}
-                    />
-                  </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label>Category</Label>
-                      <Input value={category?.name || ""} disabled className="bg-muted" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="sku">SKU / Reference ID</Label>
-                      <Input
-                        id="sku"
-                        value={sku}
-                        onChange={(e) => setSku(e.target.value)}
-                        placeholder="e.g., FCT-001"
-                      />
-                    </div>
-                  </div>
                   <div className="space-y-2">
                     <Label htmlFor="description">Description</Label>
                     <Textarea
@@ -1006,64 +996,34 @@ const Upload = () => {
                       <span>{productDescription.length}/1000</span>
                     </div>
                   </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="sku">SKU / Reference ID</Label>
+                    <Input
+                      id="sku"
+                      value={sku}
+                      onChange={(e) => setSku(e.target.value)}
+                      placeholder="e.g., FCT-001"
+                    />
+                  </div>
                 </div>
-              </div>
+              </OptionalSection>
 
-              {/* Dynamic category-specific fields */}
+              {/* The sub-category's own questions */}
               {detailsFields.length > 0 && (
-                <div className="rounded-xl border border-border bg-card p-4 lg:p-6">
-                  <h2 className="mb-4 text-lg font-semibold text-card-foreground">
-                    {category?.type === "service" ? "Service Details" : category?.type === "freelancer" ? "Profile Details" : "Specifications"}
-                  </h2>
-                  <DynamicFormFields
-                    fields={detailsFields}
-                    values={formValues}
-                    onChange={handleFieldChange}
-                  />
-                </div>
+                <OptionalSection
+                  title={category?.type === "service" ? "Service Details" : category?.type === "freelancer" ? "Profile Details" : "Specifications"}
+                  hint="What buyers filter and compare by"
+                  filled={answeredCount(detailsFields, formValues)}
+                >
+                  <DynamicFormFields fields={detailsFields} values={formValues} onChange={handleFieldChange} />
+                </OptionalSection>
               )}
 
-              {/* Optional category-level specifications */}
+              {/* The category-wide ones */}
               {optionalOnly.length > 0 && (
-                <div className="rounded-xl border border-border bg-card p-4 lg:p-6">
-                  <button
-                    type="button"
-                    onClick={() => setShowOptionalSpecs(!showOptionalSpecs)}
-                    className="flex w-full items-center justify-between text-left"
-                  >
-                    <div>
-                      <h2 className="text-lg font-semibold text-card-foreground">
-                        Optional
-                      </h2>
-                      <p className="text-xs text-muted-foreground">Additional specifications</p>
-                    </div>
-                    <div className={cn(
-                      "flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-foreground transition-transform",
-                      showOptionalSpecs && "rotate-180"
-                    )}>
-                      <ChevronDown className="h-4 w-4" />
-                    </div>
-                  </button>
-                  <AnimatePresence>
-                    {showOptionalSpecs && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="pt-4">
-                          <DynamicFormFields
-                            fields={optionalOnly}
-                            values={formValues}
-                            onChange={handleFieldChange}
-                          />
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                <OptionalSection title="Additional specifications" filled={answeredCount(optionalOnly, formValues)}>
+                  <DynamicFormFields fields={optionalOnly} values={formValues} onChange={handleFieldChange} />
+                </OptionalSection>
               )}
             </motion.div>
           )}
@@ -1079,6 +1039,7 @@ const Upload = () => {
             >
               <h2 className="mb-4 text-lg font-semibold text-card-foreground">
                 {category?.type === "service" ? "Portfolio Images" : category?.type === "freelancer" ? "Profile & Work Samples" : "Product Images"}
+                {isProductListing && <span className="ml-1 text-destructive">*</span>}
               </h2>
               <div
                 className={cn(
@@ -1235,7 +1196,7 @@ const Upload = () => {
                   <div className="space-y-2">
                     <Label htmlFor="price">
                       {category?.type === "service" ? "Starting Price" : "Price per Unit"}
-                      <span className="ml-1 text-destructive">*</span>
+                      <span className="ml-1 font-normal text-muted-foreground">(optional)</span>
                     </Label>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
@@ -1250,6 +1211,7 @@ const Upload = () => {
                         placeholder="0.00"
                       />
                     </div>
+                    <p className="text-xs text-muted-foreground">Left blank, buyers see "Price on request".</p>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="unit">Unit</Label>
@@ -1269,7 +1231,7 @@ const Upload = () => {
                 {/* Sizes + customization. Both drive the buyer's product-scoped
                     Request Quotation form: sizes populate its size/quantity rows,
                     and the toggle decides whether it offers customization at all. */}
-                {isProductListing && <div className="mt-6 space-y-4 border-t border-border pt-6">
+                {isProductListing && (hasDynamicSizes || pricingSizes || asksColour || (isEdit && resolveColour(formValues)) || !asksCustomization) && <div className="mt-6 space-y-4 border-t border-border pt-6">
                   {!hasDynamicSizes && pricingSizes && (
                     <div className="space-y-2">
                       <Label>{editSizeField?.label ?? "Available sizes"}</Label>
@@ -1374,10 +1336,52 @@ const Upload = () => {
 
         {stepProblem.length > 0 && (
           <p role="alert" className="mt-6 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-2.5 text-sm text-destructive" data-testid="upload-step-problem">
-            {`Add ${listOf(stepProblem)} to continue.`}
+            {stepProblem[0] === "Product photo" ? "Add at least one product photo to publish." : "Add the product name to continue."}
           </p>
         )}
 
+        {/* The category steps' Continue stays on screen (Mitra, 2026-12-20): it was under the whole list, a long scroll
+            after the pick. */}
+        {(currentStep === "category" || currentStep === "subcategory") ? (
+          <PinnedBar sidebar>
+            <div className="flex items-center gap-3">
+              {currentStep === "subcategory" && (
+                <button
+                  type="button"
+                  onClick={goToPreviousStep}
+                  aria-label="Previous"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-background text-foreground"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+              )}
+              <div className="min-w-0 flex-1" aria-live="polite">
+                {category ? (
+                  <>
+                    <p className="text-[11px] text-muted-foreground">Selected</p>
+                    <p className="truncate text-sm font-bold text-foreground">
+                      <span>{category.name}</span>
+                      {currentStep === "subcategory" && selectedSubCategory && (
+                        <span className="font-medium text-muted-foreground">{" · "}<span>{pickedSubName()}</span></span>
+                      )}
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-xs text-muted-foreground">Pick a category to continue</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={goToNextStep}
+                disabled={!canProceed()}
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-brand-vendor px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-vendor-deep disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Continue
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </PinnedBar>
+        ) : (<>
         {/* Navigation buttons */}
         {/* On the last step the two save buttons take their own full-width row on a phone (2026-12-14): beside
             Previous they ran past a 360 px screen. */}
@@ -1411,7 +1415,6 @@ const Upload = () => {
                 whileTap={TAP}
                 transition={TAP_T}
                 onClick={goToNextStep}
-                disabled={currentStep === "category" ? !selectedCategory : currentStep === "subcategory" ? !selectedSubCategory : false}
                 className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-vendor px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-vendor-deep disabled:opacity-50"
               >
                 Continue
@@ -1422,6 +1425,7 @@ const Upload = () => {
             )}
           </div>
         </motion.div>
+        </>)}
       </motion.form>
       </motion.div>
     </DashboardLayout>

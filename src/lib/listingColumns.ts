@@ -51,7 +51,8 @@ export function listingColumns(
     return Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : [];
   };
   // Colour: a multi-select (colors), a single select (color) or a free-text count ("20+ colors"); the column holds one.
-  const colours = arr("colors");
+  // Where the form asks the single one only, that answer decides (an edit seeds both: formValuesFromListing).
+  const colours = askedIds.includes("color") && !askedIds.includes("colors") ? [] : arr("colors");
   const colour = colours[0] ?? str("color") ?? str("colors");
   // Gender in the filter's words (Men, Women, Kids, Unisex; upload QA M7, 2026-12-16): the apparel types' multi-choice
   // where asked, else a single answer ("Boys" is Kids), else what the sub-category's name says. A children's type is
@@ -84,5 +85,48 @@ export function listingColumns(
     lengths: arr("lengths"),
     location: str("location"),
     attributes,
+  };
+}
+
+/** A stored listing's columns, as Edit reads them. */
+export interface StoredListing {
+  moq: string | null; fabric: string | null; gsm: string | null; fit_type: string | null; gender: string | null;
+  sizes: string[] | null; colour: string | null; pattern: string[] | null; occasion: string[] | null;
+  neck_type: string | null; sleeve_type: string | null; collar_type: string | null; country_of_origin: string | null;
+  waist_sizes: string[] | null; lengths: string[] | null; location: string | null; customization_available: boolean;
+  attributes: Attributes | null;
+}
+
+/**
+ * The way back (2026-12-20): a stored listing as the form's answers, so Edit asks the category's questions with what
+ * was saved, and a seller who listed with only a photo and a name can add the rest. Saving without a change writes the
+ * same row: `node scripts/listing-edit-roundtrip-check.mjs` runs it over every sub-category.
+ */
+export function formValuesFromListing(p: StoredListing): Values {
+  const { sku: _sku, colours, ...rest } = p.attributes ?? {};
+  const out: Values = {};
+  // The other answers first, so a column wins on a shared key. A ticked box comes back as the form's "true".
+  for (const [k, v] of Object.entries(rest)) if (v !== false) out[k] = v === true ? "true" : v;
+  return {
+    ...out,
+    moq: p.moq ?? "",
+    location: p.location ?? "",
+    fabric: p.fabric ?? "",
+    gsm: p.gsm ?? "",
+    fit: p.fit_type ?? "",
+    // The seller's own words when they differ from the filter's ("Boys" for Kids), else the column.
+    gender: (typeof rest.gender === "string" ? rest.gender : null) ?? p.gender ?? "",
+    sizes: p.sizes ?? [],
+    colors: Array.isArray(colours) && colours.length ? colours : p.colour ? [p.colour] : [],
+    color: p.colour ?? "",
+    pattern: p.pattern ?? [],
+    occasion: p.occasion ?? [],
+    neckType: p.neck_type ?? "",
+    sleeveType: p.sleeve_type ?? "",
+    collarType: p.collar_type ?? "",
+    originCountry: p.country_of_origin ?? "",
+    waistSizes: p.waist_sizes ?? [],
+    lengths: p.lengths ?? [],
+    customizationAvailable: p.customization_available ? "true" : "false",
   };
 }

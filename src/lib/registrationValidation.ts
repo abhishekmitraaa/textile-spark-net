@@ -76,7 +76,8 @@ export interface RegistrationPayload {
     catalogue_pdf: { url: string; title: string } | null;
   };
   product: {
-    name: string; price: number; unit: string; moq: number | null; category_id: string | null;
+    /** A name and a photo are all it needs (2026-12-20); null is "no price yet". */
+    name: string; price: number | null; unit: string; moq: number | null; category_id: string | null;
     fabric: string | null; gsm: string | null; sizes: string[]; colour: string | null; images: string[];
     /** The listing form's other columns and answers (2026-12-09), as Upload writes them. */
     fit_type?: string | null; gender?: string | null; neck_type?: string | null; sleeve_type?: string | null;
@@ -190,7 +191,7 @@ export function validateRegistration(p: RegistrationPayload): RegistrationProble
 
   if (p.product) {
     const pr = p.product;
-    if (!len(pr.name, 2, 140) || !(pr.price > 0) || pr.price > 10_000_000
+    if (!len(pr.name, 2, 140) || (pr.price !== null && (!(pr.price > 0) || pr.price > 10_000_000))
         || (pr.moq != null && (!Number.isInteger(pr.moq) || pr.moq < 1 || pr.moq > 10_000_000))
         || pr.images.length < 1 || pr.images.length > 6 || pr.sizes.length > 40) {
       return bad("product", "invalid_product");

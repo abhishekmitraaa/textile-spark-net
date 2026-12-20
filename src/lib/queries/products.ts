@@ -1,6 +1,6 @@
 import sellerNoPhoto from "@/assets/placeholders/portrait-placeholder.svg";
 import { moqWithUnit } from "@/lib/moq";
-import { priceText } from "@/lib/currency";
+import { PRICE_ON_REQUEST, priceText } from "@/lib/currency";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { viewerKey } from "@/lib/viewerKey";
 import type { Attributes } from "@/lib/formAttributes";
@@ -118,7 +118,7 @@ export function mapProductRow(p: RawProduct, vendor?: RawVendor): ProductCardDat
   const imgs = [...(p.product_images ?? [])].sort((a, b) => a.position - b.position).map((i) => i.url);
   const priceValue = p.price_value != null ? Number(p.price_value) : 0;
   const compareAtPrice = p.compare_at_price != null ? Number(p.compare_at_price) : null;
-  const price = p.price_value != null ? priceText(p.currency, priceValue) : "—";
+  const price = p.price_value != null ? priceText(p.currency, priceValue) : PRICE_ON_REQUEST;
   const discountPct =
     compareAtPrice && compareAtPrice > priceValue
       ? Math.round(((compareAtPrice - priceValue) / compareAtPrice) * 100)
@@ -971,18 +971,23 @@ export async function resolveSubcategoryId(
  */
 /**
  * The vendor upload category and sub-category (data/sellerCategories.ts ids) of a categories row, matched by
- * name the way resolveSubcategoryId writes them. Null for a row that isn't one of them (a parent, or a legacy
- * flat row). Edit mode uses it to offer the listing's own sizes (2026-10-17).
+ * name the way resolveSubcategoryId writes them. A listing saved under the main category alone has no sub-category yet
+ * (2026-12-20: it can be added later). Null for a row that isn't one of them (a legacy flat row). Edit mode uses it to
+ * ask the listing's own questions and offer its own sizes.
  */
 export async function sellerIdsForCategoryId(
   categoryId: string | null | undefined,
-): Promise<{ categoryId: string; subCategoryId: string } | null> {
+): Promise<{ categoryId: string; subCategoryId: string | null } | null> {
   if (!categoryId) return null;
   const cats = await loadCategories();
   const row = cats.find((c) => c.id === categoryId);
-  const parent = row?.parent_id ? cats.find((c) => c.id === row.parent_id) : undefined;
-  if (!row || !parent) return null;
+  if (!row) return null;
   const { sellerCategories } = await import("@/data/sellerCategories");
+  const parent = row.parent_id ? cats.find((c) => c.id === row.parent_id) : undefined;
+  if (!parent) {
+    const top = row.parent_id === null ? sellerCategories.find((c) => c.name === row.name && !c.buyerOnly) : undefined;
+    return top ? { categoryId: top.id, subCategoryId: null } : null;
+  }
   const cat = sellerCategories.find((c) => c.name === parent.name);
   const sub = cat?.subCategories.find((sc) => sc.name === row.name);
   return cat && sub ? { categoryId: cat.id, subCategoryId: sub.id } : null;

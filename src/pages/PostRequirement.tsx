@@ -1,6 +1,5 @@
 import { errorMessage } from "@/lib/errorMessage";
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/lib/toast";
@@ -17,7 +16,7 @@ import { useVocabulary } from "@/lib/queries/attributeDefinitions";
 import { CategorySelector } from "@/components/upload/CategorySelector";
 import { SubCategorySelector } from "@/components/upload/SubCategorySelector";
 import BuyerShell from "@/components/buyer/BuyerShell";
-import { usePublishedHeight } from "@/hooks/usePublishedHeight";
+import { PinnedBar } from "@/components/PinnedBar";
 import QuickRfqModal from "@/components/buyer/QuickRfqModal";
 import CosoraLogo from "@/components/CosoraLogo";
 import {
@@ -136,33 +135,6 @@ function PhotoPreview({ file, onRemove, cover }: { file: File; onRemove: () => v
         <X className="h-3 w-3 text-gray-600" />
       </button>
     </span>
-  );
-}
-
-/**
- * A bar fixed to the bottom of the screen, just above the phone's bottom bar, holding a step's way on.
- * Rendered into <body>: the step's slide-in animation transforms its own box, and a fixed element
- * inside a transformed one moves with it. A spacer of the bar's height keeps the end of the step
- * scrollable above it, and the height is published as --pinned-bar-h so the To-top button rises above
- * it instead of covering it.
- */
-function PinnedBar({ children }: { children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  usePublishedHeight(ref, "--pinned-bar-h");
-  return (
-    <>
-      <div aria-hidden style={{ height: "calc(var(--pinned-bar-h, 0px) + 1rem)" }} />
-      {createPortal(
-        <div
-          ref={ref}
-          className="fixed inset-x-0 z-40 border-t border-gray-200 bg-white/95 backdrop-blur"
-          style={{ bottom: "var(--bottom-nav-h, 0px)" }}
-        >
-          <div className="mx-auto max-w-2xl px-4 py-3">{children}</div>
-        </div>,
-        document.body,
-      )}
-    </>
   );
 }
 

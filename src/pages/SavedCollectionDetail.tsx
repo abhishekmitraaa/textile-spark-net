@@ -1,3 +1,4 @@
+import { byPrice } from "@/lib/currency";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -174,8 +175,8 @@ const SavedCollectionDetail = () => {
     if (gender !== "all") list = list.filter((p) => p.gender === gender);
     if (verifiedOnly) list = list.filter((p) => p.verified);
     const sorted = [...list];
-    if (sort === "price-asc") sorted.sort((a, b) => a.priceValue - b.priceValue);
-    else if (sort === "price-desc") sorted.sort((a, b) => b.priceValue - a.priceValue);
+    if (sort === "price-asc") sorted.sort(byPrice(1));
+    else if (sort === "price-desc") sorted.sort(byPrice(-1));
     else if (sort === "rating") sorted.sort((a, b) => b.rating - a.rating);
     else sorted.sort((a, b) => b.savedAt - a.savedAt);
     return sorted;

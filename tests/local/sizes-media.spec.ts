@@ -6,7 +6,7 @@
  *      the admin's "Review details" shows all of it, and Approve works from there.
  */
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN_URL, BUYER_URL, contextWithSession, freshAccount, signedInContext, sql, watchErrors } from "./stack";
+import { ADMIN_URL, BUYER_URL, contextWithSession, freshAccount, signedInContext, sql, watchErrors, openSections } from "./stack";
 
 const tag = Date.now().toString(36);
 const sellers: string[] = [];
@@ -58,6 +58,7 @@ test("a bra listing: band × cup sizes, its video and PDF stored, everything in 
   test.setTimeout(240_000);
   const seller = await freshAccount(`szsell${tag}`, { seller: true });
   sellers.push(seller.id);
+  sql(`insert into public.vendor_contracts (vendor_id, signed_name, agreement_version) values ('${seller.id}', 'Spec Owner', 'v1')`); // listing needs the agreement
   const name = `SZ ${tag} Lace T-shirt bra`;
   const ctx = await contextWithSession(browser, seller.session, { width: 1280, height: 1000 });
   const page = await ctx.newPage();
@@ -71,13 +72,15 @@ test("a bra listing: band × cup sizes, its video and PDF stored, everything in 
   await continueTo(page, 1);
   await page.getByRole("button", { name: "Bras", exact: true }).first().click();
   await continueTo(page, 1);
-  await expect(page.getByRole("button", { name: "32B", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "5XL", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "32B", exact: true }).click();
-  await page.getByRole("button", { name: "34C", exact: true }).click();
+  await openSections(page);
+  await page.locator("#sizes").click();
+  await expect(page.getByRole("checkbox", { name: "5XL", exact: true })).toHaveCount(0);
+  await page.getByRole("checkbox", { name: "32B", exact: true }).click();
+  await page.getByRole("checkbox", { name: "34C", exact: true }).click();
+  await page.keyboard.press("Escape");
   await page.locator("#name").fill(name);
   await page.locator("#sku").fill(`SKU-${tag}`);
-  // Every starred answer is required before Continue (SH-054); dropdowns carry their field's id (SH-063).
+  // Dropdowns carry their field's id (SH-063).
   for (const [id, option] of [["braType", "T-Shirt Bra"], ["fabric", "Lace"], ["leadTime", "7-15 days"], ["originCountry", "India"]] as const) {
     if (await page.locator(`#${id}`).count()) {
       await page.locator(`#${id}`).click();
@@ -119,10 +122,14 @@ test("a bra listing: band × cup sizes, its video and PDF stored, everything in 
   // ── Editing it offers its own sizes, not XS–XXXL.
   await page.goto(`${BUYER_URL}/upload?id=${id}`);
   await expect(page.locator("#name")).toHaveValue(name);
-  await continueTo(page, 2);
-  await expect(page.getByRole("button", { name: /^34C/ })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole("button", { name: /^30A/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^XXXL/ })).toHaveCount(0);
+  // Asked with the other specifications since 2026-12-20, with what was saved ticked.
+  await expect(page.getByText("Specifications", { exact: true })).toBeVisible();
+  await openSections(page);
+  await page.locator("#sizes").click();
+  await expect(page.getByRole("checkbox", { name: "34C", exact: true })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "30A", exact: true })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "XXXL", exact: true })).toHaveCount(0);
+  await page.keyboard.press("Escape");
   expect(errors).toEqual([]);
   await ctx.close();
 

@@ -8,9 +8,9 @@
  * UQA_OUT      folder for one JSON result per combination
  * UQA_ONLY     optional regex over "categoryId|subId"
  */
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { BUYER_URL, contextWithSession, sql } from "./stack";
+import { BUYER_URL, contextWithSession, sql, openSections, formSection, pickMulti } from "./stack";
 import { flagsLikeProduction, restoreFlags, seller, type Who } from "./vendor-ft-fixtures";
 
 type Row = { type: string; category: string; categoryId: string; sub: string; subId: string; section: string; key: string;
@@ -50,11 +50,6 @@ async function published(page: Page) {
   ]);
 }
 
-function fieldBox(card: Locator, page: Page, label: string): Locator {
-  const re = new RegExp(`^\\s*${esc(label)}\\s*\\*?\\s*(\\([^)]*\\))?\\s*$`);
-  return card.locator("div.space-y-2").filter({ has: page.locator("label").filter({ hasText: re }) }).last();
-}
-
 let n = 0;
 for (const [combo, fields] of combos) {
   if (only && !only.test(combo)) continue;
@@ -87,12 +82,11 @@ for (const [combo, fields] of combos) {
 
       // ── Details: what the page actually shows.
       await page.locator("#name").fill(tag);
+      await openSections(page);
       await page.locator("#sku").fill(`SKU-UQA-${idx}`);
       await page.locator("#description").fill(`QA description for ${f0.sub}.`);
-      const details = page.locator("div.rounded-xl").filter({ has: page.getByRole("heading", { name: /^(Specifications|Service Details|Profile Details)$/ }) }).first();
-      const optional = page.locator("div.rounded-xl").filter({ has: page.getByRole("heading", { name: "Optional", exact: true }) }).first();
-      if (await optional.count()) await optional.getByRole("button").first().click();
-      await page.waitForTimeout(300);
+      const details = formSection(page, /^(Specifications|Service Details|Profile Details)/);
+      const optional = formSection(page, /^Additional specifications/);
       result.uiLabels = {
         details: await details.locator("label").allInnerTexts(),
         optional: (await optional.count()) ? await optional.locator("label").allInnerTexts() : [],
@@ -115,13 +109,13 @@ for (const [combo, fields] of combos) {
             case "checkbox": v = "true"; await card.locator(`#${f.key}`).click(); break;
             case "multiselect": case "size-selector": {
               v = opts.slice(0, 2);
-              const box = fieldBox(card, page, f.label);
-              for (const o of v) await box.getByRole("button", { name: o, exact: true }).click();
+              await pickMulti(page, f.key, v);
               break;
             }
             default: v = ""; break;
           }
         } catch (e) {
+          await page.keyboard.press("Escape"); // a list left open would cover the page
           (result.fields as unknown[]).push({ key: f.key, label: f.label, section: f.section, kind: f.kind, fillError: String(e).slice(0, 200) });
           continue;
         }
@@ -185,7 +179,7 @@ for (const [combo, fields] of combos) {
 }
 
 // ── Targeted checks (the fixes, 2026-12-16).
-test("cosmetics: 'Brand Name *' and 'Private Label *' are asked in Details and required", async ({ browser }) => {
+test("cosmetics: Brand Name and Private Label are asked with the specifications, and none of them is compulsory", async ({ browser }) => {
   if (only && !only.test("extra|cosmetics")) test.skip();
   const ctx = await contextWithSession(browser, who!.session, { width: 1280, height: 1000 });
   const page = await ctx.newPage();
@@ -196,25 +190,31 @@ test("cosmetics: 'Brand Name *' and 'Private Label *' are asked in Details and r
   await page.getByRole("button", { name: "Skincare", exact: true }).click();
   await page.getByRole("button", { name: /^Continue/ }).click();
   await page.locator("#name").fill(name);
-  const details = page.locator("div.rounded-xl").filter({ has: page.getByRole("heading", { name: "Specifications", exact: true }) }).first();
+  await expect(page.getByText("Specifications", { exact: true })).toBeVisible();
+  await openSections(page);
+  const details = formSection(page, /^Specifications/);
   await expect(details.locator("#brandName")).toBeVisible();
   await expect(details.locator("#privateLabelAvailable")).toBeVisible();
   for (const [id, opt] of [["productType", "Serum"], ["volumeRange", "15–50 ml / g"], ["leadTime", "1-7 days"], ["originCountry", "Japan"]] as const) {
     await details.locator(`#${id}`).click();
     await page.getByRole("option", { name: opt, exact: true }).click();
   }
-  await details.locator("div.space-y-2").filter({ has: page.locator("label").filter({ hasText: /^Target Skin Type/ }) }).last().getByRole("button", { name: "Oily", exact: true }).click();
+  const skin = await details.locator("label").filter({ hasText: /^Target Skin Type/ }).getAttribute("for");
+  await pickMulti(page, skin!, ["Oily"]);
   await details.locator("#volume").fill("30ml");
   await details.locator("#moq").fill("500");
   await details.locator("#location").fill("Mumbai");
   await details.locator("#location").press("Escape"); // closes the place suggestions (2026-12-17)
+  // Nothing is starred and nothing blocks (Mitra, 2026-12-20): Continue goes on, and Back keeps the answers.
   await page.getByRole("button", { name: /^Continue/ }).click();
-  await expect(page.getByTestId("upload-step-problem")).toContainText("Brand Name");
-  await expect(page.getByTestId("upload-step-problem")).toContainText("Private Label");
+  await expect(page.getByTestId("upload-step-problem")).toHaveCount(0);
+  await page.getByRole("button", { name: "Previous" }).click();
+  await openSections(page);
   await details.locator("#brandName").fill("Qa Botanica");
   await details.locator("#privateLabelAvailable").click();
   await page.getByRole("option", { name: "Yes", exact: true }).click();
   await page.getByRole("button", { name: /^Continue/ }).click();
+  await page.locator('input[type="file"][accept="image/jpeg,image/png,image/webp"]').setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: PHOTO });
   await page.getByRole("button", { name: /^Continue/ }).click();
   await page.locator("#price").fill("250");
   await page.getByText("Select unit").click();
@@ -243,7 +243,9 @@ test("a service listing is saved, reviewed and shown on /services", async ({ bro
   await page.getByRole("button", { name: "Warehousing", exact: true }).click();
   await page.getByRole("button", { name: /^Continue/ }).click();
   await page.locator("#name").fill(name);
-  await page.locator("div.space-y-2").filter({ has: page.locator("label").filter({ hasText: /^Services/ }) }).last().getByRole("button", { name: "Storage", exact: true }).click();
+  await openSections(page);
+  const services = await page.locator("label").filter({ hasText: /^Services/ }).last().getAttribute("for");
+  await pickMulti(page, services!, ["Storage"]);
   await page.getByRole("button", { name: /^Continue/ }).click();
   await page.locator('input[type="file"][accept="image/jpeg,image/png,image/webp"]').setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: PHOTO });
   await page.getByRole("button", { name: /^Continue/ }).click();
@@ -284,12 +286,12 @@ test("bags: the product type fills Bag Type, every colour reaches the buyer and 
   await page.getByRole("combobox").filter({ hasText: /Select product type/ }).click();
   await page.getByRole("option", { name: "Tote Bag", exact: true }).click();
   await page.getByRole("button", { name: /^Continue/ }).click();
+  await openSections(page);
   await expect(page.locator("#bagType")).toContainText("Tote");
   await page.locator("#name").fill(name);
   await page.locator("#material").click();
   await page.getByRole("option", { name: "Canvas", exact: true }).click();
-  const colours = page.locator("div.space-y-2").filter({ has: page.locator("label").filter({ hasText: /^Available Colors/ }) }).last();
-  for (const c of ["Black", "Olive", "Navy"]) await colours.getByRole("button", { name: c, exact: true }).click();
+  await pickMulti(page, "colors", ["Black", "Olive", "Navy"]);
   await expect(page.getByText(/Only the first colour/)).toHaveCount(0);
   for (const [id, opt] of [["leadTime", "1-7 days"], ["originCountry", "India"]] as const) {
     await page.locator(`#${id}`).click();
@@ -333,13 +335,12 @@ test("the Low fixes: one customisation answer, colour where asked, footwear clos
     await page.getByRole("button", { name: /^Continue/ }).click();
     await page.getByRole("button", { name: sub, exact: true }).click();
     await page.getByRole("button", { name: /^Continue/ }).click();
-    await page.getByRole("heading", { name: /^(Specifications|Service Details|Profile Details)$/ }).waitFor();
-    await page.waitForTimeout(400);
+    await page.getByRole("heading", { name: /^(Specifications|Service Details|Profile Details)/ }).waitFor();
+    await openSections(page);
   };
   const optionalLabels = async () => {
-    const box = page.locator("div.rounded-xl").filter({ has: page.getByRole("heading", { name: "Optional", exact: true }) }).first();
+    const box = formSection(page, /^Additional specifications/);
     if (!(await box.count())) return [] as string[];
-    await box.getByRole("button").first().click();
     return box.locator("label").allInnerTexts();
   };
   const out: Record<string, unknown> = {};
@@ -370,7 +371,7 @@ test("the Low fixes: one customisation answer, colour where asked, footwear clos
 
   // Men's T-Shirts: a colour picker and a colour range; no collar type or garment closure.
   await open("Apparel & Home Categories", "Men's T-Shirts");
-  out.teeDetails = await page.locator("div.rounded-xl").filter({ has: page.getByRole("heading", { name: "Specifications", exact: true }) }).first().locator("label").allInnerTexts();
+  out.teeDetails = await formSection(page, /^Specifications/).locator("label").allInnerTexts();
   out.teeOptional = await optionalLabels();
   // Footwear: its own closure.
   await open("Apparel & Home Categories", "Footwear");
@@ -385,7 +386,7 @@ test("the Low fixes: one customisation answer, colour where asked, footwear clos
   await page.keyboard.press("Escape");
   // Freelancers: no Hourly Rate in Details.
   await open("Freelancers & Job Workers", "Fashion Designing");
-  out.freelancerDetails = await page.locator("div.rounded-xl").filter({ has: page.getByRole("heading", { name: "Profile Details", exact: true }) }).first().locator("label").allInnerTexts();
+  out.freelancerDetails = await formSection(page, /^Profile Details/).locator("label").allInnerTexts();
   writeFileSync(`${OUT}/extra-lows.json`, JSON.stringify(out, null, 1));
 
   expect(out.machineryPlaceholder).toBe("e.g., Juki DDL-8700 lockstitch machine");

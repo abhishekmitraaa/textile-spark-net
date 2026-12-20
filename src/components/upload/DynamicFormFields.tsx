@@ -10,7 +10,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { X, Check } from "lucide-react";
+import { X, Check, ChevronDown } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { PlaceInput } from "@/components/upload/PlaceInput";
 import { originOptionFor, type PlaceSuggestion } from "@/lib/placeSuggestions";
@@ -21,6 +22,10 @@ interface DynamicFormFieldsProps {
   onChange: (fieldId: string, value: string | string[]) => void;
 }
 
+/**
+ * A category's own questions on the listing form and registration's first product. None of them is needed to list
+ * (Mitra, 2026-12-20: only the photo and the name are), so no star is shown whatever `required` says.
+ */
 export const DynamicFormFields = ({ fields, values, onChange }: DynamicFormFieldsProps) => {
   // A place picked for the location sets Country of Origin when this form asks it (2026-12-17). The seller can still
   // change the answer afterwards; a typed place that wasn't picked leaves it alone.
@@ -62,7 +67,6 @@ const FieldRenderer = ({ field, value, onChange, onPlace }: FieldRendererProps) 
         <div className={cn("space-y-2", containerClass)}>
           <Label htmlFor={field.id}>
             {field.label}
-            {field.required && <span className="ml-1 text-destructive">*</span>}
           </Label>
           {/* The listing's location suggests places as it's typed (2026-12-17). */}
           {field.id === "location" ? (
@@ -89,7 +93,6 @@ const FieldRenderer = ({ field, value, onChange, onPlace }: FieldRendererProps) 
         <div className={cn("space-y-2", containerClass)}>
           <Label htmlFor={field.id}>
             {field.label}
-            {field.required && <span className="ml-1 text-destructive">*</span>}
             {field.unit && <span className="ml-1 text-muted-foreground">({field.unit})</span>}
           </Label>
           <Input
@@ -107,7 +110,6 @@ const FieldRenderer = ({ field, value, onChange, onPlace }: FieldRendererProps) 
         <div className={cn("space-y-2", containerClass || "sm:col-span-2")}>
           <Label htmlFor={field.id}>
             {field.label}
-            {field.required && <span className="ml-1 text-destructive">*</span>}
           </Label>
           <Textarea
             id={field.id}
@@ -124,7 +126,6 @@ const FieldRenderer = ({ field, value, onChange, onPlace }: FieldRendererProps) 
         <div className={cn("space-y-2", containerClass)}>
           <Label htmlFor={field.id}>
             {field.label}
-            {field.required && <span className="ml-1 text-destructive">*</span>}
           </Label>
           <Select value={(value as string) || ""} onValueChange={onChange}>
             {/* The label's htmlFor needs this id (SH-063): without it the dropdown had no name and tapping the label did nothing. */}
@@ -142,92 +143,11 @@ const FieldRenderer = ({ field, value, onChange, onPlace }: FieldRendererProps) 
         </div>
       );
 
-    case "multiselect": {
-      const selectedValues = (value as string[]) || [];
-      
-      return (
-        <div className={cn("space-y-2", containerClass || "sm:col-span-2")}>
-          <Label>
-            {field.label}
-            {field.required && <span className="ml-1 text-destructive">*</span>}
-          </Label>
-          <div className="flex flex-wrap gap-2">
-            {field.options?.map((option) => {
-              const isSelected = selectedValues.includes(option);
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => {
-                    if (isSelected) {
-                      onChange(selectedValues.filter((v) => v !== option));
-                    } else {
-                      onChange([...selectedValues, option]);
-                    }
-                  }}
-                  className={cn(
-                    "rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
-                    isSelected
-                      ? "border-accent bg-accent text-accent-foreground"
-                      : "border-border bg-card text-muted-foreground hover:border-accent/50 hover:text-foreground"
-                  )}
-                >
-                  {option}
-                  {isSelected && <X className="ml-1 inline h-3 w-3" />}
-                </button>
-              );
-            })}
-          </div>
-          {/* Every colour picked is kept (attributes.colours) and shown to buyers since 2026-12-16 (upload QA M8); the
-              "only the first colour is saved" warning that stood here was untrue. */}
-        </div>
-      );
-    }
-
-    case "size-selector": {
-      const selectedSizes = (value as string[]) || [];
-      
-      return (
-        <div className={cn("space-y-2", containerClass || "sm:col-span-2")}>
-          <Label>
-            {field.label}
-            {field.required && <span className="ml-1 text-destructive">*</span>}
-          </Label>
-          <div className="flex flex-wrap gap-2">
-            {field.options?.map((size) => {
-              const isSelected = selectedSizes.includes(size);
-              return (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => {
-                    if (isSelected) {
-                      onChange(selectedSizes.filter((s) => s !== size));
-                    } else {
-                      onChange([...selectedSizes, size]);
-                    }
-                  }}
-                  className={cn(
-                    "flex h-10 min-w-[40px] items-center justify-center rounded-lg border px-3 text-sm font-medium transition-all",
-                    isSelected
-                      ? "border-accent bg-accent text-accent-foreground"
-                      : "border-border bg-card text-foreground hover:border-accent/50 hover:bg-accent/5"
-                  )}
-                >
-                  {size}
-                  {isSelected && <Check className="ml-1 h-3 w-3" />}
-                </button>
-              );
-            })}
-          </div>
-          {selectedSizes.length > 0 && (
-            <p className="text-xs text-muted-foreground">
-              Selected: {selectedSizes.join(", ")}
-            </p>
-          )}
-        </div>
-      );
-    }
+    // A question with several answers is one dropdown line, with what's picked under it (Mitra, 2026-12-20: "put
+    // everything on the dropdown"): thirty colour chips in a row made the form look endless.
+    case "multiselect":
+    case "size-selector":
+      return <MultiChoice field={field} value={(value as string[]) || []} onChange={onChange} className={containerClass} />;
 
     case "checkbox": {
       const checked = value === "true";
@@ -240,64 +160,91 @@ const FieldRenderer = ({ field, value, onChange, onPlace }: FieldRendererProps) 
           />
           <Label htmlFor={field.id} className="text-sm font-normal cursor-pointer">
             {field.label}
-            {field.required && <span className="ml-1 text-destructive">*</span>}
           </Label>
         </div>
       );
     }
 
-    case "color-picker": {
-      const selectedColors = (value as string[]) || [];
-      const colorOptions = field.options || [
-        "Black", "White", "Red", "Blue", "Green", "Yellow", "Orange", "Pink", 
-        "Purple", "Brown", "Grey", "Navy", "Beige", "Cream", "Maroon", "Teal"
-      ];
-      
-      return (
-        <div className={cn("space-y-2", containerClass || "sm:col-span-2")}>
-          <Label>
-            {field.label}
-            {field.required && <span className="ml-1 text-destructive">*</span>}
-          </Label>
-          <div className="flex flex-wrap gap-2">
-            {colorOptions.map((color) => {
-              const isSelected = selectedColors.includes(color);
-              const colorClass = getColorClass(color);
-              return (
-                <button
-                  key={color}
-                  type="button"
-                  onClick={() => {
-                    if (isSelected) {
-                      onChange(selectedColors.filter((c) => c !== color));
-                    } else {
-                      onChange([...selectedColors, color]);
-                    }
-                  }}
-                  className={cn(
-                    "flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
-                    isSelected
-                      ? "border-accent bg-accent/10 text-accent"
-                      : "border-border bg-card text-muted-foreground hover:border-accent/50"
-                  )}
-                >
-                  <span 
-                    className={cn("h-3 w-3 rounded-full border", colorClass)}
-                  />
-                  {color}
-                  {isSelected && <X className="h-3 w-3" />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      );
-    }
+    case "color-picker":
+      return <MultiChoice field={field} value={(value as string[]) || []} onChange={onChange} className={containerClass} swatches />;
 
     default:
       return null;
   }
 };
+
+const BASIC_COLOURS = [
+  "Black", "White", "Red", "Blue", "Green", "Yellow", "Orange", "Pink",
+  "Purple", "Brown", "Grey", "Navy", "Beige", "Cream", "Maroon", "Teal",
+];
+
+function MultiChoice({ field, value, onChange, className, swatches = false }: {
+  field: FormField; value: string[]; onChange: (value: string[]) => void; className?: string; swatches?: boolean;
+}) {
+  const options = field.options ?? (swatches ? BASIC_COLOURS : []);
+  const toggle = (o: string) => onChange(value.includes(o) ? value.filter((v) => v !== o) : [...value, o]);
+  return (
+    <div className={cn("space-y-2", className)}>
+      <Label htmlFor={field.id}>{field.label}</Label>
+      <Popover>
+        <PopoverTrigger asChild>
+          <button
+            id={field.id}
+            type="button"
+            className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-left text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          >
+            <span className={cn(value.length === 0 && "text-muted-foreground")}>
+              {value.length === 0 ? "Choose" : `${value.length} selected`}
+            </span>
+            <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="max-h-72 w-[var(--radix-popover-trigger-width)] overflow-y-auto p-1">
+          <div role="group" aria-label={field.label}>
+            {options.map((o) => {
+              const on = value.includes(o);
+              return (
+                <button
+                  key={o}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={on}
+                  onClick={() => toggle(o)}
+                  className="flex min-h-[40px] w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent/10"
+                >
+                  <span className={cn(
+                    "flex h-4 w-4 shrink-0 items-center justify-center rounded border",
+                    on ? "border-accent bg-accent text-accent-foreground" : "border-input",
+                  )}>
+                    {on && <Check className="h-3 w-3" />}
+                  </span>
+                  {swatches && <span className={cn("h-3 w-3 shrink-0 rounded-full border", getColorClass(o))} />}
+                  <span>{o}</span>
+                </button>
+              );
+            })}
+          </div>
+        </PopoverContent>
+      </Popover>
+      {value.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {value.map((o) => (
+            <button
+              key={o}
+              type="button"
+              aria-label={`Remove ${o}`}
+              onClick={() => toggle(o)}
+              className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent"
+            >
+              <span>{o}</span>
+              <X className="h-3 w-3" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 // Helper function to get color classes
 const getColorClass = (color: string): string => {

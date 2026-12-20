@@ -118,3 +118,13 @@ export function convertInrText(text: string, currency: CurrencyCode, fx?: FxRate
   });
   return failed ? text : out;
 }
+
+/**
+ * What a buyer reads for a listing without a price (2026-12-20: a listing needs only a photo and a name, so its price
+ * may come later). Never "₹0" and never a bare dash.
+ */
+export const PRICE_ON_REQUEST = "Price on request";
+
+/** Sorts by price, lowest (1) or highest (-1) first; a listing without one (0) goes last either way, as the database sorts. */
+export const byPrice = (dir: 1 | -1) => (a: { priceValue: number }, b: { priceValue: number }) =>
+  Number(!(a.priceValue > 0)) - Number(!(b.priceValue > 0)) || dir * (a.priceValue - b.priceValue);

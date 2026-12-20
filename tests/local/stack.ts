@@ -247,3 +247,23 @@ export function clearSupport(): void {
        delete from admin.fraud_findings;
        delete from storage.objects where bucket_id = 'support-attachments';`);
 }
+
+// ── The listing form's closed sections and its one-line multi-choices (2026-12-20) ──
+
+/** Opens every closed section ("Specifications", "Description"…) of the listing form or registration's first product. */
+export async function openSections(page: Page): Promise<void> {
+  const closed = page.locator('section > h3 > button[aria-expanded="false"]');
+  await page.locator("section > h3 > button[aria-expanded]").first().waitFor({ timeout: 30_000 });
+  while (await closed.count()) await closed.first().click();
+}
+
+/** One of those sections by its title. */
+export const formSection = (page: Page, title: RegExp | string) =>
+  page.locator("section").filter({ has: page.getByRole("heading", { name: title }) }).first();
+
+/** Picks answers of a question that takes several: opens its dropdown, ticks them, closes it. */
+export async function pickMulti(page: Page, id: string, options: readonly string[]): Promise<void> {
+  await page.locator(`#${id}`).click();
+  for (const o of options) await page.getByRole("checkbox", { name: o, exact: true }).click();
+  await page.keyboard.press("Escape");
+}

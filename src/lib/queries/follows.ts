@@ -1,4 +1,4 @@
-import { priceText } from "@/lib/currency";
+import { PRICE_ON_REQUEST, priceText } from "@/lib/currency";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { toast } from "@/lib/toast";
@@ -101,7 +101,7 @@ export function useNewBrandSuggestions(limit = 12) {
           isFollowing: false,
           topProducts: (r.top_products ?? []).map((p) => ({
             name: p.name,
-            price: p.price_value != null ? priceText(p.currency, Number(p.price_value)) : "—",
+            price: p.price_value != null ? priceText(p.currency, Number(p.price_value)) : PRICE_ON_REQUEST,
             image: p.image,
           })),
         }),

@@ -6,7 +6,7 @@
  * back bounced off /onboarding and then showed the sign-up landing page's "Get Started".
  */
 import { expect, test, type Page } from "@playwright/test";
-import { BUYER_URL, contextWithSession, freshAccount, sql } from "./stack";
+import { BUYER_URL, contextWithSession, freshAccount, sql, openSections } from "./stack";
 import { drawSignature } from "./registrationForm";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
@@ -78,11 +78,8 @@ async function toStep8(page: Page) {
   await expect(page.getByLabel("Product images")).toBeAttached({ timeout: 10_000 });
   await page.getByLabel("Product images").setInputFiles([png("kurta.png")]);
   await page.locator("#product-name").fill("Spec Cotton Kurta");
+  await openSections(page);
   await page.locator("#product-price").fill("450");
-  // The product needs its category, and the questions that category asks, since 2026-12-09.
-  await page.getByRole("button", { name: /Finance & Compliance Services/ }).click();
-  await page.getByRole("button", { name: /GST Filing/ }).click();
-  await page.getByRole("button", { name: "GSTR-1", exact: true }).click();
 }
 async function toContract(page: Page) {
   await page.getByRole("button", { name: "Next", exact: true }).click();

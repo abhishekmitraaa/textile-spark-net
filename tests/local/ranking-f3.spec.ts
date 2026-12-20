@@ -6,7 +6,7 @@
  *   3c If the questions can't be read, the form asks today's questions.
  */
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN_URL, BUYER_URL, contextWithSession, freshAccount, signedInContext, sql } from "./stack";
+import { ADMIN_URL, BUYER_URL, contextWithSession, freshAccount, signedInContext, sql, openSections } from "./stack";
 
 const tag = Date.now().toString(36);
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/;
@@ -23,6 +23,7 @@ async function openTeeForm(page: Page) {
   await continueTo(page);
   await page.getByRole("button", { name: "Men's T-Shirts", exact: true }).first().click();
   await continueTo(page);
+  await openSections(page);
 }
 
 /** Puts a question back the way the seed left it. */
@@ -64,6 +65,7 @@ test("3b a turned-off question leaves the form; editing a listing keeps its answ
   const pid = sql(`insert into public.products (vendor_id, name, status, price_value, moq, category_id, attributes)
                    values ('${seller.id}', 'F3 ${tag} tee', 'draft', 220, '20', ${sub ? `'${sub}'` : "null"},
                            '{"washCare": ["Machine Wash"], "sku": "F3-${tag}"}') returning id`).match(UUID)![0];
+  sql(`insert into public.product_images (product_id, url, position) values ('${pid}', '${BUYER_URL}/og-image.jpg', 0)`); // publishing a draft needs a photo (2026-12-20)
   const before = snapshot("washCare");
   sql(`update public.attribute_definitions set active = false where ${TEE} and key = 'washCare'`);
   try {

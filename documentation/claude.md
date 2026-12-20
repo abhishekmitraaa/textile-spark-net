@@ -1,6 +1,6 @@
 # Cosora — Project Memory (read this first, every session)
 
-Last updated: 2026-12-18
+Last updated: 2026-12-20
 
 ## What Cosora Is
 
@@ -250,7 +250,7 @@ undocumented. Deep technical rationale for each lives in
   - **One key, one meaning**: `gsm` is fabric weight only (paper is `paperGsm`); `colors` is colour only (Printing
     Machines' stations are `colorStations`); certifications are `productCertifications` everywhere. A category-level
     question with a base question's key replaces it (`getFieldsForCategory`), which is how a category gets its own
-    Certifications. A required category-level question is asked in Details and checked (`splitAsked()`).
+    Certifications. (A required one was also checked in Details until 2026-12-20; nothing but the name is now, below.)
   - **Units belong to the category** (`unitOptionsFor()`); a new unit goes in `moqWithUnit()` and `public.moq_text()`
     together.
   - **`search_text` (the embedding's input) is labelled text**, `product_search_text()`: "Category: Packaging ›
@@ -302,6 +302,27 @@ undocumented. Deep technical rationale for each lives in
     `url` only: in `text` as well, WhatsApp sent it twice.
   - Cosora Studio has no "Coming soon" badge; its text still says no studio can be booked yet.
   - **The link preview's picture is named on www.cosora.in** (`og:image`), never the bare domain, which redirects.
+- **A product needs a photo and a name; everything else can wait** (Mitra, 2026-12-20: "sirf product picture important hai
+  aur naam", for seller registration and Upload; migration `20261220150000`).
+  - `missingRequired()` is the whole rule: the name to leave Details, and a product's photo to publish (a draft, a service or
+    a freelancer may go without). `required` on a question (`sellerCategories.ts`, `attribute_definitions`) stops nobody and
+    shows no star. Upload still asks the main category first (one tap); the sub-category is optional, and without one the
+    listing is filed under the main category. Registration asks neither.
+  - What can wait sits in `<OptionalSection>`, closed until tapped; a question with several answers is one dropdown line
+    (`MultiChoice` in `DynamicFormFields`), never a wall of chips. A new question goes inside one of these sections.
+  - **Edit asks everything Upload does**, filled by `formValuesFromListing()`, and asks the category of a listing that has
+    none or only the main one. An unchanged save must write the same row: a new listing column goes in both
+    `listingColumns()` and `formValuesFromListing()`; `node scripts/listing-edit-roundtrip-check.mjs` checks every sub-category.
+  - **A listing without a price reads "Price on request"** to buyers (`PRICE_ON_REQUEST`), never "₹0" or "—"; it sorts last by
+    price (`byPrice()`) and matches no price range. Sellers read "Price not set".
+  - **A unit added to `unitOptionsFor()` goes in `submit_vendor_registration()` too.** Its list was left behind on 2026-12-16,
+    and every registration with a first product was refused until `20261220150000`; `scripts/onboarding/registration-tweaks.sql`
+    now tries each unit.
+- **A registration step that can be skipped says so at its top** (Mitra, 2026-12-20: "make it more evident and not small at the
+  bottom"): `SkipStepCard` with "Skip this step", and the full-width "Skip … for now" under Next. Every step of both forms opens
+  scrolled to the top.
+- **A long pick list keeps its Continue on screen** (Mitra, 2026-12-20): `<PinnedBar>` (`src/components/PinnedBar.tsx`) on
+  Upload's category steps, as on Post Your Requirement; `sidebar` on a seller page.
 - **"Documents missing" is one count** (2026-12-13): `seller_home_summary().review.documents_missing`, which Seller Home,
   KYC and My Business all show; a tile never says Verified while a required document is missing.
 - **The seller side's Blogs page is the Journal** (2026-12-12): `/seller/blogs` lists published `blog_posts`
@@ -1647,7 +1668,7 @@ undocumented. Deep technical rationale for each lives in
   - A new reader of `engagement_events` looks back at most 90 days, or reads the daily totals. A new figure that the
     totals can't give needs a new totals column before older days can show it.
 - **Upload's steps are history entries, and a new listing's typed answers are kept in the tab** (2026-11-17, SH-054–061).
-  Each step's starred answers are required before Continue (`missingRequired`, `src/lib/uploadForm.ts`); photos are JPEG,
+  Only the name is needed to go on, and a photo to publish (2026-12-20, "A product needs a photo and a name"); photos are JPEG,
   PNG or WebP, shrunk to 1600 px and uploaded before the listing row (removed again on failure); a blank MOQ stays blank
   ("Not specified", never "2"); at the plan's limit the form stays and offers the draft.
 - **A listing's photos and PDFs follow its review** (2026-11-17, SH-056–057; `20261117100100`): a seller's PDF change sends a

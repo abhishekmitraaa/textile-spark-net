@@ -2,6 +2,7 @@
  * The seller registration form, walked as a new seller would (moved out of registration-fixes.spec.ts so other
  * specs can register through the real form too).
  */
+import { openSections } from "./stack";
 import { expect, type Page } from "@playwright/test";
 
 export const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
@@ -47,8 +48,9 @@ async function pick(page: Page, id: string, option: string) {
 
 /** Machinery & Equipment › Mannequins & Display, with its required answers. */
 export async function fillMannequin(page: Page) {
-  await page.getByRole("button", { name: /Machinery & Equipment/ }).click();
-  await page.getByRole("button", { name: /Mannequins & Display/ }).click();
+  await pick(page, "listing-category", "Machinery & Equipment");
+  await page.locator("#listing-subcategory").click();
+  await page.getByRole("option", { name: /Mannequins & Display/ }).click();
   await pick(page, "type", "Full Body");
   await pick(page, "leadTime", "1-7 days");
   await page.locator("#location").fill("Surat");
@@ -62,11 +64,14 @@ export async function drawSignature(page: Page) {
   await page.getByTestId("signature-box").click();
   const pad = page.locator("canvas[data-vaul-no-drag]");
   await expect(pad).toBeVisible();
-  // The drawer slides up: read the pad's place once it has stopped moving, or the stroke lands beside it.
+  // The drawer slides up: read the pad's place once it has stopped moving, or the stroke lands beside it. Still isn't
+  // enough: before it starts to slide it is still too, below the screen, and the stroke lands on the backdrop and
+  // closes the drawer (one run in four, 2026-12-20). So the whole pad must be on screen.
+  const height = page.viewportSize()!.height;
   let box = (await pad.boundingBox())!;
   await expect.poll(async () => {
     const now = (await pad.boundingBox())!;
-    const still = now.y === box.y && now.height === box.height;
+    const still = now.y === box.y && now.height === box.height && now.y + now.height <= height;
     box = now;
     return still;
   }, { intervals: [150] }).toBe(true);
@@ -154,8 +159,9 @@ export async function register(page: Page, o: RegisterOpts = {}) {
   } else {
     await page.getByLabel("Product images").setInputFiles([png("kurta.png")]);
     await page.locator("#product-name").fill("Spec Display Mannequin");
+    // The price, the category and its own questions wait in closed sections (2026-12-20).
+    await openSections(page);
     await page.locator("#product-price").fill("450");
-    // The category's own questions (2026-12-09): a mannequin asks its type, lead time, location and origin.
     await fillMannequin(page);
     await page.getByRole("button", { name: "Next", exact: true }).click();  // step 8 adds the product; nothing is sent until step 9
   }

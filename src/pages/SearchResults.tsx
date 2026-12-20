@@ -1,3 +1,4 @@
+import { byPrice, PRICE_ON_REQUEST, priceText } from "@/lib/currency";
 import { ConvertedPriceNote } from "@/components/buyer/ConvertedPriceNote";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -231,7 +232,7 @@ const ProductCard = memo(function ProductCard({ p, compact, query, featured, tie
           )}
           <RatingChip rating={p.rating} className="absolute bottom-2 left-2" size="xs" />
         </Link>
-          <button onClick={(e) => { e.preventDefault(); openSaveModal({ id: p.id, vendorId: p.vendorId, name: p.name, manufacturer: p.manufacturer, location: p.location, price: `₹${p.priceValue}`, priceValue: p.priceValue, moq: p.moq, image: p.image }); }}
+          <button onClick={(e) => { e.preventDefault(); openSaveModal({ id: p.id, vendorId: p.vendorId, name: p.name, manufacturer: p.manufacturer, location: p.location, price: p.priceValue > 0 ? priceText("₹", p.priceValue) : PRICE_ON_REQUEST, priceValue: p.priceValue, moq: p.moq, image: p.image }); }}
             aria-label={isSaved ? "Edit saved folders" : "Save product"}
             className={cn("absolute top-2 right-2 bg-white/90 rounded-full flex items-center justify-center shadow-sm", compact ? "w-6 h-6" : "w-7 h-7")}>
             {isSaved ? <BookmarkCheck className={cn("text-brand-buyer fill-brand-buyer/15", compact ? "w-3 h-3" : "w-3.5 h-3.5")} /> : <Bookmark className={cn("text-gray-500", compact ? "w-3 h-3" : "w-3.5 h-3.5")} />}
@@ -239,7 +240,7 @@ const ProductCard = memo(function ProductCard({ p, compact, query, featured, tie
       </div>
       <div className={cn("relative flex flex-col flex-1", compact ? "p-1.5" : "p-2 lg:p-3")}>
         <CardLinkOverlay to={`/product/${p.id}`} onClick={openFromSearch} />
-        <p className={cn("font-bold text-brand-buyer leading-snug", compact ? "text-[9px] truncate" : "text-xs lg:text-sm")}>{show(p.priceValue || null, `₹${p.priceValue}`)} | {p.moq}{p.views && <> | {p.views}</>}</p>
+        <p className={cn("font-bold text-brand-buyer leading-snug", compact ? "text-[9px] truncate" : "text-xs lg:text-sm")}>{p.priceValue > 0 ? show(p.priceValue, priceText("₹", p.priceValue)) : PRICE_ON_REQUEST} | {p.moq}{p.views && <> | {p.views}</>}</p>
         <p className={cn("text-gray-600 mt-0.5", compact ? "text-[8px] truncate" : "text-[10px] lg:text-xs")}>{p.name} | <Link to={`/vendor/${p.vendorId}`} className={cn(ABOVE_CARD_LINK, "font-bold hover:underline")}>{p.manufacturer}</Link></p>
         <div className="flex items-center gap-0.5 mt-0.5">
           <MapPin className={cn("text-gray-500 shrink-0", compact ? "w-2 h-2" : "w-2.5 h-2.5 lg:w-3 lg:h-3")} />
@@ -689,8 +690,8 @@ const SearchResults = () => {
     // server's fused relevance ranking, so re-sorting here would throw away the
     // result of match_products. Browsing, the database already sorted (review M-15).
     if (!hasQuery) { /* feed_products' order */ }
-    else if (sort === "price-asc") list = [...list].sort((a, b) => a.priceValue - b.priceValue);
-    else if (sort === "price-desc") list = [...list].sort((a, b) => b.priceValue - a.priceValue);
+    else if (sort === "price-asc") list = [...list].sort(byPrice(1));
+    else if (sort === "price-desc") list = [...list].sort(byPrice(-1));
     else if (sort === "popularity") list = [...list].sort((a, b) => b.popularity - a.popularity);
     else if (sort === "discount") list = [...list].sort((a, b) => b.discount - a.discount);
     else if (sort === "rating") list = [...list].sort((a, b) => b.rating - a.rating);

@@ -94,12 +94,16 @@ check("Website box: the profile's website is listed once", eq(withSite.map((l) =
 check("Website box: no website, every link shows", social.socialLinksForDisplay({ other: ["mybiz.in"] }, "").length === 1);
 
 // ── Upload ──
-const fields = [{ id: "bagType", label: "Bag Type", required: true }, { id: "material", label: "Material", required: true }, { id: "color", label: "Colour" }];
-check("SH-054: unanswered required fields are named",
-  eq(upload.missingRequired("details", fields, { bagType: "" , material: [] }, { productName: "Tote", price: "", publishing: false }), ["Bag Type", "Material"]));
-check("SH-054: the product name is required", upload.missingRequired("details", [], {}, { productName: " ", price: "", publishing: false })[0] === "Product name");
-check("SH-054: a draft may leave the price", eq(upload.missingRequired("pricing", [], {}, { productName: "x", price: "", publishing: false }), []));
-check("SH-054: Publish needs the price", eq(upload.missingRequired("pricing", [], {}, { productName: "x", price: "", publishing: true }), ["Price"]));
+// Only the name, and a product's photo to publish, are needed (Mitra, 2026-12-20); SH-054 used to name every starred one.
+const need = (step, over = {}) => upload.missingRequired(step, { productName: "Tote", photos: 1, publishing: true, isProduct: true, ...over });
+check("2026-12-20: the product name is required", eq(need("details", { productName: " " }), ["Product name"]));
+check("2026-12-20: nothing else in Details is", eq(need("details"), []));
+check("2026-12-20: Publish needs a product photo", eq(need("images", { photos: 0 }), ["Product photo"]));
+check("2026-12-20: a draft, or a service, may go without one",
+  eq(need("images", { photos: 0, publishing: false }), []) && eq(need("images", { photos: 0, isProduct: false }), []));
+check("2026-12-20: the price is optional", eq(need("pricing"), []));
+check("2026-12-20: answers are counted, an unticked box isn't one",
+  upload.answeredCount([{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }], { a: "x", b: "false", c: ["S"], d: "" }) === 2);
 check("SH-054: list wording", upload.listOf(["A", "B", "C"]) === "A, B and C" && upload.listOf(["A"]) === "A");
 check("SH-058: BMP, TIFF and SVG aren't listing photos",
   !upload.isListingPhotoType("image/bmp") && !upload.isListingPhotoType("image/tiff") && !upload.isListingPhotoType("image/svg+xml") && upload.isListingPhotoType("image/webp"));

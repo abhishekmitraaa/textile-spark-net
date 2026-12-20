@@ -9,7 +9,7 @@
  *   * Registration: the business photos step can be skipped, and the agreement takes a hand-drawn signature only.
  */
 import { expect, test } from "@playwright/test";
-import { BUYER_URL, contextWithSession, freshAccount, sql, watchErrors } from "./stack";
+import { BUYER_URL, contextWithSession, freshAccount, sql, watchErrors, openSections } from "./stack";
 import { register } from "./registrationForm";
 
 const made: string[] = [];
@@ -152,6 +152,7 @@ test("Upload: the last buttons clear the phone's bottom bar; the location sugges
   await cont.click();
   await page.getByText("Belts", { exact: true }).first().click();
   await cont.click();
+  await openSections(page);
   const location = page.locator("#location");
   await location.click();
   await location.pressSequentially("manal");

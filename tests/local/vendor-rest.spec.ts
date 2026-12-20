@@ -10,7 +10,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
-import { BUYER_URL, clientAs, contextWithSession, freshAccount, sql, stack } from "./stack";
+import { BUYER_URL, clientAs, contextWithSession, freshAccount, sql, stack, openSections } from "./stack";
 
 const tag = Date.now().toString(36);
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/;
@@ -170,7 +170,9 @@ test("low: a SKU can be cleared in the edit form", async ({ browser }) => {
   const seller = await freshAccount(`rls${tag}`, { seller: true });
   const pid = id(sql(`insert into public.products (vendor_id, name, status, price_value, moq, attributes)
                       values ('${seller.id}', 'RLS ${tag} tee', 'draft', 150, '10', '{"sku": "OLD-SKU-1"}') returning id`));
+  sql(`insert into public.product_images (product_id, url, position) values ('${pid}', '${BUYER_URL}/og-image.jpg', 0)`); // publishing a draft needs a photo (2026-12-20)
   const page = await openAs(browser, seller.session, `/upload?id=${pid}`);
+  await openSections(page);
   const skuBox = page.getByLabel(/SKU/i).first();
   await expect(skuBox).toHaveValue("OLD-SKU-1", { timeout: 30_000 });
   await skuBox.fill("");

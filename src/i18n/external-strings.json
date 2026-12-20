@@ -709,7 +709,7 @@
   "Per Project",
   "Per Hour",
   "Per Day",
-  "Per Month",
+  "Per Month",
   "Every great collection begins with the right fabric.",
   "Quality is woven in, one thread at a time.",
   "The right supplier is worth the search.",
@@ -725,7 +725,12 @@
   "e.g., Juki DDL-8700 lockstitch machine",
   "e.g., Reactive dyes for cotton, HE series",
   "e.g., Vitamin C face serum, 30 ml",
-  "Search results"
+  "Search results",
+  "Enter a price above zero, or leave it blank.",
+  "The MOQ is a whole number, or leave it blank.",
+  "Add a photo of the product.",
+  "Add the product's name.",
+  "Price on request"
  ],
  "product_moderation_source": "Product moderation (2026-10-07, migration 20261118190000_product_moderation): the notification titles admin_product_remove / _flag / _reinstate pass to notify(), and the messages of the eight seeded admin.product_moderation_reasons, which a vendor reads on My Products and in a notice. A reason added or reworded in Cosora-Admin shows in English until it is added here and translated, as with banners.",
  "product_moderation": [

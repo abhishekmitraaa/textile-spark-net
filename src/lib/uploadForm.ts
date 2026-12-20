@@ -18,23 +18,22 @@ export function isAnswered(v: Value): boolean {
 }
 
 /**
- * The required questions of one step that are still unanswered, by label (SH-054). Details: the product name and every
- * field the category marks required (Bag Type, Material, MOQ, Lead Time, Location, Country of Origin…). Pricing: the
- * price, for Publish only (a draft may leave it).
+ * What a listing can't do without (Mitra, 2026-12-20: "in upload product only the product picture and the name are
+ * important"): the name to go past Details, and for a product one photo to publish. The price, the sub-category and
+ * every category question can be added later from Edit; a draft may leave the photo too.
  */
 export function missingRequired(
   step: string,
-  fields: { id: string; label: string; required?: boolean }[],
-  values: Record<string, Value>,
-  extra: { productName: string; price: string; publishing: boolean },
+  have: { productName: string; photos: number; publishing: boolean; isProduct: boolean },
 ): string[] {
-  const out: string[] = [];
-  if (step === "details") {
-    if (!extra.productName.trim()) out.push("Product name");
-    for (const f of fields) if (f.required && !isAnswered(values[f.id])) out.push(f.label);
-  }
-  if (step === "pricing" && extra.publishing && !extra.price.trim()) out.push("Price");
-  return out;
+  if (step === "details") return have.productName.trim() ? [] : ["Product name"];
+  if (step === "images" && have.publishing && have.isProduct && have.photos === 0) return ["Product photo"];
+  return [];
+}
+
+/** How many of these questions have an answer, for a closed section's "3 added". An unticked box isn't one. */
+export function answeredCount(fields: { id: string }[], values: Record<string, Value>): number {
+  return fields.filter((f) => isAnswered(values[f.id]) && values[f.id] !== "false").length;
 }
 
 /** "Bag Type", "Bag Type and Material", "Bag Type, Material and MOQ". */

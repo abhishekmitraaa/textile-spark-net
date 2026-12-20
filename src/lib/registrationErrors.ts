@@ -28,7 +28,7 @@ export const REGISTRATION_ERROR_TEXT: Record<string, string> = {
   gstin_pan_mismatch: "The GSTIN doesn't match your PAN. A GSTIN contains the PAN it was issued for.",
   invalid_registration: "Check your business registration: its kind and its number.",
   missing_document: "A required document is missing. Check the documents step.",
-  invalid_product: "Check your first product: a name, a price above zero, a whole-number MOQ and at least one photo.",
+  invalid_product: "Check your first product: it needs a name and at least one photo. A price must be above zero and the MOQ a whole number, or leave them blank.",
   too_many_products: "Your plan's listing limit is reached, so the first product can't be added.",
   catalogue_limit: "Your plan's catalogue allowance is used. Upgrade to add another catalogue.",
   invalid_contract: "Type your full name to sign the Supplier Agreement.",

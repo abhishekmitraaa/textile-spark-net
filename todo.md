@@ -23,6 +23,9 @@ short list of things someone has to *decide*.
   no row in `pref_category_map`, so a buyer's picks never bring those listings into For You. Ads work round it for clothing
   (`admin.ad_group_extras`). Decide which interest each belongs to, or add interests; then it is one migration.
 
+- **Country of origin is optional on listings since 2026-12-20 (Mitra: only the photo and the name are compulsory).** It was
+  required on every product. India's e-commerce and packaged-goods rules may ask a marketplace to show it: ask counsel whether
+  it must be collected before a listing goes live. Until then buyers see it only where the seller filled it in.
 - **Seller registration: two answers from Mitra (added 2026-12-09).**
   - A Google Maps Platform API key with the Geocoding API (restricted to cosora.in), for street-level addresses on "Use
     current location". Today it uses OpenStreetMap, then BigDataCloud (`src/lib/sellerLocation.ts`): Mitra, "i'll give

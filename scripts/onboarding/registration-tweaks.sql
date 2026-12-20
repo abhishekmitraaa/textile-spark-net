@@ -214,6 +214,40 @@ begin
 end $c$;
 rollback to savepoint c;
 
+-- 2026-12-20 (migration 20261220150000): a first product needs a name and a photo, and every unit the form offers is taken.
+savepoint c;
+do $c$
+declare u uuid := pg_temp.new_user('tw-namephoto'); r text; row_ record; base jsonb; un text; bad text[] := '{}';
+begin
+  base := pg_temp.india_payload(u) -> 'product';
+  r := pg_temp.submit(u, gen_random_uuid(), pg_temp.india_payload(u) || jsonb_build_object('product',
+         jsonb_build_object('name', 'Only a name', 'price', null, 'unit', 'piece', 'moq', null, 'category_id', null,
+                            'fabric', null, 'gsm', null, 'sizes', '[]'::jsonb, 'colour', null, 'images', base -> 'images')));
+  select status::text as status, price_value, category_id, unit into row_ from public.products where vendor_id = u;
+  perform pg_temp.ok('a name and a photo are enough', r = 'registered' and row_.status = 'under_review'
+    and row_.price_value is null and row_.category_id is null and row_.unit = 'piece', r || ' ' || coalesce(row_to_json(row_)::text, 'no row'));
+  u := pg_temp.new_user('tw-price0');
+  r := pg_temp.submit(u, gen_random_uuid(), pg_temp.india_payload(u) || jsonb_build_object('product',
+         (pg_temp.india_payload(u) -> 'product') || jsonb_build_object('price', 0)));
+  perform pg_temp.ok('a price of 0 is refused', r like 'ERR%invalid_product%', r);
+  r := pg_temp.submit(u, gen_random_uuid(), pg_temp.india_payload(u) || jsonb_build_object('product',
+         (pg_temp.india_payload(u) -> 'product') || jsonb_build_object('price', '450')));
+  perform pg_temp.ok('a price as text is refused', r like 'ERR%invalid_product%', r);
+  r := pg_temp.submit(u, gen_random_uuid(), pg_temp.india_payload(u) || jsonb_build_object('product',
+         (pg_temp.india_payload(u) -> 'product') || jsonb_build_object('unit', 'bananas')));
+  perform pg_temp.ok('an unknown unit is refused', r like 'ERR%invalid_product%', r);
+  -- unitOptionsFor()'s words (src/lib/uploadForm.ts), and the ones an older app sends.
+  foreach un in array array['yard','meter','kg','piece','dozen','set','pair','litre','cone','roll','carton','pack',
+                            'project','hour','day','month','pieces','meters','sets','pairs'] loop
+    u := pg_temp.new_user('tw-u-' || un);
+    r := pg_temp.submit(u, gen_random_uuid(), pg_temp.india_payload(u) || jsonb_build_object('product',
+           (pg_temp.india_payload(u) -> 'product') || jsonb_build_object('unit', un)));
+    if r <> 'registered' then bad := bad || (un || ': ' || r); end if;
+  end loop;
+  perform pg_temp.ok('every unit the form offers is accepted', cardinality(bad) = 0, array_to_string(bad, '; '));
+end $c$;
+rollback to savepoint c;
+
 savepoint c;
 do $c$
 declare u uuid := pg_temp.new_user('tw-sync');

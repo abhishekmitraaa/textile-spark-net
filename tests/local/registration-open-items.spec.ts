@@ -3,7 +3,7 @@
  * stack. Each case walks only as far as it needs to.
  */
 import { expect, test, type Page } from "@playwright/test";
-import { BUYER_URL, contextWithSession, freshAccount } from "./stack";
+import { BUYER_URL, contextWithSession, freshAccount, openSections } from "./stack";
 import { fillMannequin } from "./registrationForm";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
@@ -123,6 +123,7 @@ test("the PAN step says the format looks right, not that anything was submitted;
 
   await page.getByLabel("Product images").setInputFiles([png("kurta.png")]);
   await page.locator("#product-name").fill("Spec Display Mannequin");
+  await openSections(page);
   await page.locator("#product-price").fill("450");
   await fillMannequin(page);
   await expect(page.getByRole("button", { name: "Submit", exact: true })).toHaveCount(0);
@@ -138,7 +139,8 @@ test("the PAN step says the format looks right, not that anything was submitted;
   let box = (await canvas.boundingBox())!;
   await expect.poll(async () => {
     const now = (await canvas.boundingBox())!;
-    const still = now.y === box.y && now.height === box.height;
+    // On screen too: before it starts to slide it is still, below the screen (2026-12-20).
+    const still = now.y === box.y && now.height === box.height && now.y + now.height <= page.viewportSize()!.height;
     box = now;
     return still;
   }, { intervals: [150] }).toBe(true);

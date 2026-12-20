@@ -20,7 +20,8 @@ import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTr
 import { Drawer, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { CategorySelector } from "@/components/upload/CategorySelector";
+import { CategoryDropdowns } from "@/components/upload/CategoryDropdowns";
+import { OptionalSection } from "@/components/upload/OptionalSection";
 import { AddBusinessCategoriesModal } from "@/components/vendor/AddBusinessCategoriesModal";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { toast } from "@/lib/toast";
@@ -42,12 +43,11 @@ import {
 import { fetchMySellerRegistration, useSellerRegistration } from "@/lib/queries/sellerRegistration";
 import { useFeatureFlag } from "@/lib/queries/featureFlags";
 import { useMyVendorProfile } from "@/lib/queries/vendorStore";
-import { resolveCategoryId, resolveSubcategoryId } from "@/lib/queries/products";
-import { SubCategorySelector } from "@/components/upload/SubCategorySelector";
+import { resolveCategoryId, resolveParentCategoryId, resolveSubcategoryId } from "@/lib/queries/products";
 import { DynamicFormFields } from "@/components/upload/DynamicFormFields";
 import { useVocabulary } from "@/lib/queries/attributeDefinitions";
 import { getCategoryById, getFieldsForCategory, getOptionalCategoryFields } from "@/data/sellerCategories";
-import { isAnswered, listOf, splitAsked, subTypeAnswer, unitOptionsFor } from "@/lib/uploadForm";
+import { answeredCount, isAnswered, splitAsked, unitOptionsFor } from "@/lib/uploadForm";
 import { listingColumns } from "@/lib/listingColumns";
 import { COUNTRIES } from "@/data/countries";
 import { dialCodeFor, flagFor, nationalNumberInput, withDialCode } from "@/data/dialCodes";
@@ -621,6 +621,10 @@ export default function Onboarding() {
     setLeaveAsk({ to: -1 });
   }, [location.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Every step opens at its top, where it says what it is and whether it can be skipped (2026-12-20): the steps share one
+  // address, so the page used to stay as far down as the button just tapped.
+  useEffect(() => { window.scrollTo({ top: 0, left: 0 }); }, [currentStep, contractStage]);
+
   // Skip the documents step: what was entered there is cleared (so nothing half-filled is kept or sent), the catalogue
   // stays, and the form moves to the first product.
   const skipDocuments = () => {
@@ -893,7 +897,7 @@ export default function Onboarding() {
       product: hasProduct
         ? {
             name: productName.trim(),
-            price: Number(price),
+            price: price.trim() ? Number(price) : null,
             unit,
             moq: moq.trim() ? Number(moq) : null,
             category_id: categoryId,
@@ -1029,10 +1033,11 @@ export default function Onboarding() {
         fail(REGISTRATION_ERROR_TEXT[problem.key] ?? problem.key);
         return;
       }
-      // The sub-category picked, as Upload resolves it; the old name match only when that row isn't seeded.
-      const categoryId = hasProduct
-        ? (await resolveSubcategoryId(productCategory?.name, productSub?.name))
-          ?? (await resolveCategoryId(productSub?.name, productCategory?.name, productName))
+      // The sub-category picked, else the main category, as Upload resolves them; the old name match only when that row
+      // isn't seeded. With no category picked there is none: Edit asks for it later (2026-12-20).
+      const categoryId = hasProduct && productCategory
+        ? (productSub ? await resolveSubcategoryId(productCategory.name, productSub.name) : await resolveParentCategoryId(productCategory.name))
+          ?? (await resolveCategoryId(productSub?.name, productCategory.name, productName))
         : null;
       // Skipped documents: none of the identity files is uploaded, whatever was picked before skipping.
       const docs = !documentsSkipped;
@@ -1262,36 +1267,32 @@ export default function Onboarding() {
       aadhaarFile !== null && aadhaarConsent
     : osRegNumber.trim().length > 0 && osRegFile !== null && osIdFile !== null &&
       (!osHasTax || (osTaxNumber.trim().length >= 2 && osTaxFile !== null));
-  // Step 8: a catalogue from step 7, or a first product with a name, a price above zero, a whole-number MOQ (or none)
-  // and a photo. Half a product is never saved: a name without a photo used to become a photo-less listing in review.
-  const priceValid = price.trim() !== "" && Number(price) > 0 && Number(price) <= 10_000_000;
+  // Step 8: a catalogue from step 7, or a first product. A name and a photo are all a product needs (Mitra, 2026-12-20:
+  // "sirf product picture important hai aur naam"); the price, MOQ, category and its questions can be added later from
+  // Products. What is typed is still checked.
+  const priceValid = price.trim() === "" || (Number(price) > 0 && Number(price) <= 10_000_000);
   const moqValid = moq.trim() === "" || (Number.isInteger(Number(moq)) && Number(moq) >= 1);
   const productCategory = category ? getCategoryById(category, vocabulary) : null;
   const productSub = productCategory && subCategory ? productCategory.subCategories.find((s) => s.id === subCategory) ?? null : null;
-  // MOQ is asked above with the price, so the category's own MOQ question isn't asked twice.
-  // A required category-level question is asked with the rest and checked (upload QA M3, 2026-12-16).
+  // MOQ is asked with the price, so the category's own MOQ question isn't asked twice.
   const { details: productFields, optional: productOptionalFields } = splitAsked(
     category && subCategory ? getFieldsForCategory(category, subCategory, vocabulary).filter((f) => f.id !== "moq") : [],
     category && subCategory ? getOptionalCategoryFields(category, subCategory, vocabulary).filter((f) => f.id !== "moq") : [],
   );
-  const productMissing = productFields.filter((f) => f.required && !isAnswered(productValues[f.id])).map((f) => f.label);
   const productColumns = listingColumns(productValues, [...productFields, ...productOptionalFields].map((f) => f.id), {
     subType, subCategoryId: subCategory, subTypeFields: productFields,
   });
   const unitChoices = unitOptionsFor(category, productCategory?.type, unit);
   const productStarted = productName.trim() !== "" || productImages.length > 0 || price.trim() !== "" || moq.trim() !== ""
     || category !== null || Object.values(productValues).some((v) => isAnswered(v));
-  const productReady = productName.trim().length >= 2 && productImages.length > 0 && priceValid && moqValid
-    && subCategory !== null && productMissing.length === 0;
+  const productReady = productName.trim().length >= 2 && productImages.length > 0 && priceValid && moqValid;
   // A skipped product is never sent, whatever was filled in; Next on a finished one undoes the skip.
   const hasProduct = !productSkipped && productReady;
-  const productProblem = productStarted && !productReady
-    ? subCategory === null
-      ? "Choose the product's category and sub-category."
-      : productMissing.length > 0
-        ? `Answer ${listOf(productMissing)}.`
-        : "Finish the product (a name, a price above zero, a whole-number MOQ and a photo), or skip it for now."
-    : null;
+  const productProblem = !productStarted || productReady ? null
+    : !priceValid ? "Enter a price above zero, or leave it blank."
+    : !moqValid ? "The MOQ is a whole number, or leave it blank."
+    : productImages.length === 0 ? "Add a photo of the product."
+    : "Add the product's name.";
   const canFinishProducts = productReady || (catalogueFiles.length > 0 && !productStarted);
 
   if (showPendingResult) return <RegistrationPending />;
@@ -2486,8 +2487,19 @@ export default function Onboarding() {
                   </div>
                 </div>
 
+                {businessCategories.length === 0 && (
+                  <SkipStepCard
+                    title="Categories can wait"
+                    text={canSkipCategories
+                      ? "Skip them now and add them later from Business Profile."
+                      : "Choose your business type above first. Then you can skip the categories."}
+                    onSkip={() => goToStep(6)}
+                    disabled={!canSkipCategories}
+                  />
+                )}
+
                 <div className="space-y-1">
-                  <p className="text-sm font-medium text-brand-ink">Business categories*</p>
+                  <p className="text-sm font-medium text-brand-ink">Business categories (optional)</p>
                   <p className="text-sm font-normal text-brand-ink/80">
                     Buyers see these on your storefront. Pick every one that describes what you make, trade or provide.
                   </p>
@@ -2541,7 +2553,7 @@ export default function Onboarding() {
                     variant="outline"
                     onClick={() => goToStep(6)}
                     disabled={!canSkipCategories}
-                    className="w-full rounded-full border border-brand-vendor text-brand-vendor disabled:cursor-not-allowed disabled:opacity-50"
+                    className={cn(SKIP_BUTTON, "disabled:cursor-not-allowed disabled:opacity-50")}
                   >
                     Skip categories for now
                   </Button>
@@ -2574,10 +2586,17 @@ export default function Onboarding() {
                 <div className="space-y-2">
                   <h2 className="text-lg font-semibold text-brand-ink">Add business images</h2>
                   <p className="text-sm font-normal text-brand-ink">
-                    Add an entrance image of your business along with interior images, for your Cosora page. You can skip this
-                    and add them later from Business Profile.
+                    Add an entrance image of your business along with interior images, for your Cosora page.
                   </p>
                 </div>
+
+                {businessImages.length === 0 && (
+                  <SkipStepCard
+                    title="No photos ready? Skip this step"
+                    text="You can add them later from Business Profile."
+                    onSkip={() => goToStep(7)}
+                  />
+                )}
 
                 <button
                   type="button"
@@ -2710,7 +2729,7 @@ export default function Onboarding() {
                     type="button"
                     variant="outline"
                     onClick={() => goToStep(7)}
-                    className="w-full rounded-full border border-brand-vendor text-brand-vendor"
+                    className={SKIP_BUTTON}
                   >
                     Skip photos for now
                   </Button>
@@ -2746,6 +2765,14 @@ export default function Onboarding() {
                   <h2 className="text-base font-semibold text-brand-ink">Business documents</h2>
                   <span className="rounded-full bg-[#f5f5f5] px-3 py-1 text-sm text-brand-ink">{india ? "India" : "Outside India"}</span>
                 </div>
+
+                <SkipStepCard
+                  title="Documents not with you? Skip this step"
+                  text={india
+                    ? "You can register now and upload them later from KYC. Seller Home reminds you until they're in."
+                    : "You can send your registration now and upload them later from KYC. Cosora approves it once they're in and checked."}
+                  onSkip={() => setSkipAsk(true)}
+                />
 
                 {india ? (<>
                 <div>
@@ -3178,20 +3205,9 @@ export default function Onboarding() {
                 </Button>
 
                 {/* Skip for now (Mitra, 2026-12-08). Asks first: whatever was entered on this step isn't sent. */}
-                <div className="space-y-1 text-center">
-                  <button
-                    type="button"
-                    onClick={() => setSkipAsk(true)}
-                    className="text-sm font-semibold text-brand-vendor underline underline-offset-2"
-                  >
-                    Skip documents for now
-                  </button>
-                  <p className="text-xs text-brand-ink/70">
-                    {india
-                      ? "You can register now and upload them later from KYC. Seller Home reminds you until they're in."
-                      : "You can send your registration now and upload them later from KYC. Cosora approves it once they're in and checked."}
-                  </p>
-                </div>
+                <Button type="button" variant="outline" onClick={() => setSkipAsk(true)} className={SKIP_BUTTON}>
+                  Skip documents for now
+                </Button>
                 <ConfirmDialog
                   open={skipAsk}
                   title="Skip your documents for now?"
@@ -3256,9 +3272,19 @@ export default function Onboarding() {
             {/* STEP 8 — FIRST PRODUCT */}
             {currentStep === 8 && !productSuccess && (
               <div className="space-y-5">
-                <h2 className="text-2xl font-bold">Add your first product</h2>
+                <div className="space-y-1">
+                  <h2 className="text-2xl font-bold">Add your first product</h2>
+                  <p className="text-sm text-brand-ink/80">A photo and a name are enough. Add the rest now or later.</p>
+                </div>
+                {!productStarted && (
+                  <SkipStepCard
+                    title="Not ready to add a product? Skip this step"
+                    text="You can add products any time from Products."
+                    onSkip={() => { setProductSkipped(true); goToStep(TOTAL_STEPS); }}
+                  />
+                )}
                 <div className="space-y-2">
-                  <Label>Product Images (up to {MAX_PRODUCT_IMAGES})</Label>
+                  <Label>Product photos* (up to {MAX_PRODUCT_IMAGES})</Label>
                   <label
                     className={cn(
                       "block rounded-xl border-2 border-dashed border-brand-border bg-[#f5f5f5] p-6 text-center hover:bg-[#eef0f3]",
@@ -3301,78 +3327,77 @@ export default function Onboarding() {
                     </div>
                   )}
                 </div>
-                <div className="space-y-2"><Label htmlFor="product-name">Product / Service Name</Label><Input id="product-name" value={productName} onChange={(e) => setProductName(e.target.value)} /></div>
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="space-y-2 col-span-2"><Label htmlFor="product-price">Price (₹)</Label><Input id="product-price" type="number" min="0.01" step="0.01" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></div>
-                  <div className="space-y-2">
-                    <Label>Unit</Label>
-                    <Select value={unit} onValueChange={setUnit}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{unitChoices.map((u) => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}</SelectContent>
-                    </Select>
+                <div className="space-y-2"><Label htmlFor="product-name">Product / Service Name*</Label><Input id="product-name" value={productName} onChange={(e) => setProductName(e.target.value)} /></div>
+
+                {/* Everything else is closed until tapped, and none of it is needed (Mitra, 2026-12-20). */}
+                <OptionalSection
+                  title="Price and minimum order"
+                  hint="Left blank, buyers see &quot;Price on request&quot;"
+                  filled={(price.trim() ? 1 : 0) + (moq.trim() ? 1 : 0)}
+                >
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="space-y-2 col-span-2"><Label htmlFor="product-price">Price (₹)</Label><Input id="product-price" type="number" min="0.01" step="0.01" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></div>
+                      <div className="space-y-2">
+                        <Label>Unit</Label>
+                        <Select value={unit} onValueChange={setUnit}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>{unitChoices.map((u) => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="space-y-2"><Label htmlFor="product-moq">MOQ (Minimum Order Qty)</Label><Input id="product-moq" type="number" min="1" step="1" inputMode="numeric" value={moq} onChange={(e) => setMoq(e.target.value)} /></div>
                   </div>
-                </div>
-                <div className="space-y-2"><Label htmlFor="product-moq">MOQ (Minimum Order Qty, optional)</Label><Input id="product-moq" type="number" min="1" step="1" inputMode="numeric" value={moq} onChange={(e) => setMoq(e.target.value)} /></div>
-                {/* The listing form's own steps, shortened (Mitra, 2026-12-09): the category, its sub-category, then only
-                    that sub-category's questions. A machine is asked machine questions; Fabric and GSM only where the
-                    category asks them. */}
-                <div className="space-y-2">
-                  <Label>Category</Label>
-                  <CategorySelector
-                    selectedCategory={category}
-                    onSelectCategory={(id) => {
-                      if (id === category) return;
-                      setCategory(id); setSubCategory(null); setSubType(null); setProductValues({});
-                    }}
-                  />
-                </div>
-                {category && (
-                  <div className="space-y-2">
-                    <Label>Sub-category</Label>
-                    <SubCategorySelector
-                      categoryId={category}
-                      selectedSubCategory={subCategory ?? ""}
-                      onSelectSubCategory={(id) => {
+                </OptionalSection>
+
+                {/* The category, then only its own questions: a machine is asked machine questions (2026-12-09). */}
+                <OptionalSection
+                  title="Category and details"
+                  hint="Helps the right buyers find it"
+                  filled={(category ? 1 : 0) + (subCategory ? 1 : 0) + answeredCount([...productFields, ...productOptionalFields], productValues)}
+                >
+                  <div className="space-y-5">
+                    <CategoryDropdowns
+                      category={category}
+                      subCategory={subCategory}
+                      onCategory={(id) => {
+                        if (id === category) return;
+                        setCategory(id); setSubCategory(null); setSubType(null); setProductValues({});
+                      }}
+                      onSubCategory={(id) => {
                         if (id === subCategory) return;
                         setSubCategory(id); setSubType(null); setProductValues({});
                       }}
-                      selectedSubType={subType}
-                      onSelectSubType={(t) => {
-                        // A type a question asks fills that answer (upload QA M9).
-                        setSubType(t);
-                        const hit = category && subCategory ? subTypeAnswer(getFieldsForCategory(category, subCategory, vocabulary), t) : null;
-                        if (hit) setProductValues((prev) => ({ ...prev, [hit.key]: hit.option }));
-                      }}
                     />
+                    {productFields.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-sm font-medium text-brand-ink">
+                          {productCategory?.type === "service" ? "Service details" : productCategory?.type === "freelancer" ? "Profile details" : "Specifications"}
+                        </p>
+                        <DynamicFormFields
+                          fields={productFields}
+                          values={productValues}
+                          onChange={(id, v) => setProductValues((prev) => ({ ...prev, [id]: v }))}
+                        />
+                      </div>
+                    )}
+                    {productOptionalFields.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-sm font-medium text-brand-ink">More details</p>
+                        <DynamicFormFields
+                          fields={productOptionalFields}
+                          values={productValues}
+                          onChange={(id, v) => setProductValues((prev) => ({ ...prev, [id]: v }))}
+                        />
+                      </div>
+                    )}
                   </div>
-                )}
-                {productFields.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="text-sm font-medium text-brand-ink">
-                      {productCategory?.type === "service" ? "Service details" : productCategory?.type === "freelancer" ? "Profile details" : "Specifications"}
-                    </p>
-                    <DynamicFormFields
-                      fields={productFields}
-                      values={productValues}
-                      onChange={(id, v) => setProductValues((prev) => ({ ...prev, [id]: v }))}
-                    />
-                  </div>
-                )}
-                {productOptionalFields.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="text-sm font-medium text-brand-ink">More details (optional)</p>
-                    <DynamicFormFields
-                      fields={productOptionalFields}
-                      values={productValues}
-                      onChange={(id, v) => setProductValues((prev) => ({ ...prev, [id]: v }))}
-                    />
-                  </div>
-                )}
+                </OptionalSection>
                 {productProblem ? (
                   <p className="text-xs text-brand-vendor">{productProblem}</p>
                 ) : !canFinishProducts && (
                   <p className="text-xs text-brand-ink/70">
-                    Add your first product with a name, a price, its category and a photo, or skip it for now.
+                    Add a photo and a name to continue, or skip it for now.
                   </p>
                 )}
                 <Button
@@ -3387,7 +3412,7 @@ export default function Onboarding() {
                   type="button"
                   variant="outline"
                   onClick={() => { setProductSkipped(true); goToStep(TOTAL_STEPS); }}
-                  className="w-full rounded-full border border-brand-vendor text-brand-vendor"
+                  className={SKIP_BUTTON}
                 >
                   Skip the product for now
                 </Button>
@@ -3429,6 +3454,34 @@ export default function Onboarding() {
         </button>
       )}
       {leaveDialog}
+    </div>
+  );
+}
+
+/** A step's own "Skip … for now", full width under Next. */
+const SKIP_BUTTON = "h-11 w-full rounded-full border-2 border-brand-vendor bg-white font-semibold text-brand-vendor hover:bg-brand-vendor/5 hover:text-brand-vendor";
+
+/**
+ * A step that can be skipped says so at its top, with the button (Mitra, 2026-12-20: "make it more evident and not small
+ * at the bottom"). The step's "Skip … for now" under Next stays, for a seller who has scrolled past this.
+ */
+function SkipStepCard({ title, text, onSkip, disabled = false }: {
+  title: string; text: string; onSkip: () => void; disabled?: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-brand-vendor/30 bg-brand-vendor/5 p-4 sm:flex-row sm:items-center sm:justify-between" data-testid="skip-step">
+      <div className="min-w-0">
+        <p className="text-base font-semibold text-brand-ink">{title}</p>
+        <p className="mt-0.5 text-sm text-brand-ink/80">{text}</p>
+      </div>
+      <Button
+        type="button"
+        onClick={onSkip}
+        disabled={disabled}
+        className="h-11 shrink-0 rounded-full bg-brand-vendor px-6 font-semibold text-white hover:bg-brand-vendor-deep disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        Skip this step <ArrowRight className="ml-1.5 h-4 w-4" />
+      </Button>
     </div>
   );
 }

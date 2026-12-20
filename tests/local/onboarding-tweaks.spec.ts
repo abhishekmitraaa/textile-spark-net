@@ -5,7 +5,7 @@
  * position filling the address. Migration 20261209100000.
  */
 import { expect, test } from "@playwright/test";
-import { BUYER_URL, contextWithSession, freshAccount, sql, watchErrors } from "./stack";
+import { BUYER_URL, contextWithSession, freshAccount, sql, watchErrors, openSections } from "./stack";
 import { PNG, register } from "./registrationForm";
 
 test("several types, categories and the product skipped: registered with none of either", async ({ browser }) => {
@@ -74,16 +74,21 @@ test("a machine isn't asked fabric or GSM; a garment gets the colour palette; on
   await page.getByRole("button", { name: "Skip documents for now", exact: true }).click();
   await page.getByRole("button", { name: "Skip for now", exact: true }).click();
   // Step 8: a machine has no Fabric or GSM.
-  await page.getByRole("button", { name: /Machinery & Equipment/ }).click();
-  await page.getByRole("button", { name: /Sewing Machines/ }).click();
+  const choose = async (id: string, option: string) => {
+    await page.locator(`#${id}`).click();
+    await page.getByRole("option", { name: option, exact: true }).click();
+  };
+  await openSections(page);
+  await choose("listing-category", "Machinery & Equipment");
+  await choose("listing-subcategory", "Sewing Machines");
   await expect(page.locator("#machineType")).toBeVisible();
   await expect(page.locator("#fabric")).toHaveCount(0);
   await expect(page.locator("#gsm")).toHaveCount(0);
   // A garment does, and its colours are the palette.
-  await page.getByRole("button", { name: /Apparel & Home Categories/ }).click();
-  await page.getByRole("button", { name: /Women's Dresses/ }).click();
-  await expect(page.getByText("Colours", { exact: true })).toBeVisible();
-  for (const c of ["Teal", "Mustard", "Off-white", "Multicolour"]) await expect(page.getByText(c, { exact: true }).first()).toBeVisible();
+  await choose("listing-category", "Apparel & Home Categories");
+  await choose("listing-subcategory", "Women's Dresses");
+  await page.locator("#colors").click();
+  for (const c of ["Teal", "Mustard", "Off-white", "Multicolour"]) await expect(page.getByRole("checkbox", { name: c, exact: true })).toBeAttached();
   await ctx.close();
 });
 

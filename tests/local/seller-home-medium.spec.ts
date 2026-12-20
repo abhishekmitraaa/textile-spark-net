@@ -120,17 +120,18 @@ test("premises photos in review show In review on the score page", async ({ brow
 });
 
 // ── SH-054, SH-060: required answers, steps in history, answers kept ──
-test("upload: required answers block Continue, Back goes a step back, a refresh keeps the answers", async ({ browser }) => {
+test("upload: only the name blocks Continue, Back goes a step back, a refresh keeps the answers", async ({ browser }) => {
   const who = await seller("md-upload");
   const page = await open(browser, who.session, "/upload", true);
   await page.getByRole("button", { name: /Raw Materials/ }).first().click();
   await page.getByRole("button", { name: /^Continue/ }).click();
   await page.getByRole("button", { name: /Knitted Fabrics/ }).first().click();
   await page.getByRole("button", { name: /^Continue/ }).click();
-  await page.locator("#name").fill("Medium knit");
+  // The name is all Details needs (Mitra, 2026-12-20).
   await page.getByRole("button", { name: /^Continue/ }).click();
-  await expect(page.getByTestId("upload-step-problem")).toContainText("Knit Type");
+  await expect(page.getByTestId("upload-step-problem")).toContainText("Add the product name");
   await expect(page.locator("#name")).toBeVisible(); // still on Details
+  await page.locator("#name").fill("Medium knit");
 
   await page.goBack();
   await expect(page.getByRole("button", { name: /Knitted Fabrics/ }).first()).toBeVisible(); // Sub-category, still /upload

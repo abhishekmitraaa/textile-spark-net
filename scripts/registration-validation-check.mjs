@@ -77,6 +77,11 @@ eq("email a", v.validateRegistration(set(good, "owner.email", "a"))?.key, "inval
 eq("state Gujarat State", v.validateRegistration(set(good, "address.state", "Gujarat State"))?.key, "invalid_state");
 eq("blank city", v.validateRegistration(set(good, "address.city", " "))?.key, "invalid_city");
 eq("price -50", v.validateRegistration(set(good, "product.price", -50))?.key, "invalid_product");
+eq("price 0", v.validateRegistration(set(good, "product.price", 0))?.key, "invalid_product");
+eq("no price (2026-12-20)", v.validateRegistration(set(good, "product.price", null)), null);
+eq("a name and a photo only (2026-12-20)", v.validateRegistration(set(good, "product", {
+  name: "Kurta", price: null, unit: "piece", moq: null, category_id: null, fabric: null, gsm: null, sizes: [], colour: null,
+  images: ["https://x/storage/v1/object/public/product-images/u/p.jpg"], attributes: {} })), null);
 eq("moq 2.5", v.validateRegistration(set(good, "product.moq", 2.5))?.key, "invalid_product");
 eq("no product image", v.validateRegistration(set(good, "product.images", []))?.key, "invalid_product");
 // The business photos can wait too (2026-12-17, migration 20261217100000).
