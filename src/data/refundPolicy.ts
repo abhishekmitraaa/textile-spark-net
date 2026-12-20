@@ -7,7 +7,7 @@ import type { PolicySection } from "@/data/privacyPolicy";
 // paid), and ad refunds through Cosora-Admin (refund_review, admin-refund-payment). Change this text in the same commit
 // as any of those rules. Cosora sells no goods, so there is no shipping policy: Terms clause 2.
 
-export const REFUND_LAST_UPDATED = "24 November 2026";
+export const REFUND_LAST_UPDATED = "20 December 2026";
 
 export const REFUND_INTRO = `This policy explains when you can get money back for what you buy from Cosora, and how to cancel. Cosora is a brand of ${COMPANY.legalName}, which takes these payments and makes these refunds.`;
 
@@ -51,7 +51,7 @@ export const REFUND_SECTIONS: PolicySection[] = [
     id: "how",
     heading: "5. How refunds are paid",
     paragraphs: [
-      "Refunds go back to the card or account you paid with, through Razorpay. They usually reach you within [PLACEHOLDER: number of working days] working days of being made, depending on your bank.",
+      "Refunds go back to the card or account you paid with, through Razorpay. They usually reach you within 4–7 business days of being made, depending on your bank.",
       "We issue a credit note for every refunded invoice. You'll find it with the invoice in My Payments.",
     ],
   },

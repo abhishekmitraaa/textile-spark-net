@@ -293,6 +293,8 @@ undocumented. Deep technical rationale for each lives in
   phone layout is unchanged. **Its name, place and counts are centred at every width** (Mitra, 2026-12-20: "it should be
   centered"), and so is the faint wordmark (`centered`); the buyer's store page keeps them on the left. The drawn default banner (`StoreHeroBackground`, the store page's too) shows the whole name
   as a faint wordmark from `sm` up, not a single letter cut at the top.
+- **Refunds reach people in "4–7 business days"** (Mitra, 2026-12-20). The Refund Policy, `RefundGuaranteeCard` and the
+  notices in `ad_order_refund_record()` / `admin_refund_guarantee_close()` say the same; change them together.
 - **Seller-side fixes of 2026-12-20** (Mitra's phone screenshots; migration `20261220100000`).
   - A language picked on My Store or Settings reloads the page by itself (`chooseLangAndReload()`), after the account save.
   - "Rate Us" opens Cosora's Google listing (`COSORA_GOOGLE_REVIEW`, `src/lib/supportContact.ts`), not the seller's reviews.

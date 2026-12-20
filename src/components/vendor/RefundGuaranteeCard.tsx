@@ -67,7 +67,7 @@ export function RefundGuaranteeCard({ vendorId }: { vendorId: string | undefined
                 : requested && g.requestedAt
                   ? `You asked for a refund of ${formatINR(g.totalRupees)} on ${DAY.format(new Date(g.requestedAt))}. Our team refunds it to the card or account you paid with, and your plan ends then.`
                   : closed && g.closedAt
-                    ? `We refunded ${formatINR(g.totalRupees)} on ${DAY.format(new Date(g.closedAt))}. A refund usually reaches your account in 5–7 working days.`
+                    ? `We refunded ${formatINR(g.totalRupees)} on ${DAY.format(new Date(g.closedAt))}. A refund usually reaches your account in 4–7 business days.`
                     : null}
             </p>
           </div>

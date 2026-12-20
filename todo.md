@@ -44,9 +44,6 @@ short list of things someone has to *decide*.
   stopgap. Mitra: fill in Bunny's billing profile and add credit, then run `node scripts/bunny-e2e-check.mjs` and open a
   product page to see pictures come from `cosora-img.b-cdn.net`. Uploads go back to Bunny by themselves.
 
-- **Refund & Cancellation Policy still shows "[PLACEHOLDER: number of working days]" on the live page (seen 2026-12-20).**
-  Mitra to give the number of working days a refund usually takes.
-
 - **Five buyer fixes, after the release on 2026-12-03 IST (`documentation/buyer-five-fixes-plan-2026-12-02.md`).**
   The signed-out live checks passed. Still to do:
   - Mitra, on a real phone, signed in: Save and Share on a product page, pinching, Chat on a listing, the bell, and
