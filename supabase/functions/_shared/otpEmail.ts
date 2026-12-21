@@ -48,6 +48,8 @@ interface Copy {
   heading: string;
   /** Text before and after the address. */
   intro: [string, string];
+  /** The words right before the code: "Your Cosora verification code is". */
+  codeLabel: string;
   expiry: (m: number) => string;
   notYou: string;
   neverShare: string;
@@ -63,6 +65,7 @@ const COPY: Record<OtpLang, Copy> = {
     preheader: (m) => `Use this code to verify your email address on Cosora. It expires in ${m} minutes.`,
     heading: "Verify your email address",
     intro: ["Enter this code on Cosora to verify ", "."],
+    codeLabel: "Your Cosora verification code is",
     expiry: (m) => `This code expires in ${m} minutes and can be used only once.`,
     notYou: "Didn't ask for this? Someone may have typed your email address by mistake. You can safely ignore this email; nothing will change on any account.",
     neverShare: "Never share this code with anyone. Cosora will never ask for it on a call, on WhatsApp or in a chat.",
@@ -76,6 +79,7 @@ const COPY: Record<OtpLang, Copy> = {
     preheader: (m) => `कोसोरा पर अपना ईमेल पता सत्यापित करने के लिए यह कोड डालें। यह ${m} मिनट में समाप्त हो जाएगा।`,
     heading: "अपना ईमेल पता सत्यापित करें",
     intro: ["कोसोरा पर ", " सत्यापित करने के लिए यह कोड डालें।"],
+    codeLabel: "आपका कोसोरा सत्यापन कोड है",
     expiry: (m) => `यह कोड ${m} मिनट में समाप्त हो जाएगा और केवल एक बार इस्तेमाल हो सकता है।`,
     notYou: "यह आपने नहीं मांगा? हो सकता है किसी ने गलती से आपका ईमेल पता डाल दिया हो। आप इस ईमेल को अनदेखा कर सकते हैं; किसी भी खाते में कुछ नहीं बदलेगा।",
     neverShare: "यह कोड कभी किसी के साथ साझा न करें। कोसोरा इसे कभी भी कॉल, व्हाट्सऐप या चैट पर नहीं मांगेगा।",
@@ -89,6 +93,7 @@ const COPY: Record<OtpLang, Copy> = {
     preheader: (m) => `કોસોરા પર તમારું ઈમેલ સરનામું ચકાસવા માટે આ કોડ દાખલ કરો. તે ${m} મિનિટમાં સમાપ્ત થશે.`,
     heading: "તમારું ઈમેલ સરનામું ચકાસો",
     intro: ["કોસોરા પર ", " ચકાસવા માટે આ કોડ દાખલ કરો."],
+    codeLabel: "તમારો કોસોરા ચકાસણી કોડ છે",
     expiry: (m) => `આ કોડ ${m} મિનિટમાં સમાપ્ત થશે અને ફક્ત એક જ વાર વાપરી શકાય છે.`,
     notYou: "આ તમે નથી માગ્યું? કદાચ કોઈએ ભૂલથી તમારું ઈમેલ સરનામું લખ્યું હોય. તમે આ ઈમેલને અવગણી શકો છો; કોઈ પણ ખાતામાં કંઈ બદલાશે નહીં.",
     neverShare: "આ કોડ ક્યારેય કોઈની સાથે શેર ન કરો. કોસોરા તેને ક્યારેય કૉલ, વૉટ્સએપ કે ચેટ પર નહીં માગે.",
@@ -163,6 +168,7 @@ export function renderVerifyEmail(input: OtpEmailInput): RenderedEmail {
           <td class="cz-card cz-pad" style="background:#ffffff;border:1px solid #e4e4e7;border-radius:14px;padding:36px 40px;">
             <h1 class="cz-ink" style="margin:0 0 12px;font:700 22px/1.35 ${FONT};color:#18181b;">${e(c.heading)}</h1>
             <p class="cz-muted" style="margin:0 0 24px;font:400 15px/1.6 ${FONT};color:#3f3f46;">${e(c.intro[0])}<strong class="cz-ink" style="color:#18181b;">${e(email)}</strong>${e(c.intro[1])}</p>
+            <p class="cz-muted" style="margin:0 0 8px;font:400 14px/1.5 ${FONT};color:#52525b;text-align:center;">${e(c.codeLabel)}</p>
             <div class="cz-code" style="background:#f4f4f5;border:1px solid #e4e4e7;border-radius:12px;padding:18px 12px;text-align:center;font:700 34px/1.2 ${MONO};letter-spacing:10px;color:#18181b;">${code}</div>
             <p class="cz-muted" style="margin:14px 0 0;font:400 14px/1.6 ${FONT};color:#52525b;text-align:center;">${e(c.expiry(input.minutes))}</p>
             <div class="cz-rule" style="border-top:1px solid #e4e4e7;margin:28px 0 20px;line-height:0;font-size:0;">&nbsp;</div>
@@ -192,7 +198,7 @@ export function renderVerifyEmail(input: OtpEmailInput): RenderedEmail {
     "",
     `${c.intro[0]}${email}${c.intro[1]}`,
     "",
-    `    ${code}`,
+    `${c.codeLabel}: ${code}`,
     "",
     c.expiry(input.minutes),
     "",
