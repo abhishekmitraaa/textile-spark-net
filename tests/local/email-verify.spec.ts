@@ -209,3 +209,20 @@ test("switch off for the account: a plain field, no Verify button", async ({ bro
   await expect(page.getByTestId("email-verify")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Verify" })).toHaveCount(0);
 });
+
+test("buyer sign-up Account Information: the email has its Verify button and a code verifies it (phone)", async ({ browser }) => {
+  const who = await freshAccount("ev-signup", { onboarded: false });
+  made.push(who.id);
+  allowFeature("email_verification", who.id);
+  const page = await open(browser, who.session, "/auth/account-info");
+  const field = page.locator("#ai-email");
+  await expect(field).toBeVisible({ timeout: 30_000 });
+  const address = `signup-${Date.now().toString(36)}@shop.test`;
+  await field.fill(address);
+  const box = page.getByTestId("email-verify");
+  await box.getByRole("button", { name: "Verify" }).click();
+  const code = await codeFor(address);
+  await box.getByLabel("6-digit code").fill(code);
+  await box.getByRole("button", { name: "Confirm" }).click();
+  await expect(box.getByTestId("email-verified")).toBeVisible();
+});
