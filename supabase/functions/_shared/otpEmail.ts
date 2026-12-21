@@ -41,9 +41,9 @@ export interface RenderedEmail {
 // The same company line as src/lib/company.ts (COMPANY.legalName); change both together.
 const LEGAL_LINE = "Cosora is a brand of Fearce Textiles Private Limited · Gurugram, Haryana, India";
 const SUPPORT_EMAIL = "teamcosora@gmail.com";
-// The Cosora wordmark, in the logo's own lettering, red, as a PNG (Gmail and Outlook don't draw SVG or web fonts):
-// public/email/. It sits on a white band at the top; the body below is Cosora red with white text (Mitra, 2026-12-21).
-const WORDMARK_URL = "https://www.cosora.in/email/cosora-wordmark.png";
+// The Cosora wordmark, in the logo's own lettering, white, as a PNG (Gmail and Outlook don't draw SVG or web fonts):
+// public/email/. The whole card is Cosora red with white wording and the white logo at the top (Mitra, 2026-12-21).
+const WORDMARK_URL = "https://www.cosora.in/email/cosora-wordmark-white.png";
 const BRAND_RED = "#B70100";
 
 interface Copy {
@@ -139,13 +139,12 @@ export function renderVerifyEmail(input: OtpEmailInput): RenderedEmail {
 <style>
   @media (prefers-color-scheme: dark) {
     .cz-bg { background: #111113 !important; }
-    .cz-band { background: #ffffff !important; }
     .cz-foot { color: #b4b4bb !important; }
     .cz-link { color: #d4d4d8 !important; }
   }
   @media only screen and (max-width: 600px) {
-    .cz-pad { padding: 28px 22px !important; }
-    .cz-pad-band { padding: 20px 22px !important; }
+    .cz-pad { padding: 18px 22px 28px !important; }
+    .cz-pad-band { padding: 26px 22px 12px !important; }
     .cz-code { font-size: 30px !important; letter-spacing: 7px !important; }
   }
 </style>
@@ -157,12 +156,12 @@ export function renderVerifyEmail(input: OtpEmailInput): RenderedEmail {
     <td align="center" style="padding:32px 12px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
         <tr>
-          <td class="cz-pad-band cz-band" bgcolor="#ffffff" style="background:#ffffff;border:1px solid #e4e4e7;border-bottom:0;border-radius:14px 14px 0 0;padding:22px 40px;">
-            <img src="${e(input.wordmarkSrc || WORDMARK_URL)}" width="132" height="27" alt="Cosora" style="display:block;border:0;width:132px;height:27px;font:700 22px/1 ${FONT};color:${BRAND_RED};">
+          <td class="cz-pad-band" bgcolor="${BRAND_RED}" style="background:${BRAND_RED};border-radius:14px 14px 0 0;padding:30px 40px 14px;">
+            <img src="${e(input.wordmarkSrc || WORDMARK_URL)}" width="132" height="27" alt="Cosora" style="display:block;border:0;width:132px;height:27px;font:700 22px/1 ${FONT};color:#ffffff;">
           </td>
         </tr>
         <tr>
-          <td class="cz-card cz-pad" bgcolor="${BRAND_RED}" style="background:${BRAND_RED};border-radius:0 0 14px 14px;padding:34px 40px 36px;">
+          <td class="cz-card cz-pad" bgcolor="${BRAND_RED}" style="background:${BRAND_RED};border-radius:0 0 14px 14px;padding:22px 40px 36px;">
             <h1 class="cz-ink" style="margin:0 0 12px;font:700 22px/1.35 ${FONT};color:#ffffff;">${e(c.heading)}</h1>
             <p class="cz-muted" style="margin:0 0 24px;font:400 15px/1.6 ${FONT};color:#fde8e8;">${e(c.intro[0])}<strong class="cz-ink" style="color:#ffffff;">${e(email)}</strong>${e(c.intro[1])}</p>
             <p class="cz-muted" style="margin:0 0 8px;font:400 14px/1.5 ${FONT};color:#fde8e8;text-align:center;">${e(c.codeLabel)}</p>
