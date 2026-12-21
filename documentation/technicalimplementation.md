@@ -5456,11 +5456,18 @@ text), used by `email-verify`. Modelled on how SaaS products send codes (Sequenz
 emails; Slack-, Notion- and Vercel-style code emails):
 - **Subject and preview line** name Cosora and the purpose ("Your Cosora verification code"); never the code, which
   lock screens and inbox previews would show.
-- **Body, top to bottom:** the red "C" logo (`https://www.cosora.in/icon-192.png`, PNG because Gmail doesn't show SVG)
-  with the word Cosora as text; "Verify your email address"; "Enter this code on Cosora to verify <address>"; the code
-  alone in a grey box, 34 px monospace, letter-spaced, real text (copyable, shown with images off); "expires in 10
-  minutes and can be used only once"; a rule; "Didn't ask for this? … ignore this email; nothing will change"; "Never
-  share this code … Cosora will never ask for it on a call, on WhatsApp or in a chat" (bold).
+- **Body, top to bottom (Mitra's final look, 2026-12-21):** a Cosora-red band with the white COSORA wordmark in the
+  logo's own lettering (`public/email/cosora-wordmark-white.png`, hosted at
+  `https://www.cosora.in/email/cosora-wordmark-white.png`: a PNG, because Gmail and Outlook draw neither SVG nor web
+  fonts; its alt text is "Cosora"); "Verify your email address"; "Enter this code on Cosora to verify <address>"; "Your
+  Cosora verification code is"; the code alone in a grey box, 34 px monospace, letter-spaced, real text (copyable, shown
+  with images off); "expires in 10 minutes and can be used only once"; a rule; "Didn't ask for this? … ignore this
+  email; nothing will change"; "Never share this code … Cosora will never ask for it on a call, on WhatsApp or in a chat"
+  (bold). The card is white in light mode; Gmail's dark mode turns it dark by itself and the red band stays. This is the
+  template for every Cosora code email; a new one reuses `otpEmail.ts`'s layout and the hosted wordmark.
+- **Gmail's "Copy code" pill** (Android 2026.09.07+, iPhone 6.0.260907+, not web) is Google's own detection with no
+  markup to ask for it; it did not show on this email on 2026-12-21. The code is plain text next to "verification code",
+  so a person can press and hold to copy it.
 - **Footer:** support email, Help and Privacy Policy links, why they got it, and "Cosora is a brand of Fearce Textiles
   Private Limited · Gurugram, Haryana, India" (English in every language, as src/lib/company.ts).
 - Table layout with inline styles (email clients), 560 px wide, phone padding and code size by media query, dark-mode
