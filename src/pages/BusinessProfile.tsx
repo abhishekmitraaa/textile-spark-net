@@ -325,12 +325,13 @@ function EditContactModal({ isOpen, onClose, initial, countryCode, loadError, re
           </>
         )}
         {hint("whatsapp")}
-        <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-gray-700">Email address</span>
+        {/* Not a <label> around it all: the Verify button and the code box sit inside (email verification, 2026-12-21). */}
+        <div>
+          <label htmlFor="bp-owner-email" className="mb-1 block text-xs font-semibold text-gray-700">Email address</label>
           <EmailVerify email={form.ownerEmail}>
-            <input type="email" value={form.ownerEmail} onChange={(e) => set("ownerEmail")(e.target.value)} placeholder="you@business.in" className={fieldClass} />
+            <input id="bp-owner-email" type="email" value={form.ownerEmail} onChange={(e) => set("ownerEmail")(e.target.value)} placeholder="you@business.in" className={fieldClass} />
           </EmailVerify>
-        </label>
+        </div>
         {hint("ownerEmail")}
         <LabelledInput label="Website" value={form.website} onChange={set("website")} placeholder="https://yourbusiness.in" type="url" />
         {hint("website")}

@@ -139,7 +139,7 @@ export function EmailVerify({ email, children }: { email: string; children: Reac
       {open && (
         <div role="group" aria-label="Verification code" className="mt-2 rounded-xl border border-brand-side/25 bg-brand-side/[0.04] p-3">
           <p className="text-xs text-gray-700">
-            We've sent a 6-digit code to <span data-no-translate className="font-semibold break-all">{pendingFor}</span>
+            We've sent a 6-digit code to <span data-no-translate className="font-semibold break-words">{pendingFor}</span>
           </p>
           <div className="mt-2 flex items-stretch gap-2">
             <input
