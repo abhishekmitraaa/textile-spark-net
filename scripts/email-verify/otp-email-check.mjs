@@ -43,7 +43,7 @@ for (const lang of ["en", "hi", "gu"]) {
   check(`${lang}: the legal line, in English`, m.html.includes("Fearce Textiles Private Limited") && m.text.includes("Fearce Textiles Private Limited"));
   check(`${lang}: html lang is set`, m.html.includes(`<html lang="${lang}"`));
   const imgs = [...m.html.matchAll(/<img [^>]*src="([^"]+)"/g)].map((x) => x[1]);
-  check(`${lang}: the only image is the logo, over https`, imgs.length === 1 && imgs[0] === "https://www.cosora.in/icon-192.png", imgs.join(","));
+  check(`${lang}: the only image is the logo wordmark wordmark, over https, with alt text`, imgs.length === 1 && imgs[0] === "https://www.cosora.in/email/cosora-wordmark.png" && /alt="Cosora"/.test(m.html), imgs.join(","));
   const hrefs = [...m.html.matchAll(/href="([^"]+)"/g)].map((x) => x[1]);
   check(`${lang}: links are https or mailto only`, hrefs.length >= 3 && hrefs.every((h) => /^(https:\/\/|mailto:)/.test(h)), hrefs.join(" "));
   check(`${lang}: no script, form or tracking`, !/<script|<form|pixel|utm_/i.test(m.html));

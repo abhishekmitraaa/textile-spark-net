@@ -28,6 +28,8 @@ export interface OtpEmailInput {
   minutes: number;
   /** Where the Help and Privacy links point; default https://www.cosora.in. */
   siteUrl?: string;
+  /** The wordmark image's address; default the hosted PNG. A test send passes "cid:..." for an inline attachment. */
+  wordmarkSrc?: string;
 }
 
 export interface RenderedEmail {
@@ -39,8 +41,8 @@ export interface RenderedEmail {
 // The same company line as src/lib/company.ts (COMPANY.legalName); change both together.
 const LEGAL_LINE = "Cosora is a brand of Fearce Textiles Private Limited · Gurugram, Haryana, India";
 const SUPPORT_EMAIL = "teamcosora@gmail.com";
-const LOGO_URL = "https://www.cosora.in/icon-192.png";   // the red "C", PNG (SVG isn't shown by Gmail)
-const BRAND_RED = "#B70100";
+// The Cosora wordmark, in the logo's own lettering, as a PNG (Gmail and Outlook don't draw SVG or web fonts): public/email/.
+const WORDMARK_URL = "https://www.cosora.in/email/cosora-wordmark.png";
 
 interface Copy {
   subject: string;
@@ -156,12 +158,7 @@ export function renderVerifyEmail(input: OtpEmailInput): RenderedEmail {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
         <tr>
           <td style="padding:0 4px 18px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-              <tr>
-                <td style="vertical-align:middle;"><img src="${LOGO_URL}" width="36" height="36" alt="" style="display:block;border:0;border-radius:9px;"></td>
-                <td style="vertical-align:middle;padding-left:10px;font:700 21px/1 ${FONT};color:${BRAND_RED};letter-spacing:0.3px;">Cosora</td>
-              </tr>
-            </table>
+            <img src="${e(input.wordmarkSrc || WORDMARK_URL)}" width="128" height="26" alt="Cosora" style="display:block;border:0;width:128px;height:26px;font:700 21px/1 ${FONT};color:#B70100;">
           </td>
         </tr>
         <tr>
