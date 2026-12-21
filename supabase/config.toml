@@ -121,6 +121,10 @@ verify_jwt = true
 [functions.support-receipt]
 verify_jwt = true
 
+# Email verification codes (2026-12-21): the caller is confirmed with Supabase Auth too (_shared/auth.ts).
+[functions.email-verify]
+verify_jwt = true
+
 # Help & Support P6 (2026-10-01): the support sweep (auto-close, missed callback windows,
 # the deletions). Posted to by the support-sweep cron job once it is approved, with the
 # service-role key from Vault. The handler also requires role = service_role.
