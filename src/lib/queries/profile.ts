@@ -22,7 +22,7 @@ import { shrinkImage } from "@/lib/shrinkImage";
 // `country` is blank too. "India" is only the Country field's placeholder on
 // /profile/business-details: a default here was saved as data (MPF-9).
 export const EMPTY_PROFILE: ProfileData = {
-  fullName: "", email: "", emailVerified: false, phone: "", city: "", jobTitle: "", department: "", buyerRole: "", avatar: "",
+  fullName: "", email: "", phone: "", city: "", jobTitle: "", department: "", buyerRole: "", avatar: "",
   businessName: "", businessType: "", website: "", interest: "", industry: "", street: "", businessCity: "",
   state: "", postalCode: "", country: "", gstin: "", pan: "", location: "", memberSince: "",
 };
@@ -47,7 +47,6 @@ async function fetchProfileFull(userId: string): Promise<ProfileData> {
   return {
     fullName: p?.full_name ?? "",
     email: contact.email ?? "",
-    emailVerified: Boolean(contact.email),
     phone: contact.phone ?? "",
     city,
     jobTitle: bp?.job_title ?? "",
@@ -80,7 +79,7 @@ export function useProfileFull(userId: string | undefined) {
 }
 
 // The form fields a save can write. The rest of ProfileData is derived or
-// display-only (emailVerified, interest, location, memberSince).
+// display-only (interest, location, memberSince; whether an email is verified is my_email_verification(), 2026-12-21).
 const SAVED_FIELDS = [
   "fullName", "email", "phone", "avatar",
   "businessName", "city", "jobTitle", "department", "buyerRole", "businessType", "website", "industry",

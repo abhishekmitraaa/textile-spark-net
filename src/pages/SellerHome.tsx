@@ -18,6 +18,7 @@ import { SellerPromoBanner } from "@/components/dashboard/SellerPromoBanner";
 import { priceText, budgetRangeText } from "@/lib/currency";
 import { SellerHomeState } from "@/components/dashboard/SellerHomeState";
 import { RegistrationProgressCard } from "@/components/dashboard/RegistrationProgressCard";
+import { EmailUnverifiedAlert } from "@/components/dashboard/EmailUnverifiedAlert";
 import { useFeatureFlag } from "@/lib/queries/featureFlags";
 import { useProfileScoreState } from "@/lib/queries/vendorDashboard";
 import { useLeadAlerts, type LeadAlertChannel } from "@/lib/queries/leadAlerts";
@@ -200,6 +201,7 @@ const SellerHome = () => {
         {home?.review ? (
           <motion.div variants={section} className="lg:col-span-12 space-y-3">
             <DocumentsMissingAlert review={home.review} />
+            <EmailUnverifiedAlert ownerEmail={home.profile?.owner_email} />
             <GettingStartedCard review={home.review} />
           </motion.div>
         ) : listsLoading ? (

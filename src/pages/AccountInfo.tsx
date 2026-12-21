@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { MapPin, Loader2 } from "lucide-react";
+import { EmailVerify } from "@/components/EmailVerify";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import SignupHeader from "@/components/auth/SignupHeader";
@@ -181,17 +182,19 @@ const AccountInfo = () => {
           {/* Email */}
           <div>
             <label htmlFor="ai-email" className="text-sm font-semibold text-gray-800 mb-1.5 block">Email Address</label>
-            <input
-              id="ai-email"
-              type="email"
-              placeholder="name@company.com"
-              value={form.email}
-              maxLength={254}
-              autoComplete="email"
-              onChange={e => update("email", e.target.value)}
-              onBlur={() => touch("email")}
-              className="w-full px-3.5 py-3 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-buyer-deep transition-colors"
-            />
+            <EmailVerify email={form.email}>
+              <input
+                id="ai-email"
+                type="email"
+                placeholder="name@company.com"
+                value={form.email}
+                maxLength={254}
+                autoComplete="email"
+                onChange={e => update("email", e.target.value)}
+                onBlur={() => touch("email")}
+                className="w-full px-3.5 py-3 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-buyer-deep transition-colors"
+              />
+            </EmailVerify>
             {errorFor("email")}
           </div>
 

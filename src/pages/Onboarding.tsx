@@ -62,6 +62,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { saveMarketingOptIns, type MarketingChoice } from "@/lib/marketingConsent";
 import { addressAt, bestPosition, type GpsFix } from "@/lib/sellerLocation";
 import { deleteRegistrationDraft, saveRegistrationDraft, useRegistrationDraft, type DraftAnswers } from "@/lib/queries/registrationDraft";
+import { EmailVerify } from "@/components/EmailVerify";
 
 // The help button reaches Cosora Support's number, SUPPORT_PHONE (the company's since 2026-11-24); it used to open
 // wa.me/918821826465, which isn't Cosora's support line.
@@ -2390,18 +2391,20 @@ export default function Onboarding() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-sm font-medium text-brand-ink">Email address*</Label>
-                  <Input
-                    type="email"
-                    value={ownerEmail}
-                    onChange={(e) => setOwnerEmail(e.target.value)}
-                    placeholder="name@company.com"
-                    maxLength={254}
-                    aria-invalid={ownerEmailInvalid}
-                    className={cn(
-                      "rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor",
-                      ownerEmailInvalid && "border-brand-vendor",
-                    )}
-                  />
+                  <EmailVerify email={ownerEmail}>
+                    <Input
+                      type="email"
+                      value={ownerEmail}
+                      onChange={(e) => setOwnerEmail(e.target.value)}
+                      placeholder="name@company.com"
+                      maxLength={254}
+                      aria-invalid={ownerEmailInvalid}
+                      className={cn(
+                        "rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor",
+                        ownerEmailInvalid && "border-brand-vendor",
+                      )}
+                    />
+                  </EmailVerify>
                   {ownerEmailInvalid && (
                     <p className="text-xs text-brand-vendor">Enter a working email address, like name@business.com.</p>
                   )}

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { EmailVerify } from "@/components/EmailVerify";
 import { toast } from "@/lib/toast";
 import { Camera, Loader2, Upload } from "lucide-react";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
@@ -106,7 +107,9 @@ const ProfileEdit = () => {
                   <input id="pe-name" className={inputCls} value={form.fullName} onChange={(e) => set({ fullName: e.target.value })} />
                 </Field>
                 <Field label="Email Address" htmlFor="pe-email">
-                  <input id="pe-email" type="email" className={inputCls} value={form.email} onChange={(e) => set({ email: e.target.value })} />
+                  <EmailVerify email={form.email}>
+                    <input id="pe-email" type="email" className={inputCls} value={form.email} onChange={(e) => set({ email: e.target.value })} />
+                  </EmailVerify>
                 </Field>
                 <Field label="Phone Number" htmlFor="pe-phone">
                   <input id="pe-phone" type="tel" inputMode="tel" autoComplete="tel" className={inputCls} value={form.phone} onChange={(e) => set({ phone: e.target.value })} placeholder="10-digit mobile, or +country code" />

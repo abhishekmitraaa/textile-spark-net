@@ -7,6 +7,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import StateSelect from "@/components/StateSelect";
+import { EmailVerify } from "@/components/EmailVerify";
 import { EditSheet, editFieldClass as fieldClass } from "@/components/vendor/EditSheet";
 import { aboutCounts, aboutLength, ABOUT_MIN_CHARS } from "@/lib/queries/vendorDashboard";
 import { stateByCode, stateCodeFor } from "@/data/indiaStates";
@@ -324,7 +325,12 @@ function EditContactModal({ isOpen, onClose, initial, countryCode, loadError, re
           </>
         )}
         {hint("whatsapp")}
-        <LabelledInput label="Email address" value={form.ownerEmail} onChange={set("ownerEmail")} placeholder="you@business.in" type="email" />
+        <label className="block">
+          <span className="mb-1 block text-xs font-semibold text-gray-700">Email address</span>
+          <EmailVerify email={form.ownerEmail}>
+            <input type="email" value={form.ownerEmail} onChange={(e) => set("ownerEmail")(e.target.value)} placeholder="you@business.in" className={fieldClass} />
+          </EmailVerify>
+        </label>
         {hint("ownerEmail")}
         <LabelledInput label="Website" value={form.website} onChange={set("website")} placeholder="https://yourbusiness.in" type="url" />
         {hint("website")}
@@ -628,6 +634,8 @@ const BusinessProfile = () => {
   useEffect(() => {
     const MODAL_TARGETS: Record<string, () => void> = {
       "business-category": () => setShowCategoriesModal(true),
+      // Seller Home's "Verify your email" reminder (email verification, 2026-12-21).
+      contact: () => setShowContactModal(true),
       employees: () => setShowEmployeesModal(true),
       "year-established": () => setShowYearModal(true),
       turnover: () => setShowTurnoverModal(true),

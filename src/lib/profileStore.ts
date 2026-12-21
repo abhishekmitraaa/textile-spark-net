@@ -20,7 +20,6 @@ export interface ProfileData {
   // Personal
   fullName: string;
   email: string;
-  emailVerified: boolean;
   phone: string;
   city: string;
   jobTitle: string;
