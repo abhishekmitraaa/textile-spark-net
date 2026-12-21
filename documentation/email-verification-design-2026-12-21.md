@@ -1,7 +1,7 @@
 # Email verification by code: design (2026-12-21)
 
-Status: **design, waiting for Mitra's approval.** Nothing is built.
-Branch: `feat/email-verification-2026-12-21` (worktree `.worktrees/email-verify-1221`).
+Status: **LIVE and on for everyone since 2026-12-21** (main cfba5bc; migrations `20261221100000` and
+`20261221110000`). Approved by Mitra on 2026-12-21; built on `feat/email-verification-2026-12-21`, merged and deleted.
 
 ## 1. Why
 

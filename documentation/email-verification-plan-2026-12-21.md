@@ -1,6 +1,7 @@
 # Email verification by code: implementation plan (2026-12-21)
 
-> Executed natively in this session (Mitra's standing rule: no subagents on the Pro plan). Steps use `- [ ]`.
+> Executed natively in this session (Mitra's standing rule: no subagents on the Pro plan). **Done: every task built,
+> tested and released on 2026-12-21 (main cfba5bc), switch on for everyone.**
 
 **Goal:** A Verify button beside every email field sends a 6-digit code by Resend; the right code marks the address
 verified; with the `email_verification` switch on, Cosora emails only verified addresses.

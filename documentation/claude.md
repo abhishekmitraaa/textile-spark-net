@@ -471,7 +471,8 @@ undocumented. Deep technical rationale for each lives in
   messages; a non-transactional email follows the vendor's email switch named by its template; invoices ignore them.
 - **An email is verified by a code or by sign-in, and with `email_verification` on Cosora emails only verified
   addresses** (Mitra, 2026-12-21: a Verify button beside the field, the code box right below it, "option B": verifying
-  never blocks anything; migration `20261221100000`, `documentation/email-verification-design-2026-12-21.md`).
+  never blocks anything; migration `20261221100000`, `documentation/email-verification-design-2026-12-21.md`). **On for
+  everyone since 2026-12-21** (Mitra, "turn it on for everyone"; `20261221110000`).
   - One rule, `admin.email_verified_for(profile, email)`: a row in `public.verified_emails` (written only by
     `confirm_email_code()`), or the account's confirmed Google / email sign-in email. Compared trimmed and lower-case.
   - Codes: the database makes them (`issue_email_code()`, service role, hash only in `admin.email_codes`), the

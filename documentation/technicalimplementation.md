@@ -5414,7 +5414,7 @@ Plan and evidence: `documentation/buyer-five-fixes-plan-2026-12-02.md`.
 - Also used for For You's interests read (`context="Loading your interests…"`) and Video Closeups' first read. Sign-in
   and sign-up screens (`AuthCallback`, Account Information) keep their spinners: sign-in isn't changed by other work.
 
-## Email verification by code (2026-12-21; branch `feat/email-verification-2026-12-21`, not live)
+## Email verification by code (2026-12-21; LIVE and on for everyone, main cfba5bc)
 
 Design `documentation/email-verification-design-2026-12-21.md`, plan `email-verification-plan-2026-12-21.md`, migration
 `20261221100000_email_verification.sql`, edge function `email-verify`.
@@ -5440,6 +5440,10 @@ Design `documentation/email-verification-design-2026-12-21.md`, plan `email-veri
   `looksLikeEmail`), `src/components/EmailVerify.tsx`, `src/components/dashboard/EmailUnverifiedAlert.tsx`. Wired into
   `AccountInfo`, `ProfileEdit`, `Onboarding` (owner step) and `BusinessProfile` (Contact Details; `?focus=contact`).
   `fetchProfileFull()` lost its fake `emailVerified = Boolean(email)`.
+- **Release (2026-12-21, Mitra: "Release it and turn it on for everyone").** Both migrations via the CLI and in the
+  ledger (`20261221110000` turns the switch on); `email-verify` deployed with `--use-api`; CI Checks and E2E green. At
+  switch-on 17 sellers had a business email, 7 verified; the other 10 get Cosora email only once they verify, or at their
+  confirmed sign-in email.
 - **Tests.** Harness 46/46, two-session race 4/4, edge function 14/14 (Resend stub on :8787, f3 runtime), browser 5/5
   on the local stack. The subscription harnesses' two failures on 2026-12-21 (p6 `mail=` duplicates, p10 spotlight n=9)
   are leftover rows from other runs on the shared stack (4 gold and 4 VIP `lead_alert` outbox rows and 5 live VIP
