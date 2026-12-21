@@ -98,7 +98,9 @@ begin
   if not admin.feature_on_for('email_verification', p_profile) then
     return jsonb_build_object('status', 'switch_off');
   end if;
-  if v_email is null or char_length(v_email) > 254 or v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$'
+  -- A plain address only: no display name, list, quote or bracket a mail provider could read as another recipient.
+  if v_email is null or char_length(v_email) > 254
+     or v_email !~ '^[a-z0-9._%+''-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$'
      or v_email like '%.invalid' then
     return jsonb_build_object('status', 'invalid_email');
   end if;

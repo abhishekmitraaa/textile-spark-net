@@ -141,6 +141,14 @@ closed to browser roles). Everything below calls it.
 - Otherwise it supersedes the account's live code, makes a 6-digit code with the deletion code's generator, stores the
   hash with a 10-minute expiry, and returns `{status: 'ok', id, code, expires_at}` to the service role only.
 
+- **Only a plain address is accepted** (security review, 2026-12-21): lower-case letters, digits and `._%+'-` before
+  the `@`, and dot-separated labels after it. That rules out a display name, a list, quotes or brackets, which a mail
+  provider could read as a different recipient. The browser's `looksLikeEmail()` uses the same pattern.
+- **Accepted trade-off:** the per-address limit (3 a day across all accounts) means someone who knows a person's
+  address could use up that address's codes for a day from other accounts, and the person would have to wait until
+  the next day. Letting the owner skip the limit would reopen inbox flooding from many cheap accounts, since sign-in
+  accounts are cheap while the dummy code is on. The block lasts at most 24 hours, and support can help.
+
 **`admin.discard_email_code(p_id uuid)`** (service role): deletes a code whose email couldn't be sent, so a failed send
 neither leaves a live code nor counts toward the limits. Its UPDATE and DELETE carry a WHERE (PostgREST loads safeupdate).
 

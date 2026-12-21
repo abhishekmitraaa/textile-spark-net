@@ -81,6 +81,9 @@ begin
   -- ── Issue: refusals ───────────────────────────────────────────────────────
   perform pg_temp.ok('issue: a bad address', pg_temp.issue(p, 'not-an-email') ->> 'status' = 'invalid_email');
   perform pg_temp.ok('issue: a placeholder address', pg_temp.issue(p, 'x@phone.cosora.invalid') ->> 'status' = 'invalid_email');
+  perform pg_temp.ok('issue: a list of addresses', pg_temp.issue(p, 'a@b.com,victim@c.com') ->> 'status' = 'invalid_email');
+  perform pg_temp.ok('issue: a display name with brackets', pg_temp.issue(p, '"x"<victim@c.com>') ->> 'status' = 'invalid_email');
+  perform pg_temp.ok('issue: a comma inside the domain', pg_temp.issue(p, 'a@b.com,c') ->> 'status' = 'invalid_email');
   perform pg_temp.ok('issue: the sign-in email is already verified',
     pg_temp.issue(g, 'ANANYA.SHAH@gmail.com') ->> 'status' = 'already_verified');
 
