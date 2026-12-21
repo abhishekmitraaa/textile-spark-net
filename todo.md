@@ -42,7 +42,7 @@ short list of things someone has to *decide*.
     (`missing_premises_photo`).
 
 - **Edit the seller's Settings › Notifications page to Mitra's needs, once email sending works (added 2026-12-20,
-  Mitra).** Waits for the email service (`RESEND_API_KEY`). Then ask Mitra what the page should say and show, and at the
+  Mitra).** Email sending is live since 2026-12-21 (Resend, `no-reply@team.cosora.in`), so this is unblocked: ask Mitra what the page should say and show, and at the
   same time take down the "aren't live yet" note and "Saved for when Cosora starts sending email"
   (`NOTIFICATION_DELIVERY_LIVE` in `src/lib/notificationDelivery.ts`, `src/pages/VendorSettings.tsx`).
 

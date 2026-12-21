@@ -5413,3 +5413,34 @@ Plan and evidence: `documentation/buyer-five-fixes-plan-2026-12-02.md`.
   loader's ("Still working on it…").
 - Also used for For You's interests read (`context="Loading your interests…"`) and Video Closeups' first read. Sign-in
   and sign-up screens (`AuthCallback`, Account Information) keep their spinners: sign-in isn't changed by other work.
+
+## Email verification by code (2026-12-21; branch `feat/email-verification-2026-12-21`, not live)
+
+Design `documentation/email-verification-design-2026-12-21.md`, plan `email-verification-plan-2026-12-21.md`, migration
+`20261221100000_email_verification.sql`, edge function `email-verify`.
+
+- **Data.** `public.verified_emails (profile_id, email, verified_at)`: RLS on, no browser privilege, read through
+  `my_email_verification()` (`{switch_on, email_live, verified[]}`, the confirmed sign-in email included).
+  `admin.email_codes`: `code_hash = sha256(id || ':' || code)`, 10-minute expiry, `attempts`, `used_at`,
+  `superseded_at`; kept 7 days (the retention job) so the daily limits can count them.
+- **Issue** (`public.issue_email_code(profile, email)`, service role): switch, plain-address shape, not deleted, then
+  `pg_advisory_xact_lock` per account and per address, `already_verified`, 60 s / 5 a day per account, 3 a day per
+  address, supersede the live code, make one with `issue_account_deletion_code`'s generator. `discard_email_code(id)`
+  removes a code whose email the provider refused, so it never counts.
+- **Confirm** (`public.confirm_email_code(email, code)`, the signed-in account): locks per account; `no_code`,
+  `expired`, `locked` (5 wrong), `invalid` with `attempts_left`, `verified` (inserts `verified_emails`).
+- **Send** (`email-verify`, `verify_jwt` and `verifiedUserId`): `not_configured` before anything is made; the email is
+  en / hi / gu by the app's language (`lang` in the body; it only picks the words), Cosora's words and the code only;
+  sent directly like `account-deletion` and `support-receipt`, not through the outbox, because the person is waiting.
+- **Who Cosora emails.** `admin.contact_address` and `support_receipt_target` branch on
+  `admin.feature_on_for('email_verification', profile)`; off, they are byte-for-byte today's behaviour (both bodies were
+  replaced after an md5 check of the old body with carriage returns removed). `admin_email_verified()` uses the rule.
+  `anonymize_account()` deletes the account's `verified_emails` and codes.
+- **Browser.** `src/lib/queries/emailVerification.ts` (`useEmailVerification`, `sendEmailCode`, `confirmEmailCode`,
+  `looksLikeEmail`), `src/components/EmailVerify.tsx`, `src/components/dashboard/EmailUnverifiedAlert.tsx`. Wired into
+  `AccountInfo`, `ProfileEdit`, `Onboarding` (owner step) and `BusinessProfile` (Contact Details; `?focus=contact`).
+  `fetchProfileFull()` lost its fake `emailVerified = Boolean(email)`.
+- **Tests.** Harness 46/46, two-session race 4/4, edge function 14/14 (Resend stub on :8787, f3 runtime), browser 5/5
+  on the local stack. The subscription harnesses' two failures on 2026-12-21 (p6 `mail=` duplicates, p10 spotlight n=9)
+  are leftover rows from other runs on the shared stack (4 gold and 4 VIP `lead_alert` outbox rows and 5 live VIP
+  listings from 2026-12-18), not this change: both read rows outside their fixtures.

@@ -1,6 +1,6 @@
 # Cosora — Project Memory (read this first, every session)
 
-Last updated: 2026-12-20
+Last updated: 2026-12-21
 
 ## What Cosora Is
 
@@ -469,7 +469,24 @@ undocumented. Deep technical rationale for each lives in
 - **WhatsApp and SMS need a recorded opt-in** (P2): `set_contact_consent()` writes `contact_consent` and keeps
   every change in `admin.contact_consent_log` (the Admin Log records only admins). Email needs none for account
   messages; a non-transactional email follows the vendor's email switch named by its template; invoices ignore them.
-- **Where Cosora reaches someone** (P2, `admin.contact_address`): email is the vendor's owner email, else a confirmed
+- **An email is verified by a code or by sign-in, and with `email_verification` on Cosora emails only verified
+  addresses** (Mitra, 2026-12-21: a Verify button beside the field, the code box right below it, "option B": verifying
+  never blocks anything; migration `20261221100000`, `documentation/email-verification-design-2026-12-21.md`).
+  - One rule, `admin.email_verified_for(profile, email)`: a row in `public.verified_emails` (written only by
+    `confirm_email_code()`), or the account's confirmed Google / email sign-in email. Compared trimmed and lower-case.
+  - Codes: the database makes them (`issue_email_code()`, service role, hash only in `admin.email_codes`), the
+    `email-verify` edge function emails them through Resend and never returns them. 6 digits, 10 minutes, 5 wrong tries,
+    60 s apart, 5 a day per account and 3 a day per address (anti-flooding; an address can be blocked for a day, an
+    accepted trade-off). Only a plain address is accepted (no display name, list, quotes or brackets).
+  - `<EmailVerify email>` wraps a page's own email input (pass the input alone, not its label); with the switch off or
+    email not live it renders the input alone. A new email field uses it. Seller Home's `EmailUnverifiedAlert` opens
+    `/business-profile?focus=contact`.
+  - Switch on for an account: `admin.contact_address` sends to a verified business email, else a verified profile email,
+    else the confirmed sign-in email; `support_receipt_target` the same. The account-deletion code is unchanged.
+  - Sign-in is untouched: nothing reads or writes `auth.users.email` but to read the confirmed sign-in email.
+  - Tests: `scripts/email-verify/email-verify.sql`, `race.mjs`, `edge-check.mjs`, `tests/local/email-verify.spec.ts`.
+- **Where Cosora reaches someone** (P2, `admin.contact_address`; with `email_verification` on, verified emails only, rule
+  above): email is the vendor's owner email, else a confirmed
   sign-in email that isn't a phone sign-in placeholder; WhatsApp is the vendor's WhatsApp number, else its phone, else
   the confirmed sign-in phone; numbers are stored as country code and digits (10 digits means India).
 - **A function reachable through PostgREST puts a WHERE on every UPDATE and DELETE** (found 2026-10-08). PostgREST
@@ -1768,7 +1785,8 @@ undocumented. Deep technical rationale for each lives in
 - **An open chat follows the hub** (2026-11-19, review M-44, M-45): with `live_updates_hub` on, a "chat" event refreshes
   the chat list and the open thread's newest page; the thread opens no postgres_changes channel then.
 - **Seller Home's banners are text the app draws** (2026-11-19, review M-70, M-71): no picture with words baked in (they
-  promised "0% commission", "only 10 minutes", "proven strategies", and one showed another marketplace's app).
+  promised "0% commission", "only 10 minutes", "proven strategies", and one showed another marketplace's app).
+
   The registration's first banner says "Get started, it takes only 10 minutes" and "0% commission, get sales across the
   globe." by Mitra's word (2026-12-17, sent as a picture); it was "Register your business on Cosora" before.
 - **A product view is queued, and counted every minute** (Mitra, 2026-11-19, review M-35, "Add the job";
