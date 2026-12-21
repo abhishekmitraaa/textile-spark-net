@@ -20,9 +20,8 @@ export function EmailUnverifiedAlert({ ownerEmail }: { ownerEmail: string | null
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-foreground">Verify your email to get emails from Cosora</p>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          Cosora only emails verified addresses. Verify{" "}
-          <span data-no-translate className="font-medium break-all">{email}</span>{" "}
-          with a 6-digit code.
+          Cosora only emails verified addresses. Tap Verify email to get a 6-digit code at{" "}
+          <span data-no-translate className="font-medium break-all">{email}</span>
         </p>
       </div>
       <Link to="/business-profile?focus=contact"

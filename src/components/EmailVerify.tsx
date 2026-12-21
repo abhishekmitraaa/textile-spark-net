@@ -191,7 +191,7 @@ function NoteLine({ note }: { note: Note }) {
       {note.kind === "expired" && <>This code has expired. Send a new one.</>}
       {note.kind === "locked" && <>Too many wrong tries. Send a new code.</>}
       {note.kind === "stale" && <>This code is no longer valid. Send a new one.</>}
-      {note.kind === "wait" && <>You can ask for a new code in {note.seconds} seconds.</>}
+      {note.kind === "wait" && <>Wait a minute, then ask for a new code.</>}
       {note.kind === "today" && <>You've asked for too many codes today. Try again tomorrow.</>}
       {note.kind === "invalid" && <>Enter a valid email address first.</>}
       {note.kind === "send_failed" && <>We couldn't send the code right now. Try again in a few minutes.</>}
