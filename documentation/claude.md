@@ -485,7 +485,13 @@ undocumented. Deep technical rationale for each lives in
   - Switch on for an account: `admin.contact_address` sends to a verified business email, else a verified profile email,
     else the confirmed sign-in email; `support_receipt_target` the same. The account-deletion code is unchanged.
   - Sign-in is untouched: nothing reads or writes `auth.users.email` but to read the confirmed sign-in email.
-  - Tests: `scripts/email-verify/email-verify.sql`, `race.mjs`, `edge-check.mjs`, `tests/local/email-verify.spec.ts`.
+  - **The code email is `_shared/otpEmail.ts`** (Mitra, 2026-12-21, "a proper template … how other SaaS companies send
+    their email OTP"): the subject and the preview line never hold the code; logo, a heading naming the action, the
+    address, the code alone in a box as real text, its expiry, "didn't ask for this?" and "never share this code", then
+    help, why they got it and the company line (English in every language). A plain-text part says the same. No tracking,
+    no marketing. `node scripts/email-verify/otp-email-check.mjs` (CI) checks it.
+  - Tests: `scripts/email-verify/email-verify.sql`, `race.mjs`, `edge-check.mjs`, `otp-email-check.mjs`,
+    `tests/local/email-verify.spec.ts`.
 - **Where Cosora reaches someone** (P2, `admin.contact_address`; with `email_verification` on, verified emails only, rule
   above): email is the vendor's owner email, else a confirmed
   sign-in email that isn't a phone sign-in placeholder; WhatsApp is the vendor's WhatsApp number, else its phone, else

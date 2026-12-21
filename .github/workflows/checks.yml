@@ -58,3 +58,6 @@ jobs:
 
       - name: Seller Analytics calculations (offline)
         run: node scripts/analytics-check.mjs
+
+      - name: Verification-code email template (offline)
+        run: node scripts/email-verify/otp-email-check.mjs

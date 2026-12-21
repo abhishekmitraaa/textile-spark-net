@@ -20,6 +20,7 @@
 // Secrets: RESEND_API_KEY, RESEND_FROM (see _shared/resend.ts); SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
 
 import { resendConfigured, sendEmail } from "../_shared/resend.ts";
+import { renderVerifyEmail, type OtpLang } from "../_shared/otpEmail.ts";
 import { verifiedUserId } from "../_shared/auth.ts";
 
 const corsHeaders = {
@@ -34,36 +35,11 @@ function json(body: unknown, status = 200): Response {
 
 const REST = (key: string) => ({ apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json" });
 
-type Lang = "en" | "hi" | "gu";
+type Lang = OtpLang;
 
-// Cosora's own words and the code, nothing the person typed besides the address it goes to (claude.md: "Nothing one
-// user wrote leaves the app in a message to another"): the address may be someone else's.
-const COPY: Record<Lang, { subject: string; lines: (code: string) => string[] }> = {
-  en: {
-    subject: "Your Cosora verification code",
-    lines: (code) => [
-      `Your Cosora verification code is ${code}.`,
-      "It works for 10 minutes.",
-      "Someone entered this email address on Cosora. If it wasn't you, ignore this email; nothing will happen.",
-    ],
-  },
-  hi: {
-    subject: "आपका कोसोरा सत्यापन कोड",
-    lines: (code) => [
-      `आपका कोसोरा सत्यापन कोड ${code} है।`,
-      "यह 10 मिनट तक काम करेगा।",
-      "किसी ने कोसोरा पर यह ईमेल पता डाला है। अगर वह आप नहीं थे, तो इस ईमेल को अनदेखा करें; कुछ नहीं होगा।",
-    ],
-  },
-  gu: {
-    subject: "તમારો કોસોરા ચકાસણી કોડ",
-    lines: (code) => [
-      `તમારો કોસોરા ચકાસણી કોડ ${code} છે.`,
-      "તે 10 મિનિટ સુધી કામ કરશે.",
-      "કોઈએ કોસોરા પર આ ઈમેલ સરનામું દાખલ કર્યું છે. જો તે તમે ન હતા, તો આ ઈમેલને અવગણો; કંઈ નહીં થાય.",
-    ],
-  },
-};
+// The email itself is _shared/otpEmail.ts (2026-12-21): Cosora's own words and the code, nothing the person typed
+// besides the address it goes to (claude.md: "Nothing one user wrote leaves the app in a message to another").
+const CODE_MINUTES = 10;   // issue_email_code's expiry
 
 const RESEND_AFTER_SECONDS = 60;
 
@@ -100,14 +76,10 @@ Deno.serve(async (req) => {
     return json(r?.status === "rate_limited" ? { status: r.status, retry_after: r.retry_after } : { status: r?.status ?? "error" });
   }
 
-  const copy = COPY[lang];
-  const lines = copy.lines(r.code);
-  const sent = await sendEmail({
-    to: email,
-    subject: copy.subject,
-    text: `${lines.join("\n\n")}\n\nCosora`,
-    html: `${lines.map((l) => `<p>${l.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!)}</p>`).join("")}<p>Cosora</p>`,
+  const mail = renderVerifyEmail({
+    code: r.code, email, lang, minutes: CODE_MINUTES, siteUrl: Deno.env.get("SITE_URL") || "https://www.cosora.in",
   });
+  const sent = await sendEmail({ to: email, subject: mail.subject, text: mail.text, html: mail.html });
   if (sent.status === "sent") {
     return json({ status: "sent", expires_at: r.expires_at, resend_after: RESEND_AFTER_SECONDS });
   }

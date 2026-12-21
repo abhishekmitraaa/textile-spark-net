@@ -4,7 +4,8 @@
  *
  * Meta checks that the brand "Cosora" belongs to this company, so its name, address and phone must read the same on
  * every page. Every page reads them from here: never retype one. The Journal (cosora-blogs, src/lib/site.ts) keeps
- * the same values, and public.support_settings holds the same email and phone; change all three together.
+ * the same values, and public.support_settings holds the same email and phone; change all three together. The
+ * verification-code email (supabase/functions/_shared/otpEmail.ts) prints the legal name and the support email too.
  *
  * These are a legal record, shown in English in every language (data-no-translate), as the Supplier Agreement is;
  * scripts/i18n-coverage-check.mjs skips this file. The footer's link labels are translated: lib/legalLinks.ts.

@@ -5448,3 +5448,23 @@ Design `documentation/email-verification-design-2026-12-21.md`, plan `email-veri
   on the local stack. The subscription harnesses' two failures on 2026-12-21 (p6 `mail=` duplicates, p10 spotlight n=9)
   are leftover rows from other runs on the shared stack (4 gold and 4 VIP `lead_alert` outbox rows and 5 live VIP
   listings from 2026-12-18), not this change: both read rows outside their fixtures.
+
+### The code email's template (2026-12-21)
+
+`supabase/functions/_shared/otpEmail.ts` (`renderVerifyEmail({code, email, lang, minutes, siteUrl})` → subject, HTML,
+text), used by `email-verify`. Modelled on how SaaS products send codes (Sequenzy's and Loops' write-ups of verification
+emails; Slack-, Notion- and Vercel-style code emails):
+- **Subject and preview line** name Cosora and the purpose ("Your Cosora verification code"); never the code, which
+  lock screens and inbox previews would show.
+- **Body, top to bottom:** the red "C" logo (`https://www.cosora.in/icon-192.png`, PNG because Gmail doesn't show SVG)
+  with the word Cosora as text; "Verify your email address"; "Enter this code on Cosora to verify <address>"; the code
+  alone in a grey box, 34 px monospace, letter-spaced, real text (copyable, shown with images off); "expires in 10
+  minutes and can be used only once"; a rule; "Didn't ask for this? … ignore this email; nothing will change"; "Never
+  share this code … Cosora will never ask for it on a call, on WhatsApp or in a chat" (bold).
+- **Footer:** support email, Help and Privacy Policy links, why they got it, and "Cosora is a brand of Fearce Textiles
+  Private Limited · Gurugram, Haryana, India" (English in every language, as src/lib/company.ts).
+- Table layout with inline styles (email clients), 560 px wide, phone padding and code size by media query, dark-mode
+  colours for clients that honour `prefers-color-scheme`, `lang` set. A plain-text part carries the same lines.
+- English, Hindi and Gujarati by the app's language. `node scripts/email-verify/otp-email-check.mjs` (in CI): the code
+  never in the subject or preview, once in the box and once in the text, the address escaped, only the logo image, only
+  https/mailto links, the legal line in every language; `PREVIEW_DIR=…` writes the rendered files.
