@@ -79,8 +79,10 @@ Most useful first, thinking of a customer of about 40.
 1. **Bigger small text.** Many labels are 10–11 px and light grey (dates, minimum order, seller's city). 12–13 px and a darker grey.
 2. **Plain words** for RFQ, MOQ and GSM: "Request for quotes", "Minimum order", "Fabric weight (GSM)".
 3. **Ask before Accept or Reject on a quote,** or offer Undo. One tap decides an order now. Show an "Accepted" count too.
-4. **The landing page speaks to sellers.** Its Google title and first lines should also say what a buyer gets.
-5. **Landing page claims with nothing behind them** ("TradeSEAL partners" and similar): prove or remove.
+4. **The landing page's Google title and description speak only to sellers** ("for Manufacturers", "Upload products"). The page itself
+   already speaks to buyers; the title should too.
+5. **Landing page claims with nothing behind them:** "50K+ Products listed", "10K+ Verified brands", "5K+ Manufacturers", "Every
+   supplier is vetted", "TradeSEAL partners" (the badge is called TrustedSEAL). Prove or remove.
 6. **Allow zooming with two fingers.** It's switched off by decision; people with weaker eyes need it.
 7. **After posting a requirement,** make "See it in My Quotes" a full button, not a thin link.
 8. **Requirement titles** start with the category, so the product's name is cut off. Put the name first.
@@ -94,8 +96,8 @@ Most useful first, thinking of a customer of about 40.
 16. **"No ratings yet" and "No reviews yet"** show together; one is enough.
 17. **To-top button** covers the last card on some pages; show it only while scrolling up.
 18. **Notifications:** "Not live yet" reads like a fault. "Coming soon" is kinder, or hide the switches.
-19. **The menu** hides "Blogs" behind the currency box on a short phone. **Trends'** "Denim" pictures aren't all denim. **Sign-in** says
-    "Join as a buyer" to people coming back.
+19. **The menu** hides "Blogs" behind the currency box on a short phone. **Trends'** "Denim" pictures aren't all denim. The landing
+    page's "Join as a buyer" opens sign-in, which confuses people who already joined.
 20. **After the sample sellers are removed:** add real products and stores to the sitemap, and link previews with their pictures.
 
 ## Test data (kept)
