@@ -26,15 +26,22 @@ export interface ServiceVendor {
   portfolio: ServicePortfolioItem[];
 }
 
-export const SERVICE_CATEGORIES = [
-  { id: "all", label: "All Services", icon: "Building2" },
-  { id: "printing", label: "Printing & Manufacturing", icon: "Palette" },
-  { id: "logistics", label: "Logistics & Supply Chain", icon: "Truck" },
-  { id: "it", label: "IT/Software & SaaS", icon: "Monitor" },
-  { id: "finance", label: "Finance & Compliance", icon: "Calculator" },
-  { id: "marketing", label: "Marketing/PR/Photography", icon: "Camera" },
-  { id: "machinery", label: "Machinery & Equipment", icon: "Wrench" },
-] as const;
+/**
+ * The page's category pills. `listings` names the categories (public.categories, sub-categories come with their parent)
+ * whose real listings a pill shows; "All" shows every pill's.
+ */
+export const SERVICE_CATEGORIES: { id: string; label: string; icon: string; listings: string[] }[] = [
+  { id: "all", label: "All Services", icon: "Building2", listings: [] },
+  { id: "printing", label: "Printing & Manufacturing", icon: "Palette",
+    listings: ["Printing & Manufacturing Services", "Service Providers (Manufacturing & Fashion Ops)"] },
+  { id: "logistics", label: "Logistics & Supply Chain", icon: "Truck", listings: ["Logistics & Supply Chain"] },
+  { id: "it", label: "IT/Software & SaaS", icon: "Monitor", listings: ["IT, Software & SaaS"] },
+  { id: "finance", label: "Finance & Compliance", icon: "Calculator", listings: ["Finance & Compliance Services"] },
+  { id: "marketing", label: "Marketing/PR/Photography", icon: "Camera", listings: ["Marketing, PR & Photography"] },
+  { id: "machinery", label: "Machinery & Equipment", icon: "Wrench", listings: ["Machinery & Equipment"] },
+];
+/** Every category this page lists. */
+export const SERVICE_LISTING_CATEGORIES = SERVICE_CATEGORIES.flatMap((c) => c.listings);
 
 const P = (s: string) => `https://images.unsplash.com/photo-${s}?w=700&q=80&auto=format&fit=crop`;
 

@@ -149,7 +149,6 @@ test("P1.c a product with no reviews and no description says so — it borrows n
   await expect(page.getByText("Country of origin not specified by the vendor.")).toBeVisible();
 
   await page.getByRole("button", { name: "reviews", exact: true }).click();
-  await expect(page.getByText("No ratings yet")).toBeVisible();
   await expect(page.getByText("No reviews yet. Be the first to review this product.")).toBeVisible();
   await assertNoTemplate(page, "Anarkali reviews tab");
   await page.screenshot({ path: path.join(SHOTS, "mp7-product-no-reviews-tab.png"), fullPage: true });

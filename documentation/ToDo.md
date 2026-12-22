@@ -86,6 +86,18 @@ with no need to dictate format, context, or reference each time.
   (no keys yet, use the platform's own searches for now).
 - Status: Open
 
+### Fix the buyer side's Sale page: "MEGA SALE" with no deals under it — added 2026-12-22
+- Task: on `/home/sale` (`src/pages/Sale.tsx`) show "MEGA SALE" and the deal sections only while at least one live listing
+  is on sale; with none, say plainly "No deals right now" with one button to New Arrivals, and leave "Quick RFQ" as a normal
+  button. Decide at the same time whether the Sale tab on Home stays when there is nothing on sale. Then check the page on
+  a phone and a laptop, with deals and without.
+- Context: the buyer check of 2026-12-22 (suggestion 11, `documentation/buyer-side-check-2026-12-22.md`): a big red "MEGA
+  SALE" banner with no deal below it makes a buyer think the page is broken. 0 of 282 live listings on production are on
+  sale today (`compare_at_price` above `price_value`), and no seller form can set a crossed-out price, so the page stays
+  empty until sellers can set a discount or the Cosora-run sale below is built.
+- Reference: 2026-12-22, Mitra: "Also add a task for fixing the sale of buyer side".
+- Status: Open
+
 ### Build a Cosora-run sale feature, so "MEGA SALE" describes a real sale — added 2026-11-20
 - Task: design and build sale events Cosora runs: a sale with a name, a start and an end, set in Cosora-Admin, that
   sellers join with chosen listings and a sale price; the Sale page (`src/pages/Sale.tsx`, `/home/sale`) shows the

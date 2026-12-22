@@ -6581,6 +6581,7 @@ export type Database = {
           p_limit?: number
           p_offset?: number
           p_on_sale?: boolean
+          p_place?: string
           p_query?: string
           p_sort?: string
           p_supplier?: string
@@ -6670,6 +6671,10 @@ export type Database = {
         Returns: Json
       }
       lead_digest_run: { Args: never; Returns: Json }
+      listing_places: {
+        Args: { p_category_ids: string[] }
+        Returns: { listings: number; place: string }[]
+      }
       live_category_counts: {
         Args: { p_limit?: number }
         Returns: { category_id: string; category_name: string; live_count: number }[]

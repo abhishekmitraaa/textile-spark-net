@@ -72,9 +72,28 @@ Everything was done on the local copy of Cosora (`.claude/tmp/localstack`), neve
 The first download stays within its limit (221.7 KB of 222): the footer, the page titles, the "page not found" page, the photo
 shrinking and the overseas-approval notice load when needed.
 
-## Suggestions (nothing below was changed)
+## Suggestions Mitra chose, now done
 
-Most useful first, thinking of a customer of about 40.
+Chosen the same day ("Do 7, 8, 9, 10, 12, 13, in 14 place the cta higher in the listing, 15, 16, 17, 19"). Numbers are the
+suggestions' own.
+
+| No. | What changed |
+|---|---|
+| 7 | After posting a requirement, "See it in My Quotes" is a full button. |
+| 8 | A requirement is named by its product, with its category in small text under it: My Quotes, sellers' open requirements and Seller Home. Requirements posted before read the same way. |
+| 9 | Typing a pincode fills in the state, at sign-up and in Business details; the city is never guessed. A few pincodes on state lines are left for the person to pick. |
+| 10 | The store page leaves out what the seller didn't fill in, says "Owner" instead of "Company MD", and has Share beside its menu. |
+| 12 | The search, category, location and order on Services and Freelancers choose the real listings too, stand above them, and are kept in the page's address. Needs migration `20261222100000_feed_place.sql`. |
+| 13 | Saving is a bookmark everywhere. The heart is only for liking a video. |
+| 14 | One Chat and one Call per quote, moved to the top: the quote card, its details and a request sent to one seller. The quote chat's "Cancel" is "Close". |
+| 15 | The Chats page has no second Post Requirement button, and a chat shows the way to quotes only when there is a quote between the two. |
+| 16 | A product without reviews says so once. |
+| 17 | The to-top button shows while scrolling up, not over the last card. |
+| 19 | The phone menu scrolls as one, so Blogs is reachable on a short phone. Trends' Denim pictures are denim. The landing page says "Continue as a buyer". |
+
+11 (the Sale page) is a task in `ToDo.md`.
+
+## Suggestions still open
 
 1. **Bigger small text.** Many labels are 10–11 px and light grey (dates, minimum order, seller's city). 12–13 px and a darker grey.
 2. **Plain words** for RFQ, MOQ and GSM: "Request for quotes", "Minimum order", "Fabric weight (GSM)".
@@ -84,21 +103,23 @@ Most useful first, thinking of a customer of about 40.
 5. **Landing page claims with nothing behind them:** "50K+ Products listed", "10K+ Verified brands", "5K+ Manufacturers", "Every
    supplier is vetted", "TradeSEAL partners" (the badge is called TrustedSEAL). Prove or remove.
 6. **Allow zooming with two fingers.** It's switched off by decision; people with weaker eyes need it.
-7. **After posting a requirement,** make "See it in My Quotes" a full button, not a thin link.
-8. **Requirement titles** start with the category, so the product's name is cut off. Put the name first.
-9. **Fill in the state from the pincode** at sign-up (needs a pincode list).
-10. **Store page:** hide "Not provided" rows and add Share. "Company MD" could be "Owner".
-11. **Sale:** the "MEGA SALE" heading shows even with no deals.
-12. **Services and Freelancers filters** act only on the sample profiles, not on real listings.
-13. **One icon for saving:** a heart in some places, a bookmark in others.
-14. **Quotes:** Chat and Call appear twice in the details; "Cancel" in the quote chat should be "Close".
-15. **Chats page** offers Post Requirement twice; the quotes strip shows in a chat that has no quotes.
-16. **"No ratings yet" and "No reviews yet"** show together; one is enough.
-17. **To-top button** covers the last card on some pages; show it only while scrolling up.
-18. **Notifications:** "Not live yet" reads like a fault. "Coming soon" is kinder, or hide the switches.
-19. **The menu** hides "Blogs" behind the currency box on a short phone. **Trends'** "Denim" pictures aren't all denim. The landing
-    page's "Join as a buyer" opens sign-in, which confuses people who already joined.
+18. **Notifications:** "Not live yet" reads like a fault. "Coming soon" is kinder, or hide the switches. Where it shows is below.
 20. **After the sample sellers are removed:** add real products and stores to the sitemap, and link previews with their pictures.
+
+## Where "not live yet" shows
+
+One switch in the code (`NOTIFICATION_DELIVERY_LIVE`, `src/lib/notificationDelivery.ts`) puts all of these up. It is off because
+nothing reads people's notification choices yet, though Cosora has been sending email since 2026-12-21.
+
+| Side | Place | Words |
+|---|---|---|
+| Buyer | My Profile › Account Settings › Notifications | "Not live yet" |
+| Buyer | My Profile › Notifications page | "Email and push notifications aren't live yet. Your choices here are saved and will apply when they launch. Nothing is sent today." |
+| Seller | Settings › Notifications | The same note, "Saved for when Cosora starts sending email" and "Saved for when browser and app notifications launch" |
+
+Like it, from other causes: the sign-in code screen ("SMS delivery isn't live yet"), Seller › Lead Alerts ("Starting soon" beside a
+channel that isn't sending), and Help while support is off ("Booking a callback in the app isn't available yet", "Replying in the
+app isn't available yet").
 
 ## Test data (kept)
 
@@ -110,6 +131,9 @@ All on the local copy. A full export is in `.claude/tmp/bqa/test-data-2026-12-22
 | Meena Sharma, Meena Boutique | Kurta requirement with 3 quotes (₹445 accepted, ₹480 shortlisted, ₹410 rejected); a starred and reported chat; follows Bangalore Shirt Co.; folder "Diwali order 2026" with 3 products; a 4★ product review with a photo and a 5★ store review; fraud report CS-001341 and feedback CS-001342 |
 | Rajesh Khanna, Khanna Garments | Formal shirt requirement with 3 quotes (₹385.50 accepted, ₹390 shortlisted, ₹340 rejected); two requirements waiting for review; a chat with text, photos, a PDF, a contact card and a voice note |
 | Farida Sheikh, Farida Silk House | A new account taken through every sign-up step on a phone |
+| Sunita Patel, Patel Boutique | Added for suggestion 9: signed up with a pincode only, so the state was filled in and no city; a kurta requirement waiting for review |
+
+Rajesh also has a request sent to Bangalore Shirt Co. with a reply, to see the Chat and Call buttons there.
 
 Changed on the local copy and not put back: the `email_verification` switch is on, and the test seller "Local Textiles" has a
 phone number.
@@ -126,3 +150,18 @@ phone number.
   now, and the number of ads that fills a place (5 times its size since 2026-12-18).
 - One test's clean-up (`clearSupport()`) emptied every support request on the local copy, the two reports above included. They were
   sent again through the app, and the clean-up now removes only the test accounts' own.
+
+### After the chosen suggestions
+
+- Each change was looked at on a phone and a laptop on the local copy, with the buyers above.
+- Database: `scripts/feeds/place.sql` 15 of 15 (place, A to Z, the Location list, never a listing under review). `harness.sql` had
+  been failing since the feed's order moved to its own table (2026-11-18): it now fills that table, 24 of 24.
+- The migration was rehearsed with a rollback, then applied to the local copy only. **It must reach the live database before the
+  new pages do**: the pages ask for `p_place`, which the old function doesn't have.
+- Full build within its limit (221.8 KB of 222), typecheck, translations (8,561 of 8,561 in Hindi and Gujarati) and the offline checks
+  pass.
+- Browser tests: about 310, buyer side and the seller pages near it. Three Seller Home tests fail, and fail the same way on the live
+  version without this work ("at most 8 API calls", "vendor blue", "switch off keeps"). Ten needed the seller-registration or email-verification switch off and passed that way.
+  Four out-of-date tests were corrected; one new test covers the Services filters. The 185 upload-form tests were not run again.
+- Sideways-scroll sweep after these changes: 113 addresses signed out on a laptop and 113 as a buyer on a 360 px phone, none too wide.
+  The swipe test on a product's photos was skipped: no local listing has two photos.

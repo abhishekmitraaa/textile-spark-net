@@ -57,7 +57,7 @@ test("the Privacy Policy is a real page and every link points to it", async ({ b
   const ctx = await signedInContext(browser, "buyer", { width: 1440, height: 1000 });
   const p2 = await ctx.newPage();
   await p2.goto(`${BUYER_URL}/profile`);
-  await p2.getByRole("button", { name: "Privacy Policy" }).click();
+  await p2.getByRole("main").getByRole("link", { name: "Privacy Policy" }).click(); // a link since 2026-12-22
   await expect(p2).toHaveURL(/\/privacy$/);
   await ctx.close();
 });
@@ -93,7 +93,7 @@ test("the invented claims are gone from the seller landing page, Cosora Studio, 
 
   await page.goto(`${BUYER_URL}/cosora-studio`);
   await expect(page.getByRole("heading", { name: "Cosora Studio", level: 1 })).toBeVisible();
-  await expect(page.getByText("Coming soon")).toBeVisible();
+  await expect(page.getByText("Coming soon")).toHaveCount(0); // the badge went on 2026-12-20 (Mitra)
   for (const gone of ["Vogue", "Aarav Mehta", "98765 43210", "Chat & Book Now"]) {
     await expect(page.getByText(gone, { exact: false }), gone).toHaveCount(0);
   }

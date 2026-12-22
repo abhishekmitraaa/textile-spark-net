@@ -264,7 +264,7 @@ test.describe("B3 · Account Information prefills, saves only what changed, and 
     }
   });
 
-  test("a typed pincode replaces the located place: city and state are cleared", async ({ browser }) => {
+  test("a typed pincode replaces the located place: the city is cleared, the state is the pincode's", async ({ browser }) => {
     const who = await freshAccount("b3-typed", { onboarded: false });
     sql(`update public.profiles set full_name = 'Asha Rao', email = 'asha@example.com' where id = '${who.id}';
          insert into public.buyer_profiles (id, company, postal_code, city, state) values ('${who.id}', 'Asha Textiles', '560001', 'Bengaluru', 'Karnataka')
@@ -276,10 +276,11 @@ test.describe("B3 · Account Information prefills, saves only what changed, and 
       const pin = page.getByPlaceholder("Enter Pincode");
       await expect(pin).toHaveValue("560001");
       await pin.fill("110001");
+      await expect(page.locator("#ai-state")).toHaveValue("Delhi"); // from the pincode since 2026-12-22, never a city
       await page.getByRole("button", { name: "Continue" }).click();
       await expect(page).toHaveURL(/\/auth\/interest-preference$/);
       expect(sql(`select concat_ws('|', postal_code, coalesce(city, 'NULL'), coalesce(state, 'NULL')) from public.buyer_profiles where id = '${who.id}'`))
-        .toBe("110001|NULL|NULL");
+        .toBe("110001|NULL|Delhi");
     } finally {
       await ctx.close();
     }

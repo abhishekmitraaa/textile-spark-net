@@ -105,9 +105,10 @@ const CATEGORIES: TrendCategory[] = [
     category: "Jeans",
     label: "Denim",
     hashtag: "Denim",
-    thumb: ["menswear", "Bottomwear"],
-    featured: { image: ["menswear", "Bottomwear"], sub: "Jeans" },
-    more: [["womenswear", "Bottomwear"], ["menswear", "Co-ord Sets"]],
+    // Pictures that are denim: the jeans tiles show trousers (buyer check, 2026-12-22).
+    thumb: ["trims-home", "Rivets & Studs"],
+    featured: { image: ["services", "Upcycled & Reworked"], sub: "Jeans" },
+    more: [["womenswear", "Jackets & Shrugs"], ["services", "Vintage & Retro"]],
   },
   {
     id: "long-dress",

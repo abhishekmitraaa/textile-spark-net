@@ -36,6 +36,7 @@ const RPCS = new Set([
   "top_vendors",
   "video_closeups_feed",
   "feed_products",
+  "listing_places",
   "related_products",
   "product_review_summary",
   "vendor_review_stats",

@@ -9,6 +9,7 @@ import { ChevronUp } from "lucide-react";
  * directly onto pages that render their own frame instead of BuyerShell —
  * e.g. SearchResults — so the affordance is identical everywhere per the
  * buyer-side pattern ("appears on all pages when the user scrolls down").
+ * It shows while scrolling up, not down: resting, it covered the last card (Mitra, 2026-12-22).
  * It sits 1rem above the phone's bottom bar and a page's pinned bar, measured (--bottom-nav-h and
  * --pinned-bar-h, see usePublishedHeight), rather than cover either; 5rem when no bottom bar says.
  */
@@ -16,8 +17,15 @@ export default function ToTopButton() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 400);
-    onScroll();
+    // The phone's bounce at the end of a page isn't scrolling up, so a position past the end counts as the end.
+    const position = () => Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight);
+    let last = position();
+    const onScroll = () => {
+      const y = position();
+      if (y > 400 && Math.abs(y - last) < 8) return;
+      setVisible(y > 400 && y < last);
+      last = y;
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);

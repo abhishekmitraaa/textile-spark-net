@@ -67,8 +67,10 @@ export default function BuyerMenuDrawer({ isOpen, onClose }: { isOpen: boolean; 
               </div>
             </div>
 
-            {/* Menu items */}
-            <div className="flex-1 overflow-y-auto py-2">
+            {/* One scroll for the list, the currency and the links: on a short phone the last items sat behind the currency
+                box (buyer check, 2026-12-22). */}
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+            <div className="flex-1 shrink-0 basis-auto py-2">
               {menuItems.map(item => (
                 item.external ? (
                   <a
@@ -100,7 +102,7 @@ export default function BuyerMenuDrawer({ isOpen, onClose }: { isOpen: boolean; 
             </div>
 
             {/* Currency */}
-            <div className="px-5 py-3 border-t border-gray-100">
+            <div className="shrink-0 px-5 py-3 border-t border-gray-100">
               <p className="text-xs text-gray-400 mb-1.5">{t("Default Currency")}</p>
               <select
                 className="w-full text-sm border border-gray-200 rounded-lg px-2.5 py-2 focus:outline-none disabled:opacity-60"
@@ -122,9 +124,10 @@ export default function BuyerMenuDrawer({ isOpen, onClose }: { isOpen: boolean; 
             </div>
 
             {/* Support */}
-            <div className="px-5 py-3 border-t border-gray-100">
+            <div className="shrink-0 px-5 py-3 border-t border-gray-100">
               <Link to="/profile" replace={isOverOverlay()} onClick={onClose} className="text-sm text-gray-700 block py-2">{t("My Profile")}</Link>
               <Link to="/profile/help" replace={isOverOverlay()} onClick={onClose} className="text-sm text-gray-700 block py-2">{t("Help & Support")}</Link>
+            </div>
             </div>
       </SheetContent>
     </Sheet>

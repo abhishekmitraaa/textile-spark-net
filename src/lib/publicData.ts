@@ -10,7 +10,7 @@ import { takeEarly } from "@/lib/earlyReads";
 
 const RPCS = new Set([
   "active_ads", "ads_for_place", "featured_listings_on", "sample_vendor_ids", "top_vendors", "video_closeups_feed", "feed_products",
-  "related_products", "product_review_summary", "vendor_review_stats",
+  "listing_places", "related_products", "product_review_summary", "vendor_review_stats",
   // Signed-out search since 2026-11-29 (api/public-data.ts says why it may be cached).
   "search_products",
 ]);

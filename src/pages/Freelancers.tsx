@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { m as motion } from "framer-motion";
 import { entrance } from "@/lib/entrance";
@@ -9,9 +9,12 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Search, MapPin, SlidersHorizontal, ArrowUpDown, Check, ChevronDown, Users,
+  Search, MapPin, SlidersHorizontal, ArrowUpDown, Check, ChevronDown,
 } from "lucide-react";
-import { FREELANCERS, FREELANCER_CATEGORIES } from "@/lib/freelancersData";
+import { FREELANCERS, FREELANCER_CATEGORIES, FREELANCER_LISTING_CATEGORIES } from "@/lib/freelancersData";
+import { samePlace, useListingPlaceOptions, useUrlQuery } from "@/hooks/useListingPlaceOptions";
+import { useUrlState } from "@/hooks/useUrlState";
+import type { FeedSort } from "@/lib/queries/feed";
 import { useDragScroll } from "@/hooks/useDragScroll";
 import { cn } from "@/lib/utils";
 
@@ -33,26 +36,42 @@ const SORTS = [
 ] as const;
 type SortKey = (typeof SORTS)[number]["key"];
 
+const SAMPLE_LOCATIONS = FREELANCERS.map((f) => f.location);
+/** The sort for the real listings. Years of experience is a sample profile's field; a listing has none. */
+const LISTING_SORT: Record<SortKey, FeedSort> = {
+  recommended: "newest", "price-asc": "price_asc", "price-desc": "price_desc", experience: "newest",
+};
+
 const Freelancers = () => {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
-  const [location, setLocation] = useState("all");
-  const [minExp, setMinExp] = useState(0);
-  const [sort, setSort] = useState<SortKey>("recommended");
+  // In the address, so Back from a listing finds the page as it was.
+  const [query, setQuery] = useUrlQuery();
+  const [category, setCategory] = useUrlState<string>("category", "all");
+  const [location, setLocation] = useUrlState<string>("place", "all");
+  const [exp, setExp] = useUrlState("exp", "0", EXPERIENCE.map((x) => String(x.key)));
+  const minExp = Number(exp);
+  const setMinExp = (years: number) => setExp(String(years));
+  const [sort, setSort] = useUrlState<SortKey>("sort", "recommended", SORTS.map((s) => s.key));
 
   // Click-and-drag horizontal scrolling for the category pills — the row hides
   // its scrollbar, so without this a desktop mouse user can't reach the
   // off-screen categories on the right.
   const categoryDrag = useDragScroll<HTMLDivElement>();
 
-  const locations = useMemo(() => ["all", ...Array.from(new Set(FREELANCERS.map((f) => f.location.split(",")[0].trim())))], []);
+  const places = useListingPlaceOptions(FREELANCER_LISTING_CATEGORIES, SAMPLE_LOCATIONS);
+  const locations = ["all", ...places];
+  // A pill's label is its sub-category's name.
+  const picked = useMemo(() => {
+    const label = FREELANCER_CATEGORIES.find((c) => c.id === category && c.id !== "all")?.label;
+    return label ? [label] : null;
+  }, [category]);
+  const clearFilters = () => { setCategory("all"); setLocation("all"); setMinExp(0); setQuery(""); };
 
   const results = useMemo(() => {
     let list = FREELANCERS.slice();
     const q = query.trim().toLowerCase();
     if (q) list = list.filter((f) => f.name.toLowerCase().includes(q) || f.title.toLowerCase().includes(q) || f.tags.some((t) => t.toLowerCase().includes(q)));
     if (category !== "all") list = list.filter((f) => f.categoryId === category);
-    if (location !== "all") list = list.filter((f) => f.location.startsWith(location));
+    if (location !== "all") list = list.filter((f) => samePlace(f.location, location));
     if (minExp) list = list.filter((f) => f.experienceYears >= minExp);
     if (sort === "price-asc") list.sort((a, b) => a.hourlyRate - b.hourlyRate);
     else if (sort === "price-desc") list.sort((a, b) => b.hourlyRate - a.hourlyRate);
@@ -70,11 +89,7 @@ const Freelancers = () => {
           <h1 className="text-xl font-extrabold text-gray-900">Freelancers &amp; Experts</h1>
           <p className="text-sm text-gray-500">Connect with skilled fashion industry professionals for your projects</p>
         </div>
-        {/* Real listings first (upload QA H3, 2026-12-16); the labelled sample profiles stay below. */}
-        <LiveServiceListings type="freelancer" title="Freelancer listings" />
-        <SampleProfilesNotice />
-
-        {/* Search */}
+        {/* Search, filters and categories come first: they choose the real listings and the samples (2026-12-22). */}
         <div className="relative mb-3">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
@@ -136,15 +151,15 @@ const Freelancers = () => {
           ))}
         </div>
 
-        <p className="text-sm text-gray-500 mb-3">{results.length} freelancer{results.length === 1 ? "" : "s"} found</p>
+        {/* Real listings first (upload QA H3, 2026-12-16); the labelled sample profiles stay below. */}
+        <LiveServiceListings type="freelancer" title="Freelancer listings" categories={FREELANCER_LISTING_CATEGORIES} picked={picked}
+          query={query} place={location === "all" ? null : location} sort={LISTING_SORT[sort]} onClear={clearFilters}
+          note={minExp || sort === "experience" ? "These listings don't say years of experience, so that choice applies only to the sample profiles below." : undefined} />
 
-        {results.length === 0 ? (
-          <div className="py-16 text-center">
-            <Users className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-            <p className="text-sm text-gray-500">No freelancers match your filters.</p>
-            <button onClick={() => { setCategory("all"); setLocation("all"); setMinExp(0); setQuery(""); }} className="mt-3 text-sm font-semibold text-brand-buyer">Clear filters</button>
-          </div>
-        ) : (
+        {/* Nothing to say about the samples when none match: the listings above say what matched. */}
+        {results.length > 0 && <>
+          <SampleProfilesNotice />
+          <p className="text-sm text-gray-500 mb-3">{results.length === 1 ? "1 sample profile" : `${results.length} sample profiles`}</p>
           <motion.div variants={listContainer} initial={entrance()} animate="show" className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             {results.map((f) => (
               <motion.div key={f.id} variants={listItem}>
@@ -168,7 +183,7 @@ const Freelancers = () => {
               </motion.div>
             ))}
           </motion.div>
-        )}
+        </>}
       </div>
     </BuyerShell>
   );

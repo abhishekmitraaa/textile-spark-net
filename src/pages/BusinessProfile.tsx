@@ -805,7 +805,7 @@ const BusinessProfile = () => {
     { label: "Monthly Capacity",       value: capacitySummary || "Add monthly capacity", clickable: true, onClick: () => setShowCapacitySheet(true) },
     // Same field as the Contact Details "owner name" row, so it has to show the
     // same empty state rather than a fabricated fallback name.
-    { label: "Company MD",             value: store?.ownerName?.trim() || "Add owner name", clickable: true, onClick: () => setShowContactModal(true) },
+    { label: "Owner",                  value: store?.ownerName?.trim() || "Add owner name", clickable: true, onClick: () => setShowContactModal(true) },
     { label: "Total Employees",        value: employeeCount || "Add employee count", clickable: true, onClick: () => setShowEmployeesModal(true) },
     { label: "Year of Establishment",  value: store?.yearEstablished ? String(store.yearEstablished) : "Add year", clickable: true, onClick: () => setShowYearModal(true) },
     // Was the literal "1 Year" for a vendor who signed up yesterday.

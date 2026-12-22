@@ -86,8 +86,18 @@ export default function ReceivedQuoteCard({
         </div>
       </div>
 
+      {/* Talking to the seller comes first, above the terms (Mitra, 2026-12-22: "place the cta higher"). */}
+      <div className="mt-3 flex items-center gap-2">
+        <button onClick={onChat} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-buyer px-2 text-sm font-bold text-white transition-colors hover:bg-brand-buyer/90">
+          <MessageCircle className="w-4 h-4" /> Chat
+        </button>
+        <button onClick={onCall} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-brand-buyer px-2 text-sm font-bold text-brand-buyer transition-colors hover:bg-brand-buyer/5">
+          <Phone className="w-4 h-4" /> Call
+        </button>
+      </div>
+
       {/* For + status */}
-      <div className="mt-2.5 flex items-center justify-between gap-3">
+      <div className="mt-3 flex items-center justify-between gap-3">
         <p className="min-w-0 text-xs text-gray-500">For: <span data-no-translate className="font-semibold text-gray-800">{forProduct}</span></p>
         <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold", status.cls)}>
           {status.label}
@@ -109,18 +119,9 @@ export default function ReceivedQuoteCard({
         </p>
       )}
 
-      {/* Contact row */}
-      <div className="flex items-center gap-2 mt-3">
-        <button onClick={onChat} className="flex-1 flex items-center justify-center gap-1.5 border border-gray-200 rounded-lg py-2 text-xs font-semibold text-gray-700 hover:border-gray-300 transition-colors">
-          <MessageCircle className="w-3.5 h-3.5" /> Chat
-        </button>
-        <button onClick={onCall} className="flex-1 flex items-center justify-center gap-1.5 border border-gray-200 rounded-lg py-2 text-xs font-semibold text-gray-700 hover:border-gray-300 transition-colors">
-          <Phone className="w-3.5 h-3.5" /> Call
-        </button>
-        <button onClick={onDetails} className="flex-1 flex items-center justify-center gap-1.5 border border-gray-200 rounded-lg py-2 text-xs font-semibold text-gray-700 hover:border-gray-300 transition-colors">
-          <Eye className="w-3.5 h-3.5" /> View Details
-        </button>
-      </div>
+      <button onClick={onDetails} className="mt-3 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:border-gray-300 transition-colors">
+        <Eye className="w-3.5 h-3.5" /> View Details
+      </button>
 
       {/* Actions by status */}
       {q.status === "pending" && (

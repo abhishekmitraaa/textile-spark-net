@@ -96,23 +96,24 @@ export default function QuoteDetailsModal({ quote, forProduct, onClose, onChat, 
                     </div>
                   </div>
                 </div>
+                {/* The one Chat and Call of this sheet, at its top (Mitra, 2026-12-22); they stood here three times. */}
                 <div className="flex items-center gap-2 mt-3">
-                  <button onClick={() => { onClose(); navigate(`/vendor/${quote.vendorId}`); }} className="flex-1 flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white py-2 text-xs font-semibold text-gray-700 hover:border-gray-300 transition-colors">
-                    View Profile <ExternalLink className="w-3.5 h-3.5" />
+                  <button onClick={onChat} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-buyer px-2 text-sm font-bold text-white transition-colors hover:bg-brand-buyer/90">
+                    <MessageCircle className="w-4 h-4" /> Chat
                   </button>
-                  <button onClick={onChat} className="flex-1 flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white py-2 text-xs font-semibold text-gray-700 hover:border-gray-300 transition-colors">
-                    <MessageCircle className="w-3.5 h-3.5" /> Chat
-                  </button>
-                  <button onClick={onCall} className="flex-1 flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white py-2 text-xs font-semibold text-gray-700 hover:border-gray-300 transition-colors">
-                    <Phone className="w-3.5 h-3.5" /> Call
+                  <button onClick={onCall} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border bg-white border-brand-buyer px-2 text-sm font-bold text-brand-buyer transition-colors hover:bg-brand-buyer/5">
+                    <Phone className="w-4 h-4" /> Call
                   </button>
                 </div>
+                <button onClick={() => { onClose(); navigate(`/vendor/${quote.vendorId}`); }} className="mt-2 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-100 transition-colors">
+                  View Profile <ExternalLink className="w-3.5 h-3.5" />
+                </button>
               </div>
 
               {/* Quote for */}
               <div>
                 <p className="text-[11px] text-gray-400">Quote For</p>
-                <p className="text-sm font-bold text-gray-900">{forProduct}</p>
+                <p data-no-translate className="text-sm font-bold text-gray-900">{forProduct}</p>
                 <p className="text-[11px] text-gray-400 mt-0.5">Submitted {quote.submittedAgo}</p>
               </div>
 
@@ -188,30 +189,11 @@ export default function QuoteDetailsModal({ quote, forProduct, onClose, onChat, 
                   <p data-no-translate className="rounded-xl bg-blue-50/60 px-3 py-2.5 text-xs leading-relaxed text-gray-600">{quote.comment}</p>
                 </div>
               )}
-
-              {/* Chat with vendor */}
-              <button onClick={onChat} className="w-full flex items-center gap-3 rounded-xl border border-gray-200 px-3 py-2.5 text-left hover:border-brand-buyer/40 transition-colors">
-                <span className="w-9 h-9 rounded-full bg-brand-buyer/10 flex items-center justify-center text-brand-buyer">
-                  <MessageCircle className="w-4 h-4" />
-                </span>
-                <span className="flex-1 min-w-0">
-                  <span className="block text-sm font-semibold text-gray-900">Chat with Vendor</span>
-                  <span className="block text-[11px] text-gray-500">Ask clarifications or negotiate</span>
-                </span>
-              </button>
             </div>
 
-            {/* Sticky action footer */}
-            <div className="shrink-0 space-y-2 border-t border-gray-100 bg-white px-4 py-3">
-              <div className="flex items-center gap-2">
-                <button onClick={onChat} className="flex-1 flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 py-2 text-xs font-semibold text-gray-700 hover:border-gray-300 transition-colors">
-                  <MessageCircle className="w-3.5 h-3.5" /> Chat
-                </button>
-                <button onClick={onCall} className="flex-1 flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 py-2 text-xs font-semibold text-gray-700 hover:border-gray-300 transition-colors">
-                  <Phone className="w-3.5 h-3.5" /> Call
-                </button>
-              </div>
-              {(quote.status === "pending" || quote.status === "shortlisted") && (
+            {/* The decision, while there is one to make */}
+            {(quote.status === "pending" || quote.status === "shortlisted") && (
+            <div className="shrink-0 border-t border-gray-100 bg-white px-4 py-3">
                 <div className={cn("grid gap-2", quote.status === "pending" ? "grid-cols-3" : "grid-cols-2")}>
                   <button onClick={() => { onStatus("rejected"); onClose(); }} className="flex items-center justify-center gap-1 rounded-lg bg-red-500 text-white py-2 text-xs font-bold hover:bg-red-600 transition-colors">
                     <X className="w-3.5 h-3.5" /> Reject
@@ -225,8 +207,8 @@ export default function QuoteDetailsModal({ quote, forProduct, onClose, onChat, 
                     <Check className="w-3.5 h-3.5" /> Accept
                   </button>
                 </div>
-              )}
             </div>
+            )}
           </motion.div>
         </motion.div>
       )}

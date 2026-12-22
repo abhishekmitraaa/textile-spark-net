@@ -30,7 +30,7 @@ import {
   ArrowUpDown,
   Filter,
   Check,
-  Heart,
+  Bookmark,
   MapPin,
   Phone,
   MessageCircle,
@@ -110,7 +110,7 @@ function ListRow({ p, folderId }: { p: SavedProduct; folderId: string }) {
         <Link to={`/product/${p.id}`} className="relative w-20 h-24 shrink-0 rounded-lg overflow-hidden bg-gray-100">
           <img src={cdnUrl(p.image)} alt={p.name} className="w-full h-full object-cover" />
           <span className="absolute top-1 left-1 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center">
-            <Heart className="w-3.5 h-3.5 fill-brand-buyer text-brand-buyer" />
+            <Bookmark className="w-3.5 h-3.5 fill-brand-buyer text-brand-buyer" />
           </span>
         </Link>
         <div className="relative min-w-0 flex-1">
@@ -286,7 +286,7 @@ const SavedCollectionDetail = () => {
         {/* Items */}
         {products.length === 0 ? (
           <div className="py-16 text-center">
-            <Heart className="w-10 h-10 text-gray-300 mx-auto mb-3" />
+            <Bookmark className="w-10 h-10 text-gray-300 mx-auto mb-3" />
             <p className="text-sm text-gray-500">No items in this folder yet.</p>
             <Link to="/home/new-arrivals" className="mt-4 inline-block text-sm font-semibold text-brand-buyer hover:underline">Browse products</Link>
           </div>

@@ -340,6 +340,14 @@ undocumented. Deep technical rationale for each lives in
 - **An overlay closes with Back and with Escape** (2026-12-22): `useBackCloses(open, close)` answers both. A new sheet, picker
   or enlarged photo calls it. Radix's own dialogs answer Escape themselves.
 - **A toast shows at the top on a phone** (2026-12-22): at the bottom it covered the menu, the chat box and a sheet's buttons.
+- **Buyer pages after the 2026-12-22 check** (Mitra chose these from its suggestions).
+  - **One Chat and one Call for a quote, at the top**, above its terms ("place the cta higher in the listing"): the quote card,
+    its details sheet and a direct request. Accept, Shortlist and Reject stay at the bottom. Don't add a second pair.
+  - **A requirement is named by its product, then its category**: `requirementTitle()` writes it, `requirementHeading()` reads
+    old titles ("Category — Product") the same way. A new list of requirements, buyer or seller side, uses it.
+  - **Saving is a bookmark everywhere; a heart is a like** (videos).
+  - A chat's way to the quotes page shows only when there is a quote between the two people (`useChatHasQuotes()`).
+  - The to-top button shows while scrolling up, never while resting or going down.
 - **A sent chat message shows from the row the database returns**, not from the live echo (2026-12-22): with live updates down, a
   sent photo was missing until a reload.
 - **The first script has no room left** (222 KB, `scripts/perf/budget.json`; 2026-12-22 is 221.7). What a first screen doesn't
@@ -364,6 +372,10 @@ undocumented. Deep technical rationale for each lives in
 - **Cosora-Admin's pictures are JPEG only** (Mitra, 2026-10-16). Every picture input uses `JPEG_ACCEPT` and `assertJpeg()` from Cosora-Admin's `src/lib/jpeg.ts` (type and first bytes); a picture Cosora-Admin re-encodes is encoded as JPEG. The `site-content` bucket accepts `image/jpeg` only and its insert/update policies want .jpg/.jpeg; `admin_support_prepare_upload()` refuses other picture types. A new admin picture input or bucket follows the same rule. Buyers' and sellers' uploads aren't covered by it.
 - **A list the browser filters is never "every row"** (2026-10-14). PostgREST returns at most 1,000 rows, silently: "Looking for New Brands?" loaded every seller and lost the ones past 1,000, followed sellers included. Ask the database for what the page shows (`new_brand_suggestions()`, the followed sellers by id in groups of 100), never the whole table to filter in the browser.
 - **The buyer feeds are pages from `feed_products()`** (2026-10-14; migration `20261014120000_feed_products.sql`). New Arrivals, For You, Trends, Sale, Following and Search read `useFeed()` / `useFeedSlice()` (`src/lib/queries/feed.ts`); the database filters and orders, the browser only shows pages. A new feed or filter is a parameter of `feed_products`, never a filter over downloaded rows. Paid tiers first is the order of `newest` and `trending` (the browse feeds' boost); search keeps its own ranking in `match_products`. `feed_products` is SECURITY DEFINER and must keep `status = 'live'` and public columns only: its self-check refuses a listing that isn't live. Search Results with nothing typed reads candidates 96 at a time (`useBrowseCatalogue()`) and filters what has loaded; with a query it filters `search_products`' 200.
+  **`/services` and `/freelancers` filter the real listings too** (Mitra, 2026-12-22; migration `20261222100000`): their
+  search, category, place and order go to `feed_products` (`p_place`, `p_sort => 'name'`) and stay in the address. A listing's
+  place is the first part of its own location, else its seller's city: written out in `feed_products()` and in
+  `listing_places()`, which fills the Location list; change both together. Tests: `scripts/feeds/place.sql`.
 - **No invented urgency** (Mitra, 2026-10-14). A countdown, "limited time" or "ends soon" appears only when a real end time is stored; Sale's two timers counted to a time set on each page load and were removed.
 - **`/register` keeps its own layout** (Mitra, 2026-11-14: "Keep Register as it is"). Its two-step form and, on a laptop, the dark split panel stay, although Login and the sign-up steps are a single centred column; its colours are theme tokens like the rest. Don't restyle it to match, or fold it into Login, without asking.
 - **Taps on a phone don't select text** (Mitra, 2026-10-14; `src/index.css`). Touch screens only. Fields stay selectable; text people may want to copy (messages) carries `data-selectable`. A new surface that shows such text adds it.
@@ -1104,10 +1116,11 @@ undocumented. Deep technical rationale for each lives in
     `has_whatsapp` say a number is on file without revealing it.
   - **The store page has no WhatsApp button** (Mitra, 2026-11-28: "there should not be any WhatsApp button"): Follow,
     Chat and Call Now only, at least 48 px tall (`STORE_ACTION` in `VendorProfile.tsx`). Don't add a fourth button
-    back: four in a row ran past their boxes on a phone.
+    back: four in a row ran past their boxes on a phone. Share (2026-12-22) is an icon beside the page's menu.
   - **A seller's plan is public** (Mitra, 2026-11-29): the store header shows a paid plan in force by name
     ("Plan: Gold", `planName` in `queries/vendor.ts`); Free and a lapsed plan show nothing.
-  - An empty field on the public vendor page reads "Not provided" or is left out. Never fall
+  - An empty field on the public vendor page is left out (Mitra, 2026-12-22; it read "Not provided"), and the owner's row
+    is "Owner", not "Company MD". Never fall
     back to a demo value: the page used to invent an owner, phone, email, address, GSTIN
     and PAN for every vendor that hadn't filled them in.
   - **Every client write to `vendor_profiles` goes through `writeOwnVendorRow()`**
@@ -1264,10 +1277,13 @@ undocumented. Deep technical rationale for each lives in
   completeness.
 - **A bare pincode is not a city, and must not be turned into one by guessing.** The
   geolocation path stores city + state + postal_code together because all three were really
-  resolved; the manual path stores **only** postal_code. There is no pincode gazetteer in this
-  project, and inventing a city from a pincode would put a fabricated place on a vendor's map —
-  the exact failure the analytics work exists to remove. A pincode→city lookup is a separate
-  project with a real data source, not a helper function.
+  resolved; the manual path stores postal_code and, since 2026-12-22, the state. Inventing a city from a pincode would put
+  a fabricated place on a vendor's map — the exact failure the analytics work exists to remove. A pincode→city lookup is a
+  separate project with a real data source, not a helper function.
+  - **The state does come from the pincode** (Mitra, 2026-12-22): `stateForPincode()` (`src/lib/pincodeState.ts`) reads a
+    list built from public pincode data (`scripts/pincodes/build.mjs` → `src/data/pincodeStates.ts`). Where the sources
+    disagree the pincode isn't in it and the person picks. It fills the state at sign-up and in Business details, never the
+    city; `node scripts/pincode-state-check.mjs` (CI). A new pincode field uses `usePincodeState()`.
 - **A vendor sees where their buyers are only as counts, and only above a threshold.**
   `vendor_buyer_geography` is SECURITY DEFINER and does the `engagement_events → buyer_profiles`
   join server-side; **`buyer_profiles` RLS is unchanged and must stay that way.** Any place

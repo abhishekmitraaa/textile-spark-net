@@ -16,6 +16,7 @@ import { NextStepCard } from "@/components/dashboard/NextStepCard";
 import { DocumentsMissingAlert, GettingStartedCard } from "@/components/dashboard/GettingStartedCard";
 import { SellerPromoBanner } from "@/components/dashboard/SellerPromoBanner";
 import { priceText, budgetRangeText } from "@/lib/currency";
+import { requirementHeading } from "@/lib/requirementHeading";
 import { SellerHomeState } from "@/components/dashboard/SellerHomeState";
 import { RegistrationProgressCard } from "@/components/dashboard/RegistrationProgressCard";
 import { EmailUnverifiedAlert } from "@/components/dashboard/EmailUnverifiedAlert";
@@ -425,7 +426,9 @@ const SellerHome = () => {
                             {lead.quoted ? "Quoted" : lead.direct ? "For you" : "New"}
                           </span>
                         </div>
-                        {lead.title.trim() !== lead.productName.trim() && (
+                        {requirementHeading(lead).category ? (
+                          <p className="text-xs text-gray-500 truncate">{requirementHeading(lead).category}</p>
+                        ) : lead.title.trim() !== lead.productName.trim() && (
                           <p className="text-xs text-gray-500 truncate" data-no-translate>{lead.title}</p>
                         )}
                       </div>

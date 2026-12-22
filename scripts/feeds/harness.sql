@@ -21,12 +21,16 @@ select id, public.demand_log_of(1 + random() * 100, now() - random() * interval 
   from public.products where name like 'feedh %' and status = 'live' and random() < 0.8
 on conflict (product_id) do nothing;
 analyze public.product_trend;
+update public.vendor_profiles set plan_expires_at = now() - interval '1 day' where plan_expires_at > now();  -- only ours are paid
 update public.vendor_profiles set plan_id = 'gold', plan_expires_at = now() + interval '30 days'
  where id in (select id from public.vendor_profiles order by id limit 50);
 update public.vendor_profiles set plan_id = 'gold', plan_expires_at = now() - interval '1 day'
  where id in (select id from public.vendor_profiles order by id offset 50 limit 10);
 analyze public.products;
 set local session_replication_role = origin;
+-- The feed reads its order from admin.feed_rank (20261118160000), kept by the triggers skipped above.
+select admin.feed_rank_refresh();
+analyze admin.feed_rank;
 set local role anon;
 
 create temp table _r (i serial, label text, want text, got text);

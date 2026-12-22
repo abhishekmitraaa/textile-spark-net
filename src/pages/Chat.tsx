@@ -303,18 +303,6 @@ const Chat = () => {
         </div>
       )}
 
-      {/* Post Requirement FAB — buyer-only, and single-column only: as a fixed
-          centre-bottom pill it would sit across both panes in the split view. */}
-      {!isSeller && !buyerSplit && (
-        <motion.button
-          whileTap={reduced ? undefined : { scale: 0.95 }}
-          onClick={() => navigate("/requirement/post-requirement")}
-          className="fixed bottom-[84px] left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-2 rounded-full bg-brand-side px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-side/30 hover:bg-brand-side/90"
-        >
-          <FileText className="w-4 h-4" /> Post Requirement
-        </motion.button>
-      )}
-
       {/* DashboardLayout already renders the bottom nav for sellers */}
       {!isSeller && <MobileBottomNav />}
     </div>

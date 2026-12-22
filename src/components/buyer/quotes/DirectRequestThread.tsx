@@ -6,7 +6,7 @@ import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft, BadgeCheck, Star, MapPin, MessageCircle, Phone, Clock, IndianRupee,
-  Package, FlaskConical, Check, X, Star as StarIcon, ChevronRight,
+  Package, FlaskConical, Check, X, Star as StarIcon,
 } from "lucide-react";
 import { fmtMoney, samplingText, type QuoteStatus, type Rfq, type VendorQuote } from "@/lib/quotesData";
 import { cn } from "@/lib/utils";
@@ -78,7 +78,7 @@ export default function DirectRequestThread({ rfq, quote, onBack, onChat, onCall
       transition={{ duration: 0.28, ease: E }}
     >
       {/* ── Header: who this request went to ── */}
-      <div className="flex items-center gap-2 mb-4">
+      <div className="flex items-center gap-2 mb-3">
         <button onClick={onBack} aria-label="Back to requests" className="-ml-1 p-1 rounded-full hover:bg-gray-100">
           <ArrowLeft className="w-5 h-5 text-gray-700" />
         </button>
@@ -108,19 +108,15 @@ export default function DirectRequestThread({ rfq, quote, onBack, onChat, onCall
             </span>
           </div>
         </div>
-        <button
-          onClick={onChat}
-          aria-label={`Chat with ${vendorName}`}
-          className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center shrink-0 text-gray-600 hover:border-gray-300 transition-colors"
-        >
-          <MessageCircle className="w-4 h-4" />
+      </div>
+
+      {/* The one Chat and Call of this page, as on a received quote (Mitra, 2026-12-22) */}
+      <div className="mb-3 flex items-center gap-2">
+        <button onClick={onChat} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-buyer px-2 text-sm font-bold text-white transition-colors hover:bg-brand-buyer/90">
+          <MessageCircle className="w-4 h-4" /> Chat
         </button>
-        <button
-          onClick={onCall}
-          aria-label={`Call ${vendorName}`}
-          className="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center shrink-0 hover:bg-emerald-600 transition-colors"
-        >
-          <Phone className="w-4 h-4 text-white" />
+        <button onClick={onCall} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-brand-buyer px-2 text-sm font-bold text-brand-buyer transition-colors hover:bg-brand-buyer/5">
+          <Phone className="w-4 h-4" /> Call
         </button>
       </div>
 
@@ -183,13 +179,6 @@ export default function DirectRequestThread({ rfq, quote, onBack, onChat, onCall
           <p className="text-xs text-gray-400 mt-1">
             Sent {detail?.sentAgo ?? "recently"}. You will see the quote here and in your chat.
           </p>
-          <button
-            onClick={onChat}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-bold transition-colors hover:bg-brand-vendor/5"
-            style={{ borderColor: BLUE, color: BLUE }}
-          >
-            <MessageCircle className="w-3.5 h-3.5" /> Continue in chat
-          </button>
         </div>
       ) : (
         <div className="rounded-2xl border border-gray-200 bg-white p-4">
@@ -213,16 +202,6 @@ export default function DirectRequestThread({ rfq, quote, onBack, onChat, onCall
               {quote.comment}
             </p>
           )}
-
-          <button
-            onClick={onChat}
-            className="mt-3 w-full flex items-center justify-between gap-2 rounded-lg border border-gray-200 px-3.5 py-2.5 text-xs font-semibold text-gray-700 hover:border-gray-300 transition-colors"
-          >
-            <span className="inline-flex items-center gap-1.5">
-              <MessageCircle className="w-3.5 h-3.5" /> Continue in chat
-            </span>
-            <ChevronRight className="w-4 h-4 text-gray-300" />
-          </button>
 
           {quote.status === "pending" && (
             <div className="grid grid-cols-3 gap-2 mt-2.5">

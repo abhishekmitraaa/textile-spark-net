@@ -16,6 +16,7 @@ import { trackRequirement, useTrackedRfqIds } from "@/lib/queries/crm";
 import RfqThumb from "@/components/RfqThumb";
 import { useFocusLead } from "@/lib/useFocusLead";
 import { priceText, budgetRangeText } from "@/lib/currency";
+import { requirementHeading } from "@/lib/requirementHeading";
 import { cdnUrl } from "@/lib/imageCdn";
 
 // ─────────────────────────────────────────────────────────────
@@ -218,7 +219,8 @@ export default function OpenRfqLeads({ overseasOnly = false, focusRfqId = null, 
                     {r.overseas && <OverseasBadge code={r.buyerCountryCode} vipUntil={r.vipUntil} />}
                   </div>
                 )}
-                <p data-no-translate className="text-sm font-bold text-gray-900 truncate lg:text-[15px]">{r.title}</p>
+                <p data-no-translate className="text-sm font-bold text-gray-900 truncate lg:text-[15px]">{requirementHeading(r).name}</p>
+                {requirementHeading(r).category && <p className="truncate text-xs text-gray-500">{requirementHeading(r).category}</p>}
                 <p className="text-xs text-gray-500 mt-0.5 lg:text-[13px]">
                   {r.units ? `${r.units.toLocaleString("en-IN")} units · ` : ""}
                   {budgetRangeText(r.priceMin, r.priceMax) ? `${budgetRangeText(r.priceMin, r.priceMax)}/unit · ` : ""}{r.date}

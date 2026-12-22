@@ -8,7 +8,7 @@ import { toast } from "@/lib/toast";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { getOrCreateConversation, CHAT_MONITORING_NOTICE } from "@/lib/chatData";
 import {
-  useChatThread, submitReport, useAttachmentUrls, fetchContactNumber, formatBytes, formatSeconds,
+  useChatThread, useChatHasQuotes, submitReport, useAttachmentUrls, fetchContactNumber, formatBytes, formatSeconds,
   type ThreadMessage,
 } from "@/lib/queries/chat";
 import { useCallVendor, useCallBuyer } from "@/lib/queries/calls";
@@ -79,6 +79,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
     messages, otherName, otherAvatar, sendText, sendAttachment, shareContact, conversationId, underReview, refreshStatus,
     memberState, updateState, block, blocked, setBlocked, markRead, hasOlder, loadingOlder, loadOlder, invalid,
   } = useChatThread(vendorId);
+  const hasQuotes = useChatHasQuotes(vendorId, isSeller);
   const locked = underReview || blocked;
   const [draft, setDraft] = useState("");
   // Back closes the chat's menus and sheets (review M-29).
@@ -256,7 +257,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
   };
 
   const menuItems: { label: string; icon: typeof Eye; danger?: boolean; onClick: () => void }[] = [
-    { label: "View Quote details", icon: FileText, onClick: () => { setMenuOpen(false); goQuote(); } },
+    ...(hasQuotes ? [{ label: "View Quote details", icon: FileText, onClick: () => { setMenuOpen(false); goQuote(); } }] : []),
     { label: isSeller ? "View Buyer Profile" : "View Vendor Profile", icon: Eye, onClick: () => { setMenuOpen(false); goProfile(); } },
     { label: "Mark as Read", icon: MailOpen, onClick: () => { setMenuOpen(false); void markRead().then((ok) => ok && toast.success("Marked as read")); } },
     {
@@ -336,9 +337,9 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
           </div>
         </div>
 
-        {/* The way to the quotes page. A chat isn't tied to one request, so the strip names none (it used to show an
+        {/* The way to the quotes page, once there is a quote between the two (2026-12-22). A chat isn't tied to one request, so the strip names none (it used to show an
             invented "RFQ-NEW · New enquiry", SH-100). */}
-        <button onClick={goQuote} className="w-full bg-brand-side/5 border-t border-brand-side/10 transition-colors hover:bg-brand-side/10">
+        {hasQuotes && <button onClick={goQuote} data-testid="chat-quotes" className="w-full bg-brand-side/5 border-t border-brand-side/10 transition-colors hover:bg-brand-side/10">
           <div className={cn("mx-auto w-full max-w-2xl flex items-center gap-2 px-4 py-2", THREAD_WIDE)}>
             <FileText className="w-4 h-4 text-brand-side shrink-0" />
             <div className="flex-1 text-left min-w-0">
@@ -347,7 +348,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
             </div>
             <ChevronRight className="w-4 h-4 text-brand-side shrink-0" />
           </div>
-        </button>
+        </button>}
 
         {/* Moderation banner. Deliberately not dismissable and part of the
             sticky header band, so it cannot be scrolled away either. Identical

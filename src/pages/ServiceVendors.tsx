@@ -12,7 +12,9 @@ import {
   Search, MapPin, SlidersHorizontal, ChevronDown, Check,
   LayoutGrid, List as ListIcon, Building2, Palette, Truck, Monitor, Calculator, Camera, Wrench, Briefcase,
 } from "lucide-react";
-import { SERVICE_VENDORS, SERVICE_CATEGORIES } from "@/lib/serviceVendorsData";
+import { SERVICE_VENDORS, SERVICE_CATEGORIES, SERVICE_LISTING_CATEGORIES } from "@/lib/serviceVendorsData";
+import { samePlace, useListingPlaceOptions, useUrlQuery } from "@/hooks/useListingPlaceOptions";
+import { useUrlState } from "@/hooks/useUrlState";
 import { cn } from "@/lib/utils";
 
 // These providers are sample profiles, not accounts (Mitra, 2026-11-18, "Keep, remove fakes"; review H-13): no
@@ -33,17 +35,20 @@ const SORTS = [
 ] as const;
 type SortKey = (typeof SORTS)[number]["key"];
 
+const SAMPLE_LOCATIONS = SERVICE_VENDORS.map((v) => v.location);
+
 const ServiceVendors = () => {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
-  const [location, setLocation] = useState("all");
-  const [sort, setSort] = useState<SortKey>("recommended");
+  // In the address, so Back from a listing finds the page as it was.
+  const [query, setQuery] = useUrlQuery();
+  const [category, setCategory] = useUrlState<string>("category", "all");
+  const [location, setLocation] = useUrlState<string>("place", "all");
+  const [sort, setSort] = useUrlState<SortKey>("sort", "recommended", SORTS.map((s) => s.key));
   const [view, setView] = useState<"grid" | "list">("grid");
 
-  const locations = useMemo(
-    () => ["all", ...Array.from(new Set(SERVICE_VENDORS.map((v) => v.location.split(",")[0].trim())))],
-    [],
-  );
+  const places = useListingPlaceOptions(SERVICE_LISTING_CATEGORIES, SAMPLE_LOCATIONS);
+  const locations = ["all", ...places];
+  const picked = SERVICE_CATEGORIES.find((c) => c.id === category && c.id !== "all")?.listings ?? null;
+  const clearFilters = () => { setCategory("all"); setLocation("all"); setQuery(""); };
 
   const results = useMemo(() => {
     let list = SERVICE_VENDORS.slice();
@@ -52,7 +57,7 @@ const ServiceVendors = () => {
       v.name.toLowerCase().includes(q) || v.serviceType.toLowerCase().includes(q) ||
       v.description.toLowerCase().includes(q) || v.tags.some((t) => t.toLowerCase().includes(q)));
     if (category !== "all") list = list.filter((v) => v.categoryId === category);
-    if (location !== "all") list = list.filter((v) => v.location.startsWith(location));
+    if (location !== "all") list = list.filter((v) => samePlace(v.location, location));
     if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
     return list;
   }, [query, category, location, sort]);
@@ -65,12 +70,7 @@ const ServiceVendors = () => {
           <h1 className="text-xl font-extrabold text-gray-900">Service Vendors</h1>
           <p className="text-sm text-gray-500">Find trusted manufacturing, printing, and logistics partners for your brand</p>
         </div>
-        {/* Real listings first (upload QA H3, 2026-12-16); the labelled sample profiles stay below. */}
-        <LiveServiceListings type="service" title="Service listings" />
-        <SampleProfilesNotice />
-
-
-        {/* Search */}
+        {/* Search, filters and categories come first: they choose the real listings and the samples (2026-12-22). */}
         <div className="relative mb-3">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
@@ -115,9 +115,17 @@ const ServiceVendors = () => {
           })}
         </div>
 
+        {/* Real listings first (upload QA H3, 2026-12-16); the labelled sample profiles stay below. */}
+        <LiveServiceListings type="service" title="Service listings" categories={SERVICE_LISTING_CATEGORIES} picked={picked}
+          query={query} place={location === "all" ? null : location} sort={sort === "name" ? "name" : "newest"} onClear={clearFilters} />
+
+        {/* Nothing to say about the samples when none match: the listings above say what matched. */}
+        {results.length > 0 && <>
+        <SampleProfilesNotice />
+
         {/* Count + view toggle */}
         <div className="flex items-center justify-between mb-3">
-          <p className="text-sm text-gray-500"><span className="font-bold text-gray-900">{results.length}</span> vendor{results.length === 1 ? "" : "s"} found</p>
+          <p className="text-sm text-gray-500">{results.length === 1 ? "1 sample profile" : `${results.length} sample profiles`}</p>
           <div className="flex items-center rounded-lg border border-gray-200 p-0.5">
             <button onClick={() => setView("grid")} aria-label="Grid view" className={cn("p-1.5 rounded-md transition-colors", view === "grid" ? "bg-brand-buyer text-white" : "text-gray-400 hover:text-gray-600")}>
               <LayoutGrid className="w-4 h-4" />
@@ -128,13 +136,7 @@ const ServiceVendors = () => {
           </div>
         </div>
 
-        {results.length === 0 ? (
-          <div className="py-16 text-center">
-            <Building2 className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-            <p className="text-sm text-gray-500">No service vendors match your filters.</p>
-            <button onClick={() => { setCategory("all"); setLocation("all"); setQuery(""); }} className="mt-3 text-sm font-semibold text-brand-buyer">Clear filters</button>
-          </div>
-        ) : view === "grid" ? (
+        {view === "grid" ? (
           <motion.div variants={listContainer} initial={entrance()} animate="show" className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             {results.map((v) => (
               <motion.div key={v.id} variants={listItem}>
@@ -151,6 +153,7 @@ const ServiceVendors = () => {
             ))}
           </motion.div>
         )}
+        </>}
       </div>
     </BuyerShell>
   );

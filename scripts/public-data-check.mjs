@@ -29,6 +29,8 @@ try {
   const anon = { authorization: "Bearer anonkey", accept: "application/json" };
   const p = (url, method, headers, body) => proxiedUrl(url, method, new Headers(headers), body, U, K);
   eq("anon rpc listed", p(`${U}/rest/v1/rpc/feed_products`, "POST", anon, '{"p_limit":24}'), "url");
+  eq("the places of listings", p(`${U}/rest/v1/rpc/listing_places`, "POST", anon, '{"p_category_ids":["a"]}'), "url");
+  eq("server: the places of listings", Boolean(classify("rpc/listing_places")), true);
   eq("signed-in rpc", p(`${U}/rest/v1/rpc/feed_products`, "POST", { ...anon, authorization: "Bearer usertoken" }, "{}"), null);
   eq("analytics rpc", p(`${U}/rest/v1/rpc/log_engagement_event`, "POST", anon, "{}"), null);
   eq("signed-out search passes", p(`${U}/rest/v1/rpc/search_products`, "POST", anon, '{"query":"shirt","match_count":200}'), "url");

@@ -56,6 +56,9 @@ jobs:
       - name: Phone numbers read the way people write them (offline)
         run: node scripts/phone-check.mjs
 
+      - name: A pincode fills the right state (offline)
+        run: node scripts/pincode-state-check.mjs
+
       - name: Page titles, prices and colours on buyer pages (offline)
         run: node scripts/buyer-pages-check.mjs
 

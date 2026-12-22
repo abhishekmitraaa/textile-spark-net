@@ -838,6 +838,31 @@ async function fetchConversations(userId: string): Promise<ChatSummary[]> {
   });
 }
 
+/**
+ * Is there a quote between the two people in a chat? The chat's way to the quotes page shows only then (Mitra,
+ * 2026-12-22): to a buyer who has had none from this seller it led to other sellers' quotes, or to an empty page.
+ */
+export function useChatHasQuotes(otherId: string | undefined, meIsSeller: boolean): boolean {
+  const { user } = useAuth();
+  const me = user?.id;
+  const { data } = useQuery({
+    queryKey: ["chat", "has-quotes", me, otherId, meIsSeller],
+    enabled: Boolean(me && otherId && /^[0-9a-f-]{36}$/i.test(otherId)),
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("quotes")
+        .select("id, rfqs!inner(buyer_id)")
+        .eq("vendor_id", meIsSeller ? me! : otherId!)
+        .eq("rfqs.buyer_id", meIsSeller ? otherId! : me!)
+        .limit(1);
+      if (error) throw error;
+      return data.length > 0;
+    },
+  });
+  return data ?? false;
+}
+
 export function useConversations() {
   const { user } = useAuth();
   return useQuery({

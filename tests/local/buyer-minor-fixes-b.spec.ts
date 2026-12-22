@@ -168,7 +168,10 @@ test("2. Create New Requirement: Continue is always on screen, and a category sh
   if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/b2-step1-first-screen.png" });
 
   // Scrolled to the bottom of the list it's still there, and the To-top button doesn't cover it.
+  // (It shows on the way back up, 2026-12-22, so scroll up a little.)
   await page.mouse.wheel(0, 3000);
+  await page.waitForTimeout(400);
+  await page.mouse.wheel(0, -200);
   await expect(page.getByRole("button", { name: "Scroll to top" })).toBeVisible();
   expect(await tappable(page, go)).toBe(true);
   const top = (await page.getByRole("button", { name: "Scroll to top" }).boundingBox())!;

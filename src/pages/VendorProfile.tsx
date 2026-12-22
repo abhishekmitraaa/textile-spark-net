@@ -13,7 +13,7 @@ import { entrance } from "@/lib/entrance";
 import { useAfterFirstPaint } from "@/hooks/useAfterFirstPaint";
 import { toast } from "@/lib/toast";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
-import { VideoCloseUpsViewer, WriteReviewModal } from "@/components/buyer/LazyModals";
+import { ShareSheet, VideoCloseUpsViewer, WriteReviewModal } from "@/components/buyer/LazyModals";
 import { openSaveModal, useSaved } from "@/lib/savedStore";
 import { useVendorProfile } from "@/lib/queries/vendor";
 import { useVendorCatalogues, catalogueDownload } from "@/lib/queries/catalogues";
@@ -35,7 +35,7 @@ import {
   ArrowLeft, MapPin, Phone, MessageCircle, X, Check,
   Bookmark, BookmarkCheck, Star, ChevronDown, Users, Globe,
   Search, ArrowUpDown, Plus, Grid2X2, Grid3X3, Play, Factory, Send,
-  FileText, Download, LogIn, Crown,
+  FileText, Download, LogIn, Crown, Share2,
 } from "lucide-react";
 import trustedSeal from "@/assets/Trustedseal.png";
 import { useCategoryPicture } from "@/hooks/useCategoryPicture";
@@ -73,8 +73,8 @@ const listContainer = { show: { transition: { staggerChildren: 0.05 } } };
 const listItem = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { ease: E, duration: 0.26 } } };
 
 // ─────────────────────────────────────────────────────────────
-// DATA. Everything on this page is the seller's own: identity, contact and business details from their row (or
-// "Not provided"), the category tiles from their live listings (2026-10-17), and since 2026-11-13 the premises
+// DATA. Everything on this page is the seller's own: identity, contact and business details from their row (a field
+// they left empty isn't shown; Mitra, 2026-12-22), the category tiles from their live listings (2026-10-17), and since 2026-11-13 the premises
 // photos Cosora approved and the business categories they registered with. The stock factory pictures and the
 // invented "Sells" list that every store used to show are gone.
 // ─────────────────────────────────────────────────────────────
@@ -121,6 +121,7 @@ const VendorProfile = () => {
   const [sortKey, setSortKey] = useUrlState<"" | "sold" | "rating">("sort", "", ["", "sold", "rating"]);
   const [stuck, setStuck] = useState(false);
   const [reviewOpen, setReviewOpen] = useOverlayState();
+  const [shareOpen, setShareOpen] = useOverlayState();
 
   const vendorId = id ?? "1";
   const chatHref = `/chats/${vendorId}`;
@@ -195,25 +196,25 @@ const VendorProfile = () => {
   const aboutText = vendor?.about?.trim() || null;
   const fmtCount = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(n));
 
-  // The vendor's own details, or "Not provided". Every one of these used to fall
+  // The vendor's own details; one they left empty has no row (Mitra, 2026-12-22: a list of "Not provided" says nothing
+  // about the seller). Every one of these used to fall
   // back to a demo value (an owner, a phone, an email, a Gwalior street address, a
   // GSTIN and a PAN that belonged to no one), so a buyer could call a number or
   // trust a tax id that wasn't this seller's (securityflags.md, 2026-09-11). The
   // PAN, email and street address are private now and are not shown at all.
-  const NOT_PROVIDED = "Not provided";
+  const ownerName = vendor?.ownerName?.trim() || null;
   const place = [vendor?.city, vendor?.state, vendor?.country].filter(Boolean).join(", ");
   const websiteValue = vendor?.website?.trim() || null;
   const detailRowsResolved = [
-    { label: "Business Type", value: vendor?.businessType?.trim() || NOT_PROVIDED },
-    { label: "Company MD", value: vendor?.ownerName?.trim() || NOT_PROVIDED },
-    { label: "Total Number of Employees", value: vendor?.employeeCount?.trim() || NOT_PROVIDED },
-    { label: "Year of Establishment", value: vendor?.yearEstablished ? String(vendor.yearEstablished) : NOT_PROVIDED },
-    { label: "Cosora Member Since", value: memberSinceLabel(vendor?.createdAt) ?? NOT_PROVIDED },
-    { label: "Annual Turnover", value: vendor?.annualTurnover?.trim() || NOT_PROVIDED },
-    { label: "GST", value: vendor?.gstin?.trim() || NOT_PROVIDED },
-    // Only companies and LLPs have a CIN, so an empty one isn't a gap to point at.
-    ...(vendor?.cin?.trim() ? [{ label: "CIN", value: vendor.cin.trim() }] : []),
-  ];
+    { label: "Business Type", value: vendor?.businessType?.trim() },
+    { label: "Owner", value: ownerName },
+    { label: "Total Number of Employees", value: vendor?.employeeCount?.trim() },
+    { label: "Year of Establishment", value: vendor?.yearEstablished ? String(vendor.yearEstablished) : null },
+    { label: "Cosora Member Since", value: memberSinceLabel(vendor?.createdAt) },
+    { label: "Annual Turnover", value: vendor?.annualTurnover?.trim() },
+    { label: "GST", value: vendor?.gstin?.trim() },
+    { label: "CIN", value: vendor?.cin?.trim() },
+  ].filter((r) => r.value);
 
   // Real reviews only (Master Prompt 8, Phase 2). A vendor with none shows
   // none. This used to fall back to the vendor_profiles aggregate — seed data
@@ -403,6 +404,9 @@ const VendorProfile = () => {
             <div className="max-w-2xl lg:max-w-5xl mx-auto flex items-center gap-3 px-4 py-2.5">
               <button onClick={goBack} aria-label="Back"><ArrowLeft className="w-5 h-5 text-gray-700" /></button>
               <h2 className="flex-1 text-base font-extrabold tracking-wide text-gray-900 truncate">{brandName}</h2>
+              <button onClick={() => setShareOpen(true)} aria-label="Share" className="p-1">
+                <Share2 className="w-5 h-5 text-gray-500" />
+              </button>
               <button onClick={() => void toggleSaveVendor()} disabled={savingVendor} aria-pressed={pageSaved}
                 aria-label={pageSaved ? "Remove seller from My Saves" : "Save seller to My Saves"} className="p-1">
                 {pageSaved ? <BookmarkCheck className="w-5 h-5 text-brand-buyer fill-brand-buyer/15" /> : <Bookmark className="w-5 h-5 text-gray-500" />}
@@ -436,6 +440,11 @@ const VendorProfile = () => {
               // h-8, the buttons' height, so the menu sits exactly level with Back with or without a seal.
               <img src={trustedSeal} alt="TrustedSEAL" className="h-8 w-auto drop-shadow" />
             )}
+            {/* Share, beside the menu and not a fourth main button (Mitra, 2026-12-22 and 2026-11-28). */}
+            <button onClick={() => setShareOpen(true)} aria-label="Share" data-testid="store-share"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur hover:bg-black/45 transition-colors">
+              <Share2 className="h-4 w-4" />
+            </button>
             {/* 3-dot menu: report this seller (2026-10-02; the button had no action before).
                 The report names this account, so a confirmed finding can say whose it was. */}
             <StoreMoreButton vendorId={vendorId} />
@@ -561,20 +570,21 @@ const VendorProfile = () => {
             </div>
           ) : (
             <div className="divide-y divide-gray-100">
-              <div className="flex items-start gap-3 pb-3">
+              {!ownerName && !place && !vendor.hasPhone && !websiteValue && (
+                <p className="text-sm text-gray-500">This seller hasn't added contact details yet. Tap Chat to ask.</p>
+              )}
+              {ownerName && <div className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                 <Users className="h-4 w-4 text-gray-400 shrink-0 mt-0.5" />
-                <span className="text-sm text-gray-700">{vendor.ownerName?.trim() || NOT_PROVIDED}</span>
-              </div>
-              <div className="flex items-start gap-3 py-3">
+                <span className="text-sm text-gray-700">{ownerName}</span>
+              </div>}
+              {place && <div className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                 <MapPin className="h-4 w-4 text-gray-400 shrink-0 mt-0.5" />
-                <span className="text-sm text-gray-700">{place || NOT_PROVIDED}</span>
-              </div>
-              <div className="flex items-start gap-3 py-3">
+                <span className="text-sm text-gray-700">{place}</span>
+              </div>}
+              {vendor.hasPhone && <div className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                 <Phone className="h-4 w-4 text-gray-400 shrink-0 mt-0.5" />
-                {!vendor.hasPhone ? (
-                  <span className="text-sm text-gray-700">{NOT_PROVIDED}</span>
-                ) : numbers ? (
-                  <span data-clarity-mask="True" className="text-sm text-gray-700">{numbers.phone || NOT_PROVIDED}</span>
+                {numbers ? (
+                  <span data-clarity-mask="True" className="text-sm text-gray-700">{numbers.phone || "Not provided"}</span>
                 ) : numbersRefusal ? (
                   <div className="rounded-lg bg-amber-50 px-2.5 py-2">
                     <p className="text-sm font-semibold text-amber-900">{CONTACT_REFUSAL_COPY[numbersRefusal].title}</p>
@@ -596,11 +606,11 @@ const VendorProfile = () => {
                     )}
                   </div>
                 )}
-              </div>
-              <div className="flex items-start gap-3 py-3 last:pb-0">
+              </div>}
+              {websiteValue && <div className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                 <Globe className="h-4 w-4 text-gray-400 shrink-0 mt-0.5" />
-                <span className="text-sm text-gray-700 break-all">{websiteValue || NOT_PROVIDED}</span>
-              </div>
+                <span className="text-sm text-gray-700 break-all">{websiteValue}</span>
+              </div>}
             </div>
           )}
         </motion.section>
@@ -767,7 +777,7 @@ const VendorProfile = () => {
 
                   {/* Website — a contact channel, so it lives behind the same
                       gate as the phone even though it sits in this section.
-                      The rest of these rows (Company MD, Business Type, GST,
+                      The rest of these rows (Owner, Business Type, GST,
                       CIN, Capacity) are registry data, not a way to reach
                       anyone, and stay visible regardless. Reuses the gate
                       already resolved for the Contact Details card above rather
@@ -1111,6 +1121,17 @@ const VendorProfile = () => {
         initialIndex={videoStartIndex}
         isOpen={videoViewerOpen}
         onClose={() => setVideoViewerOpen(false)}
+      />
+
+      {/* The store's own address on www.cosora.in, without whatever query the buyer arrived with. */}
+      <ShareSheet
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        url={`${window.location.origin}/vendor/${vendor.id ?? vendorId}`}
+        title={`${brandName} on Cosora`}
+        subtitle={vendorLocation || vendor.businessType || undefined}
+        image={vendor.bannerUrl ?? null}
+        heading="Share this seller"
       />
 
       <WriteReviewModal

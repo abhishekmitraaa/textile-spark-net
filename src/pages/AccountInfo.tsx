@@ -1,5 +1,5 @@
 import { errorMessage } from "@/lib/errorMessage";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { MapPin, Loader2 } from "lucide-react";
@@ -14,6 +14,8 @@ import {
 import { lookupPincode } from "@/lib/reverseGeocode";
 import { useStepBack } from "@/hooks/useStepBack";
 import { INDIA_STATES } from "@/data/indiaStates";
+import { usePincodeState } from "@/hooks/usePincodeState";
+import PincodeStateNote from "@/components/PincodeStateNote";
 
 // Something@something.tld, no spaces. Deliverability is the mail server's question, not this form's.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -29,8 +31,10 @@ const AccountInfo = () => {
   const before = useRef<AccountInfoValues | null>(null);
   const [form, setForm] = useState({ name: "", email: "", pincode: "", businessName: "" });
   // The city and state that go with the pincode: from the saved row, or from "Use current location". Typing a
-  // pincode clears them: a bare pincode is not a city, and there is no gazetteer to turn one into a city.
+  // pincode clears the city (a bare pincode is not a city) and fills its state where that is certain (usePincodeState).
   const [place, setPlace] = useState<{ city: string; state: string }>({ city: "", state: "" });
+  const setTypedState = useCallback((state: string) => setPlace({ city: "", state }), []);
+  const { onPincode, filledByPincode } = usePincodeState(place.state, setTypedState);
   const [locLoading, setLocLoading] = useState(false);
   const [locNote, setLocNote] = useState<string | null>(null);
 
@@ -90,6 +94,7 @@ const AccountInfo = () => {
           return;
         }
         const where = found.city || found.state || "your area";
+        onPincode(""); // a pincode typed while this was looking no longer decides the state
         setPlace({ city: found.city ?? "", state: found.state ?? "" });
         if (found.pincode) {
           setForm(prev => ({ ...prev, pincode: found.pincode }));
@@ -239,7 +244,9 @@ const AccountInfo = () => {
                   // for below instead of being cleared for good (review M-54).
                   setPlace((p) => ({ city: "", state: p.city ? "" : p.state }));
                   setLocNote(null);
-                  update("pincode", e.target.value.replace(/\D/g, "").slice(0, 6));
+                  const pincode = e.target.value.replace(/\D/g, "").slice(0, 6);
+                  update("pincode", pincode);
+                  onPincode(pincode);
                 }}
                 onBlur={() => touch("pincode")}
                 className="w-full min-w-0 px-3.5 py-3 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-buyer-deep transition-colors sm:flex-1"
@@ -247,7 +254,8 @@ const AccountInfo = () => {
             </div>
             {locNote && <p className="mt-1 text-xs text-gray-600" role="status">{locNote}</p>}
             {errorFor("pincode")}
-            {/* Typed, not located: the state is the buyer's to pick (sellers near them see their requirements sooner). */}
+            {/* Typed, not located: the state comes from the pincode, or is the buyer's to pick (sellers near them see
+                their requirements sooner). */}
             {form.pincode && !place.city && (
               <div className="mt-3">
                 <label htmlFor="ai-state" className="text-sm font-semibold text-gray-800 mb-1.5 block">State</label>
@@ -260,6 +268,7 @@ const AccountInfo = () => {
                   <option value="">Choose your state</option>
                   {INDIA_STATES.map((st) => <option key={st.code} value={st.name}>{st.name}</option>)}
                 </select>
+                {filledByPincode && <PincodeStateNote />}
               </div>
             )}
           </div>

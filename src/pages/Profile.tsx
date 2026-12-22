@@ -25,7 +25,6 @@ import {
   Phone,
   PhoneCall,
   FileText,
-  Heart,
   MessageCircle,
   ChevronRight,
   ClipboardList,
@@ -318,7 +317,7 @@ const Profile = () => {
         <div className="grid grid-cols-4 rounded-2xl border border-gray-200 bg-white mt-3 py-3 lg:py-4 divide-x divide-gray-100">
           <StatCell icon={PhoneCall} value={countText(callCount)} label="Calls" onClick={() => navigate("/chats?tab=calls")} />
           <StatCell icon={FileText} value={countText(stats?.quotes)} label="Quotes" onClick={() => navigate("/requirement/my-quotes")} />
-          <StatCell icon={Heart} value={countText(savedTotal)} label="Saved" onClick={() => navigate("/saved")} />
+          <StatCell icon={Bookmark} value={countText(savedTotal)} label="Saved" onClick={() => navigate("/saved")} />
           <StatCell icon={MessageCircle} value={countText(stats?.chats)} label="Chats" onClick={() => navigate("/chats")} />
         </div>
 

@@ -192,3 +192,41 @@ test("Search Results with nothing typed: 96 at a time, never the whole catalogue
   expect(whole).toEqual([]);
   await ctx.close();
 });
+
+test("Services: the search, place, pill and A to Z act on the real listings, and stay in the address", async ({ browser }) => {
+  const place = `Placeham${tag}`;
+  const cat = sql(`select id from public.categories where name = 'Logistics & Supply Chain' order by parent_id nulls first limit 1`);
+  expect(cat).not.toBe("");
+  sql(`with p as (
+         insert into public.products (vendor_id, name, status, price_value, category_id, location, created_at)
+         values ('${bigSeller}', 'FD ${tag} svc zebra packing', 'live', 50, '${cat}', '${place}, Gujarat', now()),
+                ('${bigSeller}', 'FD ${tag} svc air freight', 'live', 60, '${cat}', '${place.toLowerCase()}', now() - interval '1 hour'),
+                ('${bigSeller}', 'FD ${tag} svc elsewhere', 'live', 70, '${cat}', 'Otherham', now()) returning id)
+       insert into public.product_images (product_id, url, position) select id, '${BUYER_URL}/icon-192.png', 0 from p;`);
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  const svc = () => ours(page).then((all) => all.filter((n) => n.includes(" svc ")).map((n) => n.split(" svc ")[1]));
+
+  await page.goto(`${BUYER_URL}/services`);
+  await page.getByRole("button", { name: "Location" }).click();
+  await page.getByRole("menuitem", { name: new RegExp(place, "i") }).click();
+  await expect.poll(svc, { timeout: 30_000 }).toEqual(["zebra packing", "air freight"]); // newest first, any capitals
+  expect(new URL(page.url()).searchParams.get("place")?.toLowerCase()).toBe(place.toLowerCase());
+
+  await page.getByRole("button", { name: "Filters" }).click();
+  await page.getByRole("menuitem", { name: "Name A–Z" }).click();
+  await expect.poll(svc).toEqual(["air freight", "zebra packing"]);
+
+  await page.getByPlaceholder("Search services...").fill("zebra");
+  await expect.poll(svc).toEqual(["zebra packing"]);
+  await expect.poll(() => new URL(page.url()).searchParams.get("q")).toBe("zebra");
+  await page.reload();
+  await expect.poll(svc, { timeout: 30_000 }).toEqual(["zebra packing"]);
+
+  await page.getByPlaceholder("Search services...").fill("no such thing");
+  await expect(page.getByText("No listings match your search and filters.")).toBeVisible();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.getByText("No listings match your search and filters.")).toHaveCount(0);
+  await expect.poll(() => new URL(page.url()).search).toBe("?sort=name"); // an order isn't a filter: it stays
+  await ctx.close();
+});

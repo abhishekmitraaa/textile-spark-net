@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { infiniteQueryOptions, keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { fetchCatalogueByIds, mapProductRow, type CatalogueRow, type ProductCardData, type RawProduct, type RawVendor } from "@/lib/queries/products";
 
@@ -12,7 +12,7 @@ import { fetchCatalogueByIds, mapProductRow, type CatalogueRow, type ProductCard
 // page as the buyer scrolls. Nothing here sorts or filters: the database decides the order.
 // ─────────────────────────────────────────────────────────────
 
-export type FeedSort = "newest" | "trending" | "discount" | "price_asc" | "price_desc" | "rating";
+export type FeedSort = "newest" | "trending" | "discount" | "price_asc" | "price_desc" | "rating" | "name";
 
 export interface FeedFilters {
   sort: FeedSort;
@@ -34,6 +34,8 @@ export interface FeedFilters {
   ids?: string[] | null;
   /** Sellers in India, or registered sellers outside it (2026-11-13); null for all. */
   supplier?: SupplierLocation | null;
+  /** Only listings from this place, as useListingPlaces() names it (2026-12-22). */
+  place?: string | null;
 }
 
 export type SupplierLocation = "india" | "international";
@@ -96,6 +98,7 @@ async function fetchFeedPage(f: FeedFilters, offset: number, limit: number): Pro
     p_discount_upto: f.discountUpto ?? undefined,
     p_ids: f.ids ?? undefined,
     p_supplier: f.supplier ?? undefined,
+    p_place: f.place ?? undefined,
   });
   if (error) throw error;
   return ((data ?? []) as unknown as FeedRow[]).map(mapFeedRow);
@@ -103,7 +106,8 @@ async function fetchFeedPage(f: FeedFilters, offset: number, limit: number): Pro
 
 function feedKey(f: FeedFilters) {
   return ["feed", f.sort, f.categoryIds ?? null, f.gender ?? null, f.vendorIds ?? null, f.onSale ?? false,
-    f.query?.trim() || null, f.excludeIds ?? null, f.discountAbove ?? null, f.discountUpto ?? null, f.ids ?? null, f.supplier ?? null] as const;
+    f.query?.trim() || null, f.excludeIds ?? null, f.discountAbove ?? null, f.discountUpto ?? null, f.ids ?? null, f.supplier ?? null,
+    f.place ?? null] as const;
 }
 
 /** The feed's query, so a page's first read can start before the page renders (lib/reads/home.ts). */
@@ -134,9 +138,10 @@ export function feedQuery(filters: FeedFilters) {
  * that moves between two page requests could otherwise repeat). Call `fetchNextPage()` when
  * the buyer nears the end; `hasNextPage` is false once a page comes back short.
  * `enabled: false` waits (Following before it knows who the buyer follows).
+ * `keepPrevious` keeps the last answer on screen while a changed filter loads (`isStale` says so).
  */
-export function useFeed(filters: FeedFilters, { enabled = true }: { enabled?: boolean } = {}) {
-  const q = useInfiniteQuery({ ...feedQuery(filters), enabled });
+export function useFeed(filters: FeedFilters, { enabled = true, keepPrevious = false }: { enabled?: boolean; keepPrevious?: boolean } = {}) {
+  const q = useInfiniteQuery({ ...feedQuery(filters), enabled, placeholderData: keepPrevious ? keepPreviousData : undefined });
   const seen = new Set<string>();
   const items: ProductCardData[] = [];
   for (const page of q.data?.pages ?? []) {
@@ -154,6 +159,7 @@ export function useFeed(filters: FeedFilters, { enabled = true }: { enabled?: bo
     items,
     capped,
     isPending: q.isPending && enabled,
+    isStale: q.isPlaceholderData,
     isError: q.isError,
     refetch: q.refetch,
     hasNextPage: Boolean(q.hasNextPage),
@@ -205,6 +211,25 @@ export function useCategoryIdsByName(names: readonly string[] | null) {
       const { data: kids, error: kidsError } = await supabase.from("categories").select("id").in("parent_id", ids);
       if (kidsError) throw kidsError;
       return [...new Set([...ids, ...((kids ?? []) as { id: string }[]).map((r) => r.id)])];
+    },
+  });
+}
+
+/**
+ * The places live listings in these categories come from, the most listings first, as their cards print them: the Location list on
+ * /services and /freelancers. `FeedFilters.place` takes one of them (listing_places() and feed_products() read a
+ * listing's place the same way).
+ */
+export function useListingPlaces(categoryIds: readonly string[] | undefined) {
+  const ids = categoryIds ?? [];
+  return useQuery({
+    queryKey: ["listing-places", [...ids].sort().join("|")],
+    enabled: ids.length > 0,
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<string[]> => {
+      const { data, error } = await supabase.rpc("listing_places", { p_category_ids: [...ids] });
+      if (error) throw error;
+      return ((data ?? []) as { place: string }[]).map((r) => r.place);
     },
   });
 }

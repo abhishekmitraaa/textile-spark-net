@@ -28,7 +28,7 @@ import {
   ArrowUpDown,
   Filter,
   Check,
-  Heart,
+  Bookmark,
   MapPin,
   Phone,
   MessageCircle,
@@ -92,7 +92,7 @@ function RecentRow({ p }: { p: RecentProduct }) {
             aria-label={isSaved ? "Edit saved folders" : "Save product"}
             className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:bg-white transition-colors"
           >
-            <Heart className={cn("w-3.5 h-3.5", isSaved ? "fill-brand-buyer text-brand-buyer" : "text-gray-500")} />
+            <Bookmark className={cn("w-3.5 h-3.5", isSaved ? "fill-brand-buyer text-brand-buyer" : "text-gray-500")} />
           </button>
         </Link>
 

@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "@/lib/toast";
 import StateSelect from "@/components/StateSelect";
 import CountrySelect from "@/components/CountrySelect";
+import PincodeStateNote from "@/components/PincodeStateNote";
+import { usePincodeState } from "@/hooks/usePincodeState";
+import { countryCodeFor } from "@/data/countries";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import {
   Field, inputCls, ProfileSubpageHeader, ProfileSignedOut, ProfileFormLoading, ProfileFormActions,
@@ -25,6 +28,8 @@ const ProfileBusinessDetails = () => {
   const [params] = useSearchParams();
   const { signedOut, form, set, save, loadFailed, retry } = useEditableProfile();
   const [saving, setSaving] = useState(false);
+  const setState = useCallback((state: string) => set({ state }), [set]);
+  const { onPincode, filledByPincode } = usePincodeState(form?.state ?? "", setState);
 
   const onSave = async () => {
     if (saving) return;
@@ -87,13 +92,19 @@ const ProfileBusinessDetails = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Postal Code" htmlFor="bd-postal">
-                    <input id="bd-postal" className={inputCls} value={form.postalCode} onChange={(e) => set({ postalCode: e.target.value })} />
+                    <input id="bd-postal" className={inputCls} value={form.postalCode} onChange={(e) => {
+                      const postalCode = e.target.value;
+                      set({ postalCode });
+                      // An Indian pincode fills its state; another country's postal code may also be six digits.
+                      onPincode((countryCodeFor(form.country) ?? "IN") === "IN" ? postalCode : "");
+                    }} />
                   </Field>
                   <Field label="Country" htmlFor="bd-country">
                     {/* Nothing is chosen for the buyer: an unset country is saved as nothing (MPF-9). */}
                     <CountrySelect id="bd-country" className={inputCls} value={form.country} onChange={(country) => set({ country })} />
                   </Field>
                 </div>
+                {filledByPincode && <PincodeStateNote />}
                 <Field label="GSTIN" htmlFor="bd-gstin">
                   <input id="bd-gstin" className={inputCls} value={form.gstin} onChange={(e) => set({ gstin: e.target.value })} />
                 </Field>

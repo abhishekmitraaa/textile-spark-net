@@ -938,13 +938,12 @@ const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
         {/* ── REVIEWS ── */}
         {below && tab === "reviews" && (
           <motion.div initial={reduced || !entrancesOn() ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
-            <div className={card}>
+            {/* With no reviews this card isn't shown: the one below says it (it was said twice; Mitra, 2026-12-22). */}
+            {(reviewsPending || reviewsError || hasReviews) && <div className={card}>
               {reviewsPending ? (
                 <div className="h-20 animate-pulse rounded-xl bg-gray-100" />
               ) : reviewsError ? (
                 <p className="py-4 text-center text-sm text-gray-500">Couldn't load ratings for this product.</p>
-              ) : !hasReviews ? (
-                <p className="py-4 text-center text-sm text-gray-500">No ratings yet.</p>
               ) : (
                 <div className="flex items-start gap-5">
                   <div className="shrink-0 text-center">
@@ -968,7 +967,7 @@ const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
                   </div>
                 </div>
               )}
-            </div>
+            </div>}
 
             <div className={card}>
               <div className="mb-4 flex items-center justify-between">
@@ -988,7 +987,7 @@ const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
                   </button>
                 )}
               </div>
-              {reviewsPending ? null : reviewCards.length > 0 ? (
+              {reviewsPending || reviewsError ? null : reviewCards.length > 0 ? (
                 <div className="space-y-4">{reviewCards.map((r) => <ReviewCard key={r.id} review={r} />)}</div>
               ) : (
                 <p className="py-6 text-center text-sm text-gray-400">No reviews yet. Be the first to review this product.</p>

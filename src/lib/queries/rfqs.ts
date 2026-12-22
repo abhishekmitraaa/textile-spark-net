@@ -281,6 +281,7 @@ export async function createRfq(buyerId: string, input: NewRfq): Promise<string>
 export interface RfqSubmission {
   id: string;
   title: string;
+  productName: string;
   image: string | null;
   quantity: number | null;
   state: "pending" | "rejected";
@@ -293,7 +294,7 @@ export interface RfqSubmission {
 async function fetchMySubmissions(buyerId: string): Promise<RfqSubmission[]> {
   const { data, error } = await supabase
     .from("rfq_submissions")
-    .select("id, title, image, quantity, state, buyer_message, review_note, created_at, reviewed_at")
+    .select("id, title, product_name, image, quantity, state, buyer_message, review_note, created_at, reviewed_at")
     .eq("buyer_id", buyerId)
     .in("state", ["pending", "rejected"])
     .order("created_at", { ascending: false })
@@ -302,6 +303,7 @@ async function fetchMySubmissions(buyerId: string): Promise<RfqSubmission[]> {
   return (data ?? []).map((r) => ({
     id: r.id,
     title: r.title,
+    productName: r.product_name ?? r.title,
     image: r.image,
     quantity: r.quantity,
     state: r.state as "pending" | "rejected",

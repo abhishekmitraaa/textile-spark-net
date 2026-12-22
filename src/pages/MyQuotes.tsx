@@ -27,6 +27,7 @@ import CompareTable from "@/components/buyer/quotes/CompareTable";
 import DirectRequestThread from "@/components/buyer/quotes/DirectRequestThread";
 import { cn } from "@/lib/utils";
 import RfqThumb from "@/components/RfqThumb";
+import { requirementHeading } from "@/lib/requirementHeading";
 import BuyerStateNudge from "@/components/buyer/BuyerStateNudge";
 import { stateCodeFor } from "@/data/indiaStates";
 import { useProfileFull } from "@/lib/queries/profile";
@@ -59,6 +60,18 @@ function pastDeadline(expiresAt: string | null | undefined): boolean {
 }
 const fmtDeadline = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+/** The product as the heading, its category in small text under it (Mitra, 2026-12-22). `banner`: the open requirement. */
+function RequirementHeading({ of, banner, className }: { of: { title: string; productName: string }; banner?: boolean; className?: string }) {
+  const { name, category } = requirementHeading(of);
+  const Tag = banner ? "p" : "h3";
+  return (
+    <div className={className}>
+      <Tag data-no-translate className={cn("text-sm font-bold text-gray-900 leading-snug", !banner && "line-clamp-2")}>{name}</Tag>
+      {category && <p className="mt-0.5 truncate text-xs text-gray-500">{category}</p>}
+    </div>
+  );
+}
 
 function StatCard({ icon: Icon, value, label, tint, badge }: {
   icon: typeof FileText; value: number | string; label: string; tint: string; badge?: number;
@@ -293,7 +306,7 @@ const MyQuotes = () => {
                             sub.state === "pending" ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-600")}>
                             {sub.state === "pending" ? "Under review" : "Not approved"}
                           </span>
-                          <h3 data-no-translate className="mt-1.5 text-sm font-bold text-gray-900 leading-snug line-clamp-2">{sub.title}</h3>
+                          <RequirementHeading of={sub} className="mt-1.5" />
                           {sub.state === "pending" ? (
                             <p className="mt-0.5 text-xs text-gray-500">Cosora is checking it before sellers see it. This usually takes a few hours on working days.</p>
                           ) : (
@@ -303,14 +316,17 @@ const MyQuotes = () => {
                             </p>
                           )}
                         </div>
-                        <RfqThumb src={sub.image} alt={sub.title} className="w-14 h-14" />
+                        <RfqThumb src={sub.image} alt={sub.productName} className="w-14 h-14" />
                       </div>
                     </div>
                   ))}
                 </div>
               )}
 
-              <h2 className="text-xs font-bold tracking-wide text-gray-400 mb-2.5">YOUR REQUESTS</h2>
+              {/* With only requirements still under review (above), there is nothing to head. */}
+              {(rfqs.length > 0 || submissions.length === 0) && (
+                <h2 className="text-xs font-bold tracking-wide text-gray-400 mb-2.5">YOUR REQUESTS</h2>
+              )}
               {rfqs.length === 0 && submissions.length === 0 && (
                 <p className="rounded-2xl border border-dashed border-gray-200 py-10 text-center text-sm text-gray-400">
                   No requirements yet — tap Create New to post one.
@@ -356,7 +372,7 @@ const MyQuotes = () => {
                               </span>
                             )}
                           </div>
-                          <h3 data-no-translate className="text-sm font-bold text-gray-900 leading-snug line-clamp-2">{r.title}</h3>
+                          <RequirementHeading of={r} />
                           {/* No budget stated is left out, never "₹0 - ₹0" (as DirectRequestThread does). */}
                           <p className="text-xs text-gray-500 mt-0.5">
                             {r.units.toLocaleString("en-IN")} units
@@ -370,7 +386,7 @@ const MyQuotes = () => {
                             </p>
                           )}
                         </div>
-                        <RfqThumb src={r.image} alt={r.title} className="w-14 h-14" />
+                        <RfqThumb src={r.image} alt={r.productName} className="w-14 h-14" />
                       </div>
                       <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-gray-100 text-[11px] text-gray-500">
                         {/* A direct request has one vendor, so "N quotes" and a
@@ -425,7 +441,7 @@ const MyQuotes = () => {
 
               {/* Selected RFQ banner */}
               <div className="rounded-xl bg-brand-buyer/5 border border-brand-buyer/15 px-3.5 py-2.5 mb-4">
-                <p data-no-translate className="text-sm font-bold text-gray-900">{rfq.title}</p>
+                <RequirementHeading of={rfq} banner />
                 {/* The 7-day deadline the form promises, and its extend option (2026-10-19). */}
                 {/* Also on one the daily job closed for passing its deadline, which Extend reopens (review L-92). */}
                 {(rfq.status === "active" || rfq.lapsed) && rfq.removedReason == null && rfq.expiresAt && (

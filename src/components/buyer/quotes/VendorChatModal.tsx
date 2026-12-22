@@ -166,7 +166,7 @@ export default function VendorChatModal({ quote, onClose }: { quote: VendorQuote
               )}
               <div className="flex items-center gap-2 mt-2">
                 <button onClick={onClose} className="flex-1 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-700 hover:border-gray-300 transition-colors">
-                  Cancel
+                  Close
                 </button>
                 <button
                   onClick={() => void send()}

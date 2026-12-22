@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { createRfq, uploadRfqImages, removeRfqImages, writeRefused, RFQ_MAX_IMAGES } from "@/lib/queries/rfqs";
 import { quantityFrom, amountFrom } from "@/lib/requirementNumbers";
+import { requirementTitle } from "@/lib/requirementHeading";
 import { UPLOAD_IMAGE_TYPES } from "@/lib/shrinkImage";
 import { resolveSubcategoryId, resolveParentCategoryId } from "@/lib/queries/products";
 import { getCategoryById } from "@/data/sellerCategories";
@@ -326,7 +327,7 @@ const PostRequirement = () => {
       return;
     }
     const description = (values.description as string) || "";
-    const title = `${categoryLabel ?? "General"} — ${productName}`.slice(0, 120);
+    const title = requirementTitle(productName, categoryLabel);
 
     // The buyer picked these rows out of the taxonomy, so resolving them is an
     // exact lookup of a name the picker itself offered — not a derivation from
@@ -548,7 +549,7 @@ const PostRequirement = () => {
         <p className="mt-2 text-white/90 text-sm max-w-xs">
           Cosora checks every requirement before sellers see it. This usually takes a few hours on working days, and we'll notify you.
         </p>
-        <button onClick={() => navigate("/requirement/my-quotes", { replace: true })} className="mt-8 text-white/80 text-sm underline underline-offset-4">
+        <button onClick={() => navigate("/requirement/my-quotes", { replace: true })} className="mt-8 min-h-12 w-full max-w-xs rounded-xl bg-white px-6 text-base font-bold text-brand-buyer-deep shadow-lg transition-colors hover:bg-white/90">
           See it in My Quotes
         </button>
       </div>

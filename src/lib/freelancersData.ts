@@ -37,6 +37,8 @@ export const FREELANCER_CATEGORIES = [
   { id: "photography", label: "Photography & Videography" },
   { id: "uiux", label: "UI/UX & Website Development" },
 ];
+/** The category whose real listings the page shows; each pill above is one of its sub-categories, by its name. */
+export const FREELANCER_LISTING_CATEGORIES = ["Freelancers & Job Workers"];
 
 const P = (s: string) => `https://images.unsplash.com/photo-${s}?w=600&q=80&auto=format&fit=crop`;
 const A = (s: string) => `https://images.unsplash.com/photo-${s}?w=200&h=200&q=80&auto=format&fit=crop`;
@@ -90,13 +92,13 @@ export const FREELANCERS: Freelancer[] = [
   }),
   designerBase({
     id: "riya-menon", name: "Riya Menon", title: "Fashion Illustrator", categoryId: "designer", specialty: "Digital Art & Sketches",
-    location: "Bangalore, India", hourlyRate: 1500, projectRate: "₹12k", experienceYears: 5,
+    location: "Bengaluru, India", hourlyRate: 1500, projectRate: "₹12k", experienceYears: 5,
     tags: ["Digital Art", "Hand Sketches"], avatar: A("1438761681033-6461ffad8d80"),
     skills: ["Technical Drawing", "Illustration", "Adobe Suite", "Procreate", "Color Theory", "Storyboarding"],
   }),
   designerBase({
     id: "neeta-krishnan", name: "Neeta Krishnan", title: "Master Pattern Maker", categoryId: "techpack", specialty: "Grading & Marker Making",
-    location: "Bangalore, India", hourlyRate: 1300, projectRate: "₹10k", experienceYears: 11,
+    location: "Bengaluru, India", hourlyRate: 1300, projectRate: "₹10k", experienceYears: 11,
     tags: ["Grading", "Marker Making"], avatar: A("1580489944761-15a19d654956"),
     services: [{ name: "Tech Pack Creation", price: "₹8k - 12k" }, { name: "Pattern Grading", price: "₹6k - 10k" }, { name: "Marker Making", price: "₹4k - 8k" }],
     skills: ["Optitex", "Tukatech", "Grading", "Marker Making", "Tech Packs", "Consumption Costing"],
