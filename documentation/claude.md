@@ -363,6 +363,16 @@ undocumented. Deep technical rationale for each lives in
     joins the bill by itself.
   - **A phone number is shown grouped** with `displayPhone()` (`src/lib/contactPhone.ts`): "+91 98241 00231".
   - **A disabled Next in registration says why**, in red under it (`docsProblem`, `productProblem`).
+- **Every list of listings filters the same way** (Mitra, 2026-12-23: "filters relevant to just shirts should come up";
+  `documentation/filters-plan-2026-12-23.md`). `buildResultFacets()` (`src/lib/searchFacets.ts`) decides the filters from the
+  listings themselves; `<FilterSheet>` (phone: the filter names on the left, the choices on the right), `<FilterSidebar>`
+  (laptop), `<AppliedFilters>` (the picks above the results) and `<TypeChips>` draw them (`src/components/filters/`). A page
+  that holds its list (a store, the Business Profile, Recently viewed, a saved collection) uses `useListingFilters()`; a new
+  list of listings does too, never its own Gender select.
+  - A search that names a kind ("shirts", "denim fabric") is narrowed to it as a pick the buyer can take off (`namedKinds()`).
+  - The buyer-side clothing categories (Shirt, Jeans, Dress …) are asked their garment's questions (`src/lib/categoryForms.ts`):
+    a new category buyers browse that no listing form names gets its line there.
+  - `node scripts/search-facets-check.mjs` (CI) and `tests/local/filters-2026-12-23.spec.ts`.
 - **A sent chat message shows from the row the database returns**, not from the live echo (2026-12-22): with live updates down, a
   sent photo was missing until a reload.
 - **The first script has no room left** (222 KB, `scripts/perf/budget.json`; 2026-12-22 is 221.7). What a first screen doesn't

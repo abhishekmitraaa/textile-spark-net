@@ -19,7 +19,9 @@ import {
   ALL_SAVES_ID,
   type SavedProduct,
 } from "@/lib/savedStore";
-import type { Gender } from "@/lib/listingProducts";
+import { useListingFilters } from "@/hooks/useListingFilters";
+import { useOverlayState } from "@/hooks/useBackCloses";
+import { AppliedFilters, FilterSheet, TypeChips } from "@/components/filters/FilterPanels";
 import { useCallVendor } from "@/lib/queries/calls";
 import CardLinkOverlay, { ABOVE_CARD_LINK } from "@/components/buyer/CardLinkOverlay";
 import {
@@ -42,13 +44,10 @@ import { cn } from "@/lib/utils";
 import { cdnUrl } from "@/lib/imageCdn";
 import { RatingChip } from "@/components/buyer/RatingChip";
 
-type GenderFilter = "all" | Gender;
 type SortKey = "recent" | "price-asc" | "price-desc" | "rating";
 
-const GENDERS: { key: GenderFilter; label: string }[] = [
-  { key: "all", label: "All" }, { key: "women", label: "Women" }, { key: "men", label: "Men" },
-  { key: "kids", label: "Kids" }, { key: "unisex", label: "Unisex" },
-];
+// A list of listings from many sellers: where a seller is based filters little, the rest is as on Search Results.
+const LIST_SKIP = ["supplier"] as const;
 const SORTS: { key: SortKey; label: string }[] = [
   { key: "recent", label: "Recently Added" }, { key: "price-asc", label: "Price: Low to High" },
   { key: "price-desc", label: "Price: High to Low" }, { key: "rating", label: "Top Rated" },
@@ -166,22 +165,23 @@ const SavedCollectionDetail = () => {
 
   const folder = saved.folders.find((f) => f.id === collectionId);
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [gender, setGender] = useState<GenderFilter>("all");
   const [sort, setSort] = useState<SortKey>("recent");
-  const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // The same filters as Search Results, over the folder's listings (filters plan 2026-12-23): FILTER held one switch,
+  // "Verified vendors only".
+  const inFolder = useMemo(() => folderProducts(saved, collectionId), [saved, collectionId]);
+  const folderIds = useMemo(() => inFolder.map((p) => p.id), [inFolder]);
+  const listFilters = useListingFilters({ ids: folderIds, exclude: LIST_SKIP, categoryLabel: "Category" });
+  const [filtersOpen, setFiltersOpen] = useOverlayState();
 
   const products = useMemo(() => {
-    let list = folderProducts(saved, collectionId);
-    if (gender !== "all") list = list.filter((p) => p.gender === gender);
-    if (verifiedOnly) list = list.filter((p) => p.verified);
-    const sorted = [...list];
+    const sorted = inFolder.filter((p) => listFilters.matches(p.id));
     if (sort === "price-asc") sorted.sort(byPrice(1));
     else if (sort === "price-desc") sorted.sort(byPrice(-1));
     else if (sort === "rating") sorted.sort((a, b) => b.rating - a.rating);
     else sorted.sort((a, b) => b.savedAt - a.savedAt);
     return sorted;
-  }, [saved, collectionId, gender, sort, verifiedOnly]);
+  }, [inFolder, listFilters, sort]);
 
   const toggleSelect = (id: string) =>
     setSelected((s) => {
@@ -218,7 +218,6 @@ const SavedCollectionDetail = () => {
     );
   }
 
-  const genderLabel = GENDERS.find((g) => g.key === gender)?.label ?? "All";
   const sortLabel = SORTS.find((s) => s.key === sort)?.label ?? "Sort";
 
   return (
@@ -243,48 +242,43 @@ const SavedCollectionDetail = () => {
           </div>
         </div>
 
-        {/* Gender / Sort / Filter */}
-        <div className="grid grid-cols-3 border-y border-gray-200 divide-x divide-gray-200 mb-4">
-          <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center justify-center gap-1 py-2.5 text-xs font-semibold text-gray-700 focus:outline-none">
-              {gender === "all" ? "GENDER" : genderLabel}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-40">
-              {GENDERS.map((o) => (
-                <DropdownMenuItem key={o.key} onClick={() => setGender(o.key)} className="gap-2 text-sm">
-                  <Check className={cn("w-4 h-4", gender === o.key ? "opacity-100 text-brand-buyer" : "opacity-0")} /> {o.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center justify-center gap-1 py-2.5 text-xs font-semibold text-gray-700 focus:outline-none">
-              <ArrowUpDown className="w-3.5 h-3.5" /> {sort === "recent" ? "SORT" : sortLabel}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="center" className="w-48">
-              {SORTS.map((o) => (
-                <DropdownMenuItem key={o.key} onClick={() => setSort(o.key)} className="gap-2 text-sm">
-                  <Check className={cn("w-4 h-4", sort === o.key ? "opacity-100 text-brand-buyer" : "opacity-0")} /> {o.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center justify-center gap-1 py-2.5 text-xs font-semibold text-gray-700 focus:outline-none">
-              <Filter className={cn("w-3.5 h-3.5", verifiedOnly && "text-brand-buyer")} /> FILTER
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onClick={() => setVerifiedOnly((v) => !v)} className="gap-2 text-sm">
-                <Check className={cn("w-4 h-4", verifiedOnly ? "opacity-100 text-brand-buyer" : "opacity-0")} /> Verified vendors only
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+        {/* Sort / Filter */}
+        {inFolder.length > 0 && (
+          <>
+            <div className="grid grid-cols-2 border-y border-gray-200 divide-x divide-gray-200 mb-3">
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex min-h-[44px] items-center justify-center gap-1 py-2.5 text-xs font-semibold text-gray-700 focus:outline-none">
+                  <ArrowUpDown className="w-3.5 h-3.5" /> {sort === "recent" ? "SORT" : sortLabel}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-48">
+                  {SORTS.map((o) => (
+                    <DropdownMenuItem key={o.key} onClick={() => setSort(o.key)} className="gap-2 text-sm">
+                      <Check className={cn("w-4 h-4", sort === o.key ? "opacity-100 text-brand-buyer" : "opacity-0")} /> {o.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <button type="button" onClick={() => { listFilters.load(); setFiltersOpen(true); }}
+                className={cn("flex min-h-[44px] items-center justify-center gap-1.5 py-2.5 text-xs font-semibold", listFilters.active ? "text-brand-buyer" : "text-gray-700")}>
+                <Filter className="w-3.5 h-3.5" /> FILTER
+                {listFilters.active > 0 && <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-buyer px-1 text-[10px] font-bold text-white">{listFilters.active}</span>}
+              </button>
+            </div>
+            <TypeChips facet={listFilters.facets.find((f) => f.id === "category")} selections={listFilters.picks}
+              onOnly={listFilters.setValues} total={listFilters.countWithout("category")} className="mb-3 -mx-4 px-4" />
+            <AppliedFilters facets={listFilters.facets} selections={listFilters.picks} onToggle={listFilters.toggle}
+              onClearFacet={listFilters.clearFacet} onClear={listFilters.clear} className="mb-3 -mx-4 px-4" />
+          </>
+        )}
 
         {/* Items */}
-        {products.length === 0 ? (
+        {products.length === 0 && inFolder.length > 0 ? (
+          <div className="py-16 text-center">
+            <Filter className="w-9 h-9 text-gray-300 mx-auto mb-3" />
+            <p className="text-sm text-gray-500">No saved items match these filters.</p>
+            <button onClick={listFilters.clear} className="mt-3 text-sm font-semibold text-brand-buyer">Clear filters</button>
+          </div>
+        ) : products.length === 0 ? (
           <div className="py-16 text-center">
             <Bookmark className="w-10 h-10 text-gray-300 mx-auto mb-3" />
             <p className="text-sm text-gray-500">No items in this folder yet.</p>
@@ -302,6 +296,9 @@ const SavedCollectionDetail = () => {
           </div>
         )}
       </div>
+      <FilterSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} subtitle={<span data-no-translate>{folder.name}</span>}
+        facets={listFilters.facets} selections={listFilters.picks} onToggle={listFilters.toggle} onRange={listFilters.setRange}
+        onClear={listFilters.clear} resultCount={products.length} />
     </BuyerShell>
   );
 };

@@ -50,18 +50,17 @@ import { useAuth } from "@/contexts/AuthContext";
 import { openSaveModal, useSaved } from "@/lib/savedStore";
 import { useCallVendor } from "@/lib/queries/calls";
 import CardLinkOverlay from "@/components/buyer/CardLinkOverlay";
-import type { Gender } from "@/lib/listingProducts";
+import { useListingFilters } from "@/hooks/useListingFilters";
+import { useOverlayState } from "@/hooks/useBackCloses";
+import { AppliedFilters, FilterSheet, TypeChips } from "@/components/filters/FilterPanels";
 import { cn } from "@/lib/utils";
 import { useStepBack } from "@/hooks/useStepBack";
 import { cdnUrl } from "@/lib/imageCdn";
 
-type GenderFilter = "all" | Gender;
 type SortKey = "recent" | "price-asc" | "price-desc" | "rating";
 
-const GENDERS: { key: GenderFilter; label: string }[] = [
-  { key: "all", label: "All" }, { key: "women", label: "Women" }, { key: "men", label: "Men" },
-  { key: "kids", label: "Kids" }, { key: "unisex", label: "Unisex" },
-];
+// A list of listings from many sellers: where a seller is based filters little, the rest is as on Search Results.
+const LIST_SKIP = ["supplier"] as const;
 const SORTS: { key: SortKey; label: string }[] = [
   { key: "recent", label: "Recently Viewed" }, { key: "price-asc", label: "Price: Low to High" },
   { key: "price-desc", label: "Price: High to Low" }, { key: "rating", label: "Top Rated" },
@@ -179,22 +178,22 @@ const RecentlyViewed = () => {
   }, [authLoading, signedInPending]);
   const hasItems = !loading && recent.length > 0;
 
-  const [gender, setGender] = useState<GenderFilter>("all");
   const [sort, setSort] = useState<SortKey>("recent");
-  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  // The same filters as Search Results, over the listings in the history (filters plan 2026-12-23): FILTER held one
+  // switch, "Verified vendors only", and GENDER read a gender the card guessed.
+  const recentIds = useMemo(() => recent.map((p) => p.id), [recent]);
+  const listFilters = useListingFilters({ ids: recentIds, exclude: LIST_SKIP, categoryLabel: "Category" });
+  const [filtersOpen, setFiltersOpen] = useOverlayState();
 
   const products = useMemo(() => {
-    let list = [...recent];
-    if (gender !== "all") list = list.filter((p) => p.gender === gender);
-    if (verifiedOnly) list = list.filter((p) => p.verified);
+    const list = recent.filter((p) => listFilters.matches(p.id));
     if (sort === "price-asc") list.sort(byPrice(1));
     else if (sort === "price-desc") list.sort(byPrice(-1));
     else if (sort === "rating") list.sort((a, b) => b.rating - a.rating);
     else list.sort((a, b) => b.viewedAt - a.viewedAt);
     return list;
-  }, [recent, gender, sort, verifiedOnly]);
+  }, [recent, listFilters, sort]);
 
-  const genderLabel = GENDERS.find((g) => g.key === gender)?.label ?? "All";
   const sortLabel = SORTS.find((s) => s.key === sort)?.label ?? "Sort";
 
   return (
@@ -242,46 +241,33 @@ const RecentlyViewed = () => {
           )}
         </div>
 
-        {/* Gender / Sort / Filter */}
+        {/* Sort / Filter */}
         {hasItems && (
-          <div className="grid grid-cols-3 border-y border-gray-200 divide-x divide-gray-200 mb-4">
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center justify-center gap-1 py-2.5 text-xs font-semibold text-gray-700 focus:outline-none">
-                {gender === "all" ? "GENDER" : genderLabel}
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-40">
-                {GENDERS.map((o) => (
-                  <DropdownMenuItem key={o.key} onClick={() => setGender(o.key)} className="gap-2 text-sm">
-                    <Check className={cn("w-4 h-4", gender === o.key ? "opacity-100 text-brand-buyer" : "opacity-0")} /> {o.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center justify-center gap-1 py-2.5 text-xs font-semibold text-gray-700 focus:outline-none">
-                <ArrowUpDown className="w-3.5 h-3.5" /> {sort === "recent" ? "SORT" : sortLabel}
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="center" className="w-48">
-                {SORTS.map((o) => (
-                  <DropdownMenuItem key={o.key} onClick={() => setSort(o.key)} className="gap-2 text-sm">
-                    <Check className={cn("w-4 h-4", sort === o.key ? "opacity-100 text-brand-buyer" : "opacity-0")} /> {o.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center justify-center gap-1 py-2.5 text-xs font-semibold text-gray-700 focus:outline-none">
-                <Filter className={cn("w-3.5 h-3.5", verifiedOnly && "text-brand-buyer")} /> FILTER
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem onClick={() => setVerifiedOnly((v) => !v)} className="gap-2 text-sm">
-                  <Check className={cn("w-4 h-4", verifiedOnly ? "opacity-100 text-brand-buyer" : "opacity-0")} /> Verified vendors only
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+          <>
+            <div className="grid grid-cols-2 border-y border-gray-200 divide-x divide-gray-200 mb-3">
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex min-h-[44px] items-center justify-center gap-1 py-2.5 text-xs font-semibold text-gray-700 focus:outline-none">
+                  <ArrowUpDown className="w-3.5 h-3.5" /> {sort === "recent" ? "SORT" : sortLabel}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-48">
+                  {SORTS.map((o) => (
+                    <DropdownMenuItem key={o.key} onClick={() => setSort(o.key)} className="gap-2 text-sm">
+                      <Check className={cn("w-4 h-4", sort === o.key ? "opacity-100 text-brand-buyer" : "opacity-0")} /> {o.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <button type="button" onClick={() => { listFilters.load(); setFiltersOpen(true); }}
+                className={cn("flex min-h-[44px] items-center justify-center gap-1.5 py-2.5 text-xs font-semibold", listFilters.active ? "text-brand-buyer" : "text-gray-700")}>
+                <Filter className="w-3.5 h-3.5" /> FILTER
+                {listFilters.active > 0 && <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-buyer px-1 text-[10px] font-bold text-white">{listFilters.active}</span>}
+              </button>
+            </div>
+            <TypeChips facet={listFilters.facets.find((f) => f.id === "category")} selections={listFilters.picks}
+              onOnly={listFilters.setValues} total={listFilters.countWithout("category")} className="mb-3 -mx-4 px-4" />
+            <AppliedFilters facets={listFilters.facets} selections={listFilters.picks} onToggle={listFilters.toggle}
+              onClearFacet={listFilters.clearFacet} onClear={listFilters.clear} className="mb-3 -mx-4 px-4" />
+          </>
         )}
 
         {/* Items */}
@@ -325,7 +311,7 @@ const RecentlyViewed = () => {
             <Filter className="w-9 h-9 text-gray-300 mx-auto mb-3" />
             <p className="text-sm text-gray-500">No products match these filters.</p>
             <button
-              onClick={() => { setGender("all"); setVerifiedOnly(false); }}
+              onClick={listFilters.clear}
               className="mt-3 text-sm font-semibold text-brand-buyer"
             >
               Clear filters
@@ -337,6 +323,9 @@ const RecentlyViewed = () => {
           </div>
         )}
       </div>
+      <FilterSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} subtitle="Recently viewed"
+        facets={listFilters.facets} selections={listFilters.picks} onToggle={listFilters.toggle} onRange={listFilters.setRange}
+        onClear={listFilters.clear} resultCount={products.length} />
     </BuyerShell>
   );
 };

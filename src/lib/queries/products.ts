@@ -1210,13 +1210,3 @@ export async function updateProduct(id: string, patch: ProductPatch): Promise<vo
   if (error) throw error;
   assertWrote(data, "Update");
 }
-
-/**
- * Marks a live listing out of stock (hidden from buyers, no plan slot) or shows it again (Mitra, 2026-12-23, seller
- * suggestion 9). Returns the listing's status after: "paused", "live", or "under_review" when it was edited meanwhile.
- */
-export async function setProductOutOfStock(id: string, out: boolean): Promise<string> {
-  const { data, error } = await supabase.rpc("product_set_out_of_stock", { p_product: id, p_out: out });
-  if (error) throw error;
-  return String(((data ?? {}) as { status?: string }).status ?? "");
-}

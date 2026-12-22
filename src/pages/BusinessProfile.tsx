@@ -58,8 +58,14 @@ const listItem = {
 import {
   AlertTriangle, ChevronDown, Download, FileText, GripVertical, MapPin,
   MessageCircle, Package, Pencil, Phone, Play, Plus, Search, Star, Tag, Users,
-  Mail, Globe, ArrowUpDown, Grid2X2, Grid3X3, X, Upload, ArrowLeft, Check,
+  Mail, Globe, ArrowUpDown, Grid2X2, Grid3X3, X, Upload, ArrowLeft, Check, SlidersHorizontal,
 } from "lucide-react";
+import { useListingFilters } from "@/hooks/useListingFilters";
+import { useOverlayState } from "@/hooks/useBackCloses";
+import { AppliedFilters, FilterSheet, TypeChips } from "@/components/filters/FilterPanels";
+
+// The seller's own listings: its rating, seal and location are the same on every one, so they filter nothing.
+const OWN_SKIP = ["supplier", "rating", "verified"] as const;
 import { priceText } from "@/lib/currency";
 import { cdnUrl } from "@/lib/imageCdn";
 import { CdnImg } from "@/components/CdnImg";
@@ -478,7 +484,7 @@ const BusinessProfile = () => {
   const [highlight, setHighlight]                     = useState<string | null>(null);
   const [employeeCount, setEmployeeCount]   = useState("");
   const [productSearch, setProductSearch]   = useState("");
-  const [genderFilter, setGenderFilter]     = useState("");
+  const [filtersOpen, setFiltersOpen]       = useOverlayState();
   const [sortBy, setSortBy]                 = useState<"newest" | "price_asc" | "price_desc" | "name">("newest");
   const [uploadingBanner, setUploadingBanner]         = useState(false);
   const [recommendIds, setRecommendIds]     = useState<string[]>([]);
@@ -742,12 +748,16 @@ const BusinessProfile = () => {
   // ── All Products ──────────────────────────────────────────────
   // Real rows for this vendor. SORT and FILTER are wired to this list — they
   // were bare <button>s with no handler, which is worse than no control.
+  // The same filters buyers get on the store page (filters plan 2026-12-23): the kinds listed, their questions, Gender,
+  // Price …, from the seller's listings.
+  const productIds = useMemo(() => myProducts.map((p) => p.id), [myProducts]);
+  const myFilters = useListingFilters({ ids: productIds, exclude: OWN_SKIP });
+  const typeFacet = myFilters.facets.find((f) => f.id === "category");
   const filteredProducts = useMemo(() => {
     const q = productSearch.trim().toLowerCase();
     const rows = myProducts.filter((p) => {
       if (q && !p.name.toLowerCase().includes(q)) return false;
-      if (genderFilter && (p.gender ?? "").toLowerCase() !== genderFilter.toLowerCase()) return false;
-      return true;
+      return myFilters.matches(p.id);
     });
     const priceOf = (p: VendorProductRow) => Number(p.price) || 0;
     switch (sortBy) {
@@ -756,7 +766,7 @@ const BusinessProfile = () => {
       case "name":       return [...rows].sort((a, b) => a.name.localeCompare(b.name));
       default:           return rows; // already created_at desc from the query
     }
-  }, [myProducts, productSearch, genderFilter, sortBy]);
+  }, [myProducts, productSearch, myFilters, sortBy]);
 
   // "Cosora Member Since", derived from the real signup date rather than the
   // literal string "1 Year" every vendor used to see. The public vendor page
@@ -1620,37 +1630,31 @@ const BusinessProfile = () => {
               className="flex-1 text-sm text-gray-700 placeholder-gray-400 focus:outline-none bg-transparent" />
           </div>
 
-          {/* Filter row. SORT and FILTER were bare <button>s with no handler —
-              a control that does nothing is worse than no control — so both are
-              real selects now, driving the same filteredProducts memo. */}
+          {/* The kinds listed, one tap each, and the filters buyers have on the store page (2026-12-23). SORT and FILTER
+              were bare <button>s with no handler once; a control that does nothing is worse than no control. */}
+          <TypeChips facet={typeFacet} selections={myFilters.picks} onOnly={myFilters.setValues}
+            total={myFilters.countWithout("category")} className="mb-3 -mx-4 px-4" />
           <div className="flex items-center gap-2 mb-2 flex-wrap">
-            {/* Only for listings that have a gender (Mitra, 2026-12-23): a fabric seller saw a Gender filter that could
-                match nothing. Kept while one is picked, so it can be cleared. */}
-            {(genderFilter || myProducts.some((p) => (p.gender ?? "").trim() !== "")) && (
+            <button type="button" onClick={() => { myFilters.load(); setFiltersOpen(true); }}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${myFilters.active ? "border-brand-vendor bg-brand-vendor/10 text-brand-vendor" : "border-gray-200 text-gray-700 hover:border-gray-300"}`}>
+              <SlidersHorizontal className="h-4 w-4" /> Filters
+              {myFilters.active > 0 && <span className="rounded-full bg-brand-vendor px-1.5 text-[11px] font-bold leading-5 text-white">{myFilters.active}</span>}
+            </button>
             <div className="relative">
-              <select aria-label="Gender" value={genderFilter} onChange={e => setGenderFilter(e.target.value)}
-                className="appearance-none rounded-full border border-gray-200 px-3 py-1.5 text-xs text-gray-700 font-semibold focus:outline-none pr-6">
-                <option value="">Gender</option>
-                <option>Men</option><option>Women</option><option>Unisex</option>
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 text-gray-400" />
-            </div>
-            )}
-            <div className="relative">
-              <select value={sortBy} onChange={e => setSortBy(e.target.value as typeof sortBy)}
-                className="appearance-none rounded-full border border-gray-200 py-1.5 pl-7 pr-6 text-xs font-semibold text-gray-700 focus:outline-none">
+              <select aria-label="Sort by" value={sortBy} onChange={e => setSortBy(e.target.value as typeof sortBy)}
+                className="appearance-none min-h-[36px] rounded-full border border-gray-200 py-1.5 pl-7 pr-6 text-sm font-semibold text-gray-700 focus:outline-none">
                 <option value="newest">Newest</option>
-                <option value="price_asc">Price: low to high</option>
-                <option value="price_desc">Price: high to low</option>
+                <option value="price_asc">Lowest price</option>
+                <option value="price_desc">Highest price</option>
                 <option value="name">Name A–Z</option>
               </select>
               <ArrowUpDown className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-gray-400" />
               <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 text-gray-400" />
             </div>
-            {(productSearch || genderFilter || sortBy !== "newest") && (
+            {(productSearch || myFilters.active > 0 || sortBy !== "newest") && (
               <button
-                onClick={() => { setProductSearch(""); setGenderFilter(""); setSortBy("newest"); }}
-                className="flex items-center gap-1 rounded-full border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                onClick={() => { setProductSearch(""); myFilters.clear(); setSortBy("newest"); }}
+                className="flex min-h-[36px] items-center gap-1 rounded-full border border-gray-200 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
               >
                 <X className="h-3 w-3" /> Clear
               </button>
@@ -1666,6 +1670,9 @@ const BusinessProfile = () => {
               </button>
             </div>
           </div>
+
+          <AppliedFilters facets={myFilters.facets} selections={myFilters.picks} onToggle={myFilters.toggle}
+            onClearFacet={myFilters.clearFacet} onClear={myFilters.clear} className="mb-3 -mx-4 px-4" />
 
           {/* Real count. Was "3,538" for every vendor. */}
           <p className="text-sm font-semibold text-gray-700 mb-3">
@@ -1960,6 +1967,11 @@ const BusinessProfile = () => {
 
       {/* Banner picker. */}
       <input ref={bannerInputRef} type="file" accept={PICTURE_ACCEPT} className="hidden" aria-label="Banner picture" onChange={handleBannerFile} />
+
+      {/* The listings' filters (components/filters/FilterPanels.tsx), in the seller's blue. */}
+      <FilterSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} subtitle="Your listings"
+        facets={myFilters.facets} selections={myFilters.picks} onToggle={myFilters.toggle} onRange={myFilters.setRange}
+        onClear={myFilters.clear} resultCount={filteredProducts.length} />
 
       <YearEstablishedModal
         isOpen={showYearModal}

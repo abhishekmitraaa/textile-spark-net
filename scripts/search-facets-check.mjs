@@ -22,7 +22,7 @@ await build({
   },
   outfile, format: "esm", platform: "node", bundle: true, logLevel: "silent", alias: { "@": path.resolve("src") },
 });
-const { buildResultFacets, matchFacet, colourTokens, focusRows, genderFromApparel, codeVocabulary: vocab } = await import(pathToFileURL(outfile).href);
+const { buildResultFacets, matchFacet, colourTokens, focusRows, namedKinds, sizeOrder, genderFromApparel, codeVocabulary: vocab } = await import(pathToFileURL(outfile).href);
 rmSync(dir, { recursive: true, force: true });
 
 let failed = 0;
@@ -68,9 +68,13 @@ ok("earrings: material from attributes", facet(f, "attr.material")?.options.incl
 ok("earrings: the trims' own questions stay out", !ids(f).includes("attr.finish") && !ids(f).includes("attr.type"), ids(f).join(","));
 ok("earrings: colours split", JSON.stringify(colourTokens("Gold, maroon")) === JSON.stringify(["Gold", "Maroon"]));
 ok("earrings: colour facet", facet(f, "colour")?.options.includes("Gold"));
-ok("earrings: category facet lists both", facet(f, "category")?.options.includes("Trims & Accessories"));
+// The kinds themselves, not their main categories beside them (2026-12-23).
+ok("earrings: category facet lists both kinds", JSON.stringify(facet(f, "category")?.options) === JSON.stringify(["Jewellery", "Rivets & Studs"]),
+  JSON.stringify(facet(f, "category")?.options));
 ok("earrings: price slider fits", facet(f, "price")?.min <= 2 && facet(f, "price")?.max >= 300);
-ok("earrings: supplier always", ids(f).includes("supplier"));
+ok("earrings: supplier only when the results differ", !ids(f).includes("supplier"));
+ok("browse: supplier always (the database decides)", buildResultFacets({ rows: earrings, selections: {}, vocab, ranked: false }).some((x) => x.id === "supplier"));
+ok("one price is no range", !buildResultFacets({ rows: [row({ priceValue: 50 }), row({ priceValue: 50 })], selections: {}, vocab, ranked: true }).some((x) => x.id === "price"));
 
 // A pick matches what was entered.
 const jt = facet(f, "attr.jewelleryType");
@@ -161,7 +165,8 @@ const fab = (moq, unit, price) => row({ categoryName: "Woven Fabrics", parentCat
 const mixed = [fab(40, "metres", 120), fab(300, "Meters", 90), fab(1000, "metres", 60), fab(20, "pieces", 15), fab(800, "pcs", 4)];
 f = buildResultFacets({ rows: mixed, selections: { category: ["Woven Fabrics"] }, vocab, ranked: false });
 ok("MOQ: one filter per unit", ids(f).includes("moq.metre") && ids(f).includes("moq.piece"), ids(f).join(","));
-ok("MOQ: the unit under the name", facet(f, "moq.metre")?.hint === "metres" && facet(f, "moq.piece")?.hint === "pieces");
+ok("MOQ: the unit in the name", facet(f, "moq.metre")?.label === "Minimum order (metres)" && facet(f, "moq.piece")?.label === "Minimum order (pieces)",
+  JSON.stringify([facet(f, "moq.metre")?.label, facet(f, "moq.piece")?.label]));
 ok("MOQ: ranges without a unit word", JSON.stringify(facet(f, "moq.metre")?.options) === JSON.stringify(["Up to 50", "100 – 500", "500+"]),
   JSON.stringify(facet(f, "moq.metre")?.options));
 ok("MOQ: a metre pick leaves out piece listings", !matchFacet(mixed[3], facet(f, "moq.metre"), ["Up to 50"]) && matchFacet(mixed[0], facet(f, "moq.metre"), ["Up to 50"]));
@@ -196,9 +201,73 @@ ok("fallback: no service question (Volume per Month) on a product", !ids(f).incl
 const knit = vocab.categories.find((c) => c.id === "raw-materials").subCategories.find((s) => s.id === "knitted-fabrics").fields.map((x) => x.id);
 ok("F3: Fibres right after Composition", knit.indexOf("fibres") === knit.indexOf("composition") + 1, knit.join(","));
 
-// ── Nothing loaded ──
+// ── Nothing loaded: no panel, but a pick stays to be taken off (2026-12-23) ──
 f = buildResultFacets({ rows: [], selections: {}, vocab, ranked: true });
-ok("empty: only supplier", JSON.stringify(ids(f)) === JSON.stringify(["supplier"]), ids(f).join(","));
+ok("empty: no filters", ids(f).length === 0, ids(f).join(","));
+f = buildResultFacets({ rows: [], selections: { gender: ["Men"] }, vocab, ranked: true });
+ok("empty: a pick stays", JSON.stringify(ids(f)) === JSON.stringify(["gender"]), ids(f).join(","));
+
+// ── Filters plan 2026-12-23 ──
+// A search that names a kind is narrowed to it; the Category list keeps the other kinds to widen to.
+const shirt = (over = {}) => row({ categoryName: "Shirt", gender: "Men", sizes: ["S", "M"], sleeveType: "Full Sleeve", ...over });
+const shirtsSearch = [
+  shirt(), row({ categoryName: "T-shirts/Tops", sizes: ["XL"] }), shirt({ sleeveType: "Half Sleeve" }), row({ categoryName: "Dress" }),
+  row({ categoryName: "Printing Services", parentCategoryName: "Printing & Manufacturing Services" }), row({ categoryName: "Buttons", parentCategoryName: "Trims & Accessories" }),
+  row({ categoryName: "Men's Shirts", parentCategoryName: "Apparel & Home Categories", sizes: ["L"] }),
+];
+ok("named: shirts names Shirt and Men's Shirts", JSON.stringify(namedKinds(shirtsSearch, "shirts")) === JSON.stringify(["Shirt", "Men's Shirts"]),
+  JSON.stringify(namedKinds(shirtsSearch, "shirts")));
+ok("named: cotton shirt names Shirt (its name in what was typed)", namedKinds(shirtsSearch, "cotton shirt").includes("Shirt"));
+ok("named: T-Shirts doesn't name Shirt", !namedKinds(shirtsSearch, "t-shirts").includes("Shirt"));
+ok("named: a search naming nothing narrows nothing", namedKinds(shirtsSearch, "summer collection").length === 0);
+ok("named: all of one kind needs no narrowing", namedKinds([shirt(), shirt()], "shirts").length === 0);
+ok("named: a service kind too (printing finds the printers)", JSON.stringify(namedKinds(shirtsSearch, "printing")) === JSON.stringify(["Printing Services"]));
+const denim = [row({ categoryName: "Jeans" }), row({ categoryName: "Jeans" }), row({ categoryName: "Denim", parentCategoryName: "Raw Materials – Fabrics & Inputs" })];
+ok("named: denim fabric names Denim, not the jeans", JSON.stringify(namedKinds(denim, "denim fabric")) === JSON.stringify(["Denim"]),
+  JSON.stringify(namedKinds(denim, "denim fabric")));
+f = buildResultFacets({ rows: shirtsSearch, selections: { category: ["Shirt", "Men's Shirts"] }, vocab, ranked: true, query: "shirts" });
+ok("named: sizes and sleeves from the shirts only", JSON.stringify(facet(f, "sizes")?.options) === JSON.stringify(["S", "M", "L"]), JSON.stringify(facet(f, "sizes")?.options));
+ok("named: counts are the shirts'", facet(f, "sizes")?.optionCounts?.S === 2 && facet(f, "sleeve")?.optionCounts?.["Full Sleeve"] === 1,
+  JSON.stringify([facet(f, "sizes")?.optionCounts, facet(f, "sleeve")?.optionCounts]));
+ok("named: the other kinds stay listed to widen to", ["T-shirts/Tops", "Dress", "Buttons"].every((k) => facet(f, "category")?.options.includes(k)));
+ok("category: products before services", facet(f, "category")?.options.indexOf("Printing Services") === facet(f, "category")?.options.length - 1,
+  JSON.stringify(facet(f, "category")?.options));
+ok("category: no main categories as kinds", !facet(f, "category")?.options.includes("Apparel & Home Categories"));
+ok("category: a store calls it Type", buildResultFacets({ rows: shirtsSearch, selections: {}, vocab, ranked: false, categoryLabel: "Type" }).find((x) => x.id === "category")?.label === "Type");
+// A main category picked from a tile still matches and is listed.
+f = buildResultFacets({ rows: shirtsSearch, selections: { category: ["Trims & Accessories"] }, vocab, ranked: false });
+ok("category: a picked main category stays, with its count", facet(f, "category")?.optionCounts?.["Trims & Accessories"] === 1, JSON.stringify(facet(f, "category")?.optionCounts));
+
+// A filter that can't narrow anything isn't shown: one listing in S, M and L.
+f = buildResultFacets({ rows: [row({ categoryName: "Shirt", sizes: ["S", "M", "L"], rating: 4.5 })], selections: {}, vocab, ranked: false });
+ok("one listing: no Size, no rating filter", !ids(f).includes("sizes") && !ids(f).includes("rating"), ids(f).join(","));
+// Sizes in size order.
+const sorted = (list) => [...list].sort(sizeOrder);
+ok("sizes: letters", JSON.stringify(sorted(["XL", "S", "XXL", "M", "3XL", "L", "XS"])) === JSON.stringify(["XS", "S", "M", "L", "XL", "XXL", "3XL"]));
+ok("sizes: kids' years", JSON.stringify(sorted(["10-11Y", "2-3Y", "8-9Y", "4-5Y", "6-7Y"])) === JSON.stringify(["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y"]));
+ok("sizes: baby months before years", JSON.stringify(sorted(["1-2Y", "6-12M", "0-3M"])) === JSON.stringify(["0-3M", "6-12M", "1-2Y"]));
+ok("sizes: waist numbers", JSON.stringify(sorted(["34", "28", "30", "36", "26"])) === JSON.stringify(["26", "28", "30", "34", "36"]));
+ok("sizes: kids' shoes before adults'", JSON.stringify(sorted(["6", "10C", "12C", "4"])) === JSON.stringify(["10C", "12C", "4", "6"]));
+ok("sizes: free size last", sorted(["Free size", "M", "S"]).at(-1) === "Free size");
+const kidsTees = [row({ categoryName: "Kidswear", sizes: ["10-11Y", "2-3Y"] }), row({ categoryName: "Kidswear", sizes: ["8-9Y", "4-5Y"] })];
+f = buildResultFacets({ rows: kidsTees, selections: {}, vocab, ranked: false });
+ok("sizes: the filter in size order", JSON.stringify(facet(f, "sizes")?.options) === JSON.stringify(["2-3Y", "4-5Y", "8-9Y", "10-11Y"]), JSON.stringify(facet(f, "sizes")?.options));
+
+// Colours as the colour names Cosora knows.
+ok("colour: a shade is its colour", JSON.stringify(colourTokens("Light blue, Raw indigo")) === JSON.stringify(["Blue", "Indigo"]), JSON.stringify(colourTokens("Light blue, Raw indigo")));
+ok("colour: a pattern is no colour", colourTokens("Checks").length === 0 && colourTokens("Tropical print").length === 0);
+ok("colour: a patterned colour keeps its colour", JSON.stringify(colourTokens("Red check, green check")) === JSON.stringify(["Red", "Green"]));
+ok("colour: sky blue isn't blue", JSON.stringify(colourTokens("Sky blue")) === JSON.stringify(["Sky Blue"]));
+ok("colour: grey and navy named once", JSON.stringify(colourTokens("Pink/gray, navy blue")) === JSON.stringify(["Pink", "Grey", "Navy"]), JSON.stringify(colourTokens("Pink/gray, navy blue")));
+
+// A store of one kind is asked its kind's questions; a buyer-side category is asked its garment's (lib/categoryForms.ts).
+const jeansStore = [row({ categoryName: "Jeans", attributes: { wash: "Stone Wash" } }), row({ categoryName: "Jeans", attributes: { wash: "Raw / Rigid" } })];
+f = buildResultFacets({ rows: jeansStore, selections: {}, vocab, ranked: false });
+ok("one kind: a jeans store gets Wash Type", ids(f).includes("attr.wash"), ids(f).join(","));
+f = buildResultFacets({ rows: [...jeansStore, row({ categoryName: "Dress" })], selections: {}, vocab, ranked: false });
+ok("two kinds: no one kind's questions until one is picked", !ids(f).includes("attr.wash"), ids(f).join(","));
+f = buildResultFacets({ rows: [...jeansStore, row({ categoryName: "Dress" })], selections: { category: ["Jeans"] }, vocab, ranked: false });
+ok("two kinds: picking Jeans asks Wash Type", ids(f).includes("attr.wash"), ids(f).join(","));
 
 console.log(`${n - failed}/${n} search facet checks passed`);
 process.exit(failed ? 1 : 0);

@@ -8,7 +8,6 @@ import { RatingChip } from "@/components/buyer/RatingChip";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { m as motion, AnimatePresence } from "framer-motion";
 import { entrancesOn } from "@/lib/entrance";
-import * as SliderPrimitive from "@radix-ui/react-slider";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import ToTopButton from "@/components/buyer/ToTopButton";
 import { BuyerFooter } from "@/components/buyer/BuyerFooter";
@@ -41,7 +40,11 @@ import {
 } from "lucide-react";
 import trustedSeal from "@/assets/Trustedseal.png";
 import { resolveFilterSchema, defaultSelections, detectGender, supplierFromLabel, type Facet } from "@/lib/searchFilters";
-import { buildResultFacets, matchFacet } from "@/lib/searchFacets";
+import { buildResultFacets, matchFacet, namedKinds } from "@/lib/searchFacets";
+import { AppliedFilters, FilterSheet, FilterSidebar } from "@/components/filters/FilterPanels";
+import { countPicks, visibleFacets } from "@/lib/filterPicks";
+// The same ?f= reading as every other list with filters (one module, so the filter code loads as one file).
+import { parsePicks } from "@/hooks/useListingFilters";
 import InternationalSupplierTag from "@/components/buyer/InternationalSupplierTag";
 import { useVocabulary } from "@/lib/queries/attributeDefinitions";
 import { whenIdleOrTouched } from "@/lib/whenReady";
@@ -53,26 +56,6 @@ import { useStepBack } from "@/hooks/useStepBack";
 import { currentState, useUrlState } from "@/hooks/useUrlState";
 import { afterOverlay, useBackCloses, useOverlayState } from "@/hooks/useBackCloses";
 import { CardPhotos, PRIORITY_CARDS } from "@/components/buyer/CardPhotos";
-
-// Swatch colours for the Colour facet (names must match the facet options).
-const COLOUR_HEX: Record<string, string> = {
-  Black: "#111827", White: "#ffffff", Blue: "#2563eb", Navy: "#1e3a5f", Grey: "#9ca3af",
-  Beige: "#e7d8b8", Olive: "#6b7f3a", Maroon: "#7f1d3a", Red: "#dc2626", Pink: "#ec4899",
-  Green: "#16a34a", Yellow: "#eab308",
-};
-// Colours that need a dark check/label because the swatch itself is pale.
-const PALE_COLOURS = new Set(["White", "Beige", "Yellow"]);
-
-// Active-filter count: chip facets count each selected option; a range facet
-// counts as one (a min/max pair is a single active refinement, not two).
-function countActive(selections: Record<string, string[]>, facets: Facet[]): number {
-  return facets.reduce((sum, f) => {
-    if (f.hidden) return sum; // inferred pre-scopes (e.g. gender) aren't user-facing
-    const sel = selections[f.id];
-    if (!sel || sel.length === 0) return sum;
-    return sum + (f.kind === "range" ? 1 : sel.length);
-  }, 0);
-}
 
 // ── Animation constants ──
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
@@ -96,21 +79,6 @@ const BROWSE_SORT: Record<SortKey, FeedSort> = {
   "price-asc": "price_asc", "rating": "rating",
 };
 
-/** The facet picks from ?f=, or null when absent or not a { facet: string[] } object. */
-function parseSelections(raw: string | null): Record<string, string[]> | null {
-  if (!raw) return null;
-  try {
-    const v = JSON.parse(raw) as unknown;
-    if (!v || typeof v !== "object" || Array.isArray(v)) return null;
-    const out: Record<string, string[]> = {};
-    for (const [k, vals] of Object.entries(v as Record<string, unknown>)) {
-      if (Array.isArray(vals) && vals.every((x) => typeof x === "string")) out[k] = (vals as string[]).slice(0, 50);
-    }
-    return out;
-  } catch {
-    return null;
-  }
-}
 
 // ── Data ──
 interface RProduct {
@@ -142,8 +110,6 @@ interface RProduct {
 const VIDEO_RAIL_MAX = 12;
 // Results rendered per step (speed plan 3.5): a multiple of every column count (2, 3, 4, 6) and of both ad intervals.
 const RENDER_STEP = 24;
-/** Chips a long filter list shows before "Show more". */
-const CHIPS_SHOWN = 10;
 /** The page's width: the header's rows, the results and the filters line up on it. */
 const WIDTH = "max-w-2xl lg:max-w-6xl xl:max-w-7xl";
 /** Drawn first on the page Cosora was opened on: what a phone or a laptop shows before scrolling. */
@@ -282,194 +248,6 @@ function FilterPanel({ children }: { children: React.ReactNode }) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Price range control — dual-thumb slider, buyer picks any min/max band
-// ─────────────────────────────────────────────────────────────
-function PriceRangeControl({ facet, value, onChange }: {
-  facet: Facet; value: string[]; onChange: (v: [number, number]) => void;
-}) {
-  const min = facet.min ?? 0;
-  const max = facet.max ?? 2000;
-  const step = facet.step ?? 50;
-  const cur: [number, number] = value.length === 2 ? [Number(value[0]), Number(value[1])] : [min, max];
-  // Price in rupees; any other range (weight, thread count, stretch %) as a number with its unit (2026-12-05).
-  const fmt = (n: number) => facet.field === "price"
-    ? `₹${n.toLocaleString("en-IN")}${n >= max ? "+" : ""}`
-    : `${n.toLocaleString("en-IN")}${facet.unit ? ` ${facet.unit}` : ""}`;
-
-  return (
-    <div className="pt-1">
-      <div className="flex items-center justify-between mb-3">
-        <span className="px-2.5 py-1 rounded-lg bg-gray-100 text-sm font-bold text-gray-900 tabular-nums">{fmt(cur[0])}</span>
-        <span className="text-xs text-gray-400">to</span>
-        <span className="px-2.5 py-1 rounded-lg bg-gray-100 text-sm font-bold text-gray-900 tabular-nums">{fmt(cur[1])}</span>
-      </div>
-      <SliderPrimitive.Root
-        min={min} max={max} step={step} value={cur} minStepsBetweenThumbs={1}
-        onValueChange={(v) => onChange([v[0], v[1]] as [number, number])}
-        className="relative flex w-full touch-none select-none items-center py-2"
-      >
-        <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-gray-200">
-          <SliderPrimitive.Range className="absolute h-full bg-brand-buyer" />
-        </SliderPrimitive.Track>
-        <SliderPrimitive.Thumb aria-label={facet.field === "price" ? "Minimum price" : `Minimum ${facet.label}`} className="block h-5 w-5 rounded-full border-2 border-brand-buyer bg-white shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-buyer/40" />
-        <SliderPrimitive.Thumb aria-label={facet.field === "price" ? "Maximum price" : `Maximum ${facet.label}`} className="block h-5 w-5 rounded-full border-2 border-brand-buyer bg-white shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-buyer/40" />
-      </SliderPrimitive.Root>
-    </div>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────
-// Facet controls — the actual facet inputs, shared by the mobile
-// bottom sheet and the persistent desktop sidebar so both stay in sync.
-// ─────────────────────────────────────────────────────────────
-function FacetControls({
-  facets, selections, onToggle, onRange,
-}: {
-  facets: Facet[];
-  selections: Record<string, string[]>;
-  onToggle: (facet: Facet, value: string) => void;
-  onRange: (facet: Facet, v: [number, number]) => void;
-}) {
-  const t = useT();
-  // A long list (typed fabrics, sizes) shows its first CHIPS_SHOWN and anything picked, until "Show more".
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  return (
-    <>
-      {facets.filter((f) => !f.hidden).map((f) => {
-        const sel = selections[f.id] || [];
-        const long = f.options.length > CHIPS_SHOWN + 2;
-        const open = !long || expanded[f.id];
-        const shownOptions = open ? f.options : f.options.filter((o, i) => i < CHIPS_SHOWN || sel.includes(o));
-        return (
-          <div key={f.id}>
-            <div className="flex items-baseline gap-2 mb-2">
-              <p className="text-sm font-bold text-gray-900">{f.label}</p>
-              {f.hint && <span className="text-[11px] text-gray-400">{f.hint}</span>}
-            </div>
-            {f.kind === "range" ? (
-              <PriceRangeControl facet={f} value={sel} onChange={(v) => onRange(f, v)} />
-            ) : f.id === "colour" && f.options.every((o) => o in COLOUR_HEX) ? (
-              <div className="flex flex-wrap gap-x-3 gap-y-3">
-                {f.options.map((opt) => {
-                  const on = sel.includes(opt);
-                  const pale = PALE_COLOURS.has(opt);
-                  return (
-                    <button key={opt} onClick={() => onToggle(f, opt)} aria-pressed={on} aria-label={opt}
-                      className="flex flex-col items-center gap-1 w-12">
-                      <span
-                        className={cn(
-                          "w-8 h-8 rounded-full flex items-center justify-center transition-shadow",
-                          on ? "ring-2 ring-brand-buyer ring-offset-1" : "ring-1 ring-gray-200"
-                        )}
-                        style={{ backgroundColor: COLOUR_HEX[opt] ?? "#d1d5db" }}
-                      >
-                        {on && <Check className={cn("w-4 h-4", pale ? "text-gray-800" : "text-white")} />}
-                      </span>
-                      <span className={cn("text-[10px] leading-tight text-center", on ? "font-bold text-gray-900" : "text-gray-500")}>{opt}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {shownOptions.map((opt) => {
-                  const on = sel.includes(opt);
-                  // How many results picking it would leave (lib/searchFacets.ts).
-                  const count = f.optionCounts?.[opt];
-                  return (
-                    <button key={opt} onClick={() => onToggle(f, opt)} aria-pressed={on}
-                      className={cn(
-                        "px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors",
-                        on ? "bg-brand-buyer text-white border-brand-buyer" : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
-                      )}>
-                      {opt}
-                      {count != null && (
-                        <span className={cn("ml-1.5 font-medium", on ? "text-white/75" : "text-gray-400")}>
-                          {count}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-                {long && (
-                  <button onClick={() => setExpanded((e) => ({ ...e, [f.id]: !open }))} aria-expanded={open}
-                    className="px-2 py-1.5 text-xs font-bold text-brand-buyer hover:underline">
-                    {open ? t("Show less") : `${t("Show more")} (${f.options.length - shownOptions.length})`}
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────
-// Context-aware filter sheet (bottom sheet on mobile)
-// ─────────────────────────────────────────────────────────────
-function FilterSheet({
-  open, onClose, domainLabel, facets, selections, onToggle, onRange, onClear, resultCount,
-}: {
-  open: boolean; onClose: () => void; domainLabel: string; facets: Facet[];
-  selections: Record<string, string[]>; onToggle: (facet: Facet, value: string) => void;
-  onRange: (facet: Facet, v: [number, number]) => void;
-  onClear: () => void; resultCount: number;
-}) {
-  const t = useT();
-  const active = countActive(selections, facets);
-  const panel = useRef<HTMLDivElement>(null);
-  // The sheet is a dialog: a keyboard or a screen reader starts in it, not on the page behind.
-  useEffect(() => { if (open) panel.current?.focus({ preventScroll: true }); }, [open]);
-  return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-black/50" onClick={onClose} />
-          <motion.div
-            initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
-            transition={{ type: "tween", duration: 0.3, ease: E }}
-            ref={panel} role="dialog" aria-modal="true" aria-label={t("Filters")} tabIndex={-1}
-            className="fixed inset-x-0 bottom-0 z-[60] bg-white rounded-t-2xl flex flex-col max-h-[85vh] sm:max-w-lg sm:mx-auto outline-none"
-            /* Above the phone's bottom bar (z-50, later in the page), which covered "Show N results" (found 2026-11-19). */
-          >
-            {/* Header */}
-            <div className="shrink-0 px-5 pt-4 pb-3 border-b border-gray-100">
-              <div className="flex items-center justify-between">
-                <div className="min-w-0">
-                  <h2 className="text-base font-bold text-gray-900">{t("Filters")}</h2>
-                  <p className="text-xs text-gray-400 truncate">{t("Refining")} <span className="font-semibold text-brand-buyer">{domainLabel}</span></p>
-                </div>
-                <button onClick={onClose} aria-label={t("Close")} className="p-2 -mr-2 text-gray-400 hover:text-gray-700"><X className="w-5 h-5" /></button>
-              </div>
-            </div>
-
-            {/* Facets */}
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-              <FacetControls facets={facets} selections={selections} onToggle={onToggle} onRange={onRange} />
-            </div>
-
-            {/* Footer */}
-            <div className="shrink-0 flex items-center gap-3 px-5 py-3 border-t border-gray-100 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-              <button onClick={onClear} disabled={active === 0}
-                className="flex-1 py-3 rounded-xl text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 disabled:opacity-40 transition-colors">
-                {t("Clear")}{active > 0 ? ` (${active})` : ""}
-              </button>
-              <button onClick={onClose}
-                className="flex-[1.4] py-3 rounded-xl text-sm font-bold text-white bg-brand-buyer hover:bg-brand-buyer/90 transition-colors">
-                {t("Show")} {resultCount} {resultCount === 1 ? t("result") : t("results")}
-              </button>
-            </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────
 // MAIN
 // ─────────────────────────────────────────────────────────────
 type Tab = "product" | "brand";
@@ -520,7 +298,7 @@ const SearchResults = () => {
   // gender pre-scope). A new search is a new address, so it starts from its own defaults.
   const rawSelections = params.get("f");
   const fromUrl = useMemo<Record<string, string[]>>(
-    () => parseSelections(rawSelections)
+    () => parsePicks(rawSelections)
       ?? (tileCategories
         // The tile's name pre-picks a gender ("Women's Apparel" → Women) only when the tile also opens a category that
         // doesn't name one ("Men's Jeans" includes "Jeans"); otherwise its categories already say it, and a listing
@@ -599,37 +377,48 @@ const SearchResults = () => {
     return categoryParam ?? (known === "All Products" && query.trim() ? query.trim() : known);
   }, [query, categoryParam]);
   const impliedGender = useMemo(() => Boolean(detectGender(query.toLowerCase())), [query]);
+  // A search that names a kind of product shows that kind (filters plan 2026-12-23, 3.2): "shirts" is narrowed to the
+  // shirts, picked in Category so the buyer can take it off ("Shirt ✕"). Until the buyer touches Category; an empty list
+  // there then means every kind.
+  const autoKinds = useMemo(
+    () => (hasQuery && selections.category === undefined
+      ? namedKinds((catalogue ?? []) as unknown as RProduct[], query) : []),
+    [hasQuery, selections.category, catalogue, query],
+  );
+  const picks = useMemo(
+    () => (autoKinds.length ? { ...selections, category: autoKinds } : selections),
+    [selections, autoKinds],
+  );
+  const picksRef = useRef(picks);
+  picksRef.current = picks;
   const schema = useMemo(() => ({
     domainLabel,
     facets: buildResultFacets({
-      rows: (catalogue ?? []) as unknown as RProduct[], selections, vocab: vocabulary, ranked: hasQuery, impliedGender, query,
+      rows: (catalogue ?? []) as unknown as RProduct[], selections: picks, vocab: vocabulary, ranked: hasQuery, impliedGender, query,
     }),
-  }), [catalogue, selections, vocabulary, hasQuery, impliedGender, domainLabel, query]);
+  }), [catalogue, picks, vocabulary, hasQuery, impliedGender, domainLabel, query]);
 
   // Back closes the filter sheet and the gender / sort menus (review M-29).
   const [filterOpen, setFilterOpen] = useOverlayState();
   useBackCloses(menu !== null, () => setMenu(null));
 
-  // Gender is surfaced as its own bar dropdown (GENDER | SORT | FILTER), so it's
-  // pulled out of the filter sheet — the sheet + its active-count only cover the
-  // remaining facets. `genderFacet` is context-aware (e.g. dresses → Women/Girls)
-  // and absent for non-apparel searches, in which case the GENDER button hides.
-  // Also drop any facet left with no options — the Category facet is empty
-  // until the catalogue loads, and an empty heading is just noise.
-  const sheetFacets = useMemo(
-    () => schema.facets.filter((f) => f.id !== "gender" && (f.kind === "range" || f.options.length > 0)),
-    [schema],
-  );
+  // GENDER keeps its quick dropdown in the bar, and is in the filter panel too (2026-12-23). `genderFacet` is absent
+  // when no result has a gender, and then the GENDER button hides. A facet with nothing to choose isn't listed.
+  const sheetFacets = useMemo(() => visibleFacets(schema.facets), [schema]);
   const genderFacet = useMemo(() => schema.facets.find((f) => f.id === "gender"), [schema]);
   const genderOptions = genderFacet?.options ?? [...GENDERS];
-  const genderSel = selections.gender?.[0] ?? null;
+  const genderSel = picks.gender?.[0] ?? null;
 
-  const activeCount = useMemo(
-    () => countActive(selections, sheetFacets),
-    [selections, sheetFacets]
-  );
+  const activeCount = useMemo(() => countPicks(picks, sheetFacets), [picks, sheetFacets]);
 
-  const clearFilters = () => setSelections(defaultSelections(query));
+  const refining = <>{t("Refining")} <span className="font-semibold text-brand-buyer" data-no-translate>{schema.domainLabel}</span></>;
+  // Clear all shows everything, the kind a search named too.
+  const clearFilters = () => setSelections(hasQuery ? { ...defaultSelections(query), category: [] } : defaultSelections(query));
+  const clearFacet = (facet: Facet) => setSelections((prev) => {
+    const out = { ...prev };
+    delete out[facet.id];
+    return out;
+  });
   // The header's height, so the laptop's filter column sticks just under it.
   const headerRef = useRef<HTMLDivElement>(null);
   usePublishedHeight(headerRef, "--sr-header-h");
@@ -649,21 +438,23 @@ const SearchResults = () => {
 
   const toggleFacet = (facet: Facet, value: string) => {
     setSelections((prev) => {
-      const cur = prev[facet.id] || [];
+      // The kinds start from the one the search named, when the buyer hasn't touched them.
+      const cur = (facet.id === "category" ? picksRef.current.category : prev[facet.id]) || [];
       const has = cur.includes(value);
       // multi defaults to true; single-select facets replace.
       const next = facet.multi === false
         ? (has ? [] : [value])
         : (has ? cur.filter((v) => v !== value) : [...cur, value]);
       const out = { ...prev, [facet.id]: next };
-      if (next.length === 0) delete out[facet.id];
+      // Category stays an empty list once touched: every kind, not the kind the search named again.
+      if (next.length === 0 && facet.id !== "category") delete out[facet.id];
       return out;
     });
   };
 
   // A category page: opened from a category (?category=, no typed q), or browsing with a category picked.
   // A tile of several categories has no one category for Featured places (before L-25 its label resolved to none).
-  const browsedName = (!hasQuery && !(tileCategories && tileCategories.length > 1) ? selections.category?.[0] : null) || null;
+  const browsedName = (!hasQuery && !(tileCategories && tileCategories.length > 1) ? picks.category?.[0] : null) || null;
   // A sub-category link from the Categories page (?category=<name>, nothing typed, not a tile) is a text search for the
   // name since L-25, and showed no featured places (2026-12-04). It is that category's page too when the name is a real
   // category: its featured places go on top of the search's results. Only then: with no category the spotlight would be
@@ -693,7 +484,7 @@ const SearchResults = () => {
     const source = categoryBrowse && sort === "new" && tiersOn
       ? [...base, ...(featuredRows as unknown as RProduct[]).filter((p) => !have.has(p.id))]
       : base;
-    let list = source.filter((p) => schema.facets.every((f) => matchFacet(p, f, selections[f.id])));
+    let list = source.filter((p) => schema.facets.every((f) => matchFacet(p, f, picks[f.id])));
     // "What's new" keeps the incoming order. For a search that order IS the
     // server's fused relevance ranking, so re-sorting here would throw away the
     // result of match_products. Browsing, the database already sorted (review M-15).
@@ -718,7 +509,7 @@ const SearchResults = () => {
       }
     }
     return list;
-  }, [catalogue, schema, selections, sort, categoryBrowse, tiersOn, viewerState, featuredSlot, featuredRows, hasQuery]);
+  }, [catalogue, schema, picks, sort, categoryBrowse, tiersOn, viewerState, featuredSlot, featuredRows, hasQuery]);
 
   // Browsing with a facet that only the browser can apply: keep reading pages until there is a screenful or the feed
   // ends (review M-15: "No products match" could stay for good while page 2 was never read).
@@ -816,7 +607,7 @@ const SearchResults = () => {
   const { data: adCategoryId, isLoading: resolvingAdCategory } = useResolvedCategoryId(
     // A tile of several categories: the category most of its results are in, not its first one.
     // Browsing everything is about no category, whatever the first page of results happens to hold.
-    [tileCategories && tileCategories.length > 1 ? null : selections.category?.[0],
+    [tileCategories && tileCategories.length > 1 ? null : picks.category?.[0],
       hasQuery || tileCategories ? dominantCategory : null, query.trim() || null],
   );
   const adSlot = AD_SLOTS.searchResultsSponsored;
@@ -835,7 +626,7 @@ const SearchResults = () => {
   const adInterval = 12;                    // lcm of 2 & 3, and of 3 & 4
   // Render the results a screenful at a time (speed plan 3.5, 2026-11-27): all 200 at once built ~5,600 elements and
   // held a phone's main thread for 3-4 s. The rest render as the visitor nears the end of what is shown.
-  const resetKey = `${query}|${sort}|${JSON.stringify(selections)}`;
+  const resetKey = `${query}|${sort}|${JSON.stringify(picks)}`;
   const [shownState, setShownState] = useState({ key: resetKey, n: RENDER_STEP });
   const shown = shownState.key === resetKey ? shownState.n : RENDER_STEP;
   const below = useAfterFirstPaint(products.length > 0);
@@ -892,6 +683,15 @@ const SearchResults = () => {
       }
     }
   });
+  // A short list (a search narrowed to the kind it names: ten shirts) still has its sponsored row, after the last result
+  // (2026-12-23): the rows come every 12 results, so fewer than 12 had none.
+  if (shownProducts.length > 0 && products.length < adInterval && shownProducts.length === products.length && adSlot.repeat.blocks > 0) {
+    feedNodes.push(
+      <div key="ad-end" className="col-span-full my-1">
+        <SponsoredRail slot="searchResultsSponsored" block={0} category={adCategoryId} searchQuery={query} ready={!isLoading && !resolvingAdCategory} />
+      </div>
+    );
+  }
 
   // The infinite-scroll batching that used to live here only ever grew the
   // FAKE placeholder set — the real catalogue was rendered in full on first
@@ -986,7 +786,7 @@ const SearchResults = () => {
               {menu === "gender" && (
                 <FilterPanel key="gender-panel">
                   <p className="text-[10px] font-bold tracking-wider text-gray-400 mb-1">{(genderFacet?.label ?? "Gender").toUpperCase()}</p>
-                  <button onClick={() => { setSelections((prev) => { const out = { ...prev }; delete out.gender; return out; }); setMenu(null); }} className="w-full flex items-center justify-between py-2.5 text-left border-b border-gray-50">
+                  <button onClick={() => { clearFacet(genderFacet ?? ({ id: "gender" } as Facet)); setMenu(null); }} className="w-full flex items-center justify-between py-2.5 text-left border-b border-gray-50">
                     <span className={cn("text-sm", !genderSel ? "font-bold text-brand-buyer" : "text-gray-800")}>{t("Everyone")}</span>
                     {!genderSel && <Check className="w-4 h-4 text-brand-buyer" />}
                   </button>
@@ -1051,31 +851,8 @@ const SearchResults = () => {
                 phone keeps the sheet. Same controls, same picks. */}
             <aside className="hidden lg:block" aria-label={t("Filters")}>
               <div className="sticky top-[calc(var(--sr-header-h,9rem)_+_1rem)] max-h-[calc(100vh_-_var(--sr-header-h,9rem)_-_2rem)] overflow-y-auto overscroll-contain pr-2 pb-6 [scrollbar-width:thin]">
-                <div className="flex items-baseline justify-between gap-2 pb-3 mb-4 border-b border-gray-100">
-                  <div className="min-w-0">
-                    <h2 className="text-base font-bold text-gray-900">{t("Filters")}</h2>
-                    <p className="text-xs text-gray-400 truncate">{t("Refining")} <span className="font-semibold text-brand-buyer" data-no-translate>{schema.domainLabel}</span></p>
-                  </div>
-                  {activeCount > 0 && (
-                    <button onClick={clearFilters} className="shrink-0 text-xs font-bold text-brand-buyer hover:underline">
-                      {t("Clear")} ({activeCount})
-                    </button>
-                  )}
-                </div>
-                {isLoading ? (
-                  <div className="space-y-5" aria-hidden="true">
-                    {[0, 1, 2].map((i) => (
-                      <div key={i} className="space-y-2">
-                        <div className="h-3 w-24 rounded bg-gray-100 animate-pulse" />
-                        <div className="flex gap-2"><div className="h-7 w-16 rounded-full bg-gray-100 animate-pulse" /><div className="h-7 w-20 rounded-full bg-gray-100 animate-pulse" /></div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="space-y-6">
-                    <FacetControls facets={sheetFacets} selections={selections} onToggle={toggleFacet} onRange={setRange} />
-                  </div>
-                )}
+                <FilterSidebar facets={sheetFacets} selections={picks} onToggle={toggleFacet} onRange={setRange} onClear={clearFilters}
+                  loading={isLoading} subtitle={refining} />
               </div>
             </aside>
           <div className="min-w-0">
@@ -1085,6 +862,10 @@ const SearchResults = () => {
                 against it. Real sponsored placement belongs to the ad system
                 (advertisements / ad_orders), which serves through ads_for_place —
                 not to a literal array in a page component. */}
+
+              {/* What is narrowing the list, each with its ✕ (2026-12-23): after the sheet closed a buyer couldn't see it. */}
+              <AppliedFilters facets={schema.facets} selections={picks} onToggle={toggleFacet} onClearFacet={clearFacet}
+                onClear={clearFilters} className="mb-3 -mx-4 px-4 lg:mx-0 lg:px-0" />
 
               {/* Video Close-Ups — related to the search */}
               {relatedVideos.length > 0 && (
@@ -1172,7 +953,7 @@ const SearchResults = () => {
                   {/* Product grid (Submit Requirement card interleaved every 5 rows) */}
                   {/* The grid fades in as one when a filter or the sort changes, not on a first visit. Each card used to
                       carry its own fade from see-through, which held the first photos back (phone speed, 2026-12-01). */}
-                  <div key={`${JSON.stringify(selections)}-${sort}`}
+                  <div key={`${JSON.stringify(picks)}-${sort}`}
                     className={cn("grid gap-3 lg:gap-4", cols === 2 ? "grid-cols-2 lg:grid-cols-3" : "grid-cols-3 lg:grid-cols-4",
                       entrancesOn() && "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300")}>
                     {feedNodes}
@@ -1191,13 +972,13 @@ const SearchResults = () => {
       </main>
       <BuyerFooter />
 
-      {/* Context-aware filter sheet (gender lives in the bar dropdown instead) */}
+      {/* The phone's filters (components/filters/FilterPanels.tsx) */}
       <FilterSheet
         open={filterOpen}
         onClose={() => setFilterOpen(false)}
-        domainLabel={schema.domainLabel}
+        subtitle={refining}
         facets={sheetFacets}
-        selections={selections}
+        selections={picks}
         onToggle={toggleFacet}
         onRange={setRange}
         onClear={clearFilters}

@@ -14,10 +14,17 @@
 //    under "Belts") don't bring their questions with them.
 //
 // JSX-free and without a Supabase import, so `node scripts/search-facets-check.mjs` can run it.
+//
+// Since 2026-12-23 (documentation/filters-plan-2026-12-23.md): a search that names a kind of product ("shirts", "denim
+// fabric") is narrowed to it (namedKinds(), a pick the buyer can take off), the Category list names the results' own
+// kinds, sizes go in size order, colours are the colour names Cosora knows, and the buyer-side clothing categories are
+// asked their garment's questions (lib/categoryForms.ts).
 import type { FormField, Vocabulary } from "@/data/sellerCategories";
 import { PRODUCT_COLUMN_FIELDS } from "@/lib/formAttributes";
 import { genderFromApparel } from "@/lib/apparelGender";
 import { unitKey, unitPlural } from "@/lib/moq";
+import { COLOUR_SWATCH } from "@/lib/colours";
+import { formNameFor } from "@/lib/categoryForms";
 import {
   GSM_BUCKETS, RATING_OPTIONS, SUPPLIER_INDIA, SUPPLIER_INTERNATIONAL,
   gsmBucket, ratingThreshold, type Facet,
@@ -62,12 +69,58 @@ const many = (v: string[] | null | undefined) => (v ?? []).filter(known).map((s)
 
 const titleWords = (s: string) => s.replace(/\b([a-z])/g, (_, c: string) => c.toUpperCase());
 
-/** "Silver, gold" → ["Silver", "Gold"]: products.colour is typed text, often several colours in one. */
+/** A colour name as the filter shows it: "gray" is Grey, "navy blue" is Navy. */
+const COLOUR_NAME: Record<string, string> = { gray: "Grey", "navy blue": "Navy" };
+// Longest first, so "sky blue" is found before "blue".
+const COLOUR_KEYS = Object.keys(COLOUR_SWATCH).sort((a, b) => b.length - a.length);
+
+/** One typed colour as one of the colour names Cosora knows: "Light blue" is Blue, "Red check" Red, "Checks" none. */
+function colourName(token: string): string | null {
+  const t = token.toLowerCase().replace(/\s+/g, " ").trim();
+  if (!t) return null;
+  const key = COLOUR_SWATCH[t] ? t : COLOUR_KEYS.find((k) => new RegExp(`(^|[^a-z])${k}([^a-z]|$)`).test(t));
+  return key ? COLOUR_NAME[key] ?? titleWords(key) : null;
+}
+
+/**
+ * "Silver, gold" → ["Silver", "Gold"]: products.colour is typed text, often several colours in one. Each is one of the
+ * colour names Cosora knows (lib/colours.ts), so "Light blue" and "Blue" are one choice and "Tropical print" none
+ * (filters plan 2026-12-23).
+ */
 export function colourTokens(colour: string | null | undefined): string[] {
   if (!known(colour)) return [];
   return Array.from(new Set(
-    colour.split(/,|\/|&|\+|\band\b/i).map((s) => s.trim()).filter(Boolean).map((s) => titleWords(s.toLowerCase())),
+    colour.split(/,|\/|&|\+|;|\band\b/i).map(colourName).filter((c): c is string => Boolean(c)),
   ));
+}
+
+// ── Sizes in size order ───────────────────────────────────────
+
+const LETTER_SIZES = ["XXXS", "XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "4XL", "5XL", "6XL"];
+const LETTER_ALIAS: Record<string, string> = { "2XL": "XXL", "3XL": "XXXL", "2XS": "XXS", "3XS": "XXXS" };
+
+/**
+ * A size's place in a list (filters plan 2026-12-23): baby months and kids' years first, then S … 5XL, kids' shoe sizes
+ * ("10C"), plain numbers (waist 26 … 44, shoe sizes), band-and-cup ("34B"), free size last. "10-11Y" came before "2-3Y".
+ */
+export function sizeOrder(a: string, b: string): number {
+  const key = (s: string): [number, number, string] => {
+    const t = s.trim().toUpperCase().replace(/\s+/g, "");
+    const age = t.match(/^(\d+(?:\.\d+)?)(?:-\d+(?:\.\d+)?)?(M|MONTHS?|Y|YRS?|YEARS?)$/);
+    if (age) return [0, Number(age[1]) / (age[2].startsWith("M") ? 12 : 1), t];
+    const letter = LETTER_SIZES.indexOf(LETTER_ALIAS[t] ?? t);
+    if (letter >= 0) return [1, letter, t];
+    const kidShoe = t.match(/^(\d+(?:\.\d+)?)(C|K)$/);
+    if (kidShoe) return [2, Number(kidShoe[1]), t];
+    if (/^\d+(\.\d+)?$/.test(t)) return [3, Number(t), t];
+    const cup = t.match(/^(\d+)([A-Z]+)$/);
+    if (cup) return [4, Number(cup[1]), cup[2]];
+    if (/^FREE/.test(t)) return [6, 0, t];
+    return [5, 0, t];
+  };
+  const [ga, na, ta] = key(a);
+  const [gb, nb, tb] = key(b);
+  return ga - gb || na - nb || ta.localeCompare(tb, "en", { numeric: true });
 }
 
 /** An attribute answer as option values: a select's string, a multiselect's list. Numbers and ticks aren't options. */
@@ -156,8 +209,18 @@ export function matchFacet(p: FacetRow, f: Facet, picked?: string[]): boolean {
 
 // ── The listing form's questions ─────────────────────────────
 
-/** The form's questions for listings filed under `name` (a category's or sub-category's name), sub-category first. */
+/**
+ * The form's questions for listings filed under `name` (a category's or sub-category's name), sub-category first. A
+ * buyer-side clothing category the form doesn't name is asked as the garment it holds (lib/categoryForms.ts).
+ */
 function formFieldsFor(name: string, vocab: Vocabulary): { field: FormField; sub: string | null; base: boolean }[] {
+  const own = formFieldsNamed(name, vocab);
+  if (own.length) return own;
+  const alias = formNameFor(name);
+  return alias ? formFieldsNamed(alias, vocab) : [];
+}
+
+function formFieldsNamed(name: string, vocab: Vocabulary): { field: FormField; sub: string | null; base: boolean }[] {
   const out: { field: FormField; sub: string | null; base: boolean }[] = [];
   const n = name.trim().toLowerCase();
   for (const cat of vocab.categories) {
@@ -239,8 +302,44 @@ function namedLeaves(query: string, leaves: string[]): string[] {
   const all = covers(whole);
   if (all.length) return all;
   const alternatives = query.split(/\/|,|\bor\b/i).map(nameTokens).filter((t) => t.length > 0);
-  if (alternatives.length < 2) return [];
-  return [...new Set(alternatives.flatMap(covers))];
+  if (alternatives.length >= 2) {
+    const any = [...new Set(alternatives.flatMap(covers))];
+    if (any.length) return any;
+  }
+  // The other way round (2026-12-23): a kind whose whole name is in what was typed, or one part of a "T-shirts/Tops"
+  // name. "denim fabric" names Denim, "cotton shirt" names Shirt; they were given the results' lean (jeans).
+  const typed = new Set(whole);
+  return leaves.filter((leaf) => leaf.split(/\/|,/).some((part) => {
+    const words = nameTokens(part);
+    return words.length > 0 && words.every((w) => typed.has(w));
+  }));
+}
+
+/**
+ * The kinds of product (or service) a search names among its results, to narrow the results to (filters plan 2026-12-23,
+ * 3.2): "shirts" shows the shirts, not the T-shirts, dresses and printing services near them. Only when some results are
+ * of another kind; [] when the search names none. The buyer can take the pick off.
+ */
+export function namedKinds(rows: FacetRow[], query: string): string[] {
+  if (!query.trim() || rows.length === 0) return [];
+  // Services too: "printing" names Printing Services as well as Printing Machines, and narrowing to the machine alone
+  // hid the 40 printers the buyer was after.
+  const leaves = [...new Set(rows.map(leafName).filter(Boolean))];
+  const named = namedLeaves(query, leaves);
+  if (!named.length) return [];
+  const inNamed = rows.filter((p) => named.includes(leafName(p))).length;
+  return inNamed > 0 && inNamed < rows.length ? named : [];
+}
+
+/** The listing forms the rows are asked by: one name per form, a mapped clothing category as its garment. */
+function formNames(rows: FacetRow[], vocab: Vocabulary): Set<string> {
+  const out = new Set<string>();
+  for (const p of rows) {
+    const leaf = leafName(p);
+    if (!leaf) { out.add(""); continue; }
+    out.add(formFieldsNamed(leaf, vocab).length ? leaf : formNameFor(leaf) ?? leaf);
+  }
+  return out;
 }
 
 /** A service's or freelancer's category (the form's seller type): not what a product search is for. */
@@ -257,7 +356,8 @@ function isServiceLeaf(name: string, vocab: Vocabulary | undefined): boolean {
  *  - A typed search that names a category among the results ("Belts", "T-Shirts", "Fabrics"): the results in it.
  *  - Otherwise the exact category the ranked results lean to: each result weighs 1 / √(1 + its place) over the first
  *    24, so one odd first result can't decide alone, and categories within 60% of the leader join it.
- *  - Browsing everything: none in particular (null), so no category's own questions are asked.
+ *  - Browsing everything: none in particular (null), so no category's own questions are asked; unless every listing is
+ *    of one kind (a store that sells only jeans), when its questions are (2026-12-23).
  */
 export function focusRows(
   rows: FacetRow[], opts: { ranked: boolean; picked?: string[]; query?: string; vocab?: Vocabulary },
@@ -267,7 +367,12 @@ export function focusRows(
     const inPicked = rows.filter((p) => picked.includes(p.categoryName ?? "") || picked.includes(p.parentCategoryName ?? ""));
     return inPicked.length ? inPicked : null;
   }
-  if (!opts.ranked || rows.length === 0) return null;
+  if (!opts.ranked) {
+    if (!opts.vocab || rows.length === 0) return null;
+    const forms = formNames(rows, opts.vocab);
+    return forms.size === 1 && !forms.has("") ? rows : null;
+  }
+  if (rows.length === 0) return null;
   // Service and freelancer listings come up in product searches; while products are there, they decide.
   const allLeaves = [...new Set(rows.map(leafName).filter(Boolean))];
   const productLeaves = allLeaves.filter((l) => !isServiceLeaf(l, opts.vocab));
@@ -388,7 +493,7 @@ const COLUMN_FACETS: { id: string; label: string; field: Facet["field"]; formId?
   { id: "collar", label: "Collar", field: "collarType", formId: "collarType" },
   { id: "sizes", label: "Size", field: "sizes", formId: "sizes" },
   { id: "waist", label: "Waist Size", field: "waist", formId: "waistSizes" },
-  { id: "inseam", label: "Length (inseam)", field: "lengths", formId: "lengths" },
+  { id: "inseam", label: "Length", field: "lengths", formId: "lengths" },
   { id: "colour", label: "Colour", field: "colour" },
 ];
 
@@ -405,18 +510,21 @@ export interface ResultFacetsInput {
   impliedGender?: boolean;
   /** What was typed: a category it names decides whose questions are asked. */
   query?: string;
+  /** What the kinds of product are called here: "Category" on search, "Type" on a store (2026-12-23). */
+  categoryLabel?: string;
 }
 
 /**
  * The filter panel for these results. Chip facets carry `optionCounts`: how many results each option would leave,
  * counted against every OTHER facet's picks, so a number says what picking it returns.
  */
-export function buildResultFacets({ rows, selections, vocab, ranked, impliedGender, query }: ResultFacetsInput): Facet[] {
+export function buildResultFacets({ rows, selections, vocab, ranked, impliedGender, query, categoryLabel = "Category" }: ResultFacetsInput): Facet[] {
   const focus = focusRows(rows, { ranked, picked: selections.category, query, vocab });
   const core = focus ?? rows;
 
-  // Price: always, its slider fitted to the results.
-  const prices = rows.map((p) => p.priceValue).filter((n) => n > 0);
+  // Price: always, its slider fitted to the results; to the kinds picked when some are (a search narrowed to shirts: the
+  // shirts' prices, not a ₹2 button's).
+  const prices = (selections.category?.length && focus ? focus : rows).map((p) => p.priceValue).filter((n) => n > 0);
   const lo = prices.length ? Math.min(...prices) : 0;
   const hi = prices.length ? Math.max(...prices) : 2000;
   const span = hi - lo;
@@ -448,29 +556,29 @@ export function buildResultFacets({ rows, selections, vocab, ranked, impliedGend
   }));
 
   const gender: Facet = {
-    id: "gender", label: "Gender / Age", field: "gender", options: ["Men", "Women", "Kids", "Unisex"], hidden: impliedGender,
+    id: "gender", label: "Gender", field: "gender", options: ["Men", "Women", "Kids", "Unisex"], hidden: impliedGender,
   };
-  const category: Facet = { id: "category", label: "Category", field: "category", options: [] };
+  const category: Facet = { id: "category", label: categoryLabel, field: "category", options: [] };
   // One MOQ filter per unit the listings in focus count in, the two most common.
   const moqUnitCount = new Map<string, number>();
   for (const p of core) if (p.moqValue != null) moqUnitCount.set(unitKey(p.unit) ?? "", (moqUnitCount.get(unitKey(p.unit) ?? "") ?? 0) + 1);
   const moqFacets: Facet[] = [...moqUnitCount].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([u]) => ({
-    id: u ? `moq.${u}` : "moq", label: "Minimum Order (MOQ)", field: "moq", moqUnit: u, options: MOQ_RANGES,
-    hint: u ? unitPlural(u) : undefined,
+    // The unit in the name (2026-12-23): two "Minimum order" rows side by side said nothing.
+    id: u ? `moq.${u}` : "moq", label: u ? `Minimum order (${unitPlural(u)})` : "Minimum order", field: "moq", moqUnit: u, options: MOQ_RANGES,
   }));
   const origin: Facet = {
     id: "origin", label: "Country of Origin", field: "countryOfOrigin",
     options: [...formOptionOrder("originCountry", vocab).keys()],
   };
-  const rating: Facet = { id: "rating", label: "Vendor Rating", field: "rating", multi: false, options: RATING_OPTIONS };
-  const verified: Facet = { id: "verified", label: "Vendor", field: "verified", options: [VERIFIED_OPTION] };
+  const rating: Facet = { id: "rating", label: "Seller rating", field: "rating", multi: false, options: RATING_OPTIONS };
+  const verified: Facet = { id: "verified", label: "TrustedSEAL", field: "verified", options: [VERIFIED_OPTION] };
   const supplier: Facet = {
     id: "supplier", label: "Supplier location", field: "supplier", multi: false,
     options: [SUPPLIER_INDIA, SUPPLIER_INTERNATIONAL],
   };
 
   const all: Facet[] = [
-    gender, category, ...attrFacets, ...columnFacets, price, ...moqFacets, ...baseAttrFacets, origin, rating, verified, supplier,
+    category, gender, ...attrFacets, ...columnFacets, price, ...moqFacets, ...baseAttrFacets, origin, rating, verified, supplier,
   ];
 
   // Counts: each facet against the results every other facet's picks leave.
@@ -478,20 +586,34 @@ export function buildResultFacets({ rows, selections, vocab, ranked, impliedGend
   const out: Facet[] = [];
   for (const f of all) {
     if (f.kind === "range") {
-      if (f.field !== "price" || prices.length) out.push(f);
+      // One price is no range to choose in (2026-12-23).
+      if (f.field !== "price" || new Set(prices).size > 1 || selections.price?.length) out.push(f);
       continue;
     }
     const picked = selections[f.id] ?? [];
-    // Supplier location is decided by the database while browsing, so what has loaded can't say which side exists.
-    if (f.field === "supplier") { out.push(f); continue; }
+    // Supplier location is decided by the database while browsing, so what has loaded can't say which side exists. A
+    // search's results are all there: when they are all on one side, there is nothing to choose (2026-12-23).
+    if (f.field === "supplier") {
+      const sides = new Set(rows.map((p) => facetValues(p, f)[0]));
+      if (!ranked || picked.length || sides.size > 1) out.push(f);
+      continue;
+    }
 
+    // The Category list names the results' own kinds ("Shirt", "Woven Fabrics"), not their main categories beside them
+    // (2026-12-23: "Apparel & Home Categories 4" sat beside "Dress 2"). A main category picked from a tile still counts.
+    const isCategory = f.field === "category";
     const presentIn = (list: FacetRow[]) => {
       const counts = new Map<string, number>();
-      for (const p of list) for (const v of facetValues(p, f)) counts.set(v, (counts.get(v) ?? 0) + 1);
+      for (const p of list) {
+        // A listing under a main category that is picked (a tile's "Fashion Accessories (Unisex)") counts there, not
+        // as its own kind shown unticked beside it.
+        const parent = known(p.parentCategoryName) && picked.includes(p.parentCategoryName.trim()) ? [p.parentCategoryName.trim()] : null;
+        for (const v of isCategory ? parent ?? one(p.categoryName) : facetValues(p, f)) counts.set(v, (counts.get(v) ?? 0) + 1);
+      }
       return counts;
     };
     // An option is offered when a result in focus has it (the category list: any result), or it is picked.
-    const offered = presentIn(f.field === "category" ? rows : core);
+    const offered = presentIn(isCategory ? rows : core);
     for (const v of picked) if (!offered.has(v)) offered.set(v, 0);
     if (offered.size === 0) continue;
     // One option is no choice ("Lead time: 15-30 days"): left out, except the seal, whose one option is a real
@@ -501,26 +623,36 @@ export function buildResultFacets({ rows, selections, vocab, ranked, impliedGend
       if (f.field !== "verified" || rows.every((p) => facetValues(p, f).includes(only))) continue;
     }
 
-    const counts = presentIn(others(f));
+    const left = others(f);
+    const counts = presentIn(left);
     // An option the other picks leave nothing for is left out, unless it is picked.
     for (const v of [...offered.keys()]) if (!counts.get(v) && !picked.includes(v)) offered.delete(v);
     if (offered.size === 0) continue;
+    // A filter that can't narrow anything isn't one (2026-12-23): every option keeps every result (one listing in S, M
+    // and L; every result rated 4★ and up).
+    if (!picked.length && !isCategory && [...offered.keys()].every((v) => (counts.get(v) ?? 0) >= left.length)) continue;
     if (!picked.length && offered.size === 1 && f.field !== "verified") continue;
     const optionCounts: Record<string, number> = {};
     for (const v of offered.keys()) optionCounts[v] = counts.get(v) ?? 0;
 
-    // Order: the form's (or the facet's fixed buckets'), then by count, then by name. Categories: by count.
-    const fixed = new Map(f.field === "category" ? [] : f.options.map((o, i) => [o, i] as const));
+    // Order: sizes in size order; else the form's (or the facet's fixed buckets'), then by count, then by name.
+    // Categories: products before services, then by count.
+    const bySize = f.id === "sizes" || f.id === "waist";
+    const fixed = new Map(isCategory || bySize ? [] : f.options.map((o, i) => [o, i] as const));
+    const service = (o: string) => (isCategory && isServiceLeaf(o, vocab) ? 1 : 0);
     const options = [...offered.keys()].sort((a, b) => {
+      if (bySize) return sizeOrder(a, b);
       const ia = fixed.get(a), ib = fixed.get(b);
       if (ia !== undefined || ib !== undefined) return (ia ?? Infinity) - (ib ?? Infinity);
-      return (offered.get(b)! - offered.get(a)!) || a.localeCompare(b);
+      return service(a) - service(b) || (offered.get(b)! - offered.get(a)!) || a.localeCompare(b, "en", { numeric: true });
     });
     // The category list stays short: its 12 biggest, and anything picked.
-    const trimmed = f.field === "category"
+    const trimmed = isCategory
       ? options.filter((o, i) => i < 12 || picked.includes(o))
       : options;
     out.push({ ...f, options: trimmed, optionCounts });
   }
+  // No results: only what is picked, so it can be taken off (2026-12-23: "lipstick" showed a filter over nothing).
+  if (rows.length === 0) return out.filter((f) => (selections[f.id]?.length ?? 0) > 0);
   return out;
 }

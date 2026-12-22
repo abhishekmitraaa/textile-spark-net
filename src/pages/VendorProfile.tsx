@@ -32,7 +32,7 @@ import { useDragScroll } from "@/hooks/useDragScroll";
 import { cn } from "@/lib/utils";
 import type { Gender as SavedGender } from "@/lib/listingProducts";
 import {
-  ArrowLeft, MapPin, Phone, MessageCircle, X, Check,
+  ArrowLeft, MapPin, Phone, MessageCircle, X, Check, SlidersHorizontal,
   Bookmark, BookmarkCheck, Star, ChevronDown, Users, Globe,
   Search, ArrowUpDown, Plus, Grid2X2, Grid3X3, Play, Factory, Send,
   FileText, Download, LogIn, Crown, Share2,
@@ -56,6 +56,9 @@ import { RatingChip } from "@/components/buyer/RatingChip";
 import { usePageMeta } from "@/lib/pageMeta";
 import { useSampleVendorCheck } from "@/lib/samples";
 import { clip } from "@/lib/seo";
+import { useListingFilters, type Picks } from "@/hooks/useListingFilters";
+import { AppliedFilters, FilterSheet, TypeChips } from "@/components/filters/FilterPanels";
+import { byPrice } from "@/lib/currency";
 
 // === Animation constants (project convention) ===
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
@@ -87,12 +90,16 @@ const capacityOptions = [
 ];
 // Which tiers this vendor operates at (read-only for buyers)
 
-// The vocabulary of this page's GENDER filter dropdown — capitalised because
-// that is what it displays. Deliberately NOT called `Gender`: the saved-items
-// store has its own lowercase `Gender` union, and two types with one name is
-// exactly how a "Unisex" ended up being asserted into a union containing
-// "unisex". Convert at the boundary (see toSavePayload).
-type GenderFilter = "Men" | "Women" | "Unisex";
+// The listings' gender as the filters write it (Men, Women, Kids, Unisex; blank for none). Deliberately NOT called
+// `Gender`: the saved-items store has its own lowercase `Gender` union, and two types with one name is exactly how a
+// "Unisex" ended up being asserted into a union containing "unisex". Convert at the boundary (see toSavePayload).
+type GenderFilter = string;
+
+// One seller's store: its rating, seal and location are the same on every listing, so they filter nothing.
+const STORE_SKIP = ["supplier", "rating", "verified"] as const;
+// The store's orders. "" is the store's own (newest first).
+const STORE_SORTS = ["", "price-asc", "price-desc", "sold", "rating"] as const;
+type StoreSort = (typeof STORE_SORTS)[number];
 
 // ─────────────────────────────────────────────────────────────
 // MAIN
@@ -117,8 +124,11 @@ const VendorProfile = () => {
   const [categoryParam, setCategoryParam] = useUrlState<string>("cat", "");
   const categoryFilter: string | null = categoryParam || null;
   const setCategoryFilter = (slot: string | null) => setCategoryParam(slot ?? "");
-  const [genderFilter, setGenderFilter] = useUrlState<"" | GenderFilter>("gender", "", ["", "Men", "Women", "Unisex"]);
-  const [sortKey, setSortKey] = useUrlState<"" | "sold" | "rating">("sort", "", ["", "sold", "rating"]);
+  // An old link's ?gender= is the Gender filter's pick (the filters moved to ?f= on 2026-12-23).
+  const [legacyGender] = useUrlState<string>("gender", "", ["", "Men", "Women", "Kids", "Unisex"]);
+  const legacyPicks = useMemo<Picks | undefined>(() => (legacyGender ? { gender: [legacyGender] } : undefined), [legacyGender]);
+  const [sortKey, setSortKey] = useUrlState<StoreSort>("sort", "", STORE_SORTS);
+  const [filtersOpen, setFiltersOpen] = useOverlayState();
   const [stuck, setStuck] = useState(false);
   const [reviewOpen, setReviewOpen] = useOverlayState();
   const [shareOpen, setShareOpen] = useOverlayState();
@@ -247,6 +257,7 @@ const VendorProfile = () => {
         id: p.id,
         name: p.name,
         price: p.price,
+        priceValue: p.priceValue,
         moq: p.moq,
         views: p.views,
         location: p.location,
@@ -323,15 +334,23 @@ const VendorProfile = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The store's filters (filters plan 2026-12-23): the kinds it sells ("Type"), and the questions of those kinds, Gender,
+  // Price, Colour, Size …, from its listings, as Search Results has them (hooks/useListingFilters.ts).
+  const productIds = useMemo(() => vpProducts.map((p) => p.id), [vpProducts]);
+  const storeFilters = useListingFilters({ ids: productIds, exclude: STORE_SKIP, initial: legacyPicks });
+  const typeFacet = storeFilters.facets.find((f) => f.id === "category");
   const filteredProducts = useMemo(() => {
     let list = vpProducts.filter((p) => !productSearch || p.name.toLowerCase().includes(productSearch.toLowerCase()));
-    if (genderFilter) list = list.filter((p) => p.gender === genderFilter);
+    list = list.filter((p) => storeFilters.matches(p.id));
     if (categoryFilter) list = list.filter((p) => p.categorySlot === categoryFilter);
     if (sortKey === "rating") list = [...list].sort((a, b) => b.rating - a.rating);
     // The count itself: "1.6k" read with parseInt was 1 (review L-27).
     else if (sortKey === "sold") list = [...list].sort((a, b) => b.enquiriesNum - a.enquiriesNum);
+    else if (sortKey === "price-asc") list = [...list].sort(byPrice(1));
+    else if (sortKey === "price-desc") list = [...list].sort(byPrice(-1));
     return list;
-  }, [vpProducts, productSearch, genderFilter, sortKey, categoryFilter]);
+  }, [vpProducts, productSearch, storeFilters, sortKey, categoryFilter]);
+  const narrowed = Boolean(productSearch || categoryFilter || storeFilters.active);
 
   // "Brand's Categories" (2026-10-17, Mitra: a category's picture is the same everywhere and follows the admin).
   // It used to be six bundled cut-outs (T-Shirt, Denim, Printing…) on every store, whatever it sold. Now the
@@ -1022,6 +1041,9 @@ const VendorProfile = () => {
               aria-label="Search items" placeholder="Search items" className="flex-1 text-sm text-gray-700 placeholder-gray-400 focus:outline-none bg-transparent" />
           </div>
 
+          {/* The kinds this store sells, one tap each (2026-12-23) */}
+          <TypeChips facet={typeFacet} selections={storeFilters.picks} onOnly={storeFilters.setValues} total={storeFilters.countWithout("category")} className="mb-3 -mx-4 px-4" />
+
           {/* Filter row */}
           <div className="flex items-center gap-2 mb-3 flex-wrap">
             {categoryFilter && (
@@ -1030,24 +1052,20 @@ const VendorProfile = () => {
                 {storeCategories.find((c) => c.slot === categoryFilter)?.label} <X className="h-3 w-3" />
               </button>
             )}
-            {/* Only for a store whose listings have a gender (2026-12-23): on a fabric store it could match nothing. */}
-            {(genderFilter || vpProducts.some((p) => Boolean(p.gender))) && (
+            <button type="button" onClick={() => { storeFilters.load(); setFiltersOpen(true); }}
+              className={cn("inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors",
+                storeFilters.active ? "border-brand-buyer bg-brand-buyer/10 text-brand-buyer" : "border-gray-200 text-gray-700 hover:border-gray-300")}>
+              <SlidersHorizontal className="h-4 w-4" /> Filters
+              {storeFilters.active > 0 && <span className="rounded-full bg-brand-buyer px-1.5 text-[11px] font-bold leading-5 text-white">{storeFilters.active}</span>}
+            </button>
             <div className="relative">
-              <select aria-label="Gender" value={genderFilter} onChange={(e) => setGenderFilter(e.target.value as "" | GenderFilter)}
-                className="appearance-none rounded-full border border-gray-200 px-3 py-1.5 text-xs text-gray-700 font-semibold focus:outline-none pr-6">
-                <option value="">Gender</option>
-                <option value="Men">Men</option><option value="Women">Women</option><option value="Unisex">Unisex</option>
+              <select aria-label="Sort by" value={sortKey} onChange={(e) => setSortKey(e.target.value as StoreSort)}
+                className="appearance-none min-h-[36px] rounded-full border border-gray-200 pl-3.5 pr-8 py-1.5 text-sm text-gray-700 font-semibold focus:outline-none">
+                <option value="">Newest</option>
+                <option value="price-asc">Lowest price</option><option value="price-desc">Highest price</option>
+                <option value="sold">Most enquired</option><option value="rating">Top rated</option>
               </select>
-              <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 text-gray-400" />
-            </div>
-            )}
-            <div className="relative">
-              <select aria-label="Sort by" value={sortKey} onChange={(e) => setSortKey(e.target.value as "" | "sold" | "rating")}
-                className="appearance-none rounded-full border border-gray-200 px-3 py-1.5 text-xs text-gray-700 font-semibold focus:outline-none pr-6">
-                <option value="">Sort by</option>
-                <option value="sold">Most Enquired</option><option value="rating">Top Rated</option>
-              </select>
-              <ArrowUpDown className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 text-gray-400" />
+              <ArrowUpDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
             </div>
             <div className="ml-auto flex items-center gap-1">
               <button onClick={() => setGridCols(2)} aria-label="2 columns"
@@ -1060,8 +1078,10 @@ const VendorProfile = () => {
               </button>
             </div>
           </div>
+          <AppliedFilters facets={storeFilters.facets} selections={storeFilters.picks} onToggle={storeFilters.toggle}
+            onClearFacet={storeFilters.clearFacet} onClear={storeFilters.clear} className="mb-3 -mx-4 px-4" />
 
-          <p className="text-sm font-semibold text-gray-700 mb-3">Products <span className="text-brand-buyer">{productSearch || genderFilter || categoryFilter ? filteredProducts.length : vendor.liveCount}</span></p>
+          <p className="text-sm font-semibold text-gray-700 mb-3">Products <span className="text-brand-buyer">{narrowed ? filteredProducts.length : vendor.liveCount}</span></p>
           {vendor.liveCount > vpProducts.length && (
             <p className="-mt-2 mb-3 text-xs text-gray-500">
               Showing the newest {vpProducts.length} of {vendor.liveCount} listings.
@@ -1117,6 +1137,11 @@ const VendorProfile = () => {
         </motion.section>
         </>}
       </motion.div>
+
+      {/* The store's filters (components/filters/FilterPanels.tsx) */}
+      <FilterSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} subtitle={<span data-no-translate>{brandName}</span>}
+        facets={storeFilters.facets} selections={storeFilters.picks} onToggle={storeFilters.toggle} onRange={storeFilters.setRange}
+        onClear={storeFilters.clear} resultCount={filteredProducts.length} />
 
       {/* Full-screen reel viewer for the vendor's product videos */}
       <VideoCloseUpsViewer
