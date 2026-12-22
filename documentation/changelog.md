@@ -1,4 +1,11 @@
-- 2026-12-22 (branch `fix/buyer-ui-qa-2026-12-22`, not live) **The buyer side, tried page by page as a customer** (Mitra: "test
+- 2026-12-23 (released with the entry below: migration `20261222100000` via CLI, not in the ledger; main 2db6511) **Buyer side: the
+  suggestions Mitra chose** (7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 19 of the buyer check).
+  - Services and Freelancers: search, category, location and A to Z act on the real listings (`feed_products` `p_place`, `listing_places()`).
+  - A quote has one Chat and one Call, at its top. A requirement is named by its product, then its category.
+  - A pincode fills in the state, never the city. Saving is a bookmark everywhere; the heart is a like.
+  - The store page leaves out empty details and has Share; Chats, product reviews, the to-top button, the phone menu, Trends and the
+    landing page tidied.
+- 2026-12-22 (released 2026-12-23) **The buyer side, tried page by page as a customer** (Mitra: "test
   every buyer side ui like a customer"). Every buyer page, sheet and button on a phone and a laptop, on the local copy.
   `documentation/buyer-side-check-2026-12-22.md` has what was fixed, what is suggested and the test data.
   - Search engines: each page has its own title, description and address; products, stores and the home page carry structured

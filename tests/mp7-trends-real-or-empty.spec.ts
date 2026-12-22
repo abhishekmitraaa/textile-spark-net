@@ -73,10 +73,13 @@ test("P3.b the curated look and suggested searches open REAL searches", async ({
   await page.goto("/home/trends");
   await expect(page.getByText("Suggested searches")).toBeVisible({ timeout: 25_000 });
 
-  const look = page.getByRole("link", { name: /Browse similar/ });
-  expect(await look.getAttribute("href")).toMatch(/^\/search\/results\?q=/);
+  // One look at a time on a phone, all of them side by side from a tablet up (2026-12-22).
+  const looks = page.getByRole("link", { name: /Browse similar/ });
+  const searches = await looks.evaluateAll((els) => els.map((e) => e.getAttribute("href") ?? ""));
+  expect(searches.length, "a laptop shows every look").toBeGreaterThan(1);
+  for (const href of searches) expect(href).toMatch(/^\/search\/results\?q=.+/);
 
-  await page.getByRole("button", { name: "rugby tee" }).click();
+  await page.getByRole("link", { name: "rugby tee" }).click();
   await expect(page).toHaveURL(/\/search\/results\?q=rugby(%20|\+)tee/);
 });
 

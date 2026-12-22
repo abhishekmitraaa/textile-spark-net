@@ -5,7 +5,8 @@ of someone aged about 40: is everything lined up, does anything cover anything e
 every page have links to it for search engines. Bugs, alignment and links were to be fixed; changes of opinion only suggested.
 
 Everything was done on the local copy of Cosora (`.claude/tmp/localstack`), never on the live site. Branch
-`fix/buyer-ui-qa-2026-12-22`.
+`fix/buyer-ui-qa-2026-12-22`. **Released to cosora.in on 2026-12-23** (Mitra: "yes, release it to cosora.in"): migration
+`20261222100000_feed_place.sql` first, then main 2db6511.
 
 ## What was tried
 
@@ -165,3 +166,11 @@ phone number.
   Four out-of-date tests were corrected; one new test covers the Services filters. The 185 upload-form tests were not run again.
 - Sideways-scroll sweep after these changes: 113 addresses signed out on a laptop and 113 as a buyer on a 360 px phone, none too wide.
   The swipe test on a product's photos was skipped: no local listing has two photos.
+
+### On the live site, after the release
+
+- Signed out, phone and laptop: landing, New Arrivals, Trends, Services, Freelancers, Sale, a product and a store. No errors, nothing too
+  wide; A to Z, a search with no match, Share and the bookmark work. Signed-in pages were not opened on the live site.
+- The browser tests on GitHub (`E2E Tests`) failed once: `mp7-trends-real-or-empty.spec.ts` expected one styled look and buttons for the
+  suggested searches, which are three looks and links now. The test was corrected; the page was right. The local runs had left out the
+  tests in `tests/` itself: run those too before a release.
