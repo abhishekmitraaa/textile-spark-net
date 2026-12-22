@@ -10,6 +10,7 @@ import {
 import { fmtMoney, samplingText, type QuoteStatus, type VendorQuote } from "@/lib/quotesData";
 import { cn } from "@/lib/utils";
 import { quoteRatingText } from "@/lib/quotesData";
+import { QuoteFileButton } from "@/components/vendor/QuoteFormFields";
 import { cdnUrl } from "@/lib/imageCdn";
 
 const STATUS_STYLES: Record<QuoteStatus, { label: string; cls: string }> = {
@@ -116,6 +117,14 @@ export default function QuoteDetailsModal({ quote, forProduct, onClose, onChat, 
                 <p data-no-translate className="text-sm font-bold text-gray-900">{forProduct}</p>
                 <p className="text-[11px] text-gray-400 mt-0.5">Submitted {quote.submittedAgo}</p>
               </div>
+
+              {/* The photo or PDF the seller sent with the quote (2026-12-23). */}
+              {quote.file && (
+                <div>
+                  <h4 className="text-sm font-bold text-gray-900 mb-2">File from the seller</h4>
+                  <div data-no-translate><QuoteFileButton path={quote.file.path} name={quote.file.name} /></div>
+                </div>
+              )}
 
               {/* Attachments: only what the seller sent. Empty headings stood here (buyer check, 2026-12-22). */}
               {quote.attachments.images.length + quote.attachments.videos.length + quote.attachments.documents.length > 0 && (

@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import StateSelect from "@/components/StateSelect";
+import PincodeStateNote from "@/components/PincodeStateNote";
+import { usePincodeState } from "@/hooks/usePincodeState";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
@@ -219,6 +221,8 @@ export default function Onboarding() {
   const [area, setArea] = useState("");
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
+  // The state from an Indian pincode, as buyers get it (Mitra, 2026-12-23; usePincodeState): never the city.
+  const { onPincode, filledByPincode } = usePincodeState(state, setState);
   const [pincode, setPincode] = useState("");
   const [landmark, setLandmark] = useState("");
   const [locLoading, setLocLoading] = useState(false);
@@ -1456,7 +1460,7 @@ export default function Onboarding() {
               <ArrowLeft className="h-4 w-4" /> Back
             </button>
             <div className="rounded-[1.75rem] bg-[#f5f5f5] p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-vendor">Last step</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-vendor">{`Step ${TOTAL_STEPS} of ${TOTAL_STEPS} · Last step`}</p>
               <h1 className="mt-2 text-2xl font-bold text-brand-ink">Partner contract checkpoint</h1>
               <p className="mt-2 text-sm text-brand-ink">
                 {documentsSkipped || (productSkipped && !hasProduct)
@@ -1828,21 +1832,23 @@ export default function Onboarding() {
   return (
     <div className="vendor-shell min-h-screen bg-background pb-32">
       {isBusinessInfoStep ? (
+        // One way of showing progress from the first step to the last (Mitra, 2026-12-23): steps 2–4 showed three dots
+        // of their own, then "Step 5 of 9" began, so a seller couldn't tell how far along they were.
         <header className="sticky top-0 z-50 border-b border-brand-border bg-[#ffffff]">
-          <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
-            <button
-              type="button"
-              onClick={goPrev}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-brand-ink"
-              aria-label="Back"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-            <Link to="/help" className="text-sm font-medium text-brand-vendor" onClick={leaveTo("/help")}>
-              Help?
-            </Link>
+          <div className="mx-auto max-w-2xl px-4 py-3">
+            <div className="mb-2 flex items-center justify-between">
+              <button type="button" onClick={goPrev} className="flex items-center gap-1 text-sm text-brand-ink">
+                <ArrowLeft className="h-4 w-4" /> Back
+              </button>
+              <span className="flex items-center gap-3">
+                <span className="text-sm font-medium text-brand-ink">Step {currentStep} of {TOTAL_STEPS}</span>
+                <Link to="/help" className="text-sm font-medium text-brand-vendor" onClick={leaveTo("/help")}>
+                  Help?
+                </Link>
+              </span>
+            </div>
+            <Progress value={(currentStep / TOTAL_STEPS) * 100} className="h-2 [&>div]:bg-brand-vendor" />
           </div>
-          <BusinessInfoStepper currentStep={currentStep} />
         </header>
       ) : (
         <header className="sticky top-0 z-50 border-b border-brand-border bg-[#ffffff]/95 backdrop-blur">
@@ -2362,8 +2368,9 @@ export default function Onboarding() {
                       id="onboarding-pincode"
                       value={pincode}
                       onChange={(e) => {
-                        setPincode(india ? e.target.value.replace(/\D/g, "").slice(0, 6) : e.target.value.slice(0, 10));
-                       
+                        const next = india ? e.target.value.replace(/\D/g, "").slice(0, 6) : e.target.value.slice(0, 10);
+                        setPincode(next);
+                        if (india) onPincode(next);
                         setGpsPoint(null);
                       }}
                       placeholder={india ? "6-digit pincode" : "Postal code"}
@@ -2371,8 +2378,9 @@ export default function Onboarding() {
                       className="rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor"
                     />
                     {pincode.length > 0 && !pincodeValid && (
-                      <p className="text-xs text-brand-vendor">{india ? "Enter all 6 digits of your pincode." : "Enter your postal code (letters, digits, spaces or dashes)."}</p>
+                      <p className="text-xs text-red-600">{india ? "Enter all 6 digits of your pincode." : "Enter your postal code (letters, digits, spaces or dashes)."}</p>
                     )}
+                    {india && filledByPincode && <PincodeStateNote />}
                   </div>
                   <div className="space-y-1">
                     <Label className="text-sm font-medium text-brand-ink">Add any nearby landmark (optional)</Label>
@@ -3513,47 +3521,6 @@ function SkipStepCard({ title, text, onSkip, disabled = false }: {
       >
         Skip this step <ArrowRight className="ml-1.5 h-4 w-4" />
       </Button>
-    </div>
-  );
-}
-
-function BusinessInfoStepper({ currentStep }: { currentStep: number }) {
-  const steps = [
-    "Business Details",
-    "Business Address",
-    "Supplier Details",
-  ];
-  const activeIndex = Math.min(Math.max(currentStep - 2, 0), steps.length - 1);
-
-  return (
-    <div className="mx-auto max-w-2xl px-6 pb-4">
-      <div className="flex items-start justify-between">
-        {steps.map((label, index) => {
-          const isDone = index < activeIndex;
-          const isActive = index === activeIndex;
-          return (
-            <div key={label} className="flex flex-1 flex-col items-center text-center gap-2">
-              {isDone ? (
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-success">
-                  <Check className="h-4 w-4 text-white" />
-                </div>
-              ) : isActive ? (
-                <div className="h-8 w-8 rounded-full bg-brand-vendor" />
-              ) : (
-                <div className="h-8 w-8 rounded-full border border-brand-border" />
-              )}
-              <span
-                className={cn(
-                  "text-[11px] font-medium",
-                  isActive ? "text-brand-vendor" : isDone ? "text-brand-success" : "text-brand-border",
-                )}
-              >
-                {label}
-              </span>
-            </div>
-          );
-        })}
-      </div>
     </div>
   );
 }

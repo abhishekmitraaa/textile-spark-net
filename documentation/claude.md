@@ -69,7 +69,7 @@ Rules decided before or outside of Claude Code sessions.
   checks it. **The Free plan allows 10 listings** (Mitra, 2026-11-16, "allow 10 lisitng for free plan", confirmed the same day
   knowing Basic also allows 10: "We'll give 10 free listing"; the other
   plans unchanged; `20261116100200`, which also resumed Free sellers' paused listings up to 10). **Silver allows 20 listings**
-  (Mitra, 2026-12-18, "it should 20 listings"; it was 19; `20261218140000`). **Leads are the same on every plan** (Mitra, 2026-10-02): the same ranked feed and
+  (Mitra, 2026-12-18, "it should 20 listings"; it was 19; `20261218140000`). **Basic allows 15 listings** (Mitra, 2026-12-23, "raise the basic to 15"; it was 10, as Free; `20261223100000`). **Leads are the same on every plan** (Mitra, 2026-10-02): the same ranked feed and
   no cap on how many a vendor quotes on (RFQ/leads R2), except requirements from overseas buyers,
   which only Gold and VIP see, VIP 24 hours first (Mitra, 2026-10-08; subscriptions P7).
 - **Seller registration documents** (Seller Registration FAQ, Andy 2026-10-02; skippable at registration since 2026-12-08,

@@ -35,7 +35,7 @@ const WANT: Record<Plan, {
 }> = {
   free: { cap: 10, scope: "none", seal: "none", boost: 0, featured: "none", channels: [], crm: "none", am: "none", overseas: "none",
     pages: { "/lead-alerts": false, "/overseas-leads": false, "/crm": false, "/crm/analytics": false, "/account-manager": false, "/visibility": false } },
-  basic: { cap: 10, scope: "state_1", seal: "verified", boost: 1, featured: "none", channels: ["digest"], crm: "none", am: "none", overseas: "none",
+  basic: { cap: 15, scope: "state_1", seal: "verified", boost: 1, featured: "none", channels: ["digest"], crm: "none", am: "none", overseas: "none",
     pages: { "/lead-alerts": true, "/overseas-leads": false, "/crm": false, "/crm/analytics": false, "/account-manager": false, "/visibility": true } },
   silver: { cap: 20, scope: "state_4", seal: "verified", boost: 2, featured: "top10", channels: ["app", "digest"], crm: "pipeline", am: "shared", overseas: "none",
     pages: { "/lead-alerts": true, "/overseas-leads": false, "/crm": true, "/crm/analytics": false, "/account-manager": true, "/visibility": true } },

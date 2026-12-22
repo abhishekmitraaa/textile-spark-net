@@ -69,6 +69,8 @@ interface RawQuote {
   fabric: string | null; comment: string | null; status: QuoteStatus; created_at: string;
   /** When the seller last revised the terms (set by the database); null until then. */
   updated_at?: string | null;
+  /** The photo or PDF sent with the quote (2026-12-23). */
+  file_path?: string | null; file_name?: string | null;
 }
 interface RawVendor { id: string; brand_name: string | null; is_verified: boolean; city: string | null; rating_avg: number; reviews_count: number; plan_expires_at: string | null; ad_verified_until: string | null }
 
@@ -98,6 +100,7 @@ function mapQuote(q: RawQuote, v?: RawVendor): VendorQuote {
     sampleTimeline: q.sample_timeline ?? "—", fabric: q.fabric ?? "—", comment: q.comment ?? "",
     submittedAgo: ago(q.created_at), isNew: q.status === "pending",
     attachments: { images: [], videos: [], documents: [] },
+    file: q.file_path ? { path: q.file_path, name: q.file_name ?? null } : null,
     terms: {
       currency: q.currency, price_per_unit: q.price_per_unit, moq: q.moq, lead_time: q.lead_time,
       sampling_cost: q.sampling_cost, sample_timeline: q.sample_timeline,
@@ -726,7 +729,8 @@ async function fetchOpenRfqs(vendorId: string, limit: number, overseasOnly: bool
       score: m?.score ?? 0,
       strongMatch: (m?.similarity ?? 0) >= STRONG_MATCH_SIMILARITY,
       near: Boolean(m?.near),
-      details: attributeDetails(r.attributes),
+      // The budget is on the card already ("₹350–₹500/unit"): "Budget max / Budget min" said it again (2026-12-23).
+      details: attributeDetails(omitKeys(r.attributes, ["budgetMin", "budgetMax"])),
       overseas: Boolean(r.overseas),
       buyerCountryCode: r.buyer_country_code ?? null,
       vipUntil: r.overseas_vip_until ?? null,
@@ -753,6 +757,8 @@ export interface NewQuote {
   rfqId: string; pricePerUnit: number; currency?: string; moq?: number | null;
   leadTime?: string | null; samplingCost?: number | null; sampleTimeline?: string | null;
   fabric?: string | null; comment?: string | null;
+  /** A photo or PDF sent with the quote (quote-files bucket; lib/quoteFiles.ts). Left out, a saved one stays. */
+  filePath?: string; fileName?: string;
 }
 // ── Vendor: my submitted quotes (for the Quotes → "My Quotes" tab) ──
 export interface MySubmittedQuote {
@@ -770,6 +776,8 @@ export interface MySubmittedQuote {
   comment: string | null;
   /** Whether the request is still open (my_quoted_rfqs), when known. */
   requestStatus: "active" | "closed" | null;
+  /** The photo or PDF the seller sent with it (2026-12-23). */
+  file: { path: string; name: string | null } | null;
 }
 
 function mapQuoteStatus(s: QuoteStatus): MySubmittedQuote["status"] {
@@ -834,6 +842,7 @@ async function fetchMySubmittedQuotes(vendorId: string): Promise<MySubmittedQuot
       totalQuotes: rfq?.quotes_total ?? 1,
       status: mapQuoteStatus(q.status),
       comment: q.comment?.trim() || null,
+      file: q.file_path ? { path: q.file_path, name: q.file_name ?? null } : null,
       requestStatus: rfq?.status ?? null,
       // A buyer-written URL: only this project's Storage is shown (lib/storageUrl.ts).
       image: ownStorageUrl(rfq?.image) ?? undefined,
@@ -979,9 +988,18 @@ export async function submitQuote(vendorId: string, q: NewQuote): Promise<void> 
       price_per_unit: q.pricePerUnit, price_inr: q.pricePerUnit, moq: q.moq ?? null,
       lead_time: q.leadTime ?? null, sampling_cost: q.samplingCost ?? null,
       sample_timeline: q.sampleTimeline ?? null, fabric: q.fabric ?? null, comment: q.comment ?? null,
+      ...(q.filePath ? { file_path: q.filePath, file_name: q.fileName ?? null } : {}),
       status: "pending",
     },
     { onConflict: "rfq_id,vendor_id" }
   );
   if (error) throw error;
+}
+
+/** The answers without the keys a card already shows in its own words. */
+function omitKeys(attributes: Record<string, unknown> | null | undefined, keys: string[]): Record<string, unknown> | null {
+  if (!attributes) return null;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(attributes)) if (!keys.includes(k)) out[k] = v;
+  return out;
 }

@@ -11,7 +11,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useMyProducts } from "@/lib/queries/products";
 import {
   useMyVideos, createProductVideo, deleteProductVideo, probeVideoFile, sniffVideoContainer, onThumbError,
-  MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS, ACCEPTED_VIDEO_MIME, type VideoProbe,
+  MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS, MIN_VIDEO_SECONDS, ACCEPTED_VIDEO_MIME, type VideoProbe,
 } from "@/lib/queries/videos";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -426,6 +426,12 @@ const UploadVideo = () => {
       removeFile();
       return;
     }
+    // Too short to show much (2026-12-23): said before upload, not only when Cosora's review turns it down. It can still go.
+    if (probe.durationSeconds < MIN_VIDEO_SECONDS) {
+      toast.warning(`This clip is ${Math.max(1, Math.round(probe.durationSeconds))} seconds long`, {
+        description: `Buyers see more in ${MIN_VIDEO_SECONDS}–${MAX_VIDEO_SECONDS} seconds. You can still publish it, or choose a longer clip.`,
+      });
+    }
     if (probe.width > probe.height) {
       toast.warning("This clip is landscape", {
         description: "The reel is full-screen portrait (9:16), so a landscape video will be cropped.",
@@ -633,6 +639,7 @@ const UploadVideo = () => {
                 />
                 <button
                   onClick={removeFile}
+                  aria-label="Remove this video"
                   className="absolute top-2 right-2 w-7 h-7 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center transition-colors"
                 >
                   <X className="w-4 h-4 text-white" />
@@ -647,6 +654,17 @@ const UploadVideo = () => {
 
             {/* Duration could not be read — submit is blocked, so say so here
                 rather than letting the vendor fill the whole form first. */}
+            {/* Shorter than the 15 seconds the page asks for (2026-12-23): said here, where the clip is. */}
+            {probe && selectedFile && probe.durationSeconds < MIN_VIDEO_SECONDS && (
+              <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5" role="status" data-testid="video-short-note">
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+                <p className="text-xs leading-relaxed text-amber-800">
+                  <span className="font-bold">{`This clip is ${Math.max(1, Math.round(probe.durationSeconds))} seconds long`}</span>{". "}
+                  {`Buyers see more in ${MIN_VIDEO_SECONDS}–${MAX_VIDEO_SECONDS} seconds. You can still publish it, or choose a longer clip.`}
+                </p>
+              </div>
+            )}
+
             {probeFailed && selectedFile && (
               <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />

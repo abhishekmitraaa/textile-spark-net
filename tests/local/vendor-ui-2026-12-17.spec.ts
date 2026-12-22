@@ -33,7 +33,7 @@ async function sellerWithLiveListing(prefix: string) {
   return { ...who, productId: id, name };
 }
 
-test("Save Changes with nothing changed keeps a live listing live; a change still sends it to review", async ({ browser }) => {
+test("Save Changes with nothing changed or a new price keeps a live listing live; another change sends it to review", async ({ browser }) => {
   test.setTimeout(120_000);
   const seller = await sellerWithLiveListing("same");
   const ctx = await contextWithSession(browser, seller.session, { width: 1280, height: 1000 });
@@ -50,10 +50,20 @@ test("Save Changes with nothing changed keeps a live listing live; a change stil
   expect(sql(`select status from public.products where id = '${seller.productId}'`)).toBe("live");
   expect(sql(`select count(*) from admin.listing_edits where entity = 'product' and entity_id = '${seller.productId}'`)).toBe("0");
 
+  // A new price alone keeps it live (Mitra, 2026-12-23).
   await page.goto(`${BUYER_URL}/upload?id=${seller.productId}`);
-  await expect(page.getByTestId("edit-rereview-note")).toBeVisible();
+  await expect(page.getByTestId("edit-rereview-note")).toContainText("A new price goes live at once");
   for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#price").fill("99");
+  await page.getByRole("button", { name: "Save Changes" }).click();
+  await expect(page.getByText("Price updated")).toBeVisible();
+  await expect.poll(() => sql(`select status || '|' || price_value::int from public.products where id = '${seller.productId}'`)).toBe("live|99");
+
+  // Anything else still goes to review.
+  await page.goto(`${BUYER_URL}/upload?id=${seller.productId}`);
+  await expect(page.getByTestId("edit-rereview-note")).toBeVisible();
+  await page.locator("#name").fill(`${seller.name} renamed`);
+  for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Save Changes" }).click();
   await expect(page.getByText("Product updated")).toBeVisible();
   await expect.poll(() => sql(`select status from public.products where id = '${seller.productId}'`)).toBe("under_review");

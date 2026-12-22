@@ -51,7 +51,7 @@ async function toStep5(page: Page) {
   await expect(types).toBeVisible({ timeout: 10_000 });
   await types.getByRole("button", { name: "Manufacturer", exact: true }).click();
   await page.getByRole("button", { name: "Add business categories" }).click();
-  await page.getByRole("button", { name: "+ Add New Category" }).click();
+  await page.getByRole("button", { name: "Add categories" }).click();
   await page.getByText("Garment Manufacturer", { exact: true }).click();
   await page.getByRole("button", { name: /Done \(1\)/ }).click();
   const proceed = page.getByRole("button", { name: "Proceed", exact: true });

@@ -2252,6 +2252,7 @@ export type Database = {
           pattern: string[] | null
           paused_at: string | null
           paused_from: string | null
+          paused_by_seller: boolean
           price_value: number | null
           rating_avg: number
           rejection_reason: string | null
@@ -2299,6 +2300,7 @@ export type Database = {
           pattern?: string[] | null
           paused_at?: string | null
           paused_from?: string | null
+          paused_by_seller?: boolean
           price_value?: number | null
           rating_avg?: number
           rejection_reason?: string | null
@@ -2346,6 +2348,7 @@ export type Database = {
           pattern?: string[] | null
           paused_at?: string | null
           paused_from?: string | null
+          paused_by_seller?: boolean
           price_value?: number | null
           rating_avg?: number
           rejection_reason?: string | null
@@ -2435,6 +2438,8 @@ export type Database = {
           created_at: string
           currency: string
           fabric: string | null
+          file_name: string | null
+          file_path: string | null
           id: string
           lead_time: string | null
           moq: number | null
@@ -2452,6 +2457,8 @@ export type Database = {
           created_at?: string
           currency?: string
           fabric?: string | null
+          file_name?: string | null
+          file_path?: string | null
           id?: string
           lead_time?: string | null
           moq?: number | null
@@ -2469,6 +2476,8 @@ export type Database = {
           created_at?: string
           currency?: string
           fabric?: string | null
+          file_name?: string | null
+          file_path?: string | null
           id?: string
           lead_time?: string | null
           moq?: number | null
@@ -4869,6 +4878,8 @@ export type Database = {
       }
     }
     Functions: {
+      product_set_out_of_stock: { Args: { p_out: boolean; p_product: string }; Returns: Json }
+      quote_file_read_allowed: { Args: { p_name: string }; Returns: boolean }
       accept_buyer_terms: { Args: { p_version: string }; Returns: undefined }
       buyer_terms_version: { Args: never; Returns: string }
       ad_reason_labels: {

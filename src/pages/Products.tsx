@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
-import { useMyProducts, useProductCap, deleteProduct, duplicateProduct, type VendorProductRow } from "@/lib/queries/products";
+import { useMyProducts, useProductCap, deleteProduct, duplicateProduct, setProductOutOfStock, type VendorProductRow } from "@/lib/queries/products";
 import { priceText } from "@/lib/currency";
 import { LiveListingsDialog } from "@/components/vendor/LiveListingsDialog";
 import { cn } from "@/lib/utils";
@@ -17,14 +17,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   Plus, Search, Share2, MoreVertical,
-  Eye, MessageSquare, Edit2, Trash2, Copy,
+  Eye, MessageSquare, Edit2, Trash2, Copy, PackageX, PackageCheck,
   ChevronDown, Camera, PackageOpen, SearchX, LogIn, PauseCircle, AlertTriangle,
 } from "lucide-react";
 import { cdnUrl } from "@/lib/imageCdn";
 import { useOverlayCloses } from "@/hooks/useOverlayCloses";
 
 // The status values the filter offers; a notice may open the page on one (/products?status=rejected).
-const STATUS_FILTERS = ["all", "active", "draft", "pending", "paused", "rejected"] as const;
+const STATUS_FILTERS = ["all", "active", "draft", "pending", "paused", "out_of_stock", "rejected"] as const;
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const TAP = { scale: 0.97 };
@@ -65,6 +65,8 @@ const STATUS = {
   draft:   { label: "Draft",        pill: "bg-gray-100 text-gray-500" },
   // Over the plan's limit: hidden from buyers until the plan allows it again (subscriptions P4).
   paused:  { label: "Paused",       pill: "bg-blue-100 text-blue-700" },
+  // Hidden by the seller, not the plan (2026-12-23): "Show again" in its menu brings it back.
+  outOfStock: { label: "Out of stock", pill: "bg-orange-100 text-orange-700" },
   // Turned down by Cosora's review, with its reason under the name (2026-10-21; it showed as "Draft").
   rejected: { label: "Rejected",    pill: "bg-red-100 text-red-700" },
 } as const;
@@ -107,12 +109,15 @@ function ShareButton({ id, className }: { id: string; className?: string }) {
   );
 }
 
-function RowMenu({ id, open, onOpenChange, onDelete, onDuplicate }: {
+function RowMenu({ id, open, onOpenChange, onDelete, onDuplicate, stock, onStock }: {
   id: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onDelete: (id: string) => void;
   onDuplicate: (id: string) => void;
+  /** "live": can be marked out of stock; "out": can be shown again; null: neither (2026-12-23). */
+  stock: "live" | "out" | null;
+  onStock: (id: string, out: boolean) => void;
 }) {
   return (
     <div className="relative">
@@ -133,8 +138,24 @@ function RowMenu({ id, open, onOpenChange, onDelete, onDuplicate }: {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: -4 }}
               transition={{ duration: 0.1 }}
-              className="absolute right-0 top-8 z-20 bg-white border border-gray-100 rounded-xl shadow-xl py-1 w-36"
+              className="absolute right-0 top-8 z-20 bg-white border border-gray-100 rounded-xl shadow-xl py-1 w-48"
             >
+              {stock === "live" && (
+                <button
+                  onClick={() => { onStock(id, true); onOpenChange(false); }}
+                  className="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+                >
+                  <PackageX className="w-4 h-4" /> Mark out of stock
+                </button>
+              )}
+              {stock === "out" && (
+                <button
+                  onClick={() => { onStock(id, false); onOpenChange(false); }}
+                  className="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+                >
+                  <PackageCheck className="w-4 h-4" /> Show again
+                </button>
+              )}
               <button
                 onClick={() => { onDuplicate(id); onOpenChange(false); }}
                 className="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
@@ -166,10 +187,11 @@ function ScoreBar({ value, barClass }: { value: number; barClass?: string }) {
   );
 }
 
-function ProductRow({ product, onDelete, onDuplicate }: {
+function ProductRow({ product, onDelete, onDuplicate, onStock }: {
   product: VendorProductRow;
   onDelete: (id: string) => void;
   onDuplicate: (id: string) => void;
+  onStock: (id: string, out: boolean) => void;
 }) {
   const navigate = useNavigate();
   const reduced = useReducedMotion();
@@ -178,8 +200,10 @@ function ProductRow({ product, onDelete, onDuplicate }: {
   useOverlayCloses(menuOpen, () => setMenuOpen(false));
   const mod = product.moderation ? MODERATION[product.moderation.state] : null;
   // A flagged listing the plan has paused still reads "Paused"; its box says it is flagged.
-  const status = mod && product.status !== "paused" ? mod : STATUS[product.status];
+  const status = product.outOfStock ? STATUS.outOfStock : mod && product.status !== "paused" ? mod : STATUS[product.status];
   const removed = product.moderation?.state === "removed";
+  // Out of stock (2026-12-23): a live listing can be hidden by its seller, and one they hid shown again.
+  const stock: "live" | "out" | null = product.outOfStock ? "out" : product.status === "active" && !product.moderation ? "live" : null;
   const editHref = `/upload?id=${product.id}`;
   // The listing as buyers see it, without leaving the seller side (2026-12-17).
   const previewHref = `/products/${product.id}/preview`;
@@ -247,7 +271,7 @@ function ProductRow({ product, onDelete, onDuplicate }: {
         <div className="pointer-events-auto flex flex-col items-end gap-2 shrink-0">
           <div className="flex items-center gap-1">
             <ShareButton id={product.id} />
-            <RowMenu id={product.id} open={menuOpen} onOpenChange={setMenuOpen} onDelete={onDelete} onDuplicate={onDuplicate} />
+            <RowMenu id={product.id} open={menuOpen} onOpenChange={setMenuOpen} onDelete={onDelete} onDuplicate={onDuplicate} stock={stock} onStock={onStock} />
           </div>
           <span className="text-[9px] text-gray-300 font-mono">{product.productCode}</span>
           {!removed && (
@@ -330,7 +354,7 @@ function ProductRow({ product, onDelete, onDuplicate }: {
             </button>
           )}
           <ShareButton id={product.id} />
-          <RowMenu id={product.id} open={menuOpen} onOpenChange={setMenuOpen} onDelete={onDelete} onDuplicate={onDuplicate} />
+          <RowMenu id={product.id} open={menuOpen} onOpenChange={setMenuOpen} onDelete={onDelete} onDuplicate={onDuplicate} stock={stock} onStock={onStock} />
         </div>
       </div>
 
@@ -445,7 +469,8 @@ const Products = () => {
   );
   const filtered = products.filter(p => {
     const matchSearch = !search || p.name.toLowerCase().includes(search.toLowerCase());
-    const matchStatus = statusFilter === "all" || p.status === statusFilter;
+    const matchStatus = statusFilter === "all"
+      || (statusFilter === "out_of_stock" ? p.outOfStock : statusFilter === "paused" ? p.status === "paused" && !p.outOfStock : p.status === statusFilter);
     const matchCategory = categoryFilter === "all" || (p.categoryName?.trim() || UNCATEGORISED) === categoryFilter;
     return matchSearch && matchStatus && matchCategory;
   });
@@ -467,6 +492,18 @@ const Products = () => {
       toast.success("Product deleted");
     } catch (e) {
       toast.error("Delete failed", { description: errorMessage(e) });
+    }
+  };
+
+  const handleStock = async (id: string, out: boolean) => {
+    try {
+      const after = await setProductOutOfStock(id, out);
+      refresh();
+      if (out) toast.success("Marked out of stock", { description: "Buyers don't see it now. Choose Show again from its menu when you have stock." });
+      else if (after === "live") toast.success("Shown to buyers again");
+      else toast.success("Sent for review", { description: "You edited it while it was out of stock, so Cosora checks it first (24–48h)." });
+    } catch (e) {
+      toast.error(out ? "Couldn't mark it out of stock" : "Couldn't show it again", { description: errorMessage(e) });
     }
   };
 
@@ -642,7 +679,8 @@ const Products = () => {
                   <option value="active">Published</option>
                   <option value="draft">Draft</option>
                   <option value="pending">Pending Review</option>
-                  <option value="paused">Paused</option>
+                  <option value="paused">Paused (plan limit)</option>
+                  <option value="out_of_stock">Out of stock</option>
                   <option value="rejected">Rejected</option>
                 </select>
                 <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
@@ -753,6 +791,7 @@ const Products = () => {
                   product={p}
                   onDelete={(id) => setDeleting(filtered.find((x) => x.id === id) ?? null)}
                   onDuplicate={handleDuplicate}
+                  onStock={handleStock}
                 />
               ))}
             </motion.div>
@@ -786,7 +825,7 @@ const Products = () => {
           mode={picker ?? "swap"}
           limit={pickerLimit}
           planName={picker === "keep" ? cap?.next?.planName ?? "" : cap?.planName ?? ""}
-          products={products}
+          products={products.filter((p) => !p.outOfStock)}
           initialIds={pickerIds}
           onClose={() => setPicker(null)}
           onSaved={(res) => {

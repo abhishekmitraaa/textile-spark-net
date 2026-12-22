@@ -143,7 +143,9 @@ export function mapProductRow(p: RawProduct, vendor?: RawVendor): ProductCardDat
     fabric: p.fabric ?? "—",
     gsm: p.gsm ?? "—",
     fitType: p.fit_type ?? "—",
-    gender: p.gender ?? "Unisex",
+    // No gender is no gender (2026-12-23): "Unisex" was put on every fabric, trim and machine, so a Gender filter showed
+    // on their stores and "Unisex" matched them.
+    gender: p.gender ?? "",
     categoryName: p.categories?.name ?? null,
     categoryId: p.category_id ?? null,
     image: imgs[0] ?? PLACEHOLDER,
@@ -638,6 +640,8 @@ export interface VendorProductRow {
   image: string;
   /** paused: over the plan's limit, hidden from buyers until the plan allows it again (P4). */
   status: "active" | "draft" | "pending" | "paused" | "rejected";
+  /** Paused by the seller, not the plan: marked out of stock (2026-12-23). Shown again with "Show again". */
+  outOfStock: boolean;
   /** Cosora's reason, on a rejected listing (shown on Products; the seller is also notified). */
   rejectionReason: string | null;
   /**
@@ -674,7 +678,7 @@ export interface VendorProductModeration {
 }
 
 interface RawMyProduct {
-  id: string; name: string; price_value: number | null; status: string;
+  id: string; name: string; price_value: number | null; status: string; paused_by_seller?: boolean | null;
   rejection_reason: string | null; removed_at: string | null; removed_reason: string | null;
   flagged_at: string | null; flag_reason: string | null;
   enquiries_count: number; views_count: number; description: string | null; fabric: string | null;
@@ -729,7 +733,7 @@ export function sellingUnit(unit: string | null | undefined): string {
 async function fetchMyProducts(vendorId: string): Promise<VendorProductRow[]> {
   const { data, error } = await supabase
     .from("products")
-    .select("id, name, price_value, status, rejection_reason, removed_at, removed_reason, flagged_at, flag_reason, enquiries_count, views_count, description, fabric, category_name, category_id, unit, currency, moq, gsm, fit_type, gender, location, sold_count, rating_avg, reviews_count, created_at, product_images ( url, position )")
+    .select("id, name, price_value, status, paused_by_seller, rejection_reason, removed_at, removed_reason, flagged_at, flag_reason, enquiries_count, views_count, description, fabric, category_name, category_id, unit, currency, moq, gsm, fit_type, gender, location, sold_count, rating_avg, reviews_count, created_at, product_images ( url, position )")
     .eq("vendor_id", vendorId)
     .order("created_at", { ascending: false });
   if (error) throw error;
@@ -746,6 +750,7 @@ async function fetchMyProducts(vendorId: string): Promise<VendorProductRow[]> {
       unit: sellingUnit(p.unit),
       image: img,
       status: toUiStatus(p.status),
+      outOfStock: p.status === "paused" && Boolean(p.paused_by_seller),
       rejectionReason: p.status === "rejected" ? p.rejection_reason : null,
       moderation: moderationOf(p),
       categoryName: p.category_name,
@@ -1037,6 +1042,8 @@ export interface EditableProduct {
   gender: string | null;
   category_id: string | null;
   status: string;
+  /** Marked out of stock by the seller (status paused, 2026-12-23), as opposed to paused by the plan. */
+  pausedBySeller: boolean;
   images: string[];
   /** The rows behind `images`, in the same order: the edit form removes and reorders photos by row. */
   imageRows: { id: string; url: string; position: number }[];
@@ -1065,7 +1072,7 @@ export interface EditableProduct {
 async function fetchProductForEdit(id: string): Promise<EditableProduct | null> {
   const { data, error } = await supabase
     .from("products")
-    .select("id, name, description, price_value, moq, fabric, gsm, fit_type, gender, category_id, status, sizes, colour, pattern, occasion, neck_type, sleeve_type, collar_type, country_of_origin, waist_sizes, lengths, customization_available, location, unit, attributes, product_images ( id, url, position )")
+    .select("id, name, description, price_value, moq, fabric, gsm, fit_type, gender, category_id, status, paused_by_seller, sizes, colour, pattern, occasion, neck_type, sleeve_type, collar_type, country_of_origin, waist_sizes, lengths, customization_available, location, unit, attributes, product_images ( id, url, position )")
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
@@ -1078,6 +1085,7 @@ async function fetchProductForEdit(id: string): Promise<EditableProduct | null> 
     id: row.id, name: row.name, description: row.description, price_value: row.price_value,
     moq: row.moq, fabric: row.fabric, gsm: row.gsm, fit_type: row.fit_type, gender: row.gender,
     category_id: row.category_id, status: row.status,
+    pausedBySeller: Boolean((row as unknown as { paused_by_seller?: boolean }).paused_by_seller),
     sizes: row.sizes ?? null,
     colour: row.colour ?? null,
     pattern: row.pattern ?? null,
@@ -1201,4 +1209,14 @@ export async function updateProduct(id: string, patch: ProductPatch): Promise<vo
   const { data, error } = await supabase.from("products").update(patch).eq("id", id).select("id");
   if (error) throw error;
   assertWrote(data, "Update");
+}
+
+/**
+ * Marks a live listing out of stock (hidden from buyers, no plan slot) or shows it again (Mitra, 2026-12-23, seller
+ * suggestion 9). Returns the listing's status after: "paused", "live", or "under_review" when it was edited meanwhile.
+ */
+export async function setProductOutOfStock(id: string, out: boolean): Promise<string> {
+  const { data, error } = await supabase.rpc("product_set_out_of_stock", { p_product: id, p_out: out });
+  if (error) throw error;
+  return String(((data ?? {}) as { status?: string }).status ?? "");
 }

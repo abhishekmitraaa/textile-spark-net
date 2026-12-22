@@ -6,6 +6,7 @@ import {
 import { fmtMoney, samplingText, type QuoteStatus, type VendorQuote } from "@/lib/quotesData";
 import { cn } from "@/lib/utils";
 import { quoteRatingText } from "@/lib/quotesData";
+import { QuoteFileButton } from "@/components/vendor/QuoteFormFields";
 
 const STATUS_STYLES: Record<QuoteStatus, { label: string; cls: string }> = {
   pending: { label: "Pending", cls: "bg-blue-50 text-blue-600" },
@@ -117,6 +118,13 @@ export default function ReceivedQuoteCard({
         <p data-no-translate className="mt-3 rounded-lg bg-blue-50/60 px-3 py-2 text-[11px] leading-relaxed text-gray-600">
           {q.comment}
         </p>
+      )}
+
+      {/* The photo or PDF the seller sent with it (2026-12-23). */}
+      {q.file && (
+        <div className="mt-2" data-no-translate>
+          <QuoteFileButton path={q.file.path} name={q.file.name} />
+        </div>
       )}
 
       <button onClick={onDetails} className="mt-3 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:border-gray-300 transition-colors">

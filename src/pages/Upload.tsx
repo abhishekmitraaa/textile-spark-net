@@ -360,6 +360,17 @@ const Upload = () => {
     if (editBaseline === null && editHydrated && editSellerDone && editFingerprint) setEditBaseline(editFingerprint);
   }, [editBaseline, editHydrated, editSellerDone, editFingerprint]);
   const editUnchanged = editBaseline !== null && editFingerprint === editBaseline;
+  // The same without the price and its unit (Mitra, 2026-12-23: "the change in pricing doesnt have to go under the
+  // review"): when only those changed, a live listing stays live (the database agrees: admin.listing_edit_rereview).
+  const noPricing = (f: ReturnType<typeof listingFields>) => ({ ...f, price_value: null, unit: null });
+  const editFingerprintNoPrice = isEdit && editing
+    ? JSON.stringify([noPricing(listingFields()), editMoq() ?? null, editMoq() === undefined, asksCategory && [selectedCategory, selectedSubCategory], images.map((i) => i.rowId ?? "new"), videoFiles.length, pdfFiles.length])
+    : null;
+  const [editBaselineNoPrice, setEditBaselineNoPrice] = useState<string | null>(null);
+  useEffect(() => {
+    if (editBaselineNoPrice === null && editHydrated && editSellerDone && editFingerprintNoPrice) setEditBaselineNoPrice(editFingerprintNoPrice);
+  }, [editBaselineNoPrice, editHydrated, editSellerDone, editFingerprintNoPrice]);
+  const onlyPriceChanged = !editUnchanged && editBaselineNoPrice !== null && editFingerprintNoPrice === editBaselineNoPrice;
   // The chips the Pricing step offers, or null for none: the edited listing's own set; else, for a garment
   // without a size field, the generic letters. What's already chosen always stays visible.
   const pricingSizeBase: string[] | null = isEdit
@@ -616,6 +627,8 @@ const Upload = () => {
       // 'under_review' (buyers can't see it yet); an explicit draft stays hidden.
       const nextStatus = intent === "draft" ? "draft" : "under_review";
       const pausedEdit = isEdit && editing?.status === "paused" && nextStatus === "under_review";
+      // A live listing with only a new price stays live: nothing to review (2026-12-23).
+      const livePriceEdit = isEdit && editing?.status === "live" && nextStatus === "under_review" && onlyPriceChanged;
       const fields = listingFields();
       const str = (id: string): string | null => {
         const v = formValues[id];
@@ -632,17 +645,21 @@ const Upload = () => {
           // A paused listing (over the plan's limit, subscriptions P4) stays paused: sending
           // it to review would count against the limit that paused it. The database marks
           // the edit, so it goes through review when the plan has room for it again.
-          status: pausedEdit ? undefined : nextStatus,
+          status: pausedEdit || livePriceEdit ? undefined : nextStatus,
         });
         await saveEditedImages(editId);
         await uploadMedia(editId, subNameForMedia());
         clearDraft();
         queryClient.invalidateQueries({ queryKey: ["products"] });
       queryClient.invalidateQueries({ queryKey: ["vendor_dashboard"] }); // Seller Home's counts (SH-015)
-        toast.success("Product updated", {
-          description: pausedEdit
-            ? "This listing is paused. It goes through review when your plan has room for it again."
-            : nextStatus === "under_review" ? "Resubmitted for review (24–48h)." : "Saved as draft.",
+        toast.success(livePriceEdit ? "Price updated" : "Product updated", {
+          description: livePriceEdit
+            ? "Your listing stays live with the new price."
+            : pausedEdit && editing?.pausedBySeller
+              ? "It stays out of stock until you show it again from Products."
+              : pausedEdit
+                ? "This listing is paused. It goes through review when your plan has room for it again."
+                : nextStatus === "under_review" ? "Resubmitted for review (24–48h)." : "Saved as draft.",
         });
         navigate("/products");
         return;
@@ -814,11 +831,11 @@ const Upload = () => {
         <p className="mt-1 text-sm text-muted-foreground">
           {isEdit ? "Update your listing details, images, and pricing" : category ? `Adding to: ${category.name}` : "Select a category to get started"}
         </p>
-        {/* Every change to a live listing goes back to review: the database sends it there whatever
-            the page saves (20261010124955_listing_edit_rereview), so say so before the seller saves. */}
+        {/* A change to a live listing goes back to review, but for its price (2026-12-23): the database decides
+            (admin.listing_edit_rereview), so say so before the seller saves. */}
         {isEdit && editing?.status === "live" && (
           <p className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" data-testid="edit-rereview-note">
-            This listing is live. If you change anything, saving sends it back to review: buyers won't see it until it's approved (24–48h).
+            This listing is live. A new price goes live at once. If you change anything else, saving sends it back to review: buyers won't see it until it's approved (24–48h).
           </p>
         )}
       </motion.div>

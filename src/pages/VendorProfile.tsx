@@ -1030,6 +1030,8 @@ const VendorProfile = () => {
                 {storeCategories.find((c) => c.slot === categoryFilter)?.label} <X className="h-3 w-3" />
               </button>
             )}
+            {/* Only for a store whose listings have a gender (2026-12-23): on a fabric store it could match nothing. */}
+            {(genderFilter || vpProducts.some((p) => Boolean(p.gender))) && (
             <div className="relative">
               <select aria-label="Gender" value={genderFilter} onChange={(e) => setGenderFilter(e.target.value as "" | GenderFilter)}
                 className="appearance-none rounded-full border border-gray-200 px-3 py-1.5 text-xs text-gray-700 font-semibold focus:outline-none pr-6">
@@ -1038,6 +1040,7 @@ const VendorProfile = () => {
               </select>
               <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 text-gray-400" />
             </div>
+            )}
             <div className="relative">
               <select aria-label="Sort by" value={sortKey} onChange={(e) => setSortKey(e.target.value as "" | "sold" | "rating")}
                 className="appearance-none rounded-full border border-gray-200 px-3 py-1.5 text-xs text-gray-700 font-semibold focus:outline-none pr-6">

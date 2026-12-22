@@ -3,6 +3,8 @@ import { quotePrice, quoteMoq } from "@/lib/quotePrice";
 import { errorMessage } from "@/lib/errorMessage";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { QuoteFormFields } from "@/components/vendor/QuoteFormFields";
+import { EMPTY_QUOTE_FORM, quoteFileName, removeQuoteFile, uploadQuoteFile, type QuoteFormState } from "@/lib/quoteFiles";
 import { toast } from "@/lib/toast";
 import { Link } from "react-router-dom";
 import { Send, Check, Loader2, Sparkles, Globe2, Clock, KanbanSquare, MapPin } from "lucide-react";
@@ -117,11 +119,11 @@ export default function OpenRfqLeads({ overseasOnly = false, focusRfqId = null, 
   };
 
   const [openId, setOpenId] = useState<string | null>(null);
-  const [form, setForm] = useState({ price: "", moq: "", leadTime: "", comment: "" });
+  const [form, setForm] = useState<QuoteFormState>(EMPTY_QUOTE_FORM);
   // One form serves every card, so opening another card starts it empty (2026-10-21): terms typed for one
   // buyer used to carry over, one tap from being sent to another.
   const openQuote = (id: string) => {
-    if (id !== openId) setForm({ price: "", moq: "", leadTime: "", comment: "" });
+    if (id !== openId) setForm(EMPTY_QUOTE_FORM);
     setOpenId(id);
   };
   const [busy, setBusy] = useState(false);
@@ -154,13 +156,22 @@ export default function OpenRfqLeads({ overseasOnly = false, focusRfqId = null, 
     const moq = quoteMoq(form.moq);
     if (moq === undefined) { toast.error("Enter the MOQ as a whole number, or leave it blank"); return; }
     setBusy(true);
+    let filePath: string | null = null;
     try {
-      await submitQuote(user.id, {
-        rfqId, pricePerUnit: price,
-        moq,
-        leadTime: form.leadTime || null,
-        comment: form.comment || null,
-      });
+      // The photo or PDF goes up first; if the quote then fails, it is taken down again (2026-12-23).
+      if (form.file) filePath = await uploadQuoteFile(user.id, rfqId, form.file);
+      try {
+        await submitQuote(user.id, {
+          rfqId, pricePerUnit: price,
+          moq,
+          leadTime: form.leadTime || null,
+          comment: form.comment || null,
+          ...(filePath && form.file ? { filePath, fileName: quoteFileName(form.file) } : {}),
+        });
+      } catch (e) {
+        if (filePath) await removeQuoteFile(filePath);
+        throw e;
+      }
       qc.invalidateQueries({ queryKey: ["rfqs"] });
       qc.invalidateQueries({ queryKey: ["crm"] });   // a quote tracks the lead (P8)
       // Seller Home's counts and the seller's quote list read these (SH-015).
@@ -168,15 +179,13 @@ export default function OpenRfqLeads({ overseasOnly = false, focusRfqId = null, 
       qc.invalidateQueries({ queryKey: ["quotes", "mine"] });
       toast.success("Quote submitted", { description: "The buyer will see it in My Quotes." });
       setOpenId(null);
-      setForm({ price: "", moq: "", leadTime: "", comment: "" });
+      setForm(EMPTY_QUOTE_FORM);
     } catch (e) {
       toast.error("Couldn't submit quote", { description: errorMessage(e) });
     } finally {
       setBusy(false);
     }
   };
-
-  const input = "w-full rounded-lg border border-gray-200 px-2.5 py-2 text-sm transition-colors focus:outline-none focus:border-brand-vendor focus:ring-1 focus:ring-brand-vendor/20";
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-4 mb-4 lg:p-5">
@@ -250,12 +259,7 @@ export default function OpenRfqLeads({ overseasOnly = false, focusRfqId = null, 
               // Capped on desktop: at full width the inputs stretch to ~1100px
               // on /leads, which reads as a form nobody designed.
               <div className="mt-3 space-y-2 lg:max-w-xl">
-                <div className="grid grid-cols-2 gap-2">
-                  <input className={input} inputMode="decimal" placeholder="Price / unit (₹)" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} />
-                  <input className={input} inputMode="numeric" placeholder="MOQ" value={form.moq} onChange={(e) => setForm((f) => ({ ...f, moq: e.target.value }))} />
-                </div>
-                <input className={input} placeholder="Lead time (e.g. 20 days)" value={form.leadTime} onChange={(e) => setForm((f) => ({ ...f, leadTime: e.target.value }))} />
-                <textarea className={input} rows={2} placeholder="Comment (optional)" value={form.comment} onChange={(e) => setForm((f) => ({ ...f, comment: e.target.value }))} />
+                <QuoteFormFields id={`quote-${r.id}`} form={form} setForm={setForm} />
                 <div className="flex gap-2">
                   <button onClick={() => setOpenId(null)} className="flex-1 py-2 rounded-lg bg-gray-100 text-gray-600 text-sm font-semibold hover:bg-gray-200 transition-colors">Cancel</button>
                   <button onClick={() => submit(r.id)} disabled={busy} className="flex-1 py-2 rounded-lg text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-60 transition-opacity hover:opacity-90" style={{ backgroundColor: BLUE }}>

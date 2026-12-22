@@ -105,6 +105,8 @@ export interface VendorQuote {
   submittedAgo: string;     // "1 day ago"
   isNew: boolean;
   attachments: QuoteAttachments;
+  /** The photo or PDF the seller sent with the quote, opened through a short-lived address (2026-12-23). */
+  file?: { path: string; name: string | null } | null;
   /** The quote's terms exactly as loaded. Accepting checks they are still these (2026-10-19). Absent on fixtures. */
   terms?: QuoteTerms;
 }

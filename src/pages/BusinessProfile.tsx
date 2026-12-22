@@ -1624,14 +1624,18 @@ const BusinessProfile = () => {
               a control that does nothing is worse than no control — so both are
               real selects now, driving the same filteredProducts memo. */}
           <div className="flex items-center gap-2 mb-2 flex-wrap">
+            {/* Only for listings that have a gender (Mitra, 2026-12-23): a fabric seller saw a Gender filter that could
+                match nothing. Kept while one is picked, so it can be cleared. */}
+            {(genderFilter || myProducts.some((p) => (p.gender ?? "").trim() !== "")) && (
             <div className="relative">
-              <select value={genderFilter} onChange={e => setGenderFilter(e.target.value)}
+              <select aria-label="Gender" value={genderFilter} onChange={e => setGenderFilter(e.target.value)}
                 className="appearance-none rounded-full border border-gray-200 px-3 py-1.5 text-xs text-gray-700 font-semibold focus:outline-none pr-6">
-                <option value="">GENDER</option>
+                <option value="">Gender</option>
                 <option>Men</option><option>Women</option><option>Unisex</option>
               </select>
               <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 text-gray-400" />
             </div>
+            )}
             <div className="relative">
               <select value={sortBy} onChange={e => setSortBy(e.target.value as typeof sortBy)}
                 className="appearance-none rounded-full border border-gray-200 py-1.5 pl-7 pr-6 text-xs font-semibold text-gray-700 focus:outline-none">
@@ -1701,10 +1705,11 @@ const BusinessProfile = () => {
                     <span className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[9px] font-semibold ${
                       product.status === "active" ? "bg-green-500 text-white"
                         : product.status === "pending" ? "bg-black/60 text-white"
+                        : product.outOfStock ? "bg-orange-500 text-white"
                         : product.status === "paused" ? "bg-blue-600 text-white"
                         : "bg-gray-200 text-gray-700"
                     }`}>
-                      {product.status === "active" ? "Live" : product.status === "pending" ? "In review" : product.status === "paused" ? "Paused" : "Draft"}
+                      {product.status === "active" ? "Live" : product.status === "pending" ? "In review" : product.outOfStock ? "Out of stock" : product.status === "paused" ? "Paused" : "Draft"}
                     </span>
                     {product.reviewsCount > 0 && (
                       <div className="absolute bottom-2 left-2 flex items-center gap-0.5 rounded-full bg-white/90 px-1.5 py-0.5">

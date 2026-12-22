@@ -131,20 +131,18 @@ export function AddBusinessCategoriesModal({
               {local.map((cat) => (
                 <span key={cat} className="flex items-center gap-1.5 bg-brand-vendor text-white text-xs font-medium px-3 py-1.5 rounded-full">
                   {cat}
-                  <button onClick={() => toggle(cat)}><X className="w-3 h-3" /></button>
+                  <button onClick={() => toggle(cat)} aria-label={`Remove ${cat}`}><X className="w-3 h-3" /></button>
                 </span>
               ))}
             </div>
-            <button onClick={() => setShowSelect(true)} className="flex items-center gap-1.5 text-brand-vendor font-semibold text-sm">
-              <span className="text-lg font-bold">+</span> Add New Category
-            </button>
+            {/* One Add button, at the bottom (Mitra, 2026-12-23): a "+ Add New Category" link here did the same. */}
           </div>
           <div className="px-5 py-4 border-t border-gray-100 space-y-3">
             <button
               onClick={() => setShowSelect(true)}
               className="w-full flex items-center justify-center gap-2 py-3 border-2 border-brand-vendor text-brand-vendor font-bold rounded-xl hover:bg-brand-vendor/5 transition-colors"
             >
-              <Plus className="w-4 h-4" /> Add
+              <Plus className="w-4 h-4" /> Add categories
             </button>
             <button
               onClick={() => { onCategoriesChange(local); onClose(); }}

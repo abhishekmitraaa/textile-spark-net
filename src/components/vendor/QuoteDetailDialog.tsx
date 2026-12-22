@@ -4,6 +4,7 @@ import { priceText } from "@/lib/currency";
 import { cdnUrl } from "@/lib/imageCdn";
 import { Link } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
+import { QuoteFileButton } from "@/components/vendor/QuoteFormFields";
 
 const STATUS_LABEL: Record<MySubmittedQuote["status"], string> = {
   awaiting: "Waiting for the buyer",
@@ -61,6 +62,12 @@ export function QuoteDetailDialog({ quote, onClose }: { quote: MySubmittedQuote 
                 <Row label="Status">{quote.requestStatus === "active" ? "Open" : "Closed"}</Row>
               )}
             </dl>
+            {quote.file && (
+              <div>
+                <p className="mb-1.5 text-xs font-semibold text-gray-500">Your file</p>
+                <div data-no-translate><QuoteFileButton path={quote.file.path} name={quote.file.name} /></div>
+              </div>
+            )}
             <p className="text-xs leading-relaxed text-gray-500">
               To change the price or terms, talk it through with the buyer in chat.
             </p>

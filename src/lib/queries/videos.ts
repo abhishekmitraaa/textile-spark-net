@@ -329,6 +329,8 @@ async function coverForUpload(file: File): Promise<{ blob: Blob; ext: string; ty
 // Raise BOTH, dashboard global limit first, after moving to Pro.
 export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 export const MAX_VIDEO_SECONDS = 60;
+/** Shorter than this, a seller is told the clip shows too little; it can still go (2026-12-23, seller suggestion 11). */
+export const MIN_VIDEO_SECONDS = 15;
 // .mov is excluded on purpose: iPhone .mov is HEVC, which Chrome and Android
 // cannot decode, and there is no transcoding step here to fix it.
 export const ACCEPTED_VIDEO_MIME = ["video/mp4", "video/webm"] as const;
