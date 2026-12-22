@@ -136,8 +136,8 @@ catalogues, and one other test seller's catalogue that was first in the queue.
 - Typecheck, lint of the changed files, translations (8,566 of 8,566), the offline page check with its new seller rows, and the full
   build within its size limit (first load 221.8 KB of 222).
 - Each fix was looked at again on a phone, a tablet and a laptop with the sellers above.
-- Browser tests on the local copy, 253 in 33 files: the seller feature tests (105), registration, onboarding and KYC (63), and Seller
-  Home, the seller menu, quotes, reviews, catalogues, plans and the other seller suites (85). All pass but three Seller Home tests
+- Browser tests on the local copy, 301 in 31 files: the seller feature tests (105), registration, onboarding and KYC (63), and Seller
+  Home, the seller menu, quotes, reviews, catalogues, plans and the other seller suites (133). All pass but three Seller Home tests
   that fail the same way on main ("at most 8 API calls", "vendor blue", "switch off keeps today's behaviour"). Tests that make
   new, unregistered sellers need the seller-registration and email-verification switches off on the local copy; they were turned
   off for those runs and back on after.
