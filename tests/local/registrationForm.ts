@@ -116,7 +116,7 @@ export async function register(page: Page, o: RegisterOpts = {}) {
     await page.getByRole("button", { name: "Skip categories for now", exact: true }).click();
   } else {
     await page.getByRole("button", { name: "Add business categories" }).click();
-    await page.getByRole("button", { name: "+ Add New Category" }).click();
+    await page.getByRole("button", { name: "Add categories", exact: true }).click();
     await page.getByText("Garment Manufacturer", { exact: true }).click();
     await page.getByRole("button", { name: /Done \(1\)/ }).click();
     const proceed = page.getByRole("button", { name: "Proceed", exact: true });

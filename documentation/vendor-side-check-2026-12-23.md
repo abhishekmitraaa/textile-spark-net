@@ -146,7 +146,28 @@ catalogues, and one other test seller's catalogue that was first in the queue.
   Categories link (added by the buyer check); the help-guide test waits for the guide's text (it read the page too early).
 - The upload-form suite (185 tests) and the sideways-scroll sweep were not run again: neither page changed.
 
+## Suggestions Mitra chose (2026-12-23)
+
+Mitra: "for the 1, make it so that the change in pricing doesnt have to go under the review, for 4, raise the basic to 15, do
+the 6, 8, 9, 10, 11, 13 / just make the plan for the 7 … dont do the suggestion which are not mentioned". 2, 3, 5 and 12 were
+not done.
+
+| # | Built |
+|---|---|
+| 1 | A change of price (price, compare-at price, unit) keeps a live listing live; any other change still goes to review (`admin.listing_edit_rereview`). |
+| 4 | Basic allows 15 listings (`subscription_plans.limits.product_cap` and its copy); paused Basic listings came back. |
+| 6 | Registration fills the state from an Indian pincode; steps 2–4 show "Step N of 9" and the bar like the rest. |
+| 7 | Plan only: `documentation/plain-words-plan-2026-12-23.md`. |
+| 8 | Labelled quote boxes, a photo or PDF with a quote (private `quote-files`), no repeated budget lines. |
+| 9 | "Mark out of stock" / "Show again" on Products; out of stock is hidden from buyers and counts against no limit. |
+| 10 | Seven category names in one style; one Add button in the category sheet. |
+| 11 | A video under 15 seconds is warned about. |
+| 13 | Gender filter only where listings have a gender (then rebuilt with the filters, below). |
+
+Then the filters on both sides were redone: `documentation/filters-plan-2026-12-23.md`.
+
 ## Release
 
-Nothing here is live. The branch is one commit on top of main (the buyer check and its chosen suggestions went live on
-2026-12-23 while this check ran). It needs no database change.
+Nothing here is live. The branch sits on main 67f6fff (the buyer check went live on 2026-12-23 while this check ran). It needs
+migration `20261223100000_seller_suggestions.sql` on production first (applied on the local copy only), then the buyer and
+admin branches.

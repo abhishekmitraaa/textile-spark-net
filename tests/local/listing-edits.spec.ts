@@ -1,8 +1,9 @@
 /**
  * Edited listings go back to review, and Cosora-Admin sees what changed (2026-10-10), on the local stack.
  *   * A seller opens one of their live listings to edit it and is told saving sends it back to review.
- *     They change the price and save: the listing is under review (hidden from buyers) and the change is
- *     recorded (20261010124955_listing_edit_rereview).
+ *     They change the name and the price and save: the listing is under review (hidden from buyers)
+ *     and the change is recorded (20261010124955_listing_edit_rereview). A price change alone stays live
+ *     (20261223100000_seller_suggestions; vendor-ui-2026-12-17 covers it).
  *   * In Cosora-Admin › Products the listing is in the queue with an "Edited" badge and the change,
  *     "Price: 450 → 99". Approving puts it live and closes the record.
  *   * The same change made straight through the API, not the app, does the same.
@@ -46,6 +47,9 @@ test("a seller's edit to a live listing goes back to review, and the moderator s
   const errors = watchErrors(page);
   await page.goto(`${BUYER_URL}/upload?id=${seller.productId}`);
   await expect(page.getByTestId("edit-rereview-note")).toBeVisible();
+  // A price change alone stays live (2026-12-23), so this edit also renames the listing.
+  const renamed = `${seller.name} v2`;
+  await page.locator("#name").fill(renamed);
   // Details → Images → Pricing.
   for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#price").fill("99");
@@ -60,7 +64,7 @@ test("a seller's edit to a live listing goes back to review, and the moderator s
   const adminCtx = await signedInContext(browser, "admin", { width: 1440, height: 1000 });
   const admin = await adminCtx.newPage();
   await admin.goto(`${ADMIN_URL}/products`);
-  const card = adminCard(admin, seller.name);
+  const card = adminCard(admin, renamed);
   await expect(card).toHaveCount(1);
   await expect(card.getByText("Edited", { exact: true })).toBeVisible();
   const notice = card.locator('[data-marker="listing-edit-notice"]');

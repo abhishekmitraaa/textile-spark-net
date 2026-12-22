@@ -107,7 +107,7 @@ test("the PAN step says the format looks right, not that anything was submitted;
   await throughOwner(page);
   await page.getByRole("group", { name: /Business type/ }).getByRole("button", { name: "Manufacturer", exact: true }).click();
   await page.getByRole("button", { name: "Add business categories" }).click();
-  await page.getByRole("button", { name: "+ Add New Category" }).click();
+  await page.getByRole("button", { name: "Add categories", exact: true }).click();
   await page.getByText("Garment Manufacturer", { exact: true }).click();
   await page.getByRole("button", { name: /Done \(1\)/ }).click();
   const proceed = page.getByRole("button", { name: "Proceed", exact: true });
