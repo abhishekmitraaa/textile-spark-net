@@ -2,6 +2,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import type { MySubmittedQuote } from "@/lib/queries/rfqs";
 import { priceText } from "@/lib/currency";
 import { cdnUrl } from "@/lib/imageCdn";
+import { Link } from "react-router-dom";
+import { MessageCircle } from "lucide-react";
 
 const STATUS_LABEL: Record<MySubmittedQuote["status"], string> = {
   awaiting: "Waiting for the buyer",
@@ -62,6 +64,15 @@ export function QuoteDetailDialog({ quote, onClose }: { quote: MySubmittedQuote 
             <p className="text-xs leading-relaxed text-gray-500">
               To change the price or terms, talk it through with the buyer in chat.
             </p>
+            {/* The way to that chat: the dialog sent the seller to a chat it gave no way to open (vendor check 2026-12-23). */}
+            {quote.buyerId && (
+              <Link
+                to={`/chats/${quote.buyerId}`}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand-vendor text-sm font-semibold text-white hover:bg-brand-vendor/90"
+              >
+                <MessageCircle className="h-4 w-4" /> Chat with the buyer
+              </Link>
+            )}
           </>
         )}
       </DialogContent>

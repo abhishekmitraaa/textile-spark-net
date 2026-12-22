@@ -594,7 +594,11 @@ const Kyc = () => {
                   ? "Your business is verified"
                   : rejectedCount > 0
                     ? "Action needed on your documents"
-                    : "Verification in progress"}
+                    // Not "in progress" while documents are still to come (vendor check 2026-12-23: a seller who had
+                    // skipped them all read "Verification in progress").
+                    : missing > 0
+                      ? "Documents needed"
+                      : "Verification in progress"}
               </p>
               <p className="mt-0.5 text-xs text-gray-500">
                 {store?.isVerified

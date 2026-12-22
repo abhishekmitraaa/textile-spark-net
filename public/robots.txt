@@ -55,5 +55,15 @@ Disallow: /competitor-ads
 Disallow: /report-fraud
 Disallow: /add-social-links
 Disallow: /business-profile-score
+# Seller pages added in the vendor check (2026-12-23): all of them need a signed-in seller.
+Disallow: /lead-alerts
+Disallow: /overseas-leads
+Disallow: /crm
+Disallow: /account-manager
+Disallow: /visibility
+Disallow: /reviews
+Disallow: /help/requests
+Disallow: /help/chat
+Disallow: /help/callback
 
 Sitemap: https://www.cosora.in/sitemap.xml

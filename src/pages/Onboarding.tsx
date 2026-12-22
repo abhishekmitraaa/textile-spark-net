@@ -366,7 +366,9 @@ export default function Onboarding() {
       setBecomingBuyer(false);
     }
   };
-  const { data: myStore } = useMyVendorProfile(rejected ? user?.id : undefined);
+  // Read for every seller, not only a sent-back one: the business name typed at sign-up is saved on the store, and the
+  // form started with it blank (vendor check 2026-12-23).
+  const { data: myStore } = useMyVendorProfile(user?.id);
   const businessImageInputRef = useRef<HTMLInputElement | null>(null);
   const businessCameraInputRef = useRef<HTMLInputElement | null>(null);
   const panDocumentInputRef = useRef<HTMLInputElement | null>(null);
@@ -654,7 +656,8 @@ export default function Onboarding() {
   useEffect(() => {
     // A registration sent back refills from what the seller gave last time (below), not from the buyer profile.
     if (!prefill || rejected) return;
-    if (prefill.businessName) setBusinessName((v) => v || prefill.businessName);
+    const brand = myStore?.brandName?.trim() || prefill.businessName;
+    if (brand) setBusinessName((v) => v || brand);
     if (prefill.fullName) setOwnerName((v) => v || prefill.fullName);
     if (prefill.email) setOwnerEmail((v) => v || prefill.email);
     if (prefill.street) setArea((v) => v || prefill.street);
@@ -664,7 +667,7 @@ export default function Onboarding() {
       const local = prefill.phone.replace(/\D/g, "").slice(-10);
       if (local.length === 10) setMobile((v) => v || local);
     }
-  }, [prefill, rejected]);
+  }, [prefill, rejected, myStore?.brandName]);
 
   // A registration Cosora asked to change: what the seller gave last time, so they fix it rather than retype it
   // (review L-65: the PAN, GSTIN and WhatsApp choice were left out, and the buyer profile's name and address could
@@ -1268,6 +1271,22 @@ export default function Onboarding() {
       aadhaarFile !== null && aadhaarConsent
     : osRegNumber.trim().length > 0 && osRegFile !== null && osIdFile !== null &&
       (!osHasTax || (osTaxNumber.trim().length >= 2 && osTaxFile !== null));
+  // What still stops step 7's Next, in the order the step asks for it (vendor check 2026-12-23: a greyed Next at the
+  // bottom said nothing, and the reason could be a screen higher up).
+  const docsProblem: string | null = canSubmitPanDocuments ? null : !india
+    ? "Add every document above to continue, or skip this step for now."
+    : !panValid ? "Enter your PAN and press Check."
+    : panFullName.trim().length < 3 ? "Enter the name exactly as it is on your PAN."
+    : panAddress.trim().length < 5 ? "Enter the full address of your registered business."
+    : panDocumentFile === null ? "Attach a photo or PDF of your PAN."
+    : hasGstin && gstinValue.length === 0 ? "Enter your GSTIN, or choose No under GST."
+    : hasGstin && gstinProblem !== null ? gstinProblem
+    : hasGstin && gstDocumentFile === null ? "Attach your GST certificate."
+    : regKind === "" ? "Choose your business registration."
+    : !regNumberValid ? "Check the registration number."
+    : regDocumentFile === null ? "Attach your registration certificate."
+    : aadhaarFile === null ? "Attach the owner's masked Aadhaar."
+    : "Tick the box to share the masked Aadhaar with Cosora.";
   // Step 8: a catalogue from step 7, or a first product. A name and a photo are all a product needs (Mitra, 2026-12-20:
   // "sirf product picture important hai aur naam"); the price, MOQ, category and its questions can be added later from
   // Products. What is typed is still checked.
@@ -1320,7 +1339,8 @@ export default function Onboarding() {
             Your registration is saved to your Cosora account. Sign in, or create an account, and then fill it in.
           </p>
           <Button asChild className="h-11 w-full rounded-full bg-brand-vendor text-white hover:bg-brand-vendor/90">
-            <Link to="/register">Create an account</Link>
+            {/* As a seller: the role step started on Buyer, so a seller who didn't notice signed up as one (vendor check 2026-12-23). */}
+            <Link to="/register?as=seller">Create an account</Link>
           </Button>
           <Button asChild variant="outline" className="h-11 w-full rounded-full border-brand-border text-brand-ink">
             <Link to="/login">Sign in</Link>
@@ -1436,16 +1456,20 @@ export default function Onboarding() {
               <ArrowLeft className="h-4 w-4" /> Back
             </button>
             <div className="rounded-[1.75rem] bg-[#f5f5f5] p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-vendor">Registration Set 4</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-vendor">Last step</p>
               <h1 className="mt-2 text-2xl font-bold text-brand-ink">Partner contract checkpoint</h1>
               <p className="mt-2 text-sm text-brand-ink">
-                All prior steps are complete. Review the final contract details before signing the supplier agreement.
+                {documentsSkipped || (productSkipped && !hasProduct)
+                  ? "What you skipped can be added after you register. Sign the supplier agreement to send your registration."
+                  : "All prior steps are complete. Review the final contract details before signing the supplier agreement."}
               </p>
 
               <div className="mt-5 space-y-3">
                 {overviewSteps.map((item, index) => {
                   const Icon = item.icon;
                   const isActive = index === 3;
+                  // A skipped step said "Completed" with a tick (vendor check 2026-12-23).
+                  const skipped = (index === 1 && documentsSkipped) || (index === 2 && productSkipped && !hasProduct);
                   return (
                     <div
                       key={item.label}
@@ -1462,11 +1486,14 @@ export default function Onboarding() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold text-brand-ink">{item.label}</p>
-                        <p className={cn("text-xs", isActive ? "text-brand-vendor" : "text-brand-success")}>
-                          {isActive ? "Unlocked and ready" : "Completed"}
+                        <p className={cn("text-xs", isActive ? "text-brand-vendor" : skipped ? "text-amber-700" : "text-brand-success")}>
+                          {isActive ? "Ready to sign"
+                            : skipped ? (index === 1 ? "Skipped: add them later from KYC" : "Skipped: add products later from Products")
+                            : "Completed"}
                         </p>
                       </div>
-                      <Check className="h-5 w-5 text-brand-success" />
+                      {/* A tick only on what's done: the unsigned contract had one too (vendor check 2026-12-23). */}
+                      {isActive ? <ChevronRight className="h-5 w-5 text-brand-vendor" /> : skipped ? null : <Check className="h-5 w-5 text-brand-success" />}
                     </div>
                   );
                 })}
@@ -1872,7 +1899,10 @@ export default function Onboarding() {
               <button onClick={goPrev} disabled={currentStep === 1} className="text-sm text-brand-ink disabled:opacity-30 flex items-center gap-1">
                 <ArrowLeft className="w-4 h-4" /> Back
               </button>
-              <span className="text-sm font-medium text-brand-ink">Step {currentStep} of {TOTAL_STEPS}</span>
+              <span className="flex items-center gap-3">
+                <span className="text-sm font-medium text-brand-ink">Step {currentStep} of {TOTAL_STEPS}</span>
+                <Link to="/help" className="text-sm font-medium text-brand-vendor lg:hidden" onClick={leaveTo("/help")}>Help?</Link>
+              </span>
             </div>
             <Progress value={(currentStep / TOTAL_STEPS) * 100} className="h-2 [&>div]:bg-brand-vendor" />
           </div>
@@ -2219,18 +2249,21 @@ export default function Onboarding() {
                         </p>
                       </div>
                     )}
-                    <div className="pointer-events-none absolute inset-0">
-                      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                        <div className="mb-2 rounded-full bg-white px-3 py-1 text-[10px] font-medium text-brand-ink shadow">
-                          {gpsPoint ? "Where you are now" : "Your business area, from the address below"}
-                        </div>
-                        <div className="flex items-center justify-center">
-                          <div className="h-10 w-10 rounded-full bg-brand-vendor/15 flex items-center justify-center">
-                            <MapPin className="h-6 w-6 text-brand-vendor" />
+                    {/* Only over a map: over the empty box it sat on top of its own words (vendor check 2026-12-23). */}
+                    {mapQuery && (
+                      <div className="pointer-events-none absolute inset-0">
+                        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                          <div className="mb-2 rounded-full bg-white px-3 py-1 text-xs font-medium text-brand-ink shadow">
+                            {gpsPoint ? "Where you are now" : "Your business area, from the address below"}
+                          </div>
+                          <div className="flex items-center justify-center">
+                            <div className="h-10 w-10 rounded-full bg-brand-vendor/15 flex items-center justify-center">
+                              <MapPin className="h-6 w-6 text-brand-vendor" />
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
+                    )}
                     <button
                       type="button"
                       onClick={handleUseCurrentLocation}
@@ -2259,8 +2292,9 @@ export default function Onboarding() {
                     </button>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-sm font-medium text-brand-ink">Shop no. / building no. (optional)</Label>
+                    <Label htmlFor="onboarding-building" className="text-sm font-medium text-brand-ink">Shop no. / building no. (optional)</Label>
                     <Input
+                      id="onboarding-building"
                       value={building}
                       onChange={(e) => setBuilding(e.target.value)}
                       placeholder="Shop no. / building no. (optional)"
@@ -2268,8 +2302,9 @@ export default function Onboarding() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-sm font-medium text-brand-ink">Floor / tower (optional)</Label>
+                    <Label htmlFor="onboarding-floor" className="text-sm font-medium text-brand-ink">Floor / tower (optional)</Label>
                     <Input
+                      id="onboarding-floor"
                       value={floor}
                       onChange={(e) => setFloor(e.target.value)}
                       placeholder="Floor / tower (optional)"
@@ -2277,8 +2312,9 @@ export default function Onboarding() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-sm font-medium text-brand-ink">Area / Sector / Locality*</Label>
+                    <Label htmlFor="onboarding-area" className="text-sm font-medium text-brand-ink">Area / Sector / Locality*</Label>
                     <Input
+                      id="onboarding-area"
                       value={area}
                       onChange={(e) => { setArea(e.target.value); setGpsPoint(null); }}
                       placeholder="Area / Sector / Locality*"
@@ -2287,8 +2323,9 @@ export default function Onboarding() {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <Label className="text-sm font-medium text-brand-ink">City*</Label>
+                      <Label htmlFor="onboarding-city" className="text-sm font-medium text-brand-ink">City*</Label>
                       <Input
+                        id="onboarding-city"
                         value={city}
                         onChange={(e) => { setCity(e.target.value); setGpsPoint(null); }}
                         placeholder="City"
@@ -2320,8 +2357,9 @@ export default function Onboarding() {
                     )}
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-sm font-medium text-brand-ink">{india ? "Pincode*" : "Postal code*"}</Label>
+                    <Label htmlFor="onboarding-pincode" className="text-sm font-medium text-brand-ink">{india ? "Pincode*" : "Postal code*"}</Label>
                     <Input
+                      id="onboarding-pincode"
                       value={pincode}
                       onChange={(e) => {
                         setPincode(india ? e.target.value.replace(/\D/g, "").slice(0, 6) : e.target.value.slice(0, 10));
@@ -2428,14 +2466,7 @@ export default function Onboarding() {
                 list of categories, no drift. */}
             {currentStep === 5 && (
               <div className="space-y-6">
-                <div className="flex items-start gap-3">
-                  <div className="w-4" />
-                  <div className="text-center flex-1">
-                    <img src="/cosora-seller-logo.svg" alt="Cosora For Sellers" className="mx-auto h-10 w-auto object-contain" draggable={false} />
-                    <p className="text-xs text-brand-ink/70">For Sellers</p>
-                  </div>
-                  <div className="w-4" />
-                </div>
+                {/* The header already shows the seller logo; a second one here said For Sellers twice (vendor check 2026-12-23). */}
 
                 <div className="space-y-2">
                   <h2 className="text-lg font-semibold text-brand-ink">What kind of business are you?</h2>
@@ -2577,14 +2608,7 @@ export default function Onboarding() {
             {/* STEP 6 — BUSINESS IMAGES */}
             {currentStep === 6 && (
               <div className="space-y-6">
-                <div className="flex items-start gap-3">
-                  <div className="w-4" />
-                  <div className="text-center flex-1">
-                    <img src="/cosora-seller-logo.svg" alt="Cosora For Sellers" className="mx-auto h-10 w-auto object-contain" draggable={false} />
-                    <p className="text-xs text-brand-ink/70">For Sellers</p>
-                  </div>
-                  <div className="w-4" />
-                </div>
+                {/* The header already shows the seller logo; a second one here said For Sellers twice (vendor check 2026-12-23). */}
 
                 <div className="space-y-2">
                   <h2 className="text-lg font-semibold text-brand-ink">Add business images</h2>
@@ -2966,10 +2990,10 @@ export default function Onboarding() {
                         aria-invalid={gstinProblem !== null}
                         className={cn(
                           "h-11 rounded-xl border-brand-border focus-visible:border-brand-vendor focus-visible:ring-brand-vendor",
-                          gstinProblem !== null && "border-brand-vendor",
+                          gstinProblem !== null && "border-red-500",
                         )}
                       />
-                      {gstinProblem !== null && <p className="text-xs text-brand-vendor">{gstinProblem}</p>}
+                      {gstinProblem !== null && <p className="text-xs text-red-600">{gstinProblem}</p>}
                       <KycDocumentUpload
                         label="GST certificate"
                         attached={gstDocumentFile !== null}
@@ -3199,6 +3223,7 @@ export default function Onboarding() {
                   ))}
                 </div>
 
+                {docsProblem && <p className="text-xs font-medium text-red-600" role="status">{docsProblem}</p>}
                 <Button
                   onClick={() => { setDocumentsSkipped(false); setDocumentsSuccess(true); }}
                   disabled={!canSubmitPanDocuments}
@@ -3339,12 +3364,13 @@ export default function Onboarding() {
                   filled={(price.trim() ? 1 : 0) + (moq.trim() ? 1 : 0)}
                 >
                   <div className="space-y-4">
-                    <div className="grid grid-cols-3 gap-2">
-                      <div className="space-y-2 col-span-2"><Label htmlFor="product-price">Price (₹)</Label><Input id="product-price" type="number" min="0.01" step="0.01" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></div>
+                    {/* Half and half: at a third, the unit read "Per..." on a phone (vendor check 2026-12-23). */}
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="space-y-2"><Label htmlFor="product-price">Price (₹)</Label><Input id="product-price" type="number" min="0.01" step="0.01" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></div>
                       <div className="space-y-2">
-                        <Label>Unit</Label>
+                        <Label htmlFor="product-unit">Unit</Label>
                         <Select value={unit} onValueChange={setUnit}>
-                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectTrigger id="product-unit"><SelectValue /></SelectTrigger>
                           <SelectContent>{unitChoices.map((u) => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}</SelectContent>
                         </Select>
                       </div>
@@ -3397,7 +3423,7 @@ export default function Onboarding() {
                   </div>
                 </OptionalSection>
                 {productProblem ? (
-                  <p className="text-xs text-brand-vendor">{productProblem}</p>
+                  <p className="text-xs font-medium text-red-600" role="status">{productProblem}</p>
                 ) : !canFinishProducts && (
                   <p className="text-xs text-brand-ink/70">
                     Add a photo and a name to continue, or skip it for now.
@@ -3447,10 +3473,12 @@ export default function Onboarding() {
       </div>
 
       {!showWelcome && (
+        // Not on a phone: there it sat over fields, photos and Skip buttons on every step (vendor check 2026-12-23). Each
+        // step's bar has a Help link instead.
         <button
           type="button"
           onClick={() => window.open(SUPPORT_WHATSAPP_URL, "_blank")}
-          className={cn("fixed bottom-6 right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-brand-success text-white shadow-lg", fieldFocused && "hidden")}
+          className={cn("fixed bottom-6 right-6 z-40 hidden h-12 w-12 items-center justify-center rounded-full bg-brand-success text-white shadow-lg lg:flex", fieldFocused && "lg:hidden")}
           aria-label="WhatsApp help"
         >
           <MessageCircle className="h-5 w-5" />

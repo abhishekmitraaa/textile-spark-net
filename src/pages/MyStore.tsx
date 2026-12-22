@@ -42,6 +42,7 @@ import { useProfileScoreState } from "@/lib/queries/vendorDashboard";
 import { cdnUrl } from "@/lib/imageCdn";
 import { COSORA_GOOGLE_REVIEW } from "@/lib/supportContact";
 import CosoraLogo from "@/components/CosoraLogo";
+import { displayPhone } from "@/lib/contactPhone";
 
 // ─────────────────────────────────────────────────────────────
 // SHARE APP MODAL
@@ -346,7 +347,7 @@ const MyStore = () => {
                       </button>
                     </div>
                     {store.phone?.trim() ? (
-                      <p className="text-sm text-gray-600 mb-2">{store.phone}</p>
+                      <p className="text-sm text-gray-600 mb-2" data-no-translate>{displayPhone(store.phone)}</p>
                     ) : (
                       <button
                         onClick={() => navigate("/business-profile?focus=contact-details")}
@@ -467,7 +468,8 @@ const MyStore = () => {
 
                 {/* Menu items */}
                 <div className="space-y-1">
-                  <MenuRow icon={Bookmark}      label={t("Shortlisted leads")} onClick={() => navigate("/leads")} />
+                  {/* Was "Shortlisted leads": sellers have no shortlist, and the row opens the Leads page (vendor check 2026-12-23). */}
+                  <MenuRow icon={Bookmark}      label={t("Leads")}             onClick={() => navigate("/leads")} />
                   <MenuRow icon={MessageSquare} label={t("Reviews")}           onClick={() => navigate("/reviews")} />
                   <MenuRow icon={Settings}      label={t("Settings")}          onClick={() => navigate("/settings")} />
                   {/* Was onClick={() => {}} with a permanent red "New" badge.

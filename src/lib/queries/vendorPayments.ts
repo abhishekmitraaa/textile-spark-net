@@ -52,6 +52,8 @@ export interface VendorPayment {
   status: string;
   createdAt: string;
   paidAt: string | null;
+  /** An ad order that bought only a badge (Trusted Seal or Verified Certificate): not advertising (vendor check 2026-12-23). */
+  badge?: boolean;
   /**
    * Route to a printable document, or null when there is none to print. Never
    * a fabricated link: an ad order gets a receipt built from its own stored
@@ -66,8 +68,22 @@ interface RawAdOrder {
   spec: { placementIds?: string[]; items?: unknown[]; days?: number; campaignLabel?: string } | null;
 }
 
+const BADGES: Record<string, string> = { trustedSeal: "Trusted Seal", verifiedCertificate: "Cosora Verified Certificate" };
+
+/** True for an order that bought only a badge: no campaign, no product, just the seal or the certificate. */
+export function isBadgeOrder(spec: RawAdOrder["spec"]): boolean {
+  const ids = spec?.placementIds ?? [];
+  return ids.length > 0 && ids.every((id) => id in BADGES) && !(Array.isArray(spec?.items) && spec!.items!.length);
+}
+
 /** Human label for an ad order, built from what the vendor actually bought. */
 export function describeAdSpec(spec: RawAdOrder["spec"]): string {
+  // A badge read "Advertising — 1 placement · no products · 365 days (Verified Certificate)" (vendor check 2026-12-23).
+  if (isBadgeOrder(spec)) {
+    const days = Math.max(1, Math.floor(spec?.days ?? 1));
+    const span = days % 365 === 0 ? `${days / 365} year${days === 365 ? "" : "s"}` : `${days} day${days === 1 ? "" : "s"}`;
+    return `${spec!.placementIds!.map((id) => BADGES[id]).join(" + ")} · ${span}`;
+  }
   const placements = spec?.placementIds?.length ?? 0;
   const items = Array.isArray(spec?.items) ? spec!.items!.length : 0;
   const days = Math.max(1, Math.floor(spec?.days ?? 1));
@@ -93,6 +109,7 @@ async function fetchAdPayments(vendorId: string): Promise<VendorPayment[]> {
     kind: "ad" as const,
     reference: o.order_id,
     description: describeAdSpec(o.spec),
+    badge: isBadgeOrder(o.spec),
     amountRupees: Math.round(Number(o.amount) / 100), // paise → rupees
     status: o.status,
     createdAt: o.created_at,

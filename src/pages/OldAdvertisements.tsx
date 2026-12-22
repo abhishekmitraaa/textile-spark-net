@@ -183,11 +183,12 @@ export default function OldAdvertisements() {
       <motion.div variants={reduced ? {} : page} initial="hidden" animate="show" className="space-y-5">
         {/* Title */}
         <motion.div variants={section} className="flex items-center gap-3">
-          <motion.button onClick={() => navigate(-1)} whileTap={TAP} transition={TAP_T} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-gray-100 transition-colors shrink-0 -ml-2">
+          <motion.button onClick={() => navigate(-1)} aria-label="Back" whileTap={TAP} transition={TAP_T} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-gray-100 transition-colors shrink-0 -ml-2">
             <ChevronLeft className="w-5 h-5 text-gray-600" />
           </motion.button>
           <div>
-            <h1 className="text-lg font-bold text-gray-900 leading-none">Old Advertisements</h1>
+            {/* "Old Advertisements" held running campaigns too; every toast already called it Your Campaigns (vendor check 2026-12-23). */}
+            <h1 className="text-lg font-bold text-gray-900 leading-none">Your Campaigns</h1>
             <p className="text-xs text-gray-400 mt-0.5">{ads.length} campaign{ads.length === 1 ? "" : "s"}</p>
           </div>
         </motion.div>

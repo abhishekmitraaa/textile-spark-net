@@ -124,7 +124,12 @@ export function AdInvoiceSheet({ invoice, status }: { invoice: AdInvoice; status
         <tbody>
           <tr className="border-b border-border">
             <td className="py-3 text-sm text-foreground">
-              <span className="block">Advertising on Cosora{l.campaign ? `: ${l.campaign}` : ""}</span>
+              {/* A badge alone isn't advertising: the bill names it (vendor check 2026-12-23). */}
+              <span className="block">
+                {placements.length > 0 && placements.every((p) => p === "trustedSeal" || p === "verifiedCertificate")
+                  ? placements.map((p) => (p === "verifiedCertificate" ? "Cosora Verified Certificate" : "Trusted Seal")).join(" + ")
+                  : `Advertising on Cosora${l.campaign ? `: ${l.campaign}` : ""}`}
+              </span>
               {placements.length > 0 && (
                 <span className="block text-xs text-muted-foreground">{placements.map((p) => PLACEMENT_LABELS[p] ?? p).join(", ")}</span>
               )}

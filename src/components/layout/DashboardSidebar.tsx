@@ -231,6 +231,10 @@ export const DashboardSidebar = ({ isOpen, onClose }: DashboardSidebarProps) => 
           )}
         </div>
 
+        {/* One scroll for the switch, the menu and Support (vendor check 2026-12-23). The menu used to scroll on its own
+            between them: on a 900 px laptop only half of "Advertisements" showed, and Analytics, Subscription and My
+            Payments sat out of sight with nothing to say the list went on; on a phone they didn't show at all. */}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {/* Role Switcher */}
         <div className="border-b border-sidebar-border p-3 lg:p-4">
           <p className="mb-2 text-xs font-medium uppercase tracking-wider text-sidebar-foreground/50">
@@ -240,7 +244,7 @@ export const DashboardSidebar = ({ isOpen, onClose }: DashboardSidebarProps) => 
         </div>
 
         {/* Main navigation */}
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3 lg:p-4">
+        <nav className="space-y-1 p-3 lg:p-4">
           <p className="mb-2 text-xs font-medium uppercase tracking-wider text-sidebar-foreground/50">
             {t(role === "buyer" ? "Buyer Menu" : "Seller Menu")}
           </p>
@@ -317,6 +321,8 @@ export const DashboardSidebar = ({ isOpen, onClose }: DashboardSidebarProps) => 
               </Link>
             );
           })}
+        </div>
+
         </div>
 
         {/* User section — name + plan tier (seller). The account's own name or nothing (review M-62: it invented "Fashion

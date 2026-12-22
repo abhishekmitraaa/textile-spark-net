@@ -13,6 +13,7 @@ import { ReviewPhotoStrip } from "@/components/reviews/ReviewPhotoStrip";
 import { errorMessage } from "@/lib/errorMessage";
 import { ReportReviewButton } from "@/components/reviews/ReportReviewButton";
 import { cdnUrl } from "@/lib/imageCdn";
+import { useOverlayCloses } from "@/hooks/useOverlayCloses";
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const TAP = { scale: 0.97 };
@@ -222,6 +223,7 @@ const Reviews = () => {
   const { reply, replyToProduct } = useReviewMutations();
   const [tab, setTab] = useState<Tab>("store");
   const [qrOpen, setQrOpen] = useState(false);
+  useOverlayCloses(qrOpen, () => setQrOpen(false));
 
   const storeReviews = store.data?.reviews ?? [];
   const productReviews = products.data ?? [];
@@ -386,7 +388,7 @@ const Reviews = () => {
                 <div className="flex items-center gap-2">
                   <span className="text-2xl font-bold text-gray-900">{rating}/5</span>
                   <Stars value={Math.floor(rating)} size="h-4 w-4" />
-                  <span className="text-xs text-gray-500">Reviewed by {reviewerCount} Users</span>
+                  <span className="text-xs text-gray-500">Reviewed by {reviewerCount} {reviewerCount === 1 ? "User" : "Users"}</span>
                 </div>
               </div>
 
@@ -437,6 +439,7 @@ const Reviews = () => {
               whileTap={TAP}
               transition={TAP_T}
               onClick={() => setQrOpen(true)}
+              aria-label="More ways to share"
               className="w-9 h-9 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"
             >
               <ChevronDown className="h-5 w-5" />
@@ -481,16 +484,16 @@ const Reviews = () => {
           <>
             {/* Backdrop */}
             <motion.div
-              className="fixed inset-0 bg-black/40 z-40"
+              className="fixed inset-0 bg-black/40 z-[60]"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setQrOpen(false)}
             />
 
-            {/* Modal */}
+            {/* Modal: above the phone's bottom bar (z-50), which hid Download QR and Share (vendor check 2026-12-23) */}
             <motion.div
-              className="fixed inset-x-0 bottom-0 z-50 bg-white rounded-t-2xl px-5 pt-5 pb-8 shadow-2xl max-w-md mx-auto"
+              className="fixed inset-x-0 bottom-0 z-[61] max-h-[90dvh] overflow-y-auto bg-white rounded-t-2xl px-5 pt-5 pb-8 shadow-2xl max-w-md mx-auto"
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}

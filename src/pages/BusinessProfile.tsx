@@ -64,6 +64,7 @@ import { priceText } from "@/lib/currency";
 import { cdnUrl } from "@/lib/imageCdn";
 import { CdnImg } from "@/components/CdnImg";
 import { socialLinksForDisplay } from "@/lib/socialLinks";
+import { displayPhone } from "@/lib/contactPhone";
 
 // The store's box, a little taller on a laptop: at 3:1 a seller's 1600 × 600 banner lost its top and bottom (2026-12-18).
 const HERO_BOX = STORE_HERO_BOX.replace("lg:h-64", "lg:h-72");
@@ -1033,7 +1034,7 @@ const BusinessProfile = () => {
             {[
               { Icon: Users, value: store?.ownerName?.trim(), empty: "Add owner name" },
               { Icon: MapPin, value: fullAddress, empty: "Add address" },
-              { Icon: Phone, value: store?.phone?.trim(), empty: "Add phone number" },
+              { Icon: Phone, value: store?.phone?.trim() ? displayPhone(store.phone) : "", empty: "Add phone number" },
             ].map(({ Icon, value, empty }, i) => (
               <div key={i} className={`flex items-start gap-3 ${i === 0 ? "pb-3" : "py-3"}`}>
                 <Icon className="h-4 w-4 text-gray-400 shrink-0 mt-0.5" />
@@ -1051,7 +1052,7 @@ const BusinessProfile = () => {
               <div className="flex items-center gap-3">
                 <MessageCircle className="h-4 w-4 text-gray-400 shrink-0" />
                 {store?.whatsapp?.trim() ? (
-                  <span className="text-sm text-gray-700">{store.whatsapp}</span>
+                  <span className="text-sm text-gray-700" data-no-translate>{displayPhone(store.whatsapp)}</span>
                 ) : (
                   <button onClick={() => setShowContactModal(true)} className="text-sm text-gray-400 hover:text-gray-600">
                     Add WhatsApp number

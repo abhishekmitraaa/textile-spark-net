@@ -171,13 +171,18 @@ test("Gold: two listings, 14 days, two states, a category: the price shown is th
   await ctx.close();
 });
 
-test("A goal adds the ad types that serve it", async ({ browser }) => {
+// Vendor check 2026-12-23: with an ad type already chosen, a goal suggests the types that serve it and adds them only
+// when the seller taps Add ("Message you" used to put Direct Broadcast, ₹1,500, on the bill by itself).
+test("A goal suggests the ad types that serve it; Add puts them in", async ({ browser }) => {
   const ctx = await sellerContext(browser, gold, false);
   const page = await ctx.newPage();
   await page.goto(`${BUYER_URL}/advertisements`);
   const b = builder(page);
   await b.getByRole("button", { name: /Visit your profile/ }).click();
-  await expect(page.getByText("Ad types suggested for your goal")).toBeVisible();
+  const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Suits this goal" });
+  await expect(toast).toBeVisible();
+  await expect(b.getByRole("button", { name: /Store Promotion/ }).first()).toHaveAttribute("aria-pressed", "false");
+  await toast.getByRole("button", { name: "Add" }).click();
   await expect(b.getByRole("button", { name: /Store Promotion/ }).first()).toHaveAttribute("aria-pressed", "true");
   await ctx.close();
 });

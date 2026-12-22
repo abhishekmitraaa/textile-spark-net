@@ -111,6 +111,7 @@ function CatalogueCard({
             </p>
             <button
               onClick={() => onDelete(catalogue.id)}
+              aria-label={`Delete ${catalogue.name}`}
               className="p-1 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-500 transition-colors shrink-0"
             >
               <Trash2 className="w-4 h-4" />

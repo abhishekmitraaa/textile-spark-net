@@ -384,6 +384,7 @@ export default function AddSocialLinks() {
             whileTap={{ scale: 0.9 }}
             transition={TAP_T}
             onClick={() => navigate(-1)}
+            aria-label="Back"
             className="w-9 h-9 rounded-xl bg-white border border-gray-100 shadow-sm flex items-center justify-center text-gray-700 hover:bg-gray-50 transition-colors shrink-0"
           >
             <ChevronLeft className="w-5 h-5" />

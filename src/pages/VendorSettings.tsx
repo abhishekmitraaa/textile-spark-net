@@ -27,6 +27,7 @@ import {
   ShieldCheck, Phone, LogOut, Headphones, FileText, MessageCircle,
 } from "lucide-react";
 import { MarketingConsentSwitches } from "@/components/MarketingConsentSwitches";
+import { displayPhone } from "@/lib/contactPhone";
 
 // Vendor accent (blue), matching the rest of the vendor app — never the buyer red.
 const ACCENT = brand("vendor");
@@ -367,7 +368,7 @@ const VendorSettings = () => {
               <Card>
                 <div className="divide-y divide-gray-100">
                   <InfoRow icon={Mail} label="Registered email" value={profile?.ownerEmail ?? ""} />
-                  <InfoRow icon={Phone} label="Registered phone" value={profile?.phone ?? ""} />
+                  <InfoRow icon={Phone} label="Registered phone" value={profile?.phone ? displayPhone(profile.phone) : ""} />
                   <motion.button whileTap={TAP} transition={TAP_T} onClick={handleLogout}
                     className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 transition-colors text-left">
                     <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">

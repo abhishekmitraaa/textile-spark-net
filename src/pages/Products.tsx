@@ -21,6 +21,7 @@ import {
   ChevronDown, Camera, PackageOpen, SearchX, LogIn, PauseCircle, AlertTriangle,
 } from "lucide-react";
 import { cdnUrl } from "@/lib/imageCdn";
+import { useOverlayCloses } from "@/hooks/useOverlayCloses";
 
 // The status values the filter offers; a notice may open the page on one (/products?status=rejected).
 const STATUS_FILTERS = ["all", "active", "draft", "pending", "paused", "rejected"] as const;
@@ -173,6 +174,8 @@ function ProductRow({ product, onDelete, onDuplicate }: {
   const navigate = useNavigate();
   const reduced = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
+  // Here, not in RowMenu: the row draws the menu twice (phone and laptop layouts), and each would hold a Back entry.
+  useOverlayCloses(menuOpen, () => setMenuOpen(false));
   const mod = product.moderation ? MODERATION[product.moderation.state] : null;
   // A flagged listing the plan has paused still reads "Paused"; its box says it is flagged.
   const status = mod && product.status !== "paused" ? mod : STATUS[product.status];

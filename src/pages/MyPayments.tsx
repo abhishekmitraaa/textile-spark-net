@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { supportChatHref } from "@/lib/supportContact";
 import { motion, useReducedMotion } from "framer-motion";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -72,7 +72,9 @@ const fmtDate = (iso: string | null) =>
 export default function MyPayments() {
   const { user } = useAuth();
   const reduced = useReducedMotion();
-  const [tab, setTab] = useState<Tab>("payments");
+  // ?tab=certificates opens the certificate orders, where a certificate notice leads (vendor check 2026-12-23).
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(params.get("tab") === "certificates" ? "certificates" : "payments");
 
   const { data: payments = [], isLoading: payLoading, error: payError } = useVendorPayments(user?.id);
   const { data: certificates = [], isLoading: certLoading } = useVendorCertificates(user?.id);
@@ -113,7 +115,7 @@ export default function MyPayments() {
             icon={<Megaphone className="h-4 w-4" />}
             label="Advertising"
             value={payLoading ? "…" : formatINR(
-              payments.filter((p) => p.kind === "ad" && (p.status === "paid" || p.status === "refund_review"))
+              payments.filter((p) => p.kind === "ad" && !p.badge && (p.status === "paid" || p.status === "refund_review"))
                 .reduce((s, p) => s + p.amountRupees, 0),
             )}
             hint="Campaign purchases"

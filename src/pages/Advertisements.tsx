@@ -1,5 +1,5 @@
 import { errorMessage } from "@/lib/errorMessage";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
@@ -187,7 +187,7 @@ function AdvHeader() {
     <div className="bg-white border-b border-gray-200 sticky top-0 z-10 lg:hidden">
       <div className="max-w-4xl mx-auto px-2 py-2">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate(-1)}
+          <button onClick={() => navigate(-1)} aria-label="Back"
             className="p-2 hover:bg-gray-100 rounded-full transition-colors">
             <ChevronLeft className="w-6 h-6 text-gray-700" />
           </button>
@@ -380,12 +380,12 @@ function CompetitorAdsLink({ inRail }: { inRail: boolean }) {
       <div>
         <div className="flex items-center gap-3 mb-2">
           <BarChart3 className="w-5 h-5 text-brand-vendor" />
-          <h3 className="text-sm font-semibold text-gray-900">Old Advertisements</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Your Campaigns</h3>
         </div>
-        <p className="text-xs text-gray-600 mb-1">View and manage your past ad campaigns</p>
+        <p className="text-xs text-gray-600 mb-1">Running, waiting for review and past campaigns</p>
         <button onClick={() => navigate("/old-advertisements")}
           className="flex min-h-[44px] items-center gap-1 text-xs text-brand-vendor font-semibold hover:underline">
-          View Old Advertisements <ChevronRight className="w-3 h-3" />
+          View your campaigns <ChevronRight className="w-3 h-3" />
         </button>
       </div>
     </div>
@@ -425,7 +425,7 @@ function AdCreationSteps({
   products: VendorProductRow[];
   /** Direct Broadcast's messages per listing, as typed (clamped when it's priced). */
   broadcastMessages: string; setBroadcastMessages: (v: string) => void;
-  selectedAdTypes: string[]; setSelectedAdTypes: (v: string[]) => void;
+  selectedAdTypes: string[]; setSelectedAdTypes: Dispatch<SetStateAction<string[]>>;
   selectedProducts: string[]; setSelectedProducts: (v: string[]) => void;
   selectedDuration: string; setSelectedDuration: (v: string) => void;
   selectedCities: string[]; setSelectedCities: (v: string[]) => void;
@@ -508,10 +508,20 @@ function AdCreationSteps({
     setSelectedGoals([...selectedGoals, v]);
     const suggested = GOAL_PLACEMENTS[v] ?? [];
     const toAdd = suggested.filter((id) => !selectedAdTypes.includes(id));
-    if (toAdd.length) {
-      setSelectedAdTypes([...selectedAdTypes, ...toAdd]);
-      toast.success("Ad types suggested for your goal", { description: toAdd.map((id) => AD_TYPES.find((a) => a.id === id)?.name).filter(Boolean).join(", ") });
+    if (!toAdd.length) return;
+    const names = toAdd.map((id) => AD_TYPES.find((a) => a.id === id)?.name).filter(Boolean).join(", ");
+    // A goal only suggests once an ad type is chosen: "Message you" used to add Direct Broadcast (₹1,500 for 100
+    // messages) to the bill with nothing but a 4-second message to say so (vendor check 2026-12-23).
+    if (selectedAdTypes.length) {
+      toast("Suits this goal: " + names, {
+        description: "Add it to this campaign if you want it. The total below changes when you do.",
+        duration: 10_000,
+        action: { label: "Add", onClick: () => setSelectedAdTypes((cur) => [...cur, ...toAdd.filter((id) => !cur.includes(id))]) },
+      });
+      return;
     }
+    setSelectedAdTypes(toAdd);
+    toast.success("Ad types suggested for your goal", { description: names });
   };
 
   const displayed = showMoreAdTypes ? BUILDER_AD_TYPES : BUILDER_AD_TYPES.slice(0, 5);
@@ -1738,7 +1748,8 @@ function GetVerified({ vendorId, planGrantsSeal, planName, registered, onCreated
         orderId: res.razorpay_order_id, paymentId: res.razorpay_payment_id, signature: res.razorpay_signature,
       });
       const m = paidAdOutcome(verified, res.razorpay_payment_id, 1);
-      if (verified.ok) done(m.title, "Your badge appears once Cosora approves it. It's listed under Your Campaigns.");
+      // m.title speaks of ads; this bought a badge (vendor check 2026-12-23).
+      if (verified.ok) done("Payment received. Cosora will review it", "Your badge appears once Cosora approves it. It's listed under Your Campaigns.");
       else (m.kind === "success" ? toast.success : toast.error)(m.title, { description: m.description, duration: m.long ? 60_000 : undefined });
     } catch (e) {
       if (e instanceof Error && e.message === "dismissed") toast.info("Payment cancelled");

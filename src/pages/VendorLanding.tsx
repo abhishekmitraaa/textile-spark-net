@@ -40,6 +40,7 @@ import { useHomePath } from "@/hooks/useHomePath";
 import { useCareersPageOn } from "@/lib/queries/careers";
 import { YouTubeFacade } from "@/components/YouTubeFacade";
 import sellerVideoPoster from "@/assets/seller-video-poster.webp";
+import { FOOTER_SECTIONS } from "@/components/buyer/BuyerFooterLinks";
 
 const fadeIn = {
   hidden: { opacity: 0, y: 24 },
@@ -126,14 +127,13 @@ const VendorLanding = () => {
             />
           </Link>
           <div className="flex items-center gap-2">
-            <Link to={user ? home : "/login"}>
-              <Button
-                size="sm"
-                className="h-9 rounded-full bg-brand-vendor px-4 text-sm font-semibold text-[#ffffff] hover:bg-brand-vendor/90"
-              >
+            {/* One link, not a button inside a link (vendor check 2026-12-23). */}
+            <Button asChild
+                size="sm" className="h-9 rounded-full bg-brand-vendor px-4 text-sm font-semibold text-[#ffffff] hover:bg-brand-vendor/90">
+              <Link to={user ? home : "/login"}>
                 {user ? (home === "/seller-home" ? "Go to Seller Home" : "Open Cosora") : "Login"}
-              </Button>
-            </Link>
+              </Link>
+            </Button>
             <Sheet open={landingMenuOpen} onOpenChange={setLandingMenuOpen}>
               <SheetTrigger asChild>
                 <button
@@ -188,11 +188,12 @@ const VendorLanding = () => {
                 <div className="mt-5 rounded-2xl border border-brand-border bg-[#f5f5f5] p-3 text-xs text-brand-ink/70">
                   For support, write to <span className="font-semibold text-brand-ink" data-no-translate>{SUPPORT_EMAIL}</span>
                 </div>
-                <Link to={startTo} className="mt-4 block">
-                  <Button className="w-full rounded-full bg-brand-vendor text-[#ffffff] hover:bg-brand-vendor/90">
+                {/* One link, not a button inside a link (vendor check 2026-12-23). */}
+                <Button asChild className="w-full rounded-full bg-brand-vendor text-[#ffffff] hover:bg-brand-vendor/90 mt-4">
+                  <Link to={startTo}>
                     {vendorRegistered ? "Go to seller home" : "Get Started"}
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </SheetContent>
             </Sheet>
           </div>
@@ -242,11 +243,12 @@ const VendorLanding = () => {
             </div>
 
             <div className="mt-4 space-y-2">
-              <Link to={startTo} className="block">
-                <Button className="h-12 w-full rounded-full bg-brand-vendor text-base font-semibold text-[#ffffff] hover:bg-brand-vendor/90">
+              {/* One link, not a button inside a link (vendor check 2026-12-23). */}
+              <Button asChild className="h-12 w-full rounded-full bg-brand-vendor text-base font-semibold text-[#ffffff] hover:bg-brand-vendor/90">
+                <Link to={startTo}>
                   {vendorRegistered ? "Go to seller home" : "Get Started"}
-                </Button>
-              </Link>
+                </Link>
+              </Button>
               {/* Was a button with no action (2026-12-12). Seller Home shows where a registration stands, and asks a
                   signed-out visitor to sign in first. */}
               <Link
@@ -317,11 +319,12 @@ const VendorLanding = () => {
             ))}
           </div>
           <div className="flex justify-center">
-            <Link to={startTo}>
-              <Button className="rounded-full bg-brand-vendor px-6 py-3 text-sm font-semibold text-[#ffffff] hover:bg-brand-vendor/90">
+            {/* One link, not a button inside a link (vendor check 2026-12-23). */}
+            <Button asChild className="rounded-full bg-brand-vendor px-6 py-3 text-sm font-semibold text-[#ffffff] hover:bg-brand-vendor/90">
+              <Link to={startTo}>
                 {vendorRegistered ? "Go to seller home" : "Get Started"}
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </motion.section>
 
@@ -392,7 +395,7 @@ const VendorLanding = () => {
           </div>
 
           {/* No "Limited-Time Offer": nothing about these prices ends (no invented urgency, 2026-12-12). */}
-          <div className="rounded-2xl bg-brand-vendor p-4 text-[#ffffff] shadow-sm">
+          <div className="rounded-2xl bg-brand-vendor p-4 text-[#ffffff] shadow-sm lg:self-start">
             <h3 className="text-xl font-bold">Pricing</h3>
             <div className="mt-4 grid gap-3">
               <div className="rounded-2xl bg-[#ffffff] p-4 text-brand-ink">
@@ -406,11 +409,12 @@ const VendorLanding = () => {
                 <p className="mt-1 text-sm text-brand-ink/70">Register and list products on the Free plan at no cost.</p>
               </div>
             </div>
-            <Link to={startTo} className="mt-4 block">
-              <Button className="h-11 w-full rounded-full bg-[#ffffff] text-sm font-semibold text-brand-vendor hover:bg-[#ffffff]/90">
+            {/* One link, not a button inside a link (vendor check 2026-12-23). */}
+            <Button asChild className="h-11 w-full rounded-full bg-[#ffffff] text-sm font-semibold text-brand-vendor hover:bg-[#ffffff]/90 mt-4">
+              <Link to={startTo}>
                 {vendorRegistered ? "Go to seller home" : "Get Started"}
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </motion.section>
 
@@ -423,14 +427,14 @@ const VendorLanding = () => {
         >
           <h2 className="text-2xl font-bold">Expand your reach</h2>
           <p className="mt-2 text-4xl font-bold text-brand-vendor">150+ countries</p>
-          <div className="mt-4 flex h-40 items-center justify-center rounded-2xl border border-brand-border bg-[#f5f5f5]">
-            <Globe className="h-16 w-16 text-brand-vendor/40" />
-          </div>
-          <Link to={startTo} className="mt-4 inline-flex">
-            <Button className="rounded-full bg-brand-vendor px-6 py-3 text-sm font-semibold text-[#ffffff] hover:bg-brand-vendor/90">
+          {/* Was an empty grey box with a faint globe, which read as a picture that hadn't loaded (vendor check 2026-12-23). */}
+          <Globe className="mx-auto mt-3 h-10 w-10 text-brand-vendor/60" aria-hidden="true" />
+          {/* One link, not a button inside a link (vendor check 2026-12-23). */}
+          <Button asChild className="rounded-full bg-brand-vendor px-6 py-3 text-sm font-semibold text-[#ffffff] hover:bg-brand-vendor/90 mt-4">
+            <Link to={startTo}>
               {vendorRegistered ? "Go to seller home" : "Get Started"}
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </motion.section>
 
         <motion.section
@@ -500,6 +504,24 @@ const VendorLanding = () => {
             </a>
           </div>
         </div>
+        {/* The marketplace's main sections, as on every buyer page: /seller led nowhere but the legal pages (vendor check
+            2026-12-23), so a buyer or a search engine that landed here had no way into the marketplace. */}
+        <nav aria-label="Site" className="mx-auto mt-5 grid max-w-6xl grid-cols-2 gap-x-6 gap-y-4 border-t border-brand-border pt-4 sm:grid-cols-3">
+          {FOOTER_SECTIONS.map((sec) => (
+            <div key={sec.title}>
+              <h2 className="mb-1 text-sm font-bold text-brand-ink">{sec.title}</h2>
+              <ul>
+                {sec.links.filter((l) => l.href !== "/seller").map((l) => (
+                  <li key={l.href}>
+                    {l.external
+                      ? <a href={l.href} className="inline-flex min-h-10 items-center text-sm text-brand-ink/70 hover:text-brand-ink hover:underline">{l.label}</a>
+                      : <Link to={l.href} className="inline-flex min-h-10 items-center text-sm text-brand-ink/70 hover:text-brand-ink hover:underline">{l.label}</Link>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
         {/* Who runs Cosora (Mitra, 2026-11-24): the same line, links, address and CIN as every public page. */}
         <div className="mx-auto mt-5 max-w-6xl border-t border-brand-border pt-4 text-xs text-brand-ink/60">
           <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-2">

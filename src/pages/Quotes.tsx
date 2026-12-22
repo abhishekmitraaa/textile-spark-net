@@ -36,7 +36,7 @@ const listItem = {
 };
 import { cn } from "@/lib/utils";
 import {
-  Search, Bell, ChevronDown, ChevronRight, Clock, Package,
+  Search, ChevronDown, ChevronRight, Clock, Package,
   TrendingUp, CheckCircle2, Star, FileText, MessageSquare, Phone, X,
 } from "lucide-react";
 import { cdnUrl } from "@/lib/imageCdn";
@@ -506,12 +506,8 @@ const Quotes = () => {
                 <h2 className="text-lg font-bold text-gray-900 lg:text-xl">My Quotes</h2>
                 <p className="text-xs text-gray-400 lg:text-sm">Track all your submitted quotes and buyer responses</p>
               </div>
-              <div className="relative lg:hidden">
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-brand-vendor rounded-full text-[9px] text-white font-bold flex items-center justify-center">
-                  {stats.negotiating}
-                </span>
-                <Bell className="w-5 h-5 text-gray-500" />
-              </div>
+              {/* A bell stood here with the negotiation count, "0" included. It did nothing when tapped and repeated the
+                  In Negotiation tile below (vendor check 2026-12-23). */}
             </motion.div>
 
             {/* Stats + performance — inline on mobile, sticky rail on wide desktop */}

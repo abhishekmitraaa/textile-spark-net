@@ -348,6 +348,19 @@ undocumented. Deep technical rationale for each lives in
   - **Saving is a bookmark everywhere; a heart is a like** (videos).
   - A chat's way to the quotes page shows only when there is a quote between the two people (`useChatHasQuotes()`).
   - The to-top button shows while scrolling up, never while resting or going down.
+- **Seller pages after the 2026-12-23 check** (vendor check; `documentation/vendor-side-check-2026-12-23.md`).
+  - **Every seller page has a row in `src/lib/seo.ts`** (its own tab title, `index: false`) and a `Disallow` in
+    `public/robots.txt`. `node scripts/buyer-pages-check.mjs` fails a seller route (`routeSide()` = "seller") without both.
+  - **The seller menu scrolls as one**, switch, menu and Support together. Never give the menu its own scroll between them:
+    on a 900 px laptop it hid Analytics, Subscription and My Payments with nothing to say the list went on.
+  - **A home-made sheet or menu closes with Back and Escape** (`useOverlayCloses()`), and a bottom sheet sits above the phone's
+    bottom bar (`z-50`): `z-[60]` for its shade, `z-[61]` for the sheet.
+  - **A badge bought alone is not advertising**: a Trusted Seal or Verified Certificate order is named as itself in My Payments,
+    its bill and its toast (`isBadgeOrder()`), and isn't counted under Advertising.
+  - **An ad goal only suggests** once an ad type is chosen: the seller adds what it suggests with the toast's Add. Nothing paid
+    joins the bill by itself.
+  - **A phone number is shown grouped** with `displayPhone()` (`src/lib/contactPhone.ts`): "+91 98241 00231".
+  - **A disabled Next in registration says why**, in red under it (`docsProblem`, `productProblem`).
 - **A sent chat message shows from the row the database returns**, not from the live echo (2026-12-22): with live updates down, a
   sent photo was missing until a reload.
 - **The first script has no room left** (222 KB, `scripts/perf/budget.json`; 2026-12-22 is 221.7). What a first screen doesn't

@@ -379,9 +379,10 @@ const FALLBACK_META: KindMeta = {
 
 // Kinds built by concatenation in the database: 'ad_' || decision (approve, reject, pause, resume, suspend,
 // request changes…) and 'certificate_' || status. Every one of them is about the seller's campaigns or certificate,
-// both of which live on /advertisements.
-const AD_META: KindMeta = { type: "ad", tone: "neutral", group: "updates", actionLabel: "See your campaigns", href: "/advertisements", audience: "seller" };
-const CERTIFICATE_META: KindMeta = { type: "system", tone: "neutral", group: "updates", actionLabel: "See your certificate", href: "/advertisements", audience: "seller" };
+// The campaigns are listed on Your Campaigns, a certificate's delivery under My Payments › Certificate orders: both
+// notices opened the ad builder instead (vendor check 2026-12-23).
+const AD_META: KindMeta = { type: "ad", tone: "neutral", group: "updates", actionLabel: "See your campaigns", href: "/old-advertisements", audience: "seller" };
+const CERTIFICATE_META: KindMeta = { type: "system", tone: "neutral", group: "updates", actionLabel: "See your certificate", href: "/my-payments?tab=certificates", audience: "seller" };
 
 /** The view metadata for a kind, exported for scripts/notification-kinds-check.mjs. */
 export function notificationKindMeta(kind: string): KindMeta & { known: boolean } {

@@ -23,3 +23,13 @@ export function normalizeContactPhone(raw: string): string | null {
   if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
   return /^[6-9]\d{9}$/.test(digits) ? `+91${digits}` : null;
 }
+
+/**
+ * A phone number as a person reads it: "+91 98241 00231" for an Indian mobile, the number as saved otherwise
+ * (vendor check 2026-12-23: My Store showed "+919824100231").
+ */
+export function displayPhone(raw: string): string {
+  const s = raw.trim();
+  const m = /^\+?91[\s-]?(\d{5})[\s-]?(\d{5})$/.exec(s.replace(/\s+/g, ""));
+  return m ? `+91 ${m[1]} ${m[2]}` : s;
+}
