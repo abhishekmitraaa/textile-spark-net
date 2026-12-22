@@ -5475,3 +5475,29 @@ emails; Slack-, Notion- and Vercel-style code emails):
 - English, Hindi and Gujarati by the app's language. `node scripts/email-verify/otp-email-check.mjs` (in CI): the code
   never in the subject or preview, once in the box and once in the text, the address escaped, only the logo image, only
   https/mailto links, the legal line in every language; `PREVIEW_DIR=…` writes the rendered files.
+
+## Page titles, links and structured data (2026-12-22; branch, not live)
+
+**One table, read twice.** `src/lib/seo.ts` holds each route's title, description, whether it may be listed and its canonical
+address. `scripts/route-pages.mjs` writes them into `dist/<route>/index.html` through `src/entry-prerender.tsx` (`seoFor`,
+`homeLd`), which is what a crawler that runs no script reads. `<PageMeta>` (lazy, in `App.tsx`) rewrites the head on each move.
+
+- `seoFor(pathname)` matches the route pattern. A route with `:id` or `dynamic: true` gets no canonical in its static HTML, because
+  one file serves every product. The page supplies it at run time with `usePageMeta({ title, description, canonical, index,
+  jsonLd })` (`src/lib/pageMeta.ts`, a small store that clears when the page unmounts). A listing or store that doesn't exist, and
+  every sample, is `noindex`.
+- A route without a row is `noindex, follow`.
+- `SearchResults` is one page per category (`?category=<name>`), listed only when it has listings; typed searches never are.
+- JSON-LD blocks are data, so the CSP's script hashes don't apply: `scripts/csp-inline-hashes.mjs` skips
+  `application/ld+json`. The inline scripts in `index.html` are still hashed.
+
+**Frames.** `BuyerShell` = `BuyerFrame` + top bar + `<main>` + footer + bottom bar. `BuyerFrame ownHeader` and `OwnHeaderPage` draw
+the `<main>`, a laptop-only Cosora bar (`LaptopTopBar`), the footer where the address is public, and the To-top button.
+`BuyerFooter` decides by address and lazy-loads `BuyerFooterLinks`, holding its space.
+
+**Overlays.** `useBackCloses` keeps a stack of open overlays. `keydown` is noted in the capture phase and acted on in the bubble phase,
+so an overlay that closes itself on Escape doesn't take the one under it along.
+
+**Budget.** The first load is 221.7 KB of 222. Moved out of it: `BuyerFooterLinks`, `PageMeta` with `seo.ts`, `NotFound`,
+`RegistrationPending` and the canvas half of `shrinkImage()` (`shrinkImageDraw.ts`; if it can't be fetched the photo goes up as it
+is). To build on Windows, start Vite from a path with an upper-case drive letter; from `c:\` its HTML proxy fails.

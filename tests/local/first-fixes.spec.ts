@@ -156,11 +156,10 @@ test("chat: files, voice notes, contact cards, block, star, archive and delete a
   await openMenuItem(bp, "Block seller");
   await expect(bp.getByText(/You blocked .+ Neither of you can message, call or send quotes to the other\./)).toBeVisible();
   await expect(bp.getByPlaceholder("Messages are blocked")).toBeDisabled();
-  const before = count("text");
-  await sp.getByPlaceholder("Message").fill(`FF ${tag} still there?`);
-  await sp.getByRole("button", { name: "Send" }).click();
-  await expect(sp.getByText("One of you has blocked the other.")).toBeVisible();
-  expect(count("text")).toBe(before);
+  // The seller's box closes by itself (live block, 2026-12-04). That a message is refused all the same:
+  // block-everywhere.spec.ts.
+  await expect(sp.getByPlaceholder("Messages are blocked")).toBeDisabled({ timeout: 20_000 });
+  await expect(sp.getByText("You can't send messages in this chat.")).toBeVisible();
   await bp.getByRole("button", { name: "Unblock" }).click();
   await expect(bp.getByPlaceholder("Message")).toBeEnabled();
   await sp.reload();

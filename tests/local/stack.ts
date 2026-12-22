@@ -239,13 +239,16 @@ export function restoreHours(): void {
          close_time = case when weekday between 1 and 5 then time '19:00' end;`);
 }
 
-/** Remove every support request a spec created (local only; the append-only guard is bypassed on purpose). */
+/** Remove every support request a spec's account created (local only; the append-only guard is bypassed on purpose).
+    Other people's stay: hand-made test data is kept (2026-12-22, it used to empty the table). */
 export function clearSupport(): void {
   sql(`set cosora.support_scrub = 'on';
        set storage.allow_delete_query = 'true';
-       delete from public.support_tickets;
+       delete from public.support_tickets t where not exists (
+         select 1 from auth.users u where u.id = t.requester_id and coalesce(u.email, '') not like '%@cosora.test');
        delete from admin.fraud_findings;
-       delete from storage.objects where bucket_id = 'support-attachments';`);
+       delete from storage.objects where bucket_id = 'support-attachments'
+         and split_part(name, '/', 1) not in (select id::text from public.support_tickets);`);
 }
 
 // ── The listing form's closed sections and its one-line multi-choices (2026-12-20) ──

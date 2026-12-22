@@ -1,6 +1,6 @@
 # Cosora — Project Memory (read this first, every session)
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 ## What Cosora Is
 
@@ -202,6 +202,7 @@ undocumented. Deep technical rationale for each lives in
 - **An open requirement has a deadline the database owns** (2026-10-19). `rfqs.expires_at` is set by `trg_rfqs_deadline` (7 days) and moved only by `extend_rfq_deadline()`. Anything that lists leads for sellers, or lets a seller quote, leaves out requirements past it.
 - **Accepting a quote checks its terms** (2026-10-19). `setQuoteStatusDb(id, "accepted", seen)` updates only if the terms are still `seen`; pass the quote's `terms`.
 - **Prices keep their paise** (2026-10-19). Show a stored price with `priceText()` (`src/lib/currency.ts`), never `Math.round`.
+  It groups the Indian way since 2026-12-22 ("₹1,20,000"): read a shown price back with `priceNumber()`, never `parseInt`.
 - **A budget range is `budgetRangeText(min, max)`** (2026-12-12): "Up to ₹X", "From ₹X" or "₹X–₹Y", through `priceText()`;
   null with neither, so the caller shows nothing. A missing bound never prints as ₹0.
 - **A seller registration left part-way continues where it was left, and there is no dashboard before it is sent**
@@ -323,6 +324,26 @@ undocumented. Deep technical rationale for each lives in
   scrolled to the top.
 - **A long pick list keeps its Continue on screen** (Mitra, 2026-12-20): `<PinnedBar>` (`src/components/PinnedBar.tsx`) on
   Upload's category steps, as on Post Your Requirement; `sidebar` on a seller page.
+- **Every page says what it is, and every public page leads on** (buyer check, Mitra 2026-12-22: "make sure every page is
+  properly backlinked for seo"; `documentation/buyer-side-check-2026-12-22.md`).
+  - **A page's title, description, address and "may be listed" are its row in `src/lib/seo.ts`.** The build writes them into
+    the page's HTML and `<PageMeta>` keeps them true while moving about. A new page adds a row; without one it is `noindex`.
+    A page named by its data (a product, a store, a guide) adds the rest with `usePageMeta()`. The text is English.
+  - Structured data (`src/lib/structuredData.ts`) says only what the page shows: a rating only with real reviews, a price only
+    when set, nothing for a sample seller. Samples stay `noindex`, and out of `api/sitemap.ts`, as `/services` and
+    `/freelancers` do from the sitemap.
+  - **Somewhere to go is a `<Link>`, never a button that navigates**: it opens in a new tab and a search engine follows it.
+  - A public buyer page ends with `<BuyerFooter>` (`PUBLIC_PAGE` in it lists them); an account's own pages don't. A page that
+    draws only its own "← Title" bar is wrapped `<BuyerFrame ownHeader>` or `<OwnHeaderPage>`, so a laptop gets the Cosora bar.
+    A page has one `<main>` and one `<h1>`.
+  - `node scripts/buyer-pages-check.mjs` (CI) compares the table with the routes and the sitemap.
+- **An overlay closes with Back and with Escape** (2026-12-22): `useBackCloses(open, close)` answers both. A new sheet, picker
+  or enlarged photo calls it. Radix's own dialogs answer Escape themselves.
+- **A toast shows at the top on a phone** (2026-12-22): at the bottom it covered the menu, the chat box and a sheet's buttons.
+- **A sent chat message shows from the row the database returns**, not from the live echo (2026-12-22): with live updates down, a
+  sent photo was missing until a reload.
+- **The first script has no room left** (222 KB, `scripts/perf/budget.json`; 2026-12-22 is 221.7). What a first screen doesn't
+  need is loaded when it's needed: a page's optional part with `lazyExtra()`, a page or a rare screen with `lazyPage()`.
 - **"Documents missing" is one count** (2026-12-13): `seller_home_summary().review.documents_missing`, which Seller Home,
   KYC and My Business all show; a tile never says Verified while a required document is missing.
 - **The seller side's Blogs page is the Journal** (2026-12-12): `/seller/blogs` lists published `blog_posts`

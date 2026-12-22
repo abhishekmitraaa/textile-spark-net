@@ -25,6 +25,12 @@ const reviews = (where: string): { id: string; reported_by: string | null; statu
 
 const ids = () => stack().ids;
 
+// With buyer_signup_required on, as in production, a buyer writes only after accepting the Terms.
+test.beforeAll(() => {
+  sql(`update public.profiles set terms_version = public.buyer_terms_version(), terms_accepted_at = now()
+        where id = '${ids().buyer}' and terms_version is null;`);
+});
+
 async function conversationBetween(a: string, b: string): Promise<string> {
   const db = service();
   const [user_a, user_b] = [a, b].sort();

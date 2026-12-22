@@ -291,14 +291,17 @@ function MediaCarousel({ media, name, rating, hasTrustSeal }: { media: MediaItem
           );
         })}
 
-        {hasTrustSeal && <img src={trustedSeal} alt="TrustedSEAL verified vendor" className="absolute top-3 left-3 z-30 h-6 w-auto drop-shadow" />}
-
-        {rating != null && (
-          <div className="absolute bottom-3 left-3 z-30 flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
-            <span className="font-semibold">{rating.toFixed(1)}</span>
-            <Star className="h-2.5 w-2.5 fill-yellow-400 text-yellow-400" />
-          </div>
-        )}
+        {/* The seal and the rating sit on the photo, which is narrower than the stage: at the stage's own corner the
+            seal hung half off it (2026-12-22). */}
+        <div className="pointer-events-none absolute inset-y-0 left-1/2 z-30 aspect-[3/4] max-w-full -translate-x-1/2">
+          {hasTrustSeal && <img src={trustedSeal} alt="TrustedSEAL verified vendor" className="absolute top-3 left-3 h-6 w-auto drop-shadow" />}
+          {rating != null && (
+            <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+              <span className="font-semibold">{rating.toFixed(1)}</span>
+              <Star className="h-2.5 w-2.5 fill-yellow-400 text-yellow-400" />
+            </div>
+          )}
+        </div>
       </motion.div>
 
       <div className="flex items-center justify-center gap-1.5 py-3">

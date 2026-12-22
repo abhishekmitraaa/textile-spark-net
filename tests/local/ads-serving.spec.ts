@@ -336,8 +336,8 @@ test("switched off: today's ads and no menu; the buyer's switch only while perso
 test("the seller is told who will see it, when a full place has room, and when nobody has seen it", async ({ browser }) => {
   test.setTimeout(240_000);
   flag("ad_place_cap", true);
-  // "Most popular in Cosora" holds 8 Open Listings, so 24 in fabrics fill it; 2 are running already.
-  for (let i = 0; i < 24; i++) campaign(listing.fabrics, "openListing", `Adsv filler ${i}`, i === 0 ? 3 : 6);
+  // "Most popular in Cosora" holds 8 Open Listings and is full at 5 times that (admin.ad_cap_multiple): 40 in fabrics.
+  for (let i = 0; i < 40; i++) campaign(listing.fabrics, "openListing", `Adsv filler ${i}`, i === 0 ? 3 : 6);
   const quiet = campaign(listing.fabrics, "brandAd", "Adsv unseen", 5, "30 hours");
   expect(quiet).toBeTruthy();
   // The seal is a badge on every listing: it has no views to count, so "nobody has seen it" would be wrong.
@@ -422,7 +422,7 @@ test("Cosora-Admin: Places shows the turns, and a late start asks before approvi
   test.skip(new URL(ADMIN_URL).port === new URL(BUYER_URL).port, "LOCAL_ADMIN_URL isn't Cosora-Admin");
   test.setTimeout(120_000);
   // Packaging is filled for 20 days, and this seller was told nothing before paying.
-  for (let i = 0; i < 24; i++) campaign(listing.packaging, "openListing", `Adsv packed ${i}`, 20);
+  for (let i = 0; i < 40; i++) campaign(listing.packaging, "openListing", `Adsv packed ${i}`, 20);
   sql(`set session_replication_role = replica;
     insert into public.advertisements (vendor_id, product_id, title, placement, status, starts_at, ends_at, created_at)
     values ('${shop.id}', '${listing.packaging}', 'Adsv late one', 'openListing', 'pending_review', now(), now() + interval '7 days', now() - interval '400 days')`);
@@ -433,7 +433,7 @@ test("Cosora-Admin: Places shows the turns, and a late start asks before approvi
   const panel = page.getByRole("heading", { name: "Following · Most popular" }).locator("xpath=ancestor::div[contains(@class,'rounded-xl')][1]");
   await expect(panel).toBeVisible({ timeout: 30_000 });
   await expect(panel.getByRole("row", { name: /Packaging .*full/ })).toBeVisible();
-  await expect(panel.getByText(/share 8 cards/)).toContainText("At most 24 run in one group of categories.");
+  await expect(panel.getByText(/share 8 cards/)).toContainText("At most 40 run in one group of categories.");
   await page.screenshot({ path: "../../.claude/tmp/ads-all-types/admin-places.png", fullPage: true });
 
   await page.goto(`${ADMIN_URL}/ads?view=review`);

@@ -1,3 +1,14 @@
+- 2026-12-22 (branch `fix/buyer-ui-qa-2026-12-22`, not live) **The buyer side, tried page by page as a customer** (Mitra: "test
+  every buyer side ui like a customer"). Every buyer page, sheet and button on a phone and a laptop, on the local copy.
+  `documentation/buyer-side-check-2026-12-22.md` has what was fixed, what is suggested and the test data.
+  - Search engines: each page has its own title, description and address; products, stores and the home page carry structured
+    data; public pages end with links to the main sections; the header, menu and cards are real links; a clear "not found" page.
+  - Fixed: sent photos missing from a chat until a reload, new quotes needing a reload, folders deleted without asking, sheets and
+    lists that ignored Back and Escape, a review form's Save under the bottom bar, product pictures on a store page that didn't open,
+    missed answers on Post Requirement not marked, "0.0" ratings.
+  - Look: prices read "₹1,20,000"; messages show at the top on a phone; the Cosora bar on every laptop page.
+  - 64 labels translated into Hindi and Gujarati.
+  - Tests: `scripts/buyer-pages-check.mjs` (in CI).
 - 2026-12-21 **Privacy Policy: how long records are kept** (Mitra: "keep both for 2 years"). Account and order data for 2 years
   after the account closes; message logs for 2 years; invoices and payment records as long as tax and company law requires.
   The page has no blanks left. Last updated: 21 December 2026.

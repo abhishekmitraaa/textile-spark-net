@@ -435,6 +435,9 @@ test.describe("B6 · an unfinished sign-up is finished first, behind buyer_signu
 
   test("with the switch off nothing redirects", async ({ browser }) => {
     const who = await freshAccount("b6-off", { onboarded: false });
+    // On for everyone in production since 2026-11-17, and on a local stack set like it: off for this test only.
+    const was = sql("select enabled from public.feature_flags where key = 'buyer_signup_required'");
+    sql("update public.feature_flags set enabled = false where key = 'buyer_signup_required'");
     const ctx = await contextWithSession(browser, who.session);
     const page = await ctx.newPage();
     try {
@@ -442,6 +445,7 @@ test.describe("B6 · an unfinished sign-up is finished first, behind buyer_signu
       await page.waitForTimeout(2500);
       await expect(page).toHaveURL(/\/home\/new-arrivals$/);
     } finally {
+      sql(`update public.feature_flags set enabled = ${was === "t"} where key = 'buyer_signup_required'`);
       await ctx.close();
     }
   });

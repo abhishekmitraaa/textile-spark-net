@@ -428,9 +428,10 @@ const PostRequirement = () => {
         const open = openSelect === f.key;
         return (
           <div key={f.key}>
-            {f.label && <label htmlFor={fieldId(f.key)} className="block text-xs font-semibold text-gray-700 mb-1.5">{f.label}{f.required && <span className="text-brand-buyer"> *</span>}</label>}
+            {f.label && <label id={`${fieldId(f.key)}-label`} htmlFor={fieldId(f.key)} className="block text-xs font-semibold text-gray-700 mb-1.5">{f.label}{f.required && <span className="text-brand-buyer"> *</span>}</label>}
             <div className="relative">
-              <button type="button" id={fieldId(f.key)} aria-expanded={open} onClick={() => setOpenSelect(open ? null : f.key)} className={cn(inputCls, "flex items-center justify-between text-left", missing === f.key && missingCls)}>
+              {/* Read out as "Product Type, Select type": the label alone hid what is picked. */}
+              <button type="button" id={fieldId(f.key)} aria-labelledby={`${fieldId(f.key)}-label ${fieldId(f.key)}`} aria-expanded={open} onClick={() => setOpenSelect(open ? null : f.key)} className={cn(inputCls, "flex items-center justify-between text-left", missing === f.key && missingCls)}>
                 <span className={sVal(f.key) ? "text-gray-900" : "text-gray-400"}>{sVal(f.key) || f.placeholder || "Select"}</span>
                 <ChevronDown className={cn("w-4 h-4 text-gray-400 transition-transform shrink-0", open && "rotate-180")} />
               </button>

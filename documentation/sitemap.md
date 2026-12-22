@@ -3,7 +3,8 @@
 Every route in `src/App.tsx`, grouped by the side `routeSide()` (`src/lib/sellerRoutes.ts`) gives its address.
 Regenerated from the route table: keep it so when a route is added or removed (review L-102, 2026-11-20).
 
-Last updated: 2026-12-12 — 114 routes (the 404 catch-all `*` not counted).
+Last updated: 2026-12-22 — 114 routes (the 404 catch-all `*` not counted). Each route's title, description and whether it may be
+listed by search engines are in `src/lib/seo.ts`; the ones that may be listed are in `api/sitemap.ts`.
 
 - **Seller** pages render in `DashboardLayout` (the seller frame, whatever the account's side).
 - **Buyer** pages render in `BuyerShell`, or `BuyerFrame` around a page with its own frame (the sign-up gate and the

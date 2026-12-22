@@ -178,7 +178,7 @@ test("phone: Save and Share are bottom sheets that swipe and Back close", async 
   await expect(save.getByRole("button", { name: /Phone picks/ })).toBeVisible();
   await save.getByRole("button", { name: "Save", exact: true }).click();
   await expect(save).toHaveCount(0);
-  await expect(page.getByText("Saved to wishlist")).toBeVisible();
+  await expect(page.getByText("Find it any time in Saved Products.")).toBeVisible();
   await expect(page).toHaveURL(productUrl());
 
   // Every sheet took its history entry with it: one Back leaves the product.
