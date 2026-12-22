@@ -1,9 +1,9 @@
-import { moqWithUnit } from "@/lib/moq";
+import { moqWithUnit, unitKey } from "@/lib/moq";
 import { CdnImg } from "@/components/CdnImg";
 import { priceText } from "@/lib/currency";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { entrance, entrancesOn } from "@/lib/entrance";
 import { useAfterFirstPaint } from "@/hooks/useAfterFirstPaint";
@@ -54,6 +54,11 @@ import { useReviewSignIn } from "@/hooks/useReviewSignIn";
 import { SampleListingNotice } from "@/components/buyer/SampleProfile";
 import { SealTierChip } from "@/components/buyer/SealTierChip";
 import type { SealTier } from "@/lib/plan";
+import { COLOUR_SWATCH, splitColours } from "@/lib/colours";
+import { usePageMeta } from "@/lib/pageMeta";
+import { useSampleVendorCheck } from "@/lib/samples";
+import { clip } from "@/lib/seo";
+import { breadcrumbLd, productLd } from "@/lib/structuredData";
 
 // === Animation constants ===
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
@@ -72,10 +77,15 @@ function cardToListing(p: ProductCardData): ListingProduct {
   };
 }
 
-const COLOR_HEX: Record<string, string> = {
-  Beige: "#E8D5B7", Navy: "#1B2A4A", Olive: "#6B7A3D", Black: "#1A1A1A", White: "#F5F5F5",
-  Grey: "#9E9E9E", Red: "#C0392B", Green: "#2D6A4F", Blue: "#2471A3",
-};
+/** Where a listing sits, as links: Home, its main category, its own (buyer check, 2026-12-22; it was plain text). */
+function trailOf(row: ProductRow): (readonly [name: string, path: string])[] {
+  const type = listingTypeOf(row.parentCategoryName);
+  const home = ["Home", "/home/new-arrivals"] as const;
+  if (type === "service") return [home, ["Services", "/services"]];
+  if (type === "freelancer") return [home, ["Freelancers", "/freelancers"]];
+  const names = [row.parentCategoryName, row.categoryName].filter((n, i, all): n is string => Boolean(n) && all.indexOf(n) === i);
+  return [home, ...names.map((n) => [n, `/search/results?category=${encodeURIComponent(n)}`] as const)];
+}
 
 // === Types ===
 interface MediaItem { type: "image" | "video"; url: string; videoUrl?: string }
@@ -103,6 +113,8 @@ interface ProductData {
   /** MOQ exactly as listed; the unit is appended only to a bare number. */
   moq: string | null;
   category: string | null;
+  /** The page's breadcrumb. */
+  trail: (readonly [name: string, path: string])[];
   media: MediaItem[];
   vendor: { id: string; initials: string; name: string; location: string | null; verified: boolean; sealTier: SealTier | null };
   availableColors: string[];
@@ -131,9 +143,9 @@ function toViewModel(row: ProductRow, vocab: Vocabulary | null): ProductData {
   // empty arrays so a listing that didn't collect one shows no row.
   const list = (v: string[] | null) => (v && v.length ? v.join(", ") : null);
   const attrs = row.attributes ?? {};
-  const colours = Array.isArray(attrs.colours) && attrs.colours.length
+  const colours = splitColours(Array.isArray(attrs.colours) && attrs.colours.length
     ? (attrs.colours as unknown[]).map(String)
-    : row.colour ? [row.colour] : [];
+    : row.colour ? [row.colour] : []);
   // Gender once, in the seller's own words when they gave them ("Boys"; "Men, Women"), else the column (upload QA).
   const gender = (typeof attrs.gender === "string" && attrs.gender.trim())
     || (Array.isArray(attrs.apparelGender) && attrs.apparelGender.length ? (attrs.apparelGender as unknown[]).map(String).join(", ") : null)
@@ -147,6 +159,7 @@ function toViewModel(row: ProductRow, vocab: Vocabulary | null): ProductData {
     // never a guessed one (moqWithUnit, the cards' rule too).
     moq: moqWithUnit(moq, row.unit),
     category: row.categoryName,
+    trail: trailOf(row),
     media: row.images.map((url) => ({ type: "image" as const, url })),
     vendor: {
       id: row.vendorId,
@@ -207,7 +220,7 @@ function Watermark() {
 // repo and there is no orders table, so every value in it is seed data.
 // `hasTrustSeal` is the vendor's real seal (trustSealFromParts) — it was
 // previously named `isInAd`, which described something it never measured.
-function MediaCarousel({ media, rating, hasTrustSeal }: { media: MediaItem[]; rating: number | null; hasTrustSeal: boolean }) {
+function MediaCarousel({ media, name, rating, hasTrustSeal }: { media: MediaItem[]; name: string; rating: number | null; hasTrustSeal: boolean }) {
   const reduced = useReducedMotion();
   const [active, setActive] = useState(0);
   const total = media.length;
@@ -263,7 +276,7 @@ function MediaCarousel({ media, rating, hasTrustSeal }: { media: MediaItem[]; ra
                 {showVideo ? (
                   <video src={m.videoUrl} autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-cover" />
                 ) : (
-                  <CdnImg src={m.url} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+                  <CdnImg src={m.url} alt={isActive ? name : ""} className="absolute inset-0 w-full h-full object-cover" draggable={false} />
                 )}
                 {m.type === "video" && !showVideo && (
                   <div className="absolute inset-0 flex items-center justify-center">
@@ -558,14 +571,45 @@ const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [row?.id]);
 
+  // What a search result and a link preview say about this listing (buyer check, 2026-12-22): the listing's own words
+  // and real reviews. A sample seller's listings go before launch, so they stay out of search and carry no facts.
+  const isSample = useSampleVendorCheck(row?.vendorId);
+  usePageMeta(preview || isPending ? null : !row || !product
+    ? { title: "Product not found | Cosora", index: false, canonical: null }
+    : {
+        title: `${clip(`${product.name} by ${product.vendor.name}`, 60)} | Cosora`,
+        description: clip([
+          product.category, product.price ? `${product.price}${product.unit ? ` / ${unitKey(product.unit)}` : ""}` : "Price on request",
+          product.moq ? `MOQ ${product.moq}` : null, product.vendor.location, product.description,
+        ].filter(Boolean).join(" · "), 155),
+        index: isSample !== true,
+        canonical: isSample === true ? null : `https://www.cosora.in/product/${row.id}`,
+        jsonLd: isSample !== false || reviewsPending ? [] : [
+          breadcrumbLd([...product.trail, [product.name, `/product/${row.id}`]]),
+          ...(product.isService ? [] : [productLd({
+            id: row.id, name: product.name, description: product.description, images: row.images, category: product.category,
+            brand: product.vendor.name, price: row.currency === "₹" || row.currency === "INR" || !row.currency ? Number(row.priceValue) : null,
+            rating: avgRating, reviews: reviewCount,
+          })]),
+        ],
+      });
+
   const card = "rounded-2xl border border-gray-200 bg-white p-4";
 
-  // Still resolving the row: brief spinner.
+  // Still resolving the row: the page's own shape, so nothing jumps when it arrives.
   if (isPending) {
     return (
       <PageShell preview={preview} productId={validId}>
-        <div className="max-w-2xl mx-auto px-4 py-24 flex justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-200 border-t-brand-buyer" />
+        <div role="status" className="mx-auto max-w-2xl px-4 pt-3 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:gap-8">
+          <span className="sr-only">Loading…</span>
+          <div className="h-[416px] animate-pulse rounded-2xl bg-gray-100 sm:h-[496px] lg:h-[556px]" />
+          <div className="mt-3 space-y-3 lg:mt-0">
+            <div className="h-3 w-40 animate-pulse rounded bg-gray-100" />
+            <div className="h-6 w-3/4 animate-pulse rounded bg-gray-100" />
+            <div className="h-7 w-28 animate-pulse rounded bg-gray-100" />
+            <div className="h-20 animate-pulse rounded-2xl bg-gray-100" />
+            <div className="h-11 animate-pulse rounded-xl bg-gray-100" />
+          </div>
         </div>
       </PageShell>
     );
@@ -626,7 +670,7 @@ const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
         {/* Media — sticks alongside the info column on desktop */}
         <motion.div variants={sect} className="lg:sticky lg:top-20">
           {product.media.length > 0 ? (
-            <div data-preview-ok><MediaCarousel media={product.media} rating={avgRating} hasTrustSeal={product.vendor.verified} /></div>
+            <div data-preview-ok><MediaCarousel media={product.media} name={product.name} rating={avgRating} hasTrustSeal={product.vendor.verified} /></div>
           ) : (
             <NoPhotos />
           )}
@@ -640,7 +684,16 @@ const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
 
         {/* Breadcrumb + header */}
         <motion.div variants={sect}>
-          {product.category && <p className="text-xs text-gray-400">{product.category}</p>}
+          <nav aria-label="Breadcrumb">
+            <ol className="flex flex-wrap items-center gap-x-1 text-xs text-gray-500">
+              {product.trail.map(([name, to], i) => (
+                <li key={to} className="inline-flex items-center gap-x-1">
+                  {i > 0 && <ChevronDown className="h-3 w-3 -rotate-90 text-gray-300" aria-hidden />}
+                  <Link to={to} className="py-1 hover:text-gray-900 hover:underline">{name}</Link>
+                </li>
+              ))}
+            </ol>
+          </nav>
           <div className="mt-1 flex items-start justify-between gap-2">
             <h1 className="flex-1 text-lg font-bold leading-snug text-gray-900 sm:text-xl">{product.name}</h1>
             <div className="flex shrink-0 items-center gap-0.5">
@@ -670,7 +723,7 @@ const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
                   )}
                 {/* Shown only when the vendor gave a unit — "/ Piece" used to be
                     hardcoded on every listing, whatever it sold in. */}
-                {product.unit && <span className="text-sm text-gray-500">/ {product.unit}</span>}
+                {product.unit && <span className="text-sm text-gray-500">/ {unitKey(product.unit)}</span>}
               </>
             ) : (
               <span className="text-base font-bold text-gray-700">Price on request</span>
@@ -684,13 +737,13 @@ const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
         </motion.div>
 
         {/* Vendor card (clickable → profile) */}
-        <motion.div variants={sect} data-buyer-action onClick={() => navigate(`/vendor/${product.vendor.id}`)}
-          className={cn(card, "cursor-pointer transition-shadow hover:shadow-md")}>
+        <motion.div variants={sect} data-buyer-action className={cn(card, "relative transition-shadow hover:shadow-md")}>
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-buyer/15 text-sm font-bold text-brand-buyer">{product.vendor.initials}</div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-sm font-bold text-gray-900">{product.vendor.name}</span>
+                {/* The seller's name is the link; it covers the card, so a tap anywhere on it opens the store. */}
+                <Link to={`/vendor/${product.vendor.id}`} data-no-translate className="text-sm font-bold text-gray-900 after:absolute after:inset-0 after:rounded-2xl">{product.vendor.name}</Link>
                 {product.vendor.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-brand-buyer" />}
                 <SealTierChip tier={product.vendor.sealTier} />
               </div>
@@ -711,9 +764,9 @@ const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
                 <div className="mt-0.5 flex items-center gap-1 text-xs text-gray-500"><MapPin className="h-3 w-3" /> {product.vendor.location}</div>
               )}
             </div>
-            <button onClick={(e) => { e.stopPropagation(); if (isFollowingVendor(product.vendor.id)) unfollow(product.vendor.id); else follow(product.vendor.id); }}
-              className={cn("h-8 shrink-0 rounded-full border px-3 text-xs font-semibold transition-colors active:scale-95", isFollowingVendor(product.vendor.id) ? "border-gray-200 text-gray-600" : "border-brand-buyer text-brand-buyer hover:bg-brand-buyer/5")}>
-              {isFollowingVendor(product.vendor.id) ? "Following" : "+ Follow"}
+            <button onClick={() => { if (isFollowingVendor(product.vendor.id)) unfollow(product.vendor.id); else follow(product.vendor.id); }}
+              className={cn("relative z-10 h-9 shrink-0 rounded-full border px-3 text-xs font-semibold transition-colors active:scale-95", isFollowingVendor(product.vendor.id) ? "border-gray-200 text-gray-600" : "border-brand-buyer text-brand-buyer hover:bg-brand-buyer/5")}>
+              {isFollowingVendor(product.vendor.id) ? "✓ Following" : "+ Follow"}
             </button>
           </div>
           {/* "Usually responds within 4 hours" was printed here for every
@@ -749,7 +802,7 @@ const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
                   <button key={c} onClick={() => setSelectedColor(c)}
                     className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all active:scale-95",
                       activeColor === c ? "border-brand-buyer bg-brand-buyer/5 text-brand-buyer" : "border-gray-200 text-gray-600 hover:border-brand-buyer/40")}>
-                    <span className="h-3.5 w-3.5 rounded-full border border-black/10" style={{ background: COLOR_HEX[c] ?? "#ccc" }} />{c}
+                    {COLOUR_SWATCH[c.toLowerCase()] && <span className="h-3.5 w-3.5 rounded-full border border-black/10" style={{ background: COLOUR_SWATCH[c.toLowerCase()] }} />}{c}
                   </button>
                 ))}
               </div>
@@ -863,7 +916,7 @@ const ProductDetail = ({ preview = false }: { preview?: boolean }) => {
             {!product.isService && <div className={card}>
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-sm font-bold text-gray-900">Manufacturing Details</h3>
-                <button onClick={() => navigate(`/vendor/${product.vendor.id}`)} className="rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold text-gray-700 hover:border-gray-300">View Profile</button>
+                <Link to={`/vendor/${product.vendor.id}`} className="rounded-full border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-gray-300">View Profile</Link>
               </div>
               {/* No certifications are rendered: there is no column for them.
                   "GOTS" and "OEKO-TEX Standard 100" used to be asserted, as fact,

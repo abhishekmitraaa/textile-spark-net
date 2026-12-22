@@ -76,7 +76,7 @@ function InfoRow({ icon: Icon, label, value }: { icon: React.ElementType; label:
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-xs text-gray-400">{label}</p>
-        <p className="text-sm font-semibold text-gray-900 truncate">{value || "—"}</p>
+        <p className="text-sm font-semibold text-gray-900 truncate">{value || <span className="font-medium text-gray-400">Not added</span>}</p>
       </div>
     </div>
   );

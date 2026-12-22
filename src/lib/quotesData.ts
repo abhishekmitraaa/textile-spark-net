@@ -1,3 +1,5 @@
+import { priceText } from "@/lib/currency";
+
 // Buyer "My Quotes" data layer — RFQ requests the buyer posted and the vendor
 // quotes received against them. JSX-free so it can back both the page and the
 // quotesStore without import cycles.
@@ -136,7 +138,7 @@ export interface QuoteTerms {
 // ── Money formatting (₹ whole rupees, or with paise when it has them; $ two decimals) ──
 // 2026-10-19: a ₹12.50 quote showed as ₹13.
 export function fmtMoney(currency: string, value: number): string {
-  return currency === "₹" && Number.isInteger(value) ? `${currency}${value}` : `${currency}${value.toFixed(2)}`;
+  return currency === "₹" ? priceText(currency, value) : `${currency}${value.toFixed(2)}`;
 }
 
 const pimg = (seed: string) => `https://picsum.photos/seed/${seed}/300/300`;

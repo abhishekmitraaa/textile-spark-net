@@ -24,7 +24,7 @@ import {
 import {
   ArrowLeft, Phone, MoreVertical, FileText, ChevronRight, Send, Mic, Camera, Paperclip,
   Plus, X, ShieldCheck, ShieldAlert, Image as ImageIcon, File as FileIcon, User, Headphones,
-  Eye, CheckCheck, Check, Star as StarIcon, Archive, Ban, Flag, Trash2, MailOpen, Loader2, Download,
+  Eye, CheckCheck, Check, Star as StarIcon, Archive, Ban, Flag, Trash2, MailOpen, Loader2, Download, LifeBuoy,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useOverlayState } from "@/hooks/useBackCloses";
@@ -106,8 +106,23 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
   const newestId = messages.length ? messages[messages.length - 1].id : null;
   const oldestId = messages.length ? messages[0].id : null;
   const firstScroll = useRef(true);
+  // At the bottom, the thread stays there while photos load and take their height (buyer check, 2026-12-22: a chat
+  // opened a few messages up, and a photo just sent was half below the screen). Scrolling up lets go of it.
+  const contentRef = useRef<HTMLDivElement>(null);
+  const atBottom = useRef(true);
+  const lastTop = useRef(0);
+  const threadShown = Boolean(conv && !invalid && user);
+  useEffect(() => {
+    const box = scrollRef.current;
+    const content = contentRef.current;
+    if (!box || !content || typeof ResizeObserver === "undefined") return;
+    const keep = new ResizeObserver(() => { if (atBottom.current) box.scrollTop = box.scrollHeight; });
+    keep.observe(content);
+    return () => keep.disconnect();
+  }, [threadShown]);
   useEffect(() => {
     if (!newestId) { firstScroll.current = true; return; }
+    atBottom.current = true;
     endRef.current?.scrollIntoView({ behavior: firstScroll.current ? "auto" : "smooth", block: "end" });
     firstScroll.current = false;
   }, [newestId]);
@@ -125,6 +140,12 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
     }
   }, [oldestId]);
   const onThreadScroll = () => {
+    const box = scrollRef.current;
+    if (box) {
+      if (box.scrollHeight - box.scrollTop - box.clientHeight < 60) atBottom.current = true;
+      else if (box.scrollTop < lastTop.current) atBottom.current = false;
+      lastTop.current = box.scrollTop;
+    }
     if ((scrollRef.current?.scrollTop ?? 1000) < 120) showOlder();
   };
 
@@ -168,6 +189,8 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
   }
 
   const displayName = shownName;
+  // The page's heading when the thread is its own page; beside the inbox, that page has one.
+  const NameTag = embedded ? "p" : "h1";
   const otherLabel = isSeller ? "buyer" : "seller";
 
   // The draft survives a rejected send (blocklisted term, locked thread,
@@ -192,7 +215,8 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
     e.target.value = "";
     setAttachOpen(false);
     if (!file || locked) return;
-    void sendFile(file, kind);
+    // The paperclip takes a photo too: it answered one with "Documents are sent as PDF files."
+    void sendFile(file, file.type.startsWith("image/") ? "image" : kind);
   };
 
   // Voice notes: tap the mic to record (up to two minutes), then send or throw it away.
@@ -253,7 +277,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
     },
     { label: "Report", icon: Flag, onClick: () => { setMenuOpen(false); setReportOpen(true); } },
     // Help & Support P3e: a chat with Cosora Support about this conversation.
-    { label: "Get help with this chat", icon: Flag, onClick: () => { setMenuOpen(false); navigate(supportChatHref({ category: "buyer_chat", entityType: "conversation", entityId: conversationId })); } },
+    { label: "Get help with this chat", icon: LifeBuoy, onClick: () => { setMenuOpen(false); navigate(supportChatHref({ category: "buyer_chat", entityType: "conversation", entityId: conversationId })); } },
     { label: block.blockedByMe ? `Unblock ${otherLabel}` : `Block ${otherLabel}`, icon: Ban, danger: !block.blockedByMe, onClick: () => { setMenuOpen(false); void toggleBlock(); } },
     { label: "Delete chat", icon: Trash2, danger: true, onClick: () => { setMenuOpen(false); setConfirmDelete(true); } },
   ];
@@ -282,7 +306,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
             </div>
             <div className="min-w-0">
               {/* The name only: Cosora has no presence, and a chat stores no rating, place or request (SH-100). */}
-              <p className="text-sm font-bold text-gray-900 truncate leading-tight lg:text-[15px]" data-no-translate>{shownName}</p>
+              <NameTag className="text-sm font-bold text-gray-900 truncate leading-tight lg:text-[15px]" data-no-translate>{shownName}</NameTag>
             </div>
           </button>
           {/* Calling reveals the other party's real phone number (useCallVendor
@@ -360,7 +384,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
 
       {/* Messages */}
       <div ref={scrollRef} onScroll={onThreadScroll} className="flex-1 overflow-y-auto">
-        <div className={cn("mx-auto w-full max-w-2xl px-4 py-4 lg:py-6", THREAD_WIDE)}>
+        <div ref={contentRef} className={cn("mx-auto w-full max-w-2xl px-4 py-4 lg:py-6", THREAD_WIDE)}>
           {/* Monitoring disclosure (legally required) */}
           <div className="mx-auto mb-4 flex max-w-sm items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-center">
             <ShieldCheck className="w-3.5 h-3.5 text-amber-500 shrink-0" />
@@ -499,7 +523,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
           <div className={cn("flex-1 flex items-center gap-2 rounded-full border border-gray-200 px-3 py-2", locked ? "bg-gray-100" : "bg-gray-50")}>
             <input value={draft} maxLength={4000} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void send(); }}
               disabled={locked}
-              placeholder={underReview ? "Sending is paused while this chat is reviewed" : blocked ? "Messages are blocked in this chat" : "Message"}
+              placeholder={underReview ? "Sending is paused" : blocked ? "Messages are blocked" : "Message"}
               // 16px on touch screens: iOS zooms the whole page when a focused
               // field's text is smaller, which threw the thread off-screen.
               className="min-w-0 flex-1 bg-transparent text-base [@media(pointer:fine)]:text-sm placeholder:text-gray-400 focus:outline-none disabled:cursor-not-allowed" />
@@ -532,7 +556,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
       {/* Hidden file inputs */}
       <input ref={galleryRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" className="hidden" onChange={(e) => onFile(e, "image")} />
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onFile(e, "image")} />
-      <input ref={docRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => onFile(e, "file")} />
+      <input ref={docRef} type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => onFile(e, "file")} />
 
       {/* Delete chat: for me only. */}
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
@@ -693,7 +717,7 @@ const ChatThread = () => {
     else navigate(isSeller ? "/chat" : "/chats", { replace: true });
   };
   const view = <ChatThreadView vendorId={vendorId} onBack={onBack} />;
-  return isSeller ? <DashboardLayout variant="full-screen">{view}</DashboardLayout> : view;
+  return isSeller ? <DashboardLayout variant="full-screen">{view}</DashboardLayout> : <main>{view}</main>;
 };
 
 function AttachItem({ icon: Icon, label, color, onClick }: { icon: typeof ImageIcon; label: string; color: string; onClick: () => void }) {
@@ -763,7 +787,7 @@ function ReportModal({ open, onClose, name, otherLabel, alreadyBlocked, onBlock,
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-          <motion.div className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl overflow-hidden" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ type: "spring", stiffness: 300, damping: 30 }} onClick={(e) => e.stopPropagation()}>
+          <motion.div role="dialog" aria-modal="true" aria-label="Report" className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl overflow-hidden" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ type: "spring", stiffness: 300, damping: 30 }} onClick={(e) => e.stopPropagation()}>
             {!done ? (
               <>
                 <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
@@ -801,7 +825,7 @@ function ReportModal({ open, onClose, name, otherLabel, alreadyBlocked, onBlock,
                     Block {name} <ChevronRight className="w-4 h-4" />
                   </button>
                 )}
-                <button onClick={onClose} className="mt-2 w-full rounded-xl bg-brand-vendor py-3 text-sm font-bold text-white hover:bg-brand-vendor/90">Close</button>
+                <button onClick={onClose} className="mt-2 w-full rounded-xl bg-brand-side py-3 text-sm font-bold text-white hover:bg-brand-side/90">Close</button>
               </div>
             )}
           </motion.div>

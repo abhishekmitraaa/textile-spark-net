@@ -1,4 +1,5 @@
 import { byPrice } from "@/lib/currency";
+import { moqLabel } from "@/lib/moq";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -115,7 +116,7 @@ function RecentRow({ p }: { p: RecentProduct }) {
           <div className="flex items-end justify-between gap-2 mt-1">
             <div>
               <p className="text-sm font-bold text-gray-900">{showText(p.price)}</p>
-              <p className="text-[11px] text-gray-500">{p.moq}</p>
+              <p className="text-[11px] text-gray-500">{moqLabel(p.moq)}</p>
             </div>
             <span className="inline-flex items-center gap-1 text-[11px] text-gray-400">
               <Clock className="w-3 h-3" /> {relativeTime(p.viewedAt)}
@@ -129,7 +130,7 @@ function RecentRow({ p }: { p: RecentProduct }) {
           <MessageCircle className="w-3.5 h-3.5" /> Chat
         </button>
         <button onClick={() => callVendor(p.vendorId, p.name)} className="flex-1 flex items-center justify-center gap-1.5 bg-brand-buyer text-white rounded-lg py-2 text-xs font-bold hover:bg-brand-buyer/90 transition-colors">
-          <Phone className="w-3.5 h-3.5" /> CALL NOW
+          <Phone className="w-3.5 h-3.5" /> Call Now
         </button>
         {/* Deletes instantly — no confirm (per reference note) */}
         <button

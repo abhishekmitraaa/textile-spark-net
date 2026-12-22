@@ -34,7 +34,9 @@ const ORIGIN = "https://www.cosora.in";
  * /subscription, /my-payments, /saved, /recently-viewed, /requirement/*, /kyc,
  * /settings, /upload, /analytics, /my-store, /dashboard, /seller-home), and
  * /products, which is the vendor's own "My Products" screen, not a catalogue.
- * /search is omitted as a thin, query-dependent surface.
+ * /search is omitted as a thin, query-dependent surface; /search/results without a query is the whole catalogue.
+ * What each page says about itself (title, description, canonical, noindex) is src/lib/seo.ts: a page marked
+ * noindex there never goes in this list.
  *
  * Note: the brief mentioned /who-we-are and /contact — neither route exists in
  * this router. /blogs/about is the closest equivalent and is included.
@@ -48,7 +50,11 @@ const STATIC_ROUTES: { path: string; priority: string; changefreq: string }[] = 
   { path: "/", priority: "1.0", changefreq: "daily" },
   { path: "/blogs/about", priority: "0.7", changefreq: "monthly" },
   { path: "/seller", priority: "0.9", changefreq: "weekly" },
+  { path: "/home/new-arrivals", priority: "0.9", changefreq: "daily" },
   { path: "/categories", priority: "0.8", changefreq: "weekly" },
+  { path: "/home/trends", priority: "0.7", changefreq: "daily" },
+  { path: "/home/sale", priority: "0.7", changefreq: "daily" },
+  { path: "/search/results", priority: "0.7", changefreq: "daily" },
   // /services and /freelancers are left out: they show sample profiles, not real providers (2026-11-18 review, H-13).
   { path: "/cosora-studio", priority: "0.7", changefreq: "weekly" },
   { path: "/video-closeups", priority: "0.7", changefreq: "daily" },

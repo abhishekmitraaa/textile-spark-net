@@ -40,7 +40,7 @@ function ToggleRow({
         <p className="text-sm font-semibold text-gray-900">{label}</p>
         <p className="text-xs text-gray-500 mt-0.5">{description}</p>
       </div>
-      <Switch checked={checked} onCheckedChange={onChange} className="data-[state=checked]:bg-brand-buyer mt-0.5 shrink-0" />
+      <Switch aria-label={label} checked={checked} onCheckedChange={onChange} className="data-[state=checked]:bg-brand-buyer mt-0.5 shrink-0" />
     </div>
   );
 }

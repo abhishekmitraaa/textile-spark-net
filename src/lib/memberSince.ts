@@ -1,4 +1,4 @@
-import { differenceInCalendarMonths, formatDistanceToNowStrict } from "date-fns";
+import { differenceInMonths, formatDistanceToNowStrict } from "date-fns";
 
 /**
  * "Cosora Member Since", from the vendor row's created_at. Both the vendor's own
@@ -11,8 +11,9 @@ export function memberSinceLabel(createdAt: string | null | undefined): string |
   if (!createdAt) return null;
   const created = new Date(createdAt);
   if (Number.isNaN(created.getTime())) return null;
-  // Under a month reads better as "New this month" than "0 months".
-  if (differenceInCalendarMonths(new Date(), created) < 1) return "New this month";
+  // Under a month reads better as "New this month" than "0 months". Whole months, as the text below counts them:
+  // someone who joined on the 28th read "0 months" from the 1st (buyer check, 2026-12-22).
+  if (differenceInMonths(new Date(), created) < 1) return "New this month";
   return formatDistanceToNowStrict(created, { unit: "month", roundingMethod: "floor" })
     .replace(/^(\d+) months?$/, (_m, n) => (Number(n) >= 12
       ? formatDistanceToNowStrict(created, { unit: "year", roundingMethod: "floor" })

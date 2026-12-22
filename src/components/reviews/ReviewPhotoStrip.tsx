@@ -3,6 +3,7 @@ import { m as motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { cdnUrl } from "@/lib/imageCdn";
+import { useBackCloses } from "@/hooks/useBackCloses";
 
 /**
  * Thumbnails for the photos attached to a product review, with a tap-to-expand
@@ -11,6 +12,7 @@ import { cdnUrl } from "@/lib/imageCdn";
  */
 export function ReviewPhotoStrip({ photos, className = "" }: { photos: string[]; className?: string }) {
   const [open, setOpen] = useState<number | null>(null);
+  useBackCloses(open !== null, () => setOpen(null));
   if (!photos.length) return null;
 
   return (

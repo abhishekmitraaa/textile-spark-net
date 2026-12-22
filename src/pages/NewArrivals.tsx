@@ -562,12 +562,13 @@ const NewArrivals = () => {
                       <div className="w-full h-full bg-gray-100 animate-pulse" aria-hidden="true" />
                     )}
                   </div>
-                  <span className="text-[10px] lg:text-xs text-gray-700 font-medium leading-tight">{cat.name}</span>
+                  <span className="block text-[11px] lg:text-xs text-gray-700 font-medium leading-tight">{cat.name}</span>
                 </Link>
               ))}
             </div>
           </div>
-          <div className="flex items-center justify-center gap-2 mt-3 lg:mt-5 text-[10px] lg:text-xs font-bold text-gray-300 tracking-widest">
+          {/* Not on a laptop: all twelve fit there, and there is nothing to slide (buyer check, 2026-12-22). */}
+          <div className="mt-3 flex items-center justify-center gap-2 text-[10px] font-bold tracking-widest text-gray-400 lg:hidden">
             <span>&lt;</span>
             <span>SLIDE TO SEE</span>
             <span>&gt;</span>
@@ -582,7 +583,7 @@ const NewArrivals = () => {
         <SponsoredRail slot="newArrivalsSponsored" />
 
         {/* ── Spotlight (subscriptions P10): VIP sellers, rotating. Absent when off or empty. */}
-        <SpotlightRail className="px-4 lg:px-0" />
+        <SpotlightRail />
 
         {/* ── Video Close-Ups — Reels style ──
             Omitted entirely when no supplier has posted one, rather than
@@ -727,7 +728,7 @@ const NewArrivals = () => {
         {recommended.length > 0 && (
         <div>
           <p className="text-sm lg:text-base mb-2 lg:mb-4 px-1">
-            <Link to="/profile" className="text-blue-600 font-semibold hover:underline">{firstName}</Link>
+            <Link to="/profile" className="text-brand-buyer font-semibold hover:underline">{firstName}</Link>
             <span className="text-gray-900 font-bold">, we recommend</span>
             <span className="ml-2 text-[10px] lg:text-xs font-medium text-gray-500">based on your interests</span>
           </p>

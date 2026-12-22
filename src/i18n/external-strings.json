@@ -553,7 +553,29 @@
   "/msg",
   "Tag a product",
   "Not live yet",
-  "20th November 2026"
+  "20th November 2026",
+  "{0} items",
+  "{0} quotes",
+  "{0} metres",
+  "{0} kg",
+  "{0} packs",
+  "{0} rolls",
+  "{0} yards",
+  "{0} litres",
+  "{0} dozens",
+  "{0} cones",
+  "{0} cartons",
+  "{0} bottles",
+  "1 project",
+  "1 day",
+  "piece",
+  "metre",
+  "pack",
+  "set",
+  "pair",
+  "roll",
+  "details",
+  "reviews"
  ],
  "otp_server_source": "Messages the otp-dev-verify edge function returns (supabase/functions/otp-dev-verify/index.ts), shown on the code screen.",
  "otp_server": [
@@ -730,7 +752,11 @@
   "The MOQ is a whole number, or leave it blank.",
   "Add a photo of the product.",
   "Add the product's name.",
-  "Price on request"
+  "Price on request",
+  "Report a bug",
+  "Something isn't working",
+  "Suggest an idea",
+  "Something you'd like"
  ],
  "product_moderation_source": "Product moderation (2026-10-07, migration 20261118190000_product_moderation): the notification titles admin_product_remove / _flag / _reinstate pass to notify(), and the messages of the eight seeded admin.product_moderation_reasons, which a vendor reads on My Products and in a notice. A reason added or reworded in Cosora-Admin shows in English until it is added here and translated, as with banners.",
  "product_moderation": [

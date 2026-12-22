@@ -111,7 +111,8 @@ const AccountInfo = () => {
     );
   };
 
-  const located = Boolean(form.pincode) && Boolean(place.city || place.state);
+  // Only a located place has a city: a typed pincode with its state picked must not light up "Use current location".
+  const located = Boolean(form.pincode) && Boolean(place.city);
 
   const next = async () => {
     if (!isValid) { setTouched({ name: true, email: true, businessName: true, pincode: true }); return; }
@@ -142,7 +143,7 @@ const AccountInfo = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col px-6 py-8">
+    <main className="min-h-screen bg-white flex flex-col px-6 py-8">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -152,7 +153,7 @@ const AccountInfo = () => {
         {/* Back, the COSORA wordmark and the step (review L-57) */}
         <SignupHeader onBack={back} />
 
-        <h2 className="text-lg font-bold text-gray-900 mb-3">Account Information</h2>
+        <h1 className="text-lg font-bold text-gray-900 mb-3">Account Information</h1>
 
         {/* Internal use notice */}
         <div className="bg-gray-50 border border-gray-100 rounded-lg px-3 py-2.5 mb-6">
@@ -210,13 +211,14 @@ const AccountInfo = () => {
             <p className="text-xs text-gray-500 mb-2 leading-snug">
               Your approximate location (about 1 km) is looked up by BigDataCloud.
             </p>
-            <div className="flex items-center gap-3">
+            {/* Stacked on a phone: side by side, the box was too narrow for its own "Enter Pincode". */}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
               <button
                 type="button"
                 onClick={handleUseCurrentLocation}
                 disabled={locLoading}
                 className={cn(
-                  "flex items-center gap-1.5 px-3.5 py-3 rounded-xl border text-sm font-medium shrink-0 transition-colors disabled:opacity-70",
+                  "flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl border text-sm font-medium shrink-0 transition-colors disabled:opacity-70",
                   located
                     ? "border-brand-buyer-deep bg-brand-buyer/10 text-brand-buyer-deep"
                     : "border-brand-buyer/40 text-brand-buyer-deep hover:bg-brand-buyer/10"
@@ -225,7 +227,7 @@ const AccountInfo = () => {
                 {locLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
                 {locLoading ? "Locating…" : "Use current location"}
               </button>
-              <span className="text-xs text-gray-400 shrink-0">or</span>
+              <span className="text-center text-xs text-gray-400 shrink-0">or</span>
               <input
                 id="ai-pincode"
                 type="text"
@@ -240,7 +242,7 @@ const AccountInfo = () => {
                   update("pincode", e.target.value.replace(/\D/g, "").slice(0, 6));
                 }}
                 onBlur={() => touch("pincode")}
-                className="flex-1 min-w-0 px-3.5 py-3 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-buyer-deep transition-colors"
+                className="w-full min-w-0 px-3.5 py-3 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-buyer-deep transition-colors sm:flex-1"
               />
             </div>
             {locNote && <p className="mt-1 text-xs text-gray-600" role="status">{locNote}</p>}
@@ -292,7 +294,7 @@ const AccountInfo = () => {
           {saving ? "Saving…" : "Continue"}
         </button>
       </motion.div>
-    </div>
+    </main>
   );
 };
 

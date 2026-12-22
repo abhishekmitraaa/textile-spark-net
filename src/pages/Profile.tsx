@@ -1,6 +1,6 @@
 import { errorMessage } from "@/lib/errorMessage";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "@/lib/toast";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import type { ProfileData } from "@/lib/profileStore";
@@ -152,7 +152,7 @@ const Profile = () => {
   const googlePicture = meta.avatar_url || meta.picture || "";
   const displayName = view.fullName || "Your name";
   const displayBusiness = view.businessName || "Add your business";
-  const displayEmail = view.email || "—";
+  const displayEmail = view.email || "Add email";
   const displayPhone = view.phone || "Add phone";
   const displayAvatar = view.avatar || googlePicture || noUserPicture;
   const savedSync = useSavedSync();
@@ -273,7 +273,7 @@ const Profile = () => {
         <div className="rounded-2xl border border-gray-200 bg-white p-4 lg:p-6">
           <div className="flex items-start gap-3 lg:gap-4">
             <div className="relative shrink-0">
-              <img src={displayAvatar} alt={displayName} className="w-20 h-20 lg:w-24 lg:h-24 rounded-full object-cover" />
+              <img src={displayAvatar} alt={displayName} className="w-20 h-20 rounded-full object-cover" />
               <button
                 onClick={() => navigate("/profile/edit")}
                 aria-label="Change photo"
@@ -287,16 +287,16 @@ const Profile = () => {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <h2 className="text-lg lg:text-xl font-bold text-gray-900 truncate">{displayName}</h2>
+                    <h2 className="min-w-0 break-words text-lg font-bold leading-snug text-gray-900">{displayName}</h2>
                     <BadgeCheck className="w-4 h-4 lg:w-5 lg:h-5 text-brand-buyer shrink-0" />
                   </div>
-                  <p className="text-sm lg:text-base text-gray-500 truncate">{displayBusiness}</p>
+                  <p className="break-words text-sm leading-snug text-gray-500">{displayBusiness}</p>
                 </div>
                 <button
                   onClick={() => navigate("/profile/edit")}
-                  className="shrink-0 inline-flex items-center gap-1 rounded-full border border-gray-200 px-3 py-1.5 lg:px-4 lg:py-2 text-xs lg:text-sm font-semibold text-gray-700 hover:border-gray-300 transition-colors"
+                  className="shrink-0 inline-flex items-center gap-1 rounded-full border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-gray-300 transition-colors"
                 >
-                  <Pencil className="w-3 h-3 lg:w-3.5 lg:h-3.5" /> Edit
+                  <Pencil className="w-3 h-3" /> Edit
                 </button>
               </div>
 
@@ -309,8 +309,8 @@ const Profile = () => {
           </div>
 
           <div className="mt-3 lg:mt-4 space-y-1.5 text-sm lg:text-[15px] text-gray-600">
-            <p className="inline-flex items-center gap-2"><Mail className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-gray-400" /> {displayEmail}</p>
-            <p className="inline-flex items-center gap-2"><Phone className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-gray-400" /> {displayPhone}</p>
+            <p className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 shrink-0 lg:w-4 lg:h-4 text-gray-400" /> <span className="min-w-0 break-all">{displayEmail}</span></p>
+            <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 shrink-0 lg:w-4 lg:h-4 text-gray-400" /> {displayPhone}</p>
           </div>
         </div>
 
@@ -376,13 +376,13 @@ const Profile = () => {
 
         {/* Legal + logout */}
         <div className="mt-6 space-y-1 text-center">
-          <button onClick={() => navigate("/profile/terms")} className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-gray-900">
+          <Link to="/profile/terms" className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-gray-900">
             <ScrollText className="w-4 h-4" /> Terms &amp; Conditions
-          </button>
+          </Link>
           <div>
-            <button onClick={() => navigate("/privacy")} className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-600">
+            <Link to="/privacy" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700">
               <ShieldCheck className="w-4 h-4" /> Privacy Policy
-            </button>
+            </Link>
           </div>
         </div>
 

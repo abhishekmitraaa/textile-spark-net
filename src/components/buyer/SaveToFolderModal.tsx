@@ -49,11 +49,7 @@ const SaveToFolderModal = () => {
   const handleSave = () => {
     if (!pending) return;
     saveToFolders(pending, selected); // All Saves is always included by the store
-    toast.success("Saved to wishlist", {
-      description: "You can view saved products in your dashboard.",
-      position: "top-center",
-      duration: 1500,
-    });
+    toast.success("Saved", { description: "Find it any time in Saved Products." });
   };
 
   return (

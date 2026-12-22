@@ -14,6 +14,7 @@ import {
 import { LegalFooter } from "@/components/LegalFooter";
 import type { ReactNode } from "react";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
+import { OwnHeaderPage } from "@/components/buyer/OwnHeaderPage";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -130,6 +131,7 @@ const Help = () => {
         {children}
       </DashboardLayout>
     ) : (
+      <OwnHeaderPage>
       <div
         className="min-h-screen bg-gray-50"
         style={{ fontFamily: "'Open Sans', Roboto, system-ui, sans-serif" }}
@@ -146,6 +148,7 @@ const Help = () => {
         {children}
         <MobileBottomNav />
       </div>
+      </OwnHeaderPage>
     );
 
   const tile = "bg-white rounded-lg border border-gray-200 p-4 flex flex-col items-center justify-center text-center hover:bg-gray-50 transition-colors";
@@ -263,6 +266,7 @@ const Help = () => {
               href={SUPPORT_INSTAGRAM}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Cosora on Instagram"
               className="w-10 h-10 bg-black rounded-full flex items-center justify-center hover:bg-gray-800 transition-colors"
             >
               <Instagram className="w-5 h-5 text-white" />
@@ -296,8 +300,8 @@ const Help = () => {
                 className="w-full flex items-center justify-between px-6 py-5 hover:bg-muted/30 transition-colors text-left"
               >
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-brand-vendor/10">
-                    <HelpCircle className="w-5 h-5 text-brand-vendor" />
+                  <div className="p-2.5 rounded-xl bg-brand-side/10">
+                    <HelpCircle className="w-5 h-5 text-brand-side" />
                   </div>
                   <div>
                     <p className="text-base font-semibold text-foreground">
@@ -338,7 +342,7 @@ const Help = () => {
                       {searchQuery ? (
                         <>
                           <p className="text-sm text-muted-foreground">No results for "{searchQuery}"</p>
-                          <button onClick={() => setSearchQuery("")} className="text-sm text-brand-vendor hover:underline mt-1">
+                          <button onClick={() => setSearchQuery("")} className="text-sm text-brand-side hover:underline mt-1">
                             Clear search
                           </button>
                         </>
@@ -351,8 +355,8 @@ const Help = () => {
                       <div key={cat.id} className={catIdx > 0 ? "border-t border-border/50" : ""}>
                         {/* Category label */}
                         <div className="flex items-center gap-2.5 px-6 py-3 bg-muted/10">
-                          <div className="p-1.5 rounded-lg bg-brand-vendor/10">
-                            <cat.icon className="w-3.5 h-3.5 text-brand-vendor" />
+                          <div className="p-1.5 rounded-lg bg-brand-side/10">
+                            <cat.icon className="w-3.5 h-3.5 text-brand-side" />
                           </div>
                           <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                             {cat.title}
@@ -367,7 +371,7 @@ const Help = () => {
                               className="border-0 border-b border-border/40 last:border-b-0 px-6"
                               data-no-translate={faq.stored || undefined}
                             >
-                              <AccordionTrigger className="text-left text-sm font-medium hover:no-underline hover:text-brand-vendor py-4 gap-3">
+                              <AccordionTrigger className="text-left text-sm font-medium hover:no-underline hover:text-brand-side py-4 gap-3">
                                 {faq.question}
                               </AccordionTrigger>
                               <AccordionContent className="text-sm text-muted-foreground pb-4 leading-relaxed">
@@ -411,7 +415,7 @@ const Help = () => {
 
           {/* ── Still Need Help ── */}
           <motion.div variants={section}>
-            <Card className="bg-gradient-to-r from-brand-vendor/5 via-brand-vendor/10 to-brand-vendor/5 border-brand-vendor/20">
+            <Card className="bg-gradient-to-r from-brand-side/5 via-brand-side/10 to-brand-side/5 border-brand-side/20">
               <CardContent className="py-8 text-center">
                 <h3 className="text-xl font-semibold text-foreground mb-2">Still need help?</h3>
                 <p className="text-muted-foreground mb-4 max-w-md mx-auto text-sm">

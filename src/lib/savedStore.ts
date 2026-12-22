@@ -1,3 +1,4 @@
+import { priceNumber } from "@/lib/currency";
 import { useSyncExternalStore } from "react";
 import { toast } from "@/lib/toast";
 import type { Gender, ListingProduct } from "@/lib/listingProducts";
@@ -341,7 +342,7 @@ async function dbAddToFolder(folderId: string, productId: string): Promise<boole
 export function openSaveModal(product: Partial<SavedProduct> & { id: string }) {
   const priceValue =
     product.priceValue ??
-    (typeof product.price === "string" ? parseInt(product.price.replace(/[^\d]/g, ""), 10) || 0 : 0);
+    priceNumber(product.price);
   const normalized: SavedProduct = {
     id: product.id,
     vendorId: product.vendorId ?? `v-${product.id}`,
@@ -398,8 +399,14 @@ export function saveToFolders(product: SavedProduct, folderIds: string[]) {
 }
 
 export function createFolder(name: string): string {
-  const id = userId ? newFolderId() : uid();
   const folderName = name.trim() || "New Folder";
+  // Two folders with one name can't be told apart in a list (buyer review 2026-12-22): the one there is used.
+  const same = state.folders.find((f) => f.name.trim().toLowerCase() === folderName.toLowerCase());
+  if (same) {
+    toast.info(`You already have a folder named "${same.name}"`, { description: "We've used that one." });
+    return same.id;
+  }
+  const id = userId ? newFolderId() : uid();
   const folder: Folder = { id, name: folderName, productIds: [] };
   commit({ ...state, folders: [...state.folders, folder] });
   if (userId && isUuid(id)) {

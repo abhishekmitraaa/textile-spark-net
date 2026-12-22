@@ -2,7 +2,11 @@ import { useRef, type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSellerRegistration, type SellerRegistrationStatus } from "@/lib/queries/sellerRegistration";
-import { RegistrationPending } from "@/components/vendor/RegistrationPending";
+import { lazyPage } from "@/lib/lazyPage";
+
+// Few people ever see it, and this gate is in the first script: fetched when it is shown.
+const RegistrationPending = lazyPage(() =>
+  import("@/components/vendor/RegistrationPending").then((m) => ({ default: m.RegistrationPending })));
 
 /**
  * Wraps the screens a seller's registration passes through. A registered (or exempt) seller goes to Seller Home;

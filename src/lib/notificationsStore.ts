@@ -412,6 +412,12 @@ export interface RawNotification {
 const safeLink = (link: string | null | undefined): string | null =>
   link && /^\/[A-Za-z0-9/_?=&.%-]*$/.test(link) && !link.startsWith("//") ? link : null;
 
+/** A support notice names its request ("We've recorded your feedback CS-001338."): open that one, not the list. */
+const supportRequestHref = (row: RawNotification): string | null => {
+  const ticket = row.kind.startsWith("support_") ? /\bCS-\d+\b/.exec(row.body ?? "")?.[0] : undefined;
+  return ticket ? `/help/requests/${ticket}` : null;
+};
+
 export function toVendorNotification(row: RawNotification): VendorNotification {
   const meta = notificationKindMeta(row.kind);
   return {
@@ -430,7 +436,7 @@ export function toVendorNotification(row: RawNotification): VendorNotification {
     // A kind with nowhere to go has no action at all (SH-034): it used to fall through to /notifications, the page
     // the reader is already on, pushed onto itself.
     // A row's own link (a quote's requirement, a seller's chat, a followed store) wins over the kind's.
-    href: safeLink(row.link) ?? (meta.href === null ? null : meta.href ?? (row.conversation_id ? "/chat" : null)),
+    href: safeLink(row.link) ?? supportRequestHref(row) ?? (meta.href === null ? null : meta.href ?? (row.conversation_id ? "/chat" : null)),
     actionLabel: meta.actionLabel,
     bodyIsUserText: meta.bodyIsUserText ?? false,
   };

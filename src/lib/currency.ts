@@ -41,10 +41,17 @@ export interface FxRates {
 
 /**
  * A listing, ad or quote price as stored: "₹500", or "₹12.50" when it has paise (2026-10-19: every price was
- * rounded to whole rupees, so ₹12.50 showed as ₹13). No grouping, like the prices it replaces.
+ * rounded to whole rupees, so ₹12.50 showed as ₹13). Grouped the Indian way since 2026-12-22 ("₹90,000", "₹1,20,000"):
+ * a long price without commas has to be counted digit by digit.
  */
 export function priceText(currency: string, value: number): string {
-  return Number.isInteger(value) ? `${currency}${value}` : `${currency}${value.toFixed(2)}`;
+  const amount = Number.isInteger(value) ? String(value) : value.toFixed(2);
+  return currency + amount.replace(/\B(?=(\d\d)*\d{3}(\.|$))/g, ",");
+}
+
+/** The number in a price as shown ("₹1,20,000" → 120000, "₹12.50" → 12.5), 0 when there is none ("Price on request"). */
+export function priceNumber(text: string | null | undefined): number {
+  return Number(/\d[\d,]*(?:\.\d+)?/.exec(text ?? "")?.[0].replace(/,/g, "") ?? 0);
 }
 
 /**

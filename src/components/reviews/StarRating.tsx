@@ -32,14 +32,20 @@ export function StarRating({
 }) {
   return (
     <div className={cn("flex items-center gap-0.5", className)} role="img" aria-label={`${value} out of 5 stars`}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Star
-          key={n}
-          className={SIZES[size]}
-          style={{ color: n <= value ? ACTIVE : IDLE }}
-          fill={n <= value ? ACTIVE : IDLE}
-        />
-      ))}
+      {[1, 2, 3, 4, 5].map((n) => {
+        // Filled to the nearest half: an average of 4.5 drew five full stars (buyer check, 2026-12-22).
+        const part = Math.min(1, Math.max(0, Math.round((value - (n - 1)) * 2) / 2));
+        return (
+          <span key={n} className="relative inline-flex">
+            <Star className={SIZES[size]} style={{ color: part === 1 ? ACTIVE : IDLE }} fill={part === 1 ? ACTIVE : IDLE} />
+            {part === 0.5 && (
+              <span className="absolute inset-y-0 left-0 w-1/2 overflow-hidden">
+                <Star className={cn(SIZES[size], "max-w-none")} style={{ color: ACTIVE }} fill={ACTIVE} />
+              </span>
+            )}
+          </span>
+        );
+      })}
     </div>
   );
 }

@@ -183,12 +183,12 @@ function Thread({ ticketNo, userId }: { ticketNo: string | undefined; userId: st
             <div className={cn("w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-white text-base font-bold", accent.bg)} aria-hidden>C</div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-bold text-gray-900 leading-tight truncate">Cosora Support</p>
-              <p className="text-[11px] text-gray-500 truncate">
+              <p className="text-[11px] leading-snug text-gray-500">
                 {/* A fraud report's topic is "Fraud report" too: say it once. */}
                 {CHANNEL_TEXT[t.channel]}{t.channel !== "fraud_report" && <> · {labelIn(t.category_label)}</>} · <span className="font-mono" data-no-translate>{t.ticket_no}</span>
               </p>
             </div>
-            <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-medium text-gray-600">{STATUS_TEXT[t.status]}</span>
+            <span className="max-w-[7.5rem] shrink-0 rounded-2xl bg-gray-100 px-2.5 py-1 text-center text-[11px] font-medium leading-tight text-gray-600 sm:max-w-none sm:rounded-full">{STATUS_TEXT[t.status]}</span>
           </div>
         </div>
 

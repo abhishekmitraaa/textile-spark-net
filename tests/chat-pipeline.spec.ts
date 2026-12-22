@@ -193,7 +193,7 @@ test("T5.1/T5.2 locked thread: both sides show banner, dead composer, no call bu
     await expect(banner, `${who}: lock banner`).toBeVisible();
 
     // Composer disabled, with the moderation placeholder rather than "Message".
-    const input = page.getByPlaceholder(/Sending is paused while this chat is reviewed/i);
+    const input = page.getByPlaceholder(/Sending is paused/i);
     await expect(input, `${who}: composer placeholder swaps`).toBeVisible();
     await expect(input, `${who}: composer disabled`).toBeDisabled();
 

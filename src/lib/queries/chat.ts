@@ -550,11 +550,17 @@ export function useChatThread(otherId: string | undefined) {
     return data.id;
   }, [me, otherId, invalid, reportSendError, applyStatus, qc]);
 
+  /** Put a row the database just wrote for me in the open thread (the live echo merges into the same one). */
+  const showSent = useCallback((convId: string, row: RawMessage | null) => {
+    if (row && convIdRef.current === convId) setMessages((prev) => mergeMessages(prev, [mapMsg(row)]));
+  }, [mapMsg]);
+
   /**
    * Insert a message. Resolves true only when the row was actually written, so
-   * the caller can keep the draft on failure. Nothing is added to local state
-   * here either way — the realtime echo is the single source of truth, which is
-   * what makes a rejected message impossible to show as sent.
+   * the caller can keep the draft on failure. Only the row the database hands
+   * back is added to the thread, so a rejected message can't show as sent. It
+   * used to wait for the realtime echo: with live updates slow or down, a photo
+   * just sent didn't appear until a reload (buyer check, 2026-12-22).
    */
   const sendText = useCallback(async (text: string, kind = "text"): Promise<boolean> => {
     const body = text.trim();
@@ -562,13 +568,15 @@ export function useChatThread(otherId: string | undefined) {
     const convId = await ensureThread();
     if (!convId) return false;
 
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("messages")
-      .insert({ conversation_id: convId, sender_id: me, body, kind });
-    if (!error) return true;
+      .insert({ conversation_id: convId, sender_id: me, body, kind })
+      .select(THREAD_COLUMNS)
+      .maybeSingle();
+    if (!error) { showSent(convId, data as RawMessage | null); return true; }
     reportSendError(error);
     return false;
-  }, [me, reportSendError, ensureThread]);
+  }, [me, reportSendError, ensureThread, showSent]);
 
   /**
    * Upload a photo, a PDF or a voice note and send it. Photos are shrunk first (they're opened on
@@ -618,7 +626,7 @@ export function useChatThread(otherId: string | undefined) {
 
     const name = kind === "audio" ? null : file.name.slice(0, 200);
     const body = kind === "image" ? "📷 Photo" : kind === "file" ? `📎 ${(name ?? "Document").slice(0, 120)}` : "🎤 Voice message";
-    const { error } = await supabase.from("messages").insert({
+    const { data, error } = await supabase.from("messages").insert({
       conversation_id: convId,
       sender_id: me,
       body,
@@ -626,11 +634,11 @@ export function useChatThread(otherId: string | undefined) {
       attachment_path: path,
       attachment_name: name,
       attachment_seconds: kind === "audio" && seconds != null ? Math.min(600, Math.max(0, Math.round(seconds))) : null,
-    });
-    if (!error) return true;
+    }).select(THREAD_COLUMNS).maybeSingle();
+    if (!error) { showSent(convId, data as RawMessage | null); return true; }
     reportSendError(error);
     return false;
-  }, [me, otherId, refreshStatus, reportSendError, ensureThread]);
+  }, [me, otherId, refreshStatus, reportSendError, ensureThread, showSent]);
 
   /** Send my contact card. The number stays on the server; the other person taps to reveal it. */
   const shareContact = useCallback(async (): Promise<boolean> => {
@@ -638,14 +646,20 @@ export function useChatThread(otherId: string | undefined) {
     const convId = await ensureThread();
     if (!convId) return false;
     const { error } = await supabase.rpc("share_chat_contact", { p_conversation_id: convId });
-    if (!error) return true;
+    if (!error) {
+      const { data } = await supabase.from("messages").select(THREAD_COLUMNS)
+        .eq("conversation_id", convId).eq("sender_id", me).eq("kind", "contact")
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      showSent(convId, data as RawMessage | null);
+      return true;
+    }
     if (error.code === "P0002") {
       toast.error("No number to share", { description: "Your account has no sign-in mobile number." });
     } else {
       reportSendError(error);
     }
     return false;
-  }, [me, reportSendError, ensureThread]);
+  }, [me, reportSendError, ensureThread, showSent]);
 
   /** Star, archive or delete-for-me. Resolves true when saved. */
   const updateState = useCallback(async (patch: { starred?: boolean; archived?: boolean; clear?: boolean }): Promise<boolean> => {
@@ -816,7 +830,8 @@ async function fetchConversations(userId: string): Promise<ChatSummary[]> {
       lastMessage: c.last_message ?? "Start the conversation",
       timestamp: relTime(c.last_message_at),
       unread: 0,
-      rfqProduct: "Chat",
+      // A chat isn't about one requirement, so its row names none (buyer check, 2026-12-22: every row read "Quote · Chat").
+      rfqProduct: "",
       starred: Boolean(state?.starred_at),
       archived: Boolean(state?.archived_at),
     };

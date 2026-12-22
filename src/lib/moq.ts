@@ -41,3 +41,9 @@ export function moqWithUnit(moq: string | null | undefined, unit: string | null 
   const u = UNIT_SINGULAR[raw] ?? raw;
   return `${m} ${u}${m !== "1" && COUNTABLE.has(u) ? "s" : ""}`;
 }
+
+/** A card's minimum order with its label once: some cards hand over "MOQ: 100 pieces", others "100 pieces". */
+export function moqLabel(moq: string | null | undefined): string {
+  const m = (moq ?? "").trim();
+  return !m || /^MOQ\b/i.test(m) ? m : `MOQ: ${m}`;
+}

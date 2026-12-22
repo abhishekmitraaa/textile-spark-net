@@ -171,8 +171,9 @@ function GridCard({ v }: { v: Vendor }) {
     <Link to={`/services/${v.id}`} className="block rounded-2xl border border-gray-200 bg-white overflow-hidden hover:shadow-md hover:border-gray-300 transition-all">
       <div className="relative aspect-[4/3] bg-gray-100">
         <img src={v.image} alt={v.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-        <div className="absolute top-2 left-2"><TypeBadge label={v.serviceType} /></div>
+        {/* One in each corner: side by side, a long service type ran under "Sample" on a phone (buyer check, 2026-12-22). */}
         <div className="absolute top-2 right-2"><SampleTag /></div>
+        <div className="absolute bottom-2 left-2 right-2"><TypeBadge label={v.serviceType} /></div>
       </div>
       <div className="p-3">
         <h3 className="text-sm font-bold text-gray-900 leading-tight truncate">{v.name}</h3>

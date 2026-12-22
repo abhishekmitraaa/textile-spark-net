@@ -24,6 +24,9 @@ export function lazyPage<T extends ComponentType<any>>(load: () => Promise<{ def
   return lazy(load);
 }
 
+/** A part a page can do without (its footer, the tab's title): a file that can't be fetched draws nothing. */
+export const lazyExtra = (load: () => Promise<{ default: ComponentType }>) => lazy(() => load().catch(() => ({ default: () => null })));
+
 /** The seller side's pages (the paths the seller frame draws). Anything else warms the buyer pages. */
 const SELLER_PATH =
   /^\/(seller-home|my-store|products|upload|upload-video|upload-catalogue|leads|lead-alerts|overseas-leads|analytics|advertisements|subscription|my-payments|business-profile|business-profile-score|notifications|settings|crm|kyc|quotes|reviews|visibility|onboarding|catalogue|account-manager|competitor-ads|dashboard)(\/|$)/;

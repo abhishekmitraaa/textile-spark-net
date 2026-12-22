@@ -1,6 +1,7 @@
 import { brand } from "@/lib/brand";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { errorMessage } from "@/lib/errorMessage";
+import { budgetRangeText, priceText } from "@/lib/currency";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -123,7 +124,6 @@ const MyQuotes = () => {
   useBackCloses(detailsId !== null, () => setDetailsId(null));
   useBackCloses(chatId !== null, () => setChatId(null));
   useBackCloses(showCompare, () => setShowCompare(false));
-  const [banner, setBanner] = useState<{ type: "accepted" | "rejected" } | null>(null);
 
   const rfq = rfqs.find((r) => r.id === rfqId);
   const rfqQuotes = useMemo(() => (rfqId ? quotesForRfq(quotesMap, rfqId) : []), [quotesMap, rfqId]);
@@ -150,7 +150,7 @@ const MyQuotes = () => {
     const target = rfqs.find((r) => r.id === id);
     views.go(target?.targetVendorId ? "direct" : "received", { rfq: id });
     setSearch(""); setStatus("all"); setSort("recommended");
-    setCompareMode(false); setSelected([]); setBanner(null);
+    setCompareMode(false); setSelected([]);
   };
 
   // The target vendor's reply, or null while the request is still pending.
@@ -159,17 +159,19 @@ const MyQuotes = () => {
     return rfqQuotes.find((q) => q.vendorId === rfq.targetVendorId) ?? null;
   }, [rfq, rfqQuotes]);
 
-  const flashBanner = (type: "accepted" | "rejected") => {
-    setBanner({ type });
-    window.setTimeout(() => setBanner((b) => (b?.type === type ? null : b)), 3500);
+  // A toast, seen wherever the buyer is in the list: the banner this replaced sat above the quotes, off the screen when
+  // the button pressed was on the second one (buyer check, 2026-12-22).
+  const sayDecision = (type: "accepted" | "rejected") => {
+    if (type === "accepted") toast.success("Quote Accepted 🎉", { description: "Congratulations! The vendor will be notified to proceed." });
+    else toast("Quote Rejected", { description: "The vendor will be notified of your decision." });
   };
 
   const changeStatus = async (id: string, s: QuoteStatus) => {
     try {
       await setQuoteStatusDb(id, s, quotesMap[id]?.terms);
       queryClient.invalidateQueries({ queryKey: ["rfqs", "buyer", user?.id] });
-      if (s === "accepted") flashBanner("accepted");
-      else if (s === "rejected") flashBanner("rejected");
+      if (s === "accepted" || s === "rejected") sayDecision(s);
+      else if (s === "shortlisted") toast.success("Quote shortlisted");
     } catch (e) {
       if (e instanceof QuoteChangedError) {
         // Show the new terms; nothing was accepted.
@@ -291,7 +293,7 @@ const MyQuotes = () => {
                             sub.state === "pending" ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-600")}>
                             {sub.state === "pending" ? "Under review" : "Not approved"}
                           </span>
-                          <h3 data-no-translate className="mt-1.5 text-sm font-bold text-gray-900 leading-snug line-clamp-1">{sub.title}</h3>
+                          <h3 data-no-translate className="mt-1.5 text-sm font-bold text-gray-900 leading-snug line-clamp-2">{sub.title}</h3>
                           {sub.state === "pending" ? (
                             <p className="mt-0.5 text-xs text-gray-500">Cosora is checking it before sellers see it. This usually takes a few hours on working days.</p>
                           ) : (
@@ -354,11 +356,11 @@ const MyQuotes = () => {
                               </span>
                             )}
                           </div>
-                          <h3 data-no-translate className="text-sm font-bold text-gray-900 leading-snug line-clamp-1">{r.title}</h3>
+                          <h3 data-no-translate className="text-sm font-bold text-gray-900 leading-snug line-clamp-2">{r.title}</h3>
                           {/* No budget stated is left out, never "₹0 - ₹0" (as DirectRequestThread does). */}
                           <p className="text-xs text-gray-500 mt-0.5">
-                            {r.units} units
-                            {(r.priceMin > 0 || r.priceMax > 0) && <> • {showText(`₹${r.priceMin} - ₹${r.priceMax}/unit`)}</>}
+                            {r.units.toLocaleString("en-IN")} units
+                            {(r.priceMin > 0 || r.priceMax > 0) && <> • {showText(budgetRangeText(r.priceMin, r.priceMax) ?? "")} / unit</>}
                           </p>
                           {/* Cosora removed it (RFQ/leads R3): say so, and why, in the admin's words. */}
                           {r.removedReason != null && (
@@ -377,13 +379,13 @@ const MyQuotes = () => {
                           <span className="inline-flex items-center gap-1">
                             <MessageCircle className="w-3.5 h-3.5" />
                             {rq.length > 0
-                              ? <>Quoted <span className="font-bold text-gray-800">{show(r.lowest, `₹${r.lowest}`)}</span></>
+                              ? <>Quoted <span className="font-bold text-gray-800">{show(r.lowest, priceText("₹", r.lowest))}</span></>
                               : "Awaiting reply"}
                           </span>
                         ) : (
                           <>
-                            <span className="inline-flex items-center gap-1"><MessageCircle className="w-3.5 h-3.5" /> {rq.length} quotes</span>
-                            <span>Lowest: <span className="font-bold text-gray-800">{rq.length > 0 ? show(r.lowest, `₹${r.lowest}`) : "—"}</span></span>
+                            <span className="inline-flex items-center gap-1"><MessageCircle className="w-3.5 h-3.5" /> {rq.length === 1 ? "1 quote" : `${rq.length} quotes`}</span>
+                            <span>Lowest: <span className="font-bold text-gray-800">{rq.length > 0 ? show(r.lowest, priceText("₹", r.lowest)) : "—"}</span></span>
                           </>
                         )}
                         <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {r.date}</span>
@@ -399,26 +401,6 @@ const MyQuotes = () => {
           {/* ───────── DIRECT REQUEST VIEW (one vendor) ───────── */}
           {view === "direct" && rfq && rfq.targetVendorId && (
             <div key="direct">
-              <AnimatePresence>
-                {banner && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-                    className={cn(
-                      "rounded-xl px-4 py-3 mb-3 text-white",
-                      banner.type === "accepted" ? "bg-emerald-600" : "bg-red-500"
-                    )}
-                  >
-                    <p className="text-sm font-bold">
-                      {banner.type === "accepted" ? "Quote Accepted 🎉" : "Quote Rejected"}
-                    </p>
-                    <p className="text-xs opacity-90">
-                      {banner.type === "accepted"
-                        ? "Congratulations! The vendor will be notified to proceed."
-                        : "The vendor will be notified of your decision."}
-                    </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
               <DirectRequestThread
                 rfq={rfq}
                 quote={directQuote}
@@ -485,7 +467,7 @@ const MyQuotes = () => {
                 <div className="rounded-xl border border-amber-100 bg-amber-50/50 p-3">
                   <p className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-500"><Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> Top Rated</p>
                   <p className="text-base font-extrabold text-gray-900 mt-0.5">{top ? top.rating.toFixed(1) : "—"}</p>
-                  <p className="text-[11px] text-gray-500 truncate">{top?.vendorName ?? "No quotes yet"}</p>
+                  <p className="text-[11px] text-gray-500 truncate">{top?.vendorName ?? (stats.total > 0 ? "No reviews yet" : "No quotes yet")}</p>
                 </div>
               </div>
 
@@ -528,6 +510,7 @@ const MyQuotes = () => {
                     <input
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
+                      aria-label="Search quotes"
                       placeholder="Search by vendor or product..."
                       className="w-full rounded-xl border border-gray-200 bg-white pl-9 pr-3 py-2.5 text-sm placeholder:text-gray-400 focus:outline-none focus:border-brand-buyer"
                     />
@@ -560,28 +543,6 @@ const MyQuotes = () => {
                   </div>
                 </div>
               )}
-
-              {/* Accept / Reject banner */}
-              <AnimatePresence>
-                {banner && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-                    className={cn(
-                      "rounded-xl px-4 py-3 mb-3 text-white",
-                      banner.type === "accepted" ? "bg-emerald-600" : "bg-red-500"
-                    )}
-                  >
-                    <p className="text-sm font-bold">
-                      {banner.type === "accepted" ? "Quote Accepted 🎉" : "Quote Rejected"}
-                    </p>
-                    <p className="text-xs opacity-90">
-                      {banner.type === "accepted"
-                        ? "Congratulations! The vendor will be notified to proceed."
-                        : "The vendor will be notified of your decision."}
-                    </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
 
               {/* Quote list */}
               {filtered.length === 0 ? (

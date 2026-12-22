@@ -11,6 +11,8 @@ import { entrancesOn } from "@/lib/entrance";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import ToTopButton from "@/components/buyer/ToTopButton";
+import { BuyerFooter } from "@/components/buyer/BuyerFooter";
+import { usePageMeta } from "@/lib/pageMeta";
 import { openSaveModal, useSaved } from "@/lib/savedStore";
 import BrandResults, { BrandResultsSkeleton, type BrandResult } from "@/components/buyer/search/BrandResultCard";
 import { fetchCatalogueByIds } from "@/lib/queries/products";
@@ -80,10 +82,10 @@ const GENDERS = ["Men", "Women", "Kids", "Unisex"] as const;
 
 const SORTS = [
   { key: "new", label: "What's new" },
-  { key: "price-desc", label: "Price - high to low" },
   { key: "popularity", label: "Popularity" },
-  { key: "discount", label: "Discount" },
   { key: "price-asc", label: "Price - low to high" },
+  { key: "price-desc", label: "Price - high to low" },
+  { key: "discount", label: "Discount" },
   { key: "rating", label: "Customer Rating" },
 ] as const;
 type SortKey = (typeof SORTS)[number]["key"];
@@ -252,8 +254,10 @@ const ProductCard = memo(function ProductCard({ p, compact, query, featured, tie
             <CardSpecs fabric={p.fabric} gsm={p.gsm} fit={p.fit} className="mt-0.5" lineClassName="text-[10px] lg:text-[11px]" />
           </>
         )}
+        {/* Pushes the button to the card's foot and always leaves a gap above it. */}
+        <div className="mt-auto h-2 shrink-0" />
         <button onClick={() => callVendor(p.vendorId, p.name)}
-          className={cn(ABOVE_CARD_LINK, "mt-auto pt-2 w-full flex items-center justify-center gap-1.5 bg-brand-buyer hover:bg-brand-buyer/90 text-white font-bold rounded-lg transition-colors", compact ? "text-[9px] py-1.5" : "text-xs lg:text-sm py-2 lg:py-2.5")}>
+          className={cn(ABOVE_CARD_LINK, "w-full flex items-center justify-center gap-1.5 bg-brand-buyer hover:bg-brand-buyer/90 text-white font-bold rounded-lg transition-colors", compact ? "text-[9px] py-1.5" : "text-xs lg:text-sm py-2 lg:py-2.5")}>
           <Phone className={compact ? "w-2.5 h-2.5" : "w-3 h-3 lg:w-3.5 lg:h-3.5"} /> {t("Call Now")}
         </button>
       </div>
@@ -415,6 +419,9 @@ function FilterSheet({
 }) {
   const t = useT();
   const active = countActive(selections, facets);
+  const panel = useRef<HTMLDivElement>(null);
+  // The sheet is a dialog: a keyboard or a screen reader starts in it, not on the page behind.
+  useEffect(() => { if (open) panel.current?.focus({ preventScroll: true }); }, [open]);
   return (
     <AnimatePresence>
       {open && (
@@ -424,7 +431,8 @@ function FilterSheet({
           <motion.div
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
             transition={{ type: "tween", duration: 0.3, ease: E }}
-            className="fixed inset-x-0 bottom-0 z-[60] bg-white rounded-t-2xl flex flex-col max-h-[85vh] sm:max-w-lg sm:mx-auto"
+            ref={panel} role="dialog" aria-modal="true" aria-label={t("Filters")} tabIndex={-1}
+            className="fixed inset-x-0 bottom-0 z-[60] bg-white rounded-t-2xl flex flex-col max-h-[85vh] sm:max-w-lg sm:mx-auto outline-none"
             /* Above the phone's bottom bar (z-50, later in the page), which covered "Show N results" (found 2026-11-19). */
           >
             {/* Header */}
@@ -434,7 +442,7 @@ function FilterSheet({
                   <h2 className="text-base font-bold text-gray-900">{t("Filters")}</h2>
                   <p className="text-xs text-gray-400 truncate">{t("Refining")} <span className="font-semibold text-brand-buyer">{domainLabel}</span></p>
                 </div>
-                <button onClick={onClose} className="p-1 -mr-1 text-gray-400 hover:text-gray-700"><X className="w-5 h-5" /></button>
+                <button onClick={onClose} aria-label={t("Close")} className="p-2 -mr-2 text-gray-400 hover:text-gray-700"><X className="w-5 h-5" /></button>
               </div>
             </div>
 
@@ -815,9 +823,8 @@ const SearchResults = () => {
 
   // Product feed with a "Submit Requirement" card interleaved every 5 rows —
   // same per-breakpoint cadence as New Arrivals. A row is `cols` cards on mobile
-  // and `cols+1` on desktop, so cards land at multiples of the desktop interval
-  // (shown on both breakpoints, `col-span-full`) plus the in-between mobile
-  // multiples (`lg:hidden`, so they collapse out of the desktop grid, no gap).
+  // and `cols+1` on desktop, so each breakpoint shows the card at multiples of
+  // its own interval and hides the other's.
   // Beside the filters a laptop row is one more than the phone's (2026-12-05; it was twice, at full width).
   const desktopCols = cols + 1;             // 3 (2-col) or 4 (3-col)
   const mobileInterval = cols * 5;          // 10 or 15
@@ -864,15 +871,12 @@ const SearchResults = () => {
     );
     const n = i + 1;
     if (n >= shownProducts.length) return; // never trail the last product shown
-    if (n % desktopInterval === 0) {
+    // Each breakpoint gets the card only where its own row ends: 15 cards fill a laptop's rows but left the phone's
+    // two-column grid with one card alone above it (buyer check, 2026-12-22).
+    const onLaptop = n % desktopInterval === 0, onPhone = n % mobileInterval === 0;
+    if (onLaptop || onPhone) {
       feedNodes.push(
-        <div key={`req-${i}`} className="col-span-full lg:max-w-4xl lg:mx-auto my-2 lg:my-4">
-          <SubmitRequirementCard onQuickRfq={() => setQuickRfqOpen(true)} />
-        </div>
-      );
-    } else if (n % mobileInterval === 0) {
-      feedNodes.push(
-        <div key={`req-m-${i}`} className="col-span-full lg:hidden my-2">
+        <div key={`req-${i}`} className={cn("col-span-full lg:max-w-4xl lg:mx-auto my-2 lg:my-4", !onPhone && "hidden lg:block", !onLaptop && "lg:hidden")}>
           <SubmitRequirementCard onQuickRfq={() => setQuickRfqOpen(true)} />
         </div>
       );
@@ -895,6 +899,19 @@ const SearchResults = () => {
   // bounded (SEARCH_MATCH_COUNT), so a "Scroll for more" affordance that loads
   // nothing was advertising pagination this page has never had.
 
+  // A category is a page of its own for a search engine, once it has listings; a typed search never is.
+  const listed = isLoading || products.length > 0;
+  usePageMeta(typedQ?.trim()
+    ? { title: `${typedQ.trim().slice(0, 60)} | Cosora`, index: false }
+    : rawCategory
+      ? {
+          title: `${rawCategory}: Manufacturers & Suppliers | Cosora`,
+          description: `Compare ${rawCategory} from manufacturers and suppliers on Cosora by price, minimum order and location, and ask for quotes.`,
+          index: listed,
+          canonical: listed ? `https://www.cosora.in/search/results?category=${encodeURIComponent(rawCategory)}` : null,
+        }
+      : { canonical: "https://www.cosora.in/search/results" });
+
   const sortLabel = sort === "new" ? "SORT" : SORTS.find((s) => s.key === sort)?.label ?? "SORT";
 
   return (
@@ -908,14 +925,17 @@ const SearchResults = () => {
           <div className="flex items-center gap-3 lg:gap-5 min-w-0">
             <button onClick={goBack} aria-label={t("Go back")} className="shrink-0 p-1 -ml-1 rounded-full hover:bg-gray-100"><ArrowLeft className="w-5 h-5 text-gray-700" /></button>
             {/* A category page names its category (review L-25: it used to be the search box's text). */}
-            {categoryParam && <h1 className="min-w-0 truncate text-base lg:text-lg font-bold text-gray-900">{categoryParam}</h1>}
+            {categoryParam
+              ? <h1 className="min-w-0 truncate text-base lg:text-lg font-bold text-gray-900">{categoryParam}</h1>
+              // Typed words are in the search box above; this names the page for a screen reader and a search engine.
+              : <h1 className="sr-only">{query ? <>{t("Results for")} <span data-no-translate>{query}</span></> : t("Browse products")}</h1>}
 
           {/* Tabs */}
           <div className="flex gap-6 shrink-0">
             {/* Both counts are real. "Product" was a hardcoded `9,999+` sitting
                 next to a genuine brand count — it now reports the filtered
                 result set, so it moves as the buyer narrows the facets. */}
-            {([["product", `Product ${products.length}`], ["brand", `Brands ${brandResults.length}`]] as const).map(([key, label]) => (
+            {([["product", `Products ${products.length}`], ["brand", `Brands ${brandResults.length}`]] as const).map(([key, label]) => (
               <button key={key} onClick={() => { setTab(key); setMenu(null); }} className="relative py-2.5">
                 <span className={cn("text-sm font-bold", tab === key ? "text-gray-900" : "text-gray-400")}>{label}</span>
                 {tab === key && <motion.span layoutId="sr-tab" className="absolute inset-x-0 -bottom-px h-0.5 bg-gray-900 rounded-full" />}
@@ -983,7 +1003,8 @@ const SearchResults = () => {
                   <p className="text-[10px] font-bold tracking-wider text-gray-400 mb-1">SORT BY</p>
                   {SORTS.map((s) => (
                     <button key={s.key} onClick={() => { setSort(s.key); setMenu(null); }} className="w-full flex items-center justify-between py-2.5 text-left border-b border-gray-50 last:border-0">
-                      <span className={cn("text-sm", sort === s.key ? "font-bold text-brand-buyer" : "text-gray-800")}>{s.label}</span>
+                      {/* With words typed, the first order is the search's own ranking, not the newest first. */}
+                      <span className={cn("text-sm", sort === s.key ? "font-bold text-brand-buyer" : "text-gray-800")}>{s.key === "new" && hasQuery ? "Best match" : s.label}</span>
                       {sort === s.key && <Check className="w-4 h-4 text-brand-buyer" />}
                     </button>
                   ))}
@@ -1002,7 +1023,7 @@ const SearchResults = () => {
       </AnimatePresence>
 
       {/* ── Content ── */}
-      <div className={cn(WIDTH, "mx-auto px-4 lg:px-6 pb-24 lg:pb-12 pt-4")}>
+      <main className={cn(WIDTH, "min-h-screen mx-auto px-4 lg:px-6 pb-8 lg:pb-12 pt-4")}>
         {tab === "brand" ? (
           brandResults.length === 0 && (isLoading || browseFilling) ? (
             <BrandResultsSkeleton />
@@ -1167,7 +1188,8 @@ const SearchResults = () => {
           </div>
           </div>
         )}
-      </div>
+      </main>
+      <BuyerFooter />
 
       {/* Context-aware filter sheet (gender lives in the bar dropdown instead) */}
       <FilterSheet

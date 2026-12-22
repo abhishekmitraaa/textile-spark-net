@@ -195,7 +195,7 @@ const OtpVerify = () => {
   const back = state.signup ? "/register" : "/auth/login";
 
   return (
-    <div className="min-h-screen bg-white flex flex-col px-6 pt-10 pb-28">
+    <main className="min-h-screen bg-white flex flex-col px-6 pt-10 pb-28">
       {/* COSORA wordmark */}
       <div className="flex justify-center mb-10">
         <CosoraLogo height={30} />
@@ -207,6 +207,7 @@ const OtpVerify = () => {
         transition={{ duration: 0.4 }}
         className="flex-1 flex flex-col items-center max-w-sm mx-auto w-full text-center"
       >
+        <h1 className="sr-only">Enter your sign-in code</h1>
         {sent ? (
           <p className="text-sm text-gray-600 leading-relaxed">
             You will receive an OTP (One Time Password) on your mobile number
@@ -268,7 +269,8 @@ const OtpVerify = () => {
                 key={i}
                 index={i}
                 className={cn(
-                  "w-9 h-11 text-lg font-bold rounded-lg border-0 border-b-2 first:border-l-0 first:rounded-l-lg last:rounded-r-lg",
+                  // Whole boxes: only some of their sides were drawn (buyer check, 2026-12-22).
+                  "h-12 w-10 rounded-lg border-2 text-lg font-bold first:rounded-l-lg first:border-l-2 last:rounded-r-lg",
                   otp[i] ? "border-brand-buyer-deep text-gray-900" : "border-gray-300 text-gray-400",
                 )}
               />
@@ -336,7 +338,7 @@ const OtpVerify = () => {
           </button>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 

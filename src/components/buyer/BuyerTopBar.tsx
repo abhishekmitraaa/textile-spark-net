@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { BuyerMenuDrawer } from "@/components/buyer/LazyModals";
 import { Search, Bookmark, MoreVertical, Bell, MessageCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -10,6 +9,7 @@ import { useT } from "@/lib/i18n";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { ConvertedPriceNote } from "@/components/buyer/ConvertedPriceNote";
 import { useOverlayState } from "@/hooks/useBackCloses";
+import { useMinWidth } from "@/hooks/useMinWidth";
 import { badgeLabel, useChatUnread } from "@/lib/queries/chatUnread";
 
 interface BuyerTopBarProps {
@@ -27,7 +27,6 @@ interface BuyerTopBarProps {
 }
 
 export default function BuyerTopBar({ embedded = false, searchText, onClearSearch, innerClassName }: BuyerTopBarProps = {}) {
-  const navigate = useNavigate();
   const { user } = useAuth();
   // Mounted only where the phone's bottom bar is hidden: a second useChatUnread opens a second live channel (code
   // review of L-14).
@@ -38,27 +37,33 @@ export default function BuyerTopBar({ embedded = false, searchText, onClearSearc
 
   return (
     <>
-      <div className={cn("bg-white px-4 lg:px-6", !embedded && "sticky top-0 z-30 border-b border-gray-100")}>
-        <div className={cn("flex items-center gap-3 py-3 mx-auto", innerClassName ?? "max-w-2xl lg:max-w-6xl")}>
-          {/* Logo */}
-          <button onClick={() => navigate("/home/new-arrivals")} className="shrink-0" aria-label={t("Cosora home")}>
+      {/* The padding is inside the width, as on every page's own column, so the logo stands over the page's left edge. */}
+      <div className={cn("bg-white", !embedded && "sticky top-0 z-30 border-b border-gray-100")}>
+        <div className={cn("flex items-center gap-2 sm:gap-3 py-3 mx-auto px-4 lg:px-6", innerClassName ?? "max-w-2xl lg:max-w-6xl")}>
+          {/* Every destination here is a link, so it can be opened in a new tab and a search engine can follow it. */}
+          <Link to="/home/new-arrivals" className="shrink-0" aria-label={t("Cosora home")}>
             <CosoraLogo height={20} />
-          </button>
+          </Link>
 
           {/* Search bar — mx-auto centers it within the remaining flex space
               instead of just growing flex-1 and stopping at max-w-md, which
               left a large dead gap on the right on wide desktop viewports
               and made the whole header read as left-pinned. */}
           <div className="relative flex-1 min-w-0 max-w-md mx-auto">
-            <button
-              onClick={() => navigate("/search")}
+            <Link
+              to="/search"
+              aria-label={searchText ? `${t("Search")}: ${searchText}` : t("Search for items or brands")}
               className={cn("w-full flex items-center gap-2 bg-gray-100 rounded-full px-3.5 lg:px-4 py-2 lg:py-2.5 text-left", searchText && onClearSearch && "pr-9")}
             >
-              <Search className="w-4 h-4 text-gray-400 shrink-0" />
+              {/* On a narrow phone the search itself needs the room. */}
+              <Search className={cn("w-4 h-4 text-gray-500 shrink-0", searchText && "hidden sm:block")} />
               {searchText
                 ? <span className="min-w-0 text-sm text-gray-900 truncate" data-no-translate>{searchText}</span>
-                : <span className="text-sm text-gray-400 truncate">{t("Search for items or brands")}</span>}
-            </button>
+                : <>
+                    <span className="sm:hidden text-sm text-gray-500 truncate">{t("Search")}</span>
+                    <span className="hidden sm:inline text-sm text-gray-500 truncate">{t("Search for items or brands")}</span>
+                  </>}
+            </Link>
             {/* Beside the box, not inside it: a button can't hold another. */}
             {searchText && onClearSearch && (
               <button
@@ -71,16 +76,16 @@ export default function BuyerTopBar({ embedded = false, searchText, onClearSearc
           </div>
 
           {/* Notifications, for a signed-in buyer (2026-10-17: a requirement's review is told here). */}
-          {user && <BuyerBell onOpen={() => navigate("/notifications")} />}
+          {user && <BuyerBell />}
 
           {/* Chats with their unread count on a laptop, where the phone's bottom bar (which carries it) is hidden
               (review L-14). The count is useChatUnread's, so the two can't disagree. */}
-          {user && isLaptop && <ChatsButton onOpen={() => navigate("/chats")} />}
+          {user && isLaptop && <ChatsButton />}
 
           {/* Bookmark */}
-          <button onClick={() => navigate("/saved")} className="p-1.5 shrink-0" aria-label={t("Saved products")}>
+          <Link to="/saved" className="p-1.5 shrink-0" aria-label={t("Saved products")}>
             <Bookmark className="w-5 h-5 text-gray-700" />
-          </button>
+          </Link>
 
           {/* 3-dot menu */}
           <button onClick={() => setDrawerOpen(true)} className="p-1.5 shrink-0" aria-label={t("Menu")} aria-haspopup="dialog" aria-expanded={drawerOpen}>
@@ -90,8 +95,8 @@ export default function BuyerTopBar({ embedded = false, searchText, onClearSearc
       </div>
       {/* Only while prices are converted (MPF-11): nothing renders for INR. */}
       {converting && !embedded && (
-        <div className="px-4 lg:px-6 pt-2">
-          <ConvertedPriceNote className="max-w-2xl lg:max-w-6xl mx-auto" />
+        <div className="mx-auto max-w-2xl lg:max-w-6xl px-4 lg:px-6 pt-2">
+          <ConvertedPriceNote />
         </div>
       )}
 
@@ -101,27 +106,27 @@ export default function BuyerTopBar({ embedded = false, searchText, onClearSearc
 }
 
 /** The bell with the unread count; its own component so the notifications query runs only when signed in. */
-function BuyerBell({ onOpen }: { onOpen: () => void }) {
+function BuyerBell() {
   const unread = useUnreadCount("buyer");
   return (
-    <button onClick={onOpen} aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} data-testid="buyer-bell" className="relative p-1.5 shrink-0">
+    <Link to="/notifications" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} data-testid="buyer-bell" className="relative p-1.5 shrink-0">
       <Bell className="w-5 h-5 text-gray-700" />
       {unread > 0 && (
         <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-buyer px-1 text-[9px] font-bold text-white tabular-nums">
           {unread > 99 ? "99+" : unread}
         </span>
       )}
-    </button>
+    </Link>
   );
 }
 
-function ChatsButton({ onOpen }: { onOpen: () => void }) {
+function ChatsButton() {
   const t = useT();
   const unread = useChatUnread().total;
   const label = badgeLabel(unread);
   return (
-    <button
-      onClick={onOpen}
+    <Link
+      to="/chats"
       aria-label={label ? `${t("Chats")}, ${unread} ${t("unread")}` : t("Chats")}
       className="relative flex p-1.5 shrink-0"
     >
@@ -131,20 +136,17 @@ function ChatsButton({ onOpen }: { onOpen: () => void }) {
           {label}
         </span>
       )}
-    </button>
+    </Link>
   );
 }
 
-/** True while the window is at least `px` wide (Tailwind's lg is 1024). */
-function useMinWidth(px: number): boolean {
-  const query = `(min-width: ${px}px)`;
-  const [matches, setMatches] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setMatches(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, [query]);
-  return matches;
+/**
+ * The bar at the top of a page that has its own heading bar and no room for this one on a phone (Edit profile, a
+ * seller's store, the legal pages): from a laptop's width up, where there is no bottom bar either, a visitor would
+ * otherwise have no way to the rest of Cosora (buyer review 2026-12-22). It scrolls away with the page, so the page's
+ * own sticky heading keeps its place; its height is kept while the app loads.
+ */
+export function LaptopTopBar() {
+  const isLaptop = useMinWidth(1024);
+  return <div className="hidden lg:block min-h-[65px] bg-white border-b border-gray-100">{isLaptop && <BuyerTopBar embedded />}</div>;
 }

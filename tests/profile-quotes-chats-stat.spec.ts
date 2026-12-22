@@ -168,7 +168,7 @@ for (const account of [
     await statValue(page, "Chats").cell.click();
     await expect(page).toHaveURL(/\/chats$/);
     expect((await convList).ok(), "/chats conversation list read").toBe(true);
-    await expect(page.getByText(/^\d+ Conversations$/), "/chats header").toHaveText(`${own.chats} Conversations`);
+    await expect(page.getByText(/^\d+ Conversations?$/), "/chats header").toHaveText(`${own.chats} Conversation${own.chats === 1 ? "" : "s"}`);
 
     await ctx.close();
   });

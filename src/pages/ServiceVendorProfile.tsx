@@ -6,6 +6,7 @@ import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { SampleProfilesNotice, SampleTag } from "@/components/buyer/SampleProfile";
 import { getServiceVendor } from "@/lib/serviceVendorsData";
 import { useStepBack } from "@/hooks/useStepBack";
+import { usePageMeta } from "@/lib/pageMeta";
 import {
   ArrowLeft, ChevronLeft, ChevronRight, MapPin, Share2, Briefcase, Timer, Wallet,
 } from "lucide-react";
@@ -26,6 +27,9 @@ const ServiceVendorProfile = () => {
 
   const [slide, setSlide] = useState(0);
   const [tab, setTab] = useState<Tab>("services");
+
+  // A sample profile: named in the tab, never offered to a search engine (src/lib/seo.ts).
+  usePageMeta(v ? { title: `${v.name} | Cosora` } : { title: "Page not found | Cosora", index: false, canonical: null });
 
   if (!v) {
     return (
@@ -110,7 +114,7 @@ const ServiceVendorProfile = () => {
         {tab === "services" && (
           <motion.div initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
             <div className={card}>
-              <h3 className="text-sm font-bold text-gray-900 mb-2">About</h3>
+              <h2 className="text-sm font-bold text-gray-900 mb-2">About</h2>
               <p className="text-sm text-gray-600 leading-relaxed">{v.about}</p>
             </div>
 

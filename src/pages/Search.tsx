@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useRecentSearches } from "@/lib/recentSearches";
 import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { entrance, entrancesOn } from "@/lib/entrance";
@@ -181,6 +181,11 @@ const Search = () => {
   const { listening, supported: voiceSupported, toggle: toggleVoice } = useSpeechSearch((text, isFinal) => {
     setQuery(text);
     if (isFinal && text.trim()) runSearch(text);
+  }, (why) => {
+    if (why === "blocked") toast.error("Your microphone is turned off for Cosora", { description: "Allow it in your browser's settings, or type what you need." });
+    else if (why === "no_mic") toast.error("No microphone found", { description: "Type what you need instead." });
+    else if (why === "no_speech") toast.info("We didn't hear anything", { description: "Tap the microphone and try again." });
+    else toast.error("Voice search isn't working right now", { description: "Type what you need instead." });
   });
   const onMicClick = () => {
     if (!voiceSupported) {
@@ -262,7 +267,7 @@ const Search = () => {
       // used "Couldn't recognise that image" for everything, so a throttled or
       // failed call told the buyer their photo was the problem.
       if (data?.error === "not_configured") {
-        toast.error("Image search isn't set up yet", { description: "The image-search API key needs to be added in Supabase." });
+        toast.error("Photo search isn't available right now", { description: "Type what you need instead." });
       } else if (data?.error === "rate_limited") {
         toast.error("Too many photo searches", { description: "Try again in a few minutes, or search by text." });
       } else if (data?.error === "no_match") {
@@ -272,12 +277,12 @@ const Search = () => {
         // vision_failed / request_failed / bad_model_output, or a code added
         // later: a failure of the service, not a verdict on the photo — so it
         // must not borrow the "couldn't recognise" copy.
-        toast.error("Image search unavailable", { description: "Please try again." });
+        toast.error("Photo search isn't working right now", { description: "Please try again." });
       }
-    } catch (e) {
+    } catch {
       setAnalyzing(false);
       setImagePreview(null);
-      toast.error("Image search unavailable", { description: e instanceof Error ? e.message : "Please try again." });
+      toast.error("Photo search isn't working right now", { description: "Type what you need instead." });
     }
   };
 
@@ -324,13 +329,14 @@ const Search = () => {
   });
 
   return (
-    <div className="min-h-screen bg-white">
+    <main className="min-h-screen bg-white">
+      <h1 className="sr-only">Search Cosora</h1>
       {/* ── Top bar: logo + back/input/mic ── */}
       <div className="sticky top-0 z-30 bg-white border-b border-gray-100">
         <div className="max-w-2xl lg:max-w-6xl mx-auto px-4 lg:px-6 pt-3 pb-2.5">
-          <button onClick={() => navigate("/home/new-arrivals")} className="block mb-2">
+          <Link to="/home/new-arrivals" className="mb-2 inline-block">
             <CosoraLogo height={22} />
-          </button>
+          </Link>
 
           <div className="flex items-center gap-2">
             <button onClick={goBack} aria-label="Go back" className="shrink-0 p-1 -ml-1">
@@ -345,6 +351,7 @@ const Search = () => {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") runSearch(query); if (e.key === "Escape") closeDropdown(); }}
+                aria-label="Search for items or brands"
                 placeholder="Search for items or brands"
                 className="flex-1 min-w-0 bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
               />
@@ -622,11 +629,14 @@ const Search = () => {
                               : <SearchIcon className="w-3.5 h-3.5 text-gray-300 shrink-0" />}
                             <HighlightMatch text={s.label} query={query} />
                           </span>
-                          <span className="text-xs text-gray-300 shrink-0">
+                          {/* Nothing is said about a zero: "0 enquiries" reads as a warning. */}
+                          {s.countHint > 0 && (
+                          <span className="text-xs text-gray-500 shrink-0">
                             {s.kind === "category"
                               ? `${s.countHint} listing${s.countHint === 1 ? "" : "s"}`
-                              : `${s.countHint.toLocaleString("en-IN")} enquiries`}
+                              : s.countHint === 1 ? "1 enquiry" : `${s.countHint.toLocaleString("en-IN")} enquiries`}
                           </span>
+                          )}
                         </button>
                       ))}
 
@@ -646,9 +656,11 @@ const Search = () => {
                               {b.label}
                               {b.verified && <BadgeCheck className="w-3.5 h-3.5 text-brand-buyer shrink-0" />}
                             </p>
-                            <p className="text-xs text-gray-400">
+                            {b.countHint > 0 && (
+                            <p className="text-xs text-gray-500">
                               {b.countHint.toLocaleString("en-IN")} follower{b.countHint === 1 ? "" : "s"}
                             </p>
+                            )}
                           </div>
                         </button>
                       ))}
@@ -698,7 +710,7 @@ const Search = () => {
       </AnimatePresence>
 
       <MobileBottomNav />
-    </div>
+    </main>
   );
 };
 

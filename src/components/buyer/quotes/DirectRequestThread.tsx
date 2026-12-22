@@ -5,7 +5,7 @@ import { ConvertedPriceNote } from "@/components/buyer/ConvertedPriceNote";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowLeft, BadgeCheck, Star, MapPin, MessageCircle, Phone, Clock, DollarSign,
+  ArrowLeft, BadgeCheck, Star, MapPin, MessageCircle, Phone, Clock, IndianRupee,
   Package, FlaskConical, Check, X, Star as StarIcon, ChevronRight,
 } from "lucide-react";
 import { fmtMoney, samplingText, type QuoteStatus, type Rfq, type VendorQuote } from "@/lib/quotesData";
@@ -94,10 +94,15 @@ export default function DirectRequestThread({ rfq, quote, onBack, onChat, onCall
             {rfq.targetVendorVerified && <BadgeCheck className="w-4 h-4 text-emerald-600 shrink-0" />}
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-gray-500">
-            <span className="inline-flex items-center gap-0.5 font-semibold text-gray-700">
-              <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" /> {rfq.targetVendorRating.toFixed(1)}
-            </span>
-            <span className="text-gray-300">·</span>
+            {/* No rating without reviews (claude.md): it read "0.0". */}
+            {rfq.targetVendorRating > 0 && (
+              <>
+                <span className="inline-flex items-center gap-0.5 font-semibold text-gray-700">
+                  <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" /> {rfq.targetVendorRating.toFixed(1)}
+                </span>
+                <span className="text-gray-300">·</span>
+              </>
+            )}
             <span className="inline-flex items-center gap-0.5 truncate">
               <MapPin className="w-3 h-3 shrink-0" /> {rfq.targetVendorLocation}
             </span>
@@ -196,8 +201,8 @@ export default function DirectRequestThread({ rfq, quote, onBack, onChat, onCall
           </div>
 
           <div className="grid grid-cols-2 gap-y-3 gap-x-4 rounded-xl bg-gray-50 p-3 mt-3">
-            <StatCell icon={DollarSign} label="Price/Unit" value={showBoth(quote.pricePerUnit, fmtMoney(quote.currency, quote.pricePerUnit), quote.currency)} />
-            <StatCell icon={Package} label="MOQ" value={`${quote.moq.toLocaleString()} units`} />
+            <StatCell icon={IndianRupee} label="Price/Unit" value={showBoth(quote.pricePerUnit, fmtMoney(quote.currency, quote.pricePerUnit), quote.currency)} />
+            <StatCell icon={Package} label="MOQ" value={`${quote.moq.toLocaleString("en-IN")} units`} />
             <StatCell icon={Clock} label="Lead Time" value={quote.leadTime} />
             <StatCell icon={FlaskConical} label="Sampling" value={samplingText(quote, showBoth)} />
           </div>

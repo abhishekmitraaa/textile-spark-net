@@ -89,7 +89,7 @@ test("the other person's composer locks the moment they are blocked, and unlocks
   // The seller blocks the buyer (what chat_set_block writes), with the buyer's page left alone.
   sql(`insert into public.chat_blocks (blocker_id, blocked_id) values ('${seller.id}', '${buyer.id}')
        on conflict (blocker_id, blocked_id) do update set unblocked_at = null, created_at = now();`);
-  await expect(page.getByPlaceholder("Messages are blocked in this chat")).toBeDisabled({ timeout: 15_000 });
+  await expect(page.getByPlaceholder("Messages are blocked")).toBeDisabled({ timeout: 15_000 });
 
   sql(`update public.chat_blocks set unblocked_at = now() where blocker_id = '${seller.id}' and blocked_id = '${buyer.id}';`);
   await expect(box).toBeEnabled({ timeout: 15_000 });

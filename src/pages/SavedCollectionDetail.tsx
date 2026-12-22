@@ -1,4 +1,5 @@
 import { byPrice } from "@/lib/currency";
+import { moqLabel } from "@/lib/moq";
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -70,7 +71,7 @@ function GridCard({ p, folderId, selected, onToggleSelect }: {
           aria-label={selected ? "Deselect" : "Select"}
           className={cn(
             "absolute top-2 right-2 w-6 h-6 rounded-md flex items-center justify-center border-2 transition-colors",
-            selected ? "bg-brand-buyer border-brand-buyer" : "bg-white/85 border-white/85"
+            selected ? "bg-brand-buyer border-brand-buyer" : "bg-white/90 border-gray-400"
           )}
         >
           {selected && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
@@ -80,7 +81,7 @@ function GridCard({ p, folderId, selected, onToggleSelect }: {
       </Link>
       <div className="relative p-2">
         <CardLinkOverlay to={`/product/${p.id}`} />
-        <p className="text-xs font-bold text-brand-buyer">{showText(p.price)} | {p.moq}</p>
+        <p className="text-xs font-bold text-brand-buyer">{showText(p.price)}{p.moq && <> | {moqLabel(p.moq)}</>}</p>
         <p className="text-[10px] text-gray-600 mt-1 truncate">{p.name}{p.manufacturer && <> | <span className="font-bold">{p.manufacturer}</span></>}</p>
         <div className="flex items-center gap-0.5 mt-1 text-[10px] text-gray-500">
           <MapPin className="w-2.5 h-2.5 shrink-0" /> <span className="truncate">{p.location}</span>
@@ -134,7 +135,7 @@ function ListRow({ p, folderId }: { p: SavedProduct; folderId: string }) {
           )}
           <p className="text-sm font-bold text-gray-900 mt-1">{showText(p.price)}</p>
           <div className="flex items-center gap-2 text-[11px] text-gray-500">
-            <span>{p.moq}</span>
+            <span>{moqLabel(p.moq)}</span>
             <span className="inline-flex items-center gap-0.5"><Clock className="w-3 h-3" /> {p.timeAgo}</span>
           </div>
         </div>
@@ -144,10 +145,10 @@ function ListRow({ p, folderId }: { p: SavedProduct; folderId: string }) {
           <MessageCircle className="w-3.5 h-3.5" /> Chat
         </button>
         <button onClick={() => callVendor(p.vendorId, p.name)} className="flex-1 flex items-center justify-center gap-1.5 bg-brand-buyer text-white rounded-lg py-2 text-xs font-bold">
-          <Phone className="w-3.5 h-3.5" /> CALL NOW
+          <Phone className="w-3.5 h-3.5" /> Call Now
         </button>
         <button
-          onClick={() => void removeFromFolder(folderId, p.id).then((ok) => { if (ok) toast("Removed from collection"); })}
+          onClick={() => void removeFromFolder(folderId, p.id).then((ok) => { if (ok) toast(folderId === ALL_SAVES_ID ? "Removed from My Saves" : "Removed from this folder"); })}
           aria-label="Remove"
           className="shrink-0 w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-gray-400 hover:text-brand-buyer hover:border-brand-buyer/40 transition-colors"
         >
@@ -208,7 +209,7 @@ const SavedCollectionDetail = () => {
         <div className="max-w-2xl mx-auto px-4">
           <SavedSyncGate>
             <div className="py-16 text-center">
-              <p className="text-sm text-gray-500">This collection no longer exists.</p>
+              <p className="text-sm text-gray-500">This folder no longer exists.</p>
               <button onClick={() => navigate("/saved")} className="mt-4 text-sm font-semibold text-brand-buyer">Back to My Saves</button>
             </div>
           </SavedSyncGate>
@@ -286,8 +287,8 @@ const SavedCollectionDetail = () => {
         {products.length === 0 ? (
           <div className="py-16 text-center">
             <Heart className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-            <p className="text-sm text-gray-500">No items in this collection yet.</p>
-            <button onClick={() => navigate("/home/new-arrivals")} className="mt-4 text-sm font-semibold text-brand-buyer">Browse products</button>
+            <p className="text-sm text-gray-500">No items in this folder yet.</p>
+            <Link to="/home/new-arrivals" className="mt-4 inline-block text-sm font-semibold text-brand-buyer hover:underline">Browse products</Link>
           </div>
         ) : view === "grid" ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

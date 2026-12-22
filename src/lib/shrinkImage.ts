@@ -25,40 +25,11 @@ export async function shrinkImage(
     return { blob: file as Blob, ext: (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg" };
   };
 
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file);
-  } catch {
-    return raw();
-  }
-  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-  const width = Math.max(1, Math.round(bitmap.width * scale));
-  const height = Math.max(1, Math.round(bitmap.height * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    bitmap.close();
-    return raw();
-  }
-  if (format === "jpeg") {
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, width, height);
-  }
-  ctx.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-
-  const encode = (type: string) =>
-    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.82));
-  let blob = format === "jpeg" ? null : await encode("image/webp");
-  let ext = "webp";
-  if (!blob || blob.type !== "image/webp") {
-    blob = await encode("image/jpeg");
-    ext = "jpg";
-  }
-  if (!blob) return raw();
+  // The drawing is its own file, fetched with the first photo: the first script has a budget (scripts/perf/budget.json).
+  // Not reachable, the photo goes up as it is, like one the browser can't decode.
+  const drawn = await import("./shrinkImageDraw").then((m) => m.drawSmaller(file, maxSide, format), () => null);
+  if (!drawn) return raw();
   // Re-encoding a small, already-compressed photo can make it bigger: keep the original then.
-  if (scale === 1 && blob.size >= file.size && file.size <= RAW_MAX_BYTES && (format !== "jpeg" || file.type === "image/jpeg")) return raw();
-  return { blob, ext };
+  if (!drawn.scaled && drawn.blob.size >= file.size && file.size <= RAW_MAX_BYTES && (format !== "jpeg" || file.type === "image/jpeg")) return raw();
+  return { blob: drawn.blob, ext: drawn.ext };
 }

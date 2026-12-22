@@ -409,8 +409,18 @@ const Sale = () => {
           ) : products.length === 0 ? (
             <div className="py-16 text-center">
               <Tag className="w-9 h-9 text-gray-300 mx-auto mb-3" />
-              <p className="text-sm text-gray-500">No deals in this range right now.</p>
-              <button onClick={() => setTier("all")} className="mt-3 text-sm font-semibold text-brand-buyer">View all deals</button>
+              {/* With "All Deals" picked there is no range to widen: "View all deals" did nothing (buyer check, 2026-12-22). */}
+              {tier === "all" ? (
+                <>
+                  <p className="text-sm text-gray-500">No deals right now. Sellers' offers appear here as soon as they start one.</p>
+                  <Link to="/home/new-arrivals" className="mt-3 inline-block text-sm font-semibold text-brand-buyer hover:underline">See New Arrivals</Link>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-gray-500">No deals in this range right now.</p>
+                  <button onClick={() => setTier("all")} className="mt-3 text-sm font-semibold text-brand-buyer">View all deals</button>
+                </>
+              )}
             </div>
           ) : (
             <motion.div

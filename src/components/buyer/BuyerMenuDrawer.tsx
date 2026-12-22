@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useDisplayRole } from "@/contexts/DisplaySideContext";
@@ -9,10 +9,10 @@ import { toast } from "@/lib/toast";
 import { CURRENCIES } from "@/lib/profileStore";
 import { errorMessage } from "@/lib/errorMessage";
 import { useCurrencySetting } from "@/hooks/useCurrencySetting";
+import { isOverOverlay } from "@/hooks/useBackCloses";
 
 /** The buyer top bar's menu. Loaded by its first tap (LazyModals; phone speed, 2026-12-01). */
 export default function BuyerMenuDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const navigate = useNavigate();
   // The side this frame draws (review L-70), so the switch shows Buyer on a buyer page from the first render.
   const role = useDisplayRole();
   const switchRole = useSwitchRole();
@@ -35,7 +35,7 @@ export default function BuyerMenuDrawer({ isOpen, onClose }: { isOpen: boolean; 
     { label: "Freelancers",       href: "/freelancers" },
     { label: "Saved Products",    href: "/saved" },
     // Served by the cosora-blogs app through a rewrite (vercel.json), not by
-    // this router, so it opens as a real navigation rather than via navigate().
+    // this router, so it is a plain link.
     { label: "Blogs",             href: "/blogs", external: true },
   ];
 
@@ -83,14 +83,18 @@ export default function BuyerMenuDrawer({ isOpen, onClose }: { isOpen: boolean; 
                     <ChevronRight className="w-4 h-4 text-gray-300" />
                   </a>
                 ) : (
-                <button
+                // A link, so it opens in a new tab too. It takes the place of the menu's own history entry, so back from
+                // where it leads is the page the menu was opened on.
+                <Link
                   key={item.label}
-                  onClick={() => { onClose(); navigate(item.href); }}
+                  to={item.href}
+                  replace={isOverOverlay()}
+                  onClick={onClose}
                   className="w-full flex items-center justify-between px-5 py-3 hover:bg-gray-50 transition-colors text-left"
                 >
                   <span className="text-sm text-gray-800">{t(item.label)}</span>
                   <ChevronRight className="w-4 h-4 text-gray-300" />
-                </button>
+                </Link>
                 )
               ))}
             </div>
@@ -119,8 +123,8 @@ export default function BuyerMenuDrawer({ isOpen, onClose }: { isOpen: boolean; 
 
             {/* Support */}
             <div className="px-5 py-3 border-t border-gray-100">
-              <button onClick={() => { onClose(); navigate("/profile"); }} className="text-sm text-gray-700 block py-1.5">{t("My Profile")}</button>
-              <button onClick={() => { onClose(); navigate("/profile/help"); }} className="text-sm text-gray-700 block py-1.5">{t("Help & Support")}</button>
+              <Link to="/profile" replace={isOverOverlay()} onClick={onClose} className="text-sm text-gray-700 block py-2">{t("My Profile")}</Link>
+              <Link to="/profile/help" replace={isOverOverlay()} onClick={onClose} className="text-sm text-gray-700 block py-2">{t("Help & Support")}</Link>
             </div>
       </SheetContent>
     </Sheet>

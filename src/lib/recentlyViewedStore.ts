@@ -1,3 +1,4 @@
+import { priceNumber } from "@/lib/currency";
 import { useSyncExternalStore } from "react";
 import { type Gender, type ListingProduct } from "@/lib/listingProducts";
 import { toast } from "@/lib/toast";
@@ -219,7 +220,7 @@ function normalize(p: Partial<RecentProduct> & { id: string }, now: number, base
   const priceValue =
     p.priceValue ??
     base?.priceValue ??
-    (typeof p.price === "string" ? parseInt(p.price.replace(/[^\d]/g, ""), 10) || 0 : 0);
+    priceNumber(p.price);
   const fallback = base ?? blankRecent(p.id);
   const defined = Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined));
   return {

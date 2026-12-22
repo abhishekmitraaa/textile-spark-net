@@ -89,7 +89,8 @@ export function bestPrice(list: VendorQuote[]): VendorQuote | null {
 }
 
 export function topRated(list: VendorQuote[]): VendorQuote | null {
-  const rated = list.filter((q) => q.status !== "rejected");
+  // Only a seller with real reviews can be top rated (buyer check, 2026-12-22: "Top Rated 0.0").
+  const rated = list.filter((q) => q.status !== "rejected" && q.rating > 0);
   if (rated.length === 0) return null;
   return rated.reduce((a, b) => (b.rating > a.rating ? b : a));
 }

@@ -114,7 +114,7 @@ const ProfileAccountPrefs = () => {
       const out = await buildAllDataJson(user.id);
       downloadFile(out.filename, out.json, "application/json");
       toast.success("Your data is downloaded", {
-        description: `${out.counts.rfqs} RFQs, ${out.counts.quotes_received} quotes, ${out.counts.messages} messages, ${out.counts.reviews + out.counts.product_reviews} reviews`,
+        description: `RFQs: ${out.counts.rfqs}, quotes: ${out.counts.quotes_received}, messages: ${out.counts.messages}, reviews: ${out.counts.reviews + out.counts.product_reviews}`,
       });
     } catch (e) {
       toast.error("Couldn't export your data", { description: errorMessage(e) });

@@ -90,7 +90,8 @@ export const MobileBottomNav = ({ autoHide = false }: MobileBottomNavProps = {})
       ref={navRef}
       className={cn(
         "fixed bottom-0 left-0 right-0 z-50 lg:hidden transition-transform duration-300 ease-out",
-        hidden && "translate-y-full"
+        // The raised centre button stands 1rem above the bar, so the bar goes that much further.
+        hidden && "translate-y-[calc(100%+1.5rem)]"
       )}
     >
       <div className={cn(

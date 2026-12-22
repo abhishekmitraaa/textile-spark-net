@@ -49,7 +49,7 @@ const SubRole = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col px-6 py-6">
+    <main className="min-h-screen bg-white flex flex-col px-6 py-6">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -58,7 +58,7 @@ const SubRole = () => {
       >
         {/* Back, the COSORA wordmark and the step (review L-57) */}
         <SignupHeader onBack={back} />
-        <h2 id="subrole-title" className="text-xl font-bold text-gray-900 mb-1">What best describes you?</h2>
+        <h1 id="subrole-title" className="text-xl font-bold text-gray-900 mb-1">What best describes you?</h1>
         <p className="text-sm text-gray-400 mb-6">Select your primary role</p>
 
         <div role="radiogroup" aria-labelledby="subrole-title" className="space-y-1 mb-8">
@@ -99,7 +99,7 @@ const SubRole = () => {
         </button>
 
       </motion.div>
-    </div>
+    </main>
   );
 };
 

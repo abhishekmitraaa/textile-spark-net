@@ -3,11 +3,13 @@ import { useCategoryPicture } from "@/hooks/useCategoryPicture";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { CardSpecs } from "@/components/buyer/CardSpecs";
 import { RatingChip } from "@/components/buyer/RatingChip";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { HomeTabs } from "@/components/buyer/HomeTabs";
 import { useT } from "@/lib/i18n";
 import BuyerTopBar from "@/components/buyer/BuyerTopBar";
+import ToTopButton from "@/components/buyer/ToTopButton";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
+import { BuyerFooter } from "@/components/buyer/BuyerFooter";
 import {
   Bookmark,
   BookmarkCheck,
@@ -289,7 +291,6 @@ const ProductCard = memo(function ProductCard({ product }: { product: CompactPro
 const Trends = () => {
   const { pictureFor } = useCategoryPicture();
   const pic = (p: Pic) => pictureFor(p[0], p[1]);
-  const navigate = useNavigate();
   const t = useT();
 
   const [categoryId, setCategoryId] = useState(CATEGORIES[0].id);
@@ -321,7 +322,6 @@ const Trends = () => {
   // about: the first one is open by default, and says nothing about them, so
   // until they choose, the ads go by the buyer (2026-12-18).
   const { data: trendCategoryId = null, isLoading: resolvingChip } = useResolvedCategoryId([categoryChosen ? category.category : null]);
-  const styled = STYLED_TRENDS[styledIndex];
   const keywords = HOT_KEYWORDS[apparelGroup] ?? [];
 
   const selectCategory = (id: string) => {
@@ -416,7 +416,7 @@ const Trends = () => {
 
       <HomeTabs />
 
-      <div className="max-w-2xl lg:max-w-6xl mx-auto px-4 lg:px-6 pb-24 space-y-6 lg:space-y-10">
+      <main className="max-w-2xl lg:max-w-6xl mx-auto px-4 lg:px-6 pb-24 space-y-6 lg:space-y-10">
 
         {/* ── NEW TREND INSIGHTS ── */}
         <div className="text-center pt-1 lg:pt-2">
@@ -460,13 +460,13 @@ const Trends = () => {
         </div>
 
         {/* ── Featured category image → search results for this category ──
-             On desktop this becomes a 3-up row instead of one huge full-width
+             On a tablet and a desktop this becomes a 3-up row instead of one huge full-width
              photo: the real featured card plus two more "trending look" cards
              (same category, different seeded imagery) — smaller each, more of
              them. Mobile is untouched — a single full-width card exactly as
-             before (the extra two are `hidden lg:block`). */}
+             before (the extra two are `hidden sm:block`). */}
         <div>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 lg:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4">
             <Link
               to={`/search/results?q=${encodeURIComponent(category.label)}`}
               className="relative block aspect-[4/5] sm:aspect-[3/4] lg:aspect-[3/4] rounded-2xl overflow-hidden bg-gray-100"
@@ -486,7 +486,7 @@ const Trends = () => {
               <Link
                 key={label}
                 to={`/search/results?q=${encodeURIComponent(category.label)}`}
-                className="hidden lg:block relative aspect-[3/4] rounded-2xl overflow-hidden bg-gray-100"
+                className="hidden sm:block relative aspect-[3/4] rounded-2xl overflow-hidden bg-gray-100"
               >
                 <img src={pic(category.more[n])} alt={category.label} className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
@@ -498,13 +498,13 @@ const Trends = () => {
             ))}
           </div>
 
-          <button
-            onClick={() => navigate(`/search/results?q=${encodeURIComponent(category.label)}`)}
+          <Link
+            to={`/search/results?q=${encodeURIComponent(category.label)}`}
             className="mt-3 w-full flex items-center justify-center gap-2 border border-gray-200 rounded-xl py-2.5 text-sm font-semibold text-gray-700 hover:border-gray-300 transition-colors"
           >
             View More {category.label}
             <SearchIcon className="w-4 h-4" />
-          </button>
+          </Link>
         </div>
 
         {/* ── Sponsored — trending in #{hashtag} (Phase 5) ──
@@ -533,26 +533,36 @@ const Trends = () => {
               /product/st1 — an id that has never existed — and a Save button
               stored the look in the buyer's collections with an invented MOQ.
               It opens a real search for the look instead. */}
-          <Link to={`/search/results?q=${encodeURIComponent(styled.search)}`} className="relative block aspect-[4/5] sm:aspect-[3/4] lg:aspect-[16/10] rounded-2xl overflow-hidden bg-gray-100">
-            <img src={pic(styled.image)} alt={styled.title} className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-            <div className="absolute bottom-3 left-3 right-3 text-white drop-shadow">
-              <p className="text-base font-bold">{styled.title}</p>
-              <p className="text-xs font-medium opacity-90">{styled.tags.join("  ")}</p>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold mt-1">
-                Browse similar <ChevronRight className="w-3.5 h-3.5" />
-              </span>
-            </div>
-          </Link>
+          {/* One at a time on a phone, all of them side by side from a tablet up (2026-12-22: one look was stretched
+              across a laptop, cropped to a strip of it). */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4">
+            {STYLED_TRENDS.map((look, i) => (
+              <Link
+                key={look.id}
+                to={`/search/results?q=${encodeURIComponent(look.search)}`}
+                className={cn("relative block aspect-[4/5] sm:aspect-[3/4] rounded-2xl overflow-hidden bg-gray-100", i !== styledIndex && "hidden sm:block")}
+              >
+                <img src={pic(look.image)} alt={look.title} loading="lazy" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+                <div className="absolute bottom-3 left-3 right-3 text-white drop-shadow">
+                  <p className="text-base font-bold">{look.title}</p>
+                  <p className="text-xs font-medium opacity-90">{look.tags.join("  ")}</p>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold mt-1">
+                    Browse similar <ChevronRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
 
           {/* No product grid under the look. It used to show either three
               generated products or the catalogue's trending items 4-6, laid out
               as though they matched this look. Neither was true. */}
 
-          {/* Cycles through the curated looks */}
+          {/* Cycles through the curated looks (a phone shows one) */}
           <button
             onClick={refreshStyles}
-            className="mt-3 w-full flex items-center justify-center gap-2 border border-gray-200 rounded-xl py-2.5 text-sm font-semibold text-gray-700 hover:border-gray-300 transition-colors"
+            className="mt-3 sm:hidden w-full flex items-center justify-center gap-2 border border-gray-200 rounded-xl py-2.5 text-sm font-semibold text-gray-700 hover:border-gray-300 transition-colors"
           >
             View More Styles
             <RefreshCw className={cn("w-4 h-4 transition-transform", styledSpin && "animate-spin")} />
@@ -602,14 +612,14 @@ const Trends = () => {
                 // A real search. These used to set local state that only re-seeded
                 // the generated fallback cards — with a live catalogue, tapping a
                 // chip changed nothing on the page.
-                <button
+                <Link
                   key={kw.label}
-                  onClick={() => navigate(`/search/results?q=${encodeURIComponent(kw.label)}`)}
+                  to={`/search/results?q=${encodeURIComponent(kw.label)}`}
                   className="flex items-center gap-2 shrink-0 rounded-full pl-1 pr-3 py-1 border bg-white border-gray-200 text-gray-700 hover:border-gray-300 transition-colors"
                 >
                   <img src={pic(kw.thumb)} alt="" className="w-6 h-6 rounded-full object-cover" />
                   <span className="text-xs font-semibold whitespace-nowrap">{kw.label}</span>
-                </button>
+                </Link>
               ))}
             </div>
           </div>
@@ -655,12 +665,14 @@ const Trends = () => {
             <SubmitRequirementCard onQuickRfq={() => setQuickRfqOpen(true)} />
           </div>
         </div>
-      </div>
+      </main>
+      <BuyerFooter />
 
       <QuickRfqModal isOpen={quickRfqOpen} onClose={() => setQuickRfqOpen(false)} />
 
       {/* Bottom nav retracts on scroll-down, returns on scroll-up */}
       <MobileBottomNav autoHide />
+      <ToTopButton />
     </div>
   );
 };

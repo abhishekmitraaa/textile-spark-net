@@ -75,7 +75,9 @@ interface RawVendor { id: string; brand_name: string | null; is_verified: boolea
 function ago(iso: string): string {
   const s = (Date.now() - new Date(iso).getTime()) / 1000;
   if (s < 3600) return `${Math.max(1, Math.floor(s / 60))} min ago`;
+  if (s < 7200) return "1 hour ago";
   if (s < 86400) return `${Math.floor(s / 3600)} hours ago`;
+  if (s < 172800) return "1 day ago";
   return `${Math.floor(s / 86400)} days ago`;
 }
 function fmtK(n: number): string {
@@ -216,6 +218,11 @@ export function useBuyerQuotes(buyerId: string | undefined) {
     queryKey: ["rfqs", "buyer", buyerId],
     queryFn: () => fetchBuyerData(buyerId as string),
     enabled: Boolean(buyerId),
+    // A quote that arrives while the page is open shows by itself (buyer check, 2026-12-22: it took a reload). Only
+    // while the tab is in front: React Query pauses the interval in the background.
+    staleTime: 15_000,
+    refetchOnWindowFocus: true,
+    refetchInterval: 60_000,
   });
 }
 

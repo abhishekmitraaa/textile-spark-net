@@ -62,7 +62,9 @@ const ts = require("typescript");
 // lib/company.ts, data/privacyPolicy.ts, data/refundPolicy.ts and data/terms.ts are legal records: the company's
 // name, address and registration numbers, the Privacy Policy, the Refund Policy and the buyer Terms, which buyers
 // accept by version. English in every language (data-no-translate), as the Supplier Agreement is (Mitra, 2026-11-24).
-const SKIP_FILES = [/lib[\\/]company\.ts$/, /data[\\/]privacyPolicy\.ts$/, /data[\\/]refundPolicy\.ts$/, /data[\\/]terms\.ts$/, /data[\\/]indiaStates\.ts$/, /data[\\/]countries\.ts$/,/lib[\\/]i18n\.ts$/, /i18n[\\/]AutoTranslate\.tsx$/, /lib[\\/]supplierAgreement\.ts$/, /vendor[\\/]InvoiceSheet\.tsx$/, /vendor[\\/]AdInvoiceSheet\.tsx$/, /database\.types\.ts$/, /\.test\.tsx?$/];
+// lib/seo.ts and lib/structuredData.ts are the words search engines and link previews read (<title>, description,
+// JSON-LD): English in every language, written to <head>, which the translator never touches.
+const SKIP_FILES = [/lib[\\/]seo\.ts$/, /lib[\\/]structuredData\.ts$/, /lib[\\/]company\.ts$/, /data[\\/]privacyPolicy\.ts$/, /data[\\/]refundPolicy\.ts$/, /data[\\/]terms\.ts$/, /data[\\/]indiaStates\.ts$/, /data[\\/]countries\.ts$/,/lib[\\/]i18n\.ts$/, /i18n[\\/]AutoTranslate\.tsx$/, /lib[\\/]supplierAgreement\.ts$/, /vendor[\\/]InvoiceSheet\.tsx$/, /vendor[\\/]AdInvoiceSheet\.tsx$/, /database\.types\.ts$/, /\.test\.tsx?$/];
 
 // Found by the extractor but never shown as text. "s" and "es" are English
 // plural endings rendered as their own text node ({n === 1 ? "" : "es"}); both
@@ -239,6 +241,8 @@ function templateKey(t) {
   return norm(s);
 }
 function visit(node, file) {
+  // usePageMeta({ title, description }): <head> words, English like lib/seo.ts.
+  if (ts.isCallExpression(node) && calleeName(node.expression) === "usePageMeta") return;
   if (ts.isJsxText(node)) {
     const s = norm(decode(node.text));
     if (s && hasWord(s) && !isCss(s)) add(s, file);

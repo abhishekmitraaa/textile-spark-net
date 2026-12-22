@@ -4,6 +4,8 @@ import { useLang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { labelIn, useHelpGuides } from "@/lib/queries/support";
+import { usePageMeta } from "@/lib/pageMeta";
+import { clip } from "@/lib/seo";
 import { CallOrEmail, SupportFrame, useSupportSide } from "@/components/support/SupportFrame";
 
 /**
@@ -19,6 +21,13 @@ export default function HelpGuide() {
   const { accent } = useSupportSide();
   const guides = useHelpGuides();
   const g = guides.data?.find((x) => x.slug === slug);
+  usePageMeta(guides.isPending || guides.isError ? null : !g
+    ? { title: "Guide not found | Cosora", index: false, canonical: null }
+    : {
+        title: `${clip(labelIn(g.title, lang), 60)} | Cosora`,
+        description: clip(labelIn(g.body, lang).replace(/\s+/g, " "), 155),
+        canonical: `https://www.cosora.in/help/guides/${g.slug}`,
+      });
 
   return (
     <SupportFrame title="Quick Guide">

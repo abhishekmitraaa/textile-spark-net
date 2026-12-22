@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { toast } from "@/lib/toast";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import { PhoneSheet, PhoneSheetBody, PhoneSheetFooter, PhoneSheetHeader } from "@/components/buyer/PhoneSheet";
@@ -18,6 +19,7 @@ import {
   renameFolder,
   deleteFolder,
   folderCover,
+  folderProducts,
   ALL_SAVES_ID,
   type Folder,
 } from "@/lib/savedStore";
@@ -67,7 +69,6 @@ function SignedOutNote() {
 
 /** Sellers saved from their store page (Mitra, 2026-11-19, review M-16). Hidden when there are none. */
 function SavedSellers() {
-  const navigate = useNavigate();
   const { vendors, signedIn, isLoading, isError, refetch } = useSavedVendors();
   const toggle = useToggleSavedVendor();
   if (!signedIn) return null;
@@ -89,16 +90,16 @@ function SavedSellers() {
       <div className="divide-y divide-gray-100 rounded-2xl border border-gray-100">
         {vendors.map((v) => (
           <div key={v.id} className="flex items-center gap-3 px-3 py-2.5">
-            <button onClick={() => navigate(`/vendor/${v.id}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+            <Link to={`/vendor/${v.id}`} className="flex min-w-0 flex-1 items-center gap-3 text-left">
               <BrandAvatar name={v.name} logo={v.logo} className="h-10 w-10 shrink-0 text-xs" />
               <span className="min-w-0">
                 <span className="flex items-center gap-1 text-sm font-bold text-gray-900">
                   <span className="truncate" data-no-translate>{v.name}</span>
-                  {v.verified && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-brand-buyer" aria-label="TradeSEAL" />}
+                  {v.verified && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-brand-buyer" aria-label="TrustedSEAL" />}
                 </span>
                 {v.city && <span className="block truncate text-[11px] text-gray-500">{v.city}</span>}
               </span>
-            </button>
+            </Link>
             <button
               onClick={() => void toggle(v.id, false, v.name)}
               aria-label={`Remove ${v.name} from My Saves`}
@@ -113,16 +114,21 @@ function SavedSellers() {
   );
 }
 
+/** The folder's products as links anyone can open: the folder's own address works for its owner only. */
+function folderAsText(folder: Folder, products: { id: string; name: string }[]): string {
+  return [folder.name, ...products.map((p) => `${p.name}: ${window.location.origin}/product/${p.id}`)].join("\n");
+}
+
 function FolderCard({ folder }: { folder: Folder }) {
-  const navigate = useNavigate();
   const saved = useSaved();
   const cover = folderCover(saved, folder);
   const [renaming, setRenaming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [name, setName] = useState(folder.name);
 
   return (
     <div className="group relative">
-      <button onClick={() => navigate(`/saved/${folder.id}`)} className="block w-full text-left">
+      <Link to={`/saved/${folder.id}`} className="block w-full text-left">
         <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-100 border border-gray-200">
           {cover ? (
             <img src={cdnUrl(cover)} alt={folder.name} className="w-full h-full object-cover" />
@@ -133,8 +139,8 @@ function FolderCard({ folder }: { folder: Folder }) {
           )}
         </div>
         <p className="mt-2 text-sm font-bold text-gray-900 truncate">{folder.name}</p>
-        <p className="text-xs text-gray-500">{folder.productIds.length} items</p>
-      </button>
+        <p className="text-xs text-gray-500">{folder.productIds.length === 1 ? "1 item" : `${folder.productIds.length} items`}</p>
+      </Link>
 
       {/* 3-dot folder options (not shown for the permanent All Saves folder) */}
       {folder.id !== ALL_SAVES_ID && (
@@ -151,13 +157,20 @@ function FolderCard({ folder }: { folder: Folder }) {
                 <Pencil className="w-4 h-4" /> Rename Folder
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => void deleteFolder(folder.id).then((ok) => { if (ok) toast(`Deleted "${folder.name}"`); })}
+                onClick={() => setDeleting(true)}
                 className="gap-2 text-sm text-brand-buyer focus:text-brand-buyer"
               >
                 <Trash2 className="w-4 h-4" /> Delete Folder
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => { navigator.clipboard?.writeText(`${window.location.origin}/saved/${folder.id}`); toast.success("Collection link copied"); }}
+                onClick={() => {
+                  const products = folderProducts(saved, folder.id);
+                  if (products.length === 0) { toast("This folder is empty", { description: "Save a product to it first." }); return; }
+                  void navigator.clipboard?.writeText(folderAsText(folder, products)).then(
+                    () => toast.success("Product links copied", { description: "Paste them in a message to share this folder." }),
+                    () => toast.error("Couldn't copy the links"),
+                  );
+                }}
                 className="gap-2 text-sm"
               >
                 <Share2 className="w-4 h-4" /> Share
@@ -166,6 +179,16 @@ function FolderCard({ folder }: { folder: Folder }) {
           </DropdownMenu>
         </div>
       )}
+
+      {/* Asked first (buyer check, 2026-12-22): one tap in a small menu deleted a folder for good. */}
+      <ConfirmDialog
+        open={deleting}
+        title="Delete this folder?"
+        body="The products in it stay in All Saves."
+        confirmLabel="Delete"
+        onConfirm={() => { setDeleting(false); void deleteFolder(folder.id).then((ok) => { if (ok) toast(`Deleted "${folder.name}"`); }); }}
+        onCancel={() => setDeleting(false)}
+      />
 
       {/* Rename dialog */}
       <PhoneSheet open={renaming} onOpenChange={setRenaming} backCloses noDescription dialogClassName="max-w-sm">
@@ -250,8 +273,10 @@ const SavedCollections = () => {
 
   const submitCreate = () => {
     if (!name.trim()) return;
+    const before = saved.folders;
     const id = createFolder(name);
-    void folderSaved(id).then((ok) => { if (ok) toast.success("Folder created"); });
+    // An existing name: createFolder has said that folder is being used.
+    if (!before.some((f) => f.id === id)) void folderSaved(id).then((ok) => { if (ok) toast.success("Folder created"); });
     setName("");
     setCreating(false);
   };
@@ -269,7 +294,7 @@ const SavedCollections = () => {
         <SignedOutNote />
 
         <div className="flex items-center justify-between mb-3">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Your Collections</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Your Folders</p>
           <button
             onClick={() => setCreating(true)}
             className="inline-flex items-center gap-1.5 rounded-full bg-brand-buyer hover:bg-brand-buyer/90 px-3.5 py-2 text-xs font-bold text-white transition-colors active:scale-95"

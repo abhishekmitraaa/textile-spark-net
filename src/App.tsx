@@ -1,6 +1,6 @@
 import { Suspense, type ComponentType, type ReactNode } from "react";
 import { LazyMotion } from "framer-motion";
-import { lazyPage, scheduleWarmPages } from "./lib/lazyPage";
+import { lazyExtra, lazyPage, scheduleWarmPages } from "./lib/lazyPage";
 import { prefetchRouteData } from "./lib/routeData";
 import { whenIdleOrTouched } from "./lib/whenReady";
 const BusinessProfileScorePage = lazyPage(() => import("./pages/BusinessProfileScorePage"));
@@ -19,6 +19,7 @@ import ClarityMask from "./components/analytics/ClarityMask";
 import SiteThemeApplier from "./components/SiteThemeApplier";
 import StoreSync from "./components/StoreSync";
 import { BuyerFrame } from "./components/buyer/BuyerShell";
+import { OwnHeaderPage } from "./components/buyer/OwnHeaderPage";
 import { ScrollToTopOnNavigate } from "./components/ScrollToTopOnNavigate";
 import { ReturnToTracker } from "./components/ReturnToTracker";
 import { RouteErrorBoundary } from "./components/AppErrorBoundary";
@@ -26,6 +27,8 @@ import { FirstScreenGone } from "./lib/firstScreen";
 import AuthCallback from "./pages/AuthCallback";
 import Login from "./pages/Login";
 import RoleHomeRedirect from "./components/RoleHomeRedirect";
+// The tab's title and what search engines read: the page's HTML already carries its own, so this comes after the page.
+const PageMeta = lazyExtra(() => import("./components/PageMeta"));
 const SellerHome = lazyPage(() => import("./pages/SellerHome"), { warm: "seller" });
 const Products = lazyPage(() => import("./pages/Products"), { warm: "seller" });
 const ProductPreview = lazyPage(() => import("./pages/ProductPreview"));
@@ -67,7 +70,7 @@ const FreelancerProfile = lazyPage(() => import("./pages/FreelancerProfile"));
 const Analytics = lazyPage(() => import("./pages/Analytics"));
 const Help = lazyPage(() => import("./pages/Help"));
 const CosoraStudio = lazyPage(() => import("./pages/CosoraStudio"));
-import NotFound from "./pages/NotFound";
+const NotFound = lazyPage(() => import("./pages/NotFound"));
 import Register from "./pages/Register";
 import OtpVerify from "./pages/OtpVerify";
 const RoleSelection = lazyPage(() => import("./pages/RoleSelection"));
@@ -220,6 +223,8 @@ const App = ({ router: Router = BrowserRouter }: { router?: ComponentType<{ chil
         <Router>
           <AutoTranslate />
           <LanguageSync />
+          {/* The title, description and canonical address of the page on screen (lib/seo.ts). */}
+          <Suspense fallback={null}><PageMeta /></Suspense>
           {/* The site theme saved in Cosora-Admin (admin completion Phase 9). */}
           <SiteThemeApplier />
           {/* Covers the lazily-loaded routes below: the seller loader on seller pages, the buyer loader on every other.
@@ -252,23 +257,23 @@ const App = ({ router: Router = BrowserRouter }: { router?: ComponentType<{ chil
             <Route path="/home/trends" element={<BuyerFrame><Trends /></BuyerFrame>} />
             <Route path="/home/sale" element={<Sale />} />
             <Route path="/home/followings" element={<Following />} />
-            <Route path="/home/followings/view-all" element={<BuyerFrame><FollowingViewAll /></BuyerFrame>} />
+            <Route path="/home/followings/view-all" element={<BuyerFrame ownHeader><FollowingViewAll /></BuyerFrame>} />
             <Route path="/video-closeups" element={<BuyerFrame><VideoCloseUpsPage /></BuyerFrame>} />
             <Route path="/search" element={<BuyerFrame><Search /></BuyerFrame>} />
             <Route path="/search/results" element={<BuyerFrame><SearchResults /></BuyerFrame>} />
             <Route path="/home/for-you" element={<ForYou />} />
             <Route path="/services" element={<ServiceVendors />} />
-            <Route path="/services/:vendorId" element={<BuyerFrame><ServiceVendorProfile /></BuyerFrame>} />
+            <Route path="/services/:vendorId" element={<BuyerFrame ownHeader><ServiceVendorProfile /></BuyerFrame>} />
             <Route path="/freelancers" element={<Freelancers />} />
-            <Route path="/freelancers/:id" element={<BuyerFrame><FreelancerProfile /></BuyerFrame>} />
+            <Route path="/freelancers/:id" element={<BuyerFrame ownHeader><FreelancerProfile /></BuyerFrame>} />
             <Route path="/requirement/post-requirement" element={<ClarityMask><PostRequirement /></ClarityMask>} />
             <Route path="/requirement/my-quotes" element={<ClarityMask><MyQuotes /></ClarityMask>} />
-            <Route path="/vendor/:id" element={<BuyerFrame><VendorProfile /></BuyerFrame>} />
+            <Route path="/vendor/:id" element={<BuyerFrame ownHeader><VendorProfile /></BuyerFrame>} />
             <Route path="/chats" element={<BuyerFrame><ClarityMask><Chat /></ClarityMask></BuyerFrame>} />
             <Route path="/chats/:vendorId" element={<BuyerFrame><ClarityMask><ChatThread /></ClarityMask></BuyerFrame>} />
             <Route path="/categories" element={<Categories />} />
-            <Route path="/profile/interest-preference" element={<BuyerFrame><InterestPreference /></BuyerFrame>} />
-            <Route path="/profile/reviews" element={<BuyerFrame><MyReviews /></BuyerFrame>} />
+            <Route path="/profile/interest-preference" element={<BuyerFrame ownHeader><InterestPreference /></BuyerFrame>} />
+            <Route path="/profile/reviews" element={<BuyerFrame ownHeader><MyReviews /></BuyerFrame>} />
             <Route path="/profile/help" element={<ClarityMask><Help /></ClarityMask>} />
             {/* The canned "support chat" is gone (Help & Support P1); the real one is /help/chat (P3). */}
             <Route path="/profile/help/chat" element={<Navigate to="/help" replace />} />
@@ -294,10 +299,10 @@ const App = ({ router: Router = BrowserRouter }: { router?: ComponentType<{ chil
             <Route path="/notifications" element={<ClarityMask><Notifications /></ClarityMask>} />
             <Route path="/advertisements" element={<Advertisements />} />
             <Route path="/settings" element={<ClarityMask><VendorSettings /></ClarityMask>} />
-            <Route path="/terms" element={<TermsConditions />} />
-            <Route path="/grievance" element={<Grievance />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/refund-policy" element={<RefundPolicy />} />
+            <Route path="/terms" element={<OwnHeaderPage><TermsConditions /></OwnHeaderPage>} />
+            <Route path="/grievance" element={<OwnHeaderPage><Grievance /></OwnHeaderPage>} />
+            <Route path="/contact" element={<OwnHeaderPage><Contact /></OwnHeaderPage>} />
+            <Route path="/refund-policy" element={<OwnHeaderPage><RefundPolicy /></OwnHeaderPage>} />
             <Route path="/subscription" element={<ClarityMask><Subscription /></ClarityMask>} />
             <Route path="/subscription/invoice/:id" element={<ClarityMask><InvoiceDetail /></ClarityMask>} />
             {/* Vendor billing: every payment, its bill, and certificate tracking. */}
@@ -306,16 +311,16 @@ const App = ({ router: Router = BrowserRouter }: { router?: ComponentType<{ chil
             <Route path="/quotes" element={<ClarityMask><Quotes /></ClarityMask>} />
             <Route path="/profile" element={<ClarityMask><Profile /></ClarityMask>} />
             {/* Replaced the Edit Profile modal (2026-09-23): real, refresh-safe routes. */}
-            <Route path="/profile/edit" element={<BuyerFrame><ClarityMask><ProfileEdit /></ClarityMask></BuyerFrame>} />
-            <Route path="/profile/business-details" element={<BuyerFrame><ClarityMask><ProfileBusinessDetails /></ClarityMask></BuyerFrame>} />
+            <Route path="/profile/edit" element={<BuyerFrame ownHeader><ClarityMask><ProfileEdit /></ClarityMask></BuyerFrame>} />
+            <Route path="/profile/business-details" element={<BuyerFrame ownHeader><ClarityMask><ProfileBusinessDetails /></ClarityMask></BuyerFrame>} />
             {/* Buyer account & security settings (2026-09-23). /settings is the vendor's. */}
             <Route path="/profile/settings" element={<ClarityMask><BuyerSettings /></ClarityMask>} />
-            <Route path="/profile/notifications" element={<BuyerFrame><ProfileNotifications /></BuyerFrame>} />
-            <Route path="/profile/social-links" element={<BuyerFrame><ClarityMask><ProfileSocialLinks /></ClarityMask></BuyerFrame>} />
-            <Route path="/profile/regional-settings" element={<BuyerFrame><ClarityMask><ProfileAccountPrefs /></ClarityMask></BuyerFrame>} />
-            <Route path="/profile/data-export" element={<BuyerFrame><ClarityMask><ProfileAccountPrefs /></ClarityMask></BuyerFrame>} />
-            <Route path="/profile/terms" element={<TermsConditions />} />
-            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/profile/notifications" element={<BuyerFrame ownHeader><ProfileNotifications /></BuyerFrame>} />
+            <Route path="/profile/social-links" element={<BuyerFrame ownHeader><ClarityMask><ProfileSocialLinks /></ClarityMask></BuyerFrame>} />
+            <Route path="/profile/regional-settings" element={<BuyerFrame ownHeader><ClarityMask><ProfileAccountPrefs /></ClarityMask></BuyerFrame>} />
+            <Route path="/profile/data-export" element={<BuyerFrame ownHeader><ClarityMask><ProfileAccountPrefs /></ClarityMask></BuyerFrame>} />
+            <Route path="/profile/terms" element={<OwnHeaderPage><TermsConditions /></OwnHeaderPage>} />
+            <Route path="/privacy" element={<OwnHeaderPage><PrivacyPolicy /></OwnHeaderPage>} />
             {/* Behind the careers_page switch; off, it is the 404 page (review L-68). */}
             <Route path="/careers" element={<Careers />} />
             <Route path="/saved" element={<SavedCollections />} />

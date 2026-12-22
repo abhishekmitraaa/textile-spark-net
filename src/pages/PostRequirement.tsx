@@ -56,7 +56,7 @@ interface SpeechRec {
   interimResults: boolean;
   continuous: boolean;
   onstart: (() => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((e?: { error?: string }) => void) | null;
   onend: (() => void) | null;
   onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
   start(): void;
@@ -85,6 +85,8 @@ const inputCls = "w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.
 function Chip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
     <button
+      type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
         "rounded-lg border px-3 py-1.5 text-xs font-medium transition-all active:scale-95",
@@ -109,6 +111,10 @@ function toRows(fields: Field[]): Field[][] {
 }
 
 type FormValues = Record<string, string | string[]>;
+
+const fieldId = (key: string) => `req-${key}`;
+const missingCls = "border-red-500 focus:border-red-500";
+const missingNote = <p className="mt-1 text-xs font-medium text-red-600">Please fill this in.</p>;
 
 // ─────────────────────────────────────────────────────────────
 // MAIN
@@ -167,6 +173,8 @@ const PostRequirement = () => {
   const [values, setValues] = useState<FormValues>({});
   const [files, setFiles] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  /** The required answer still missing at Submit, marked on the form. */
+  const [missing, setMissing] = useState<string | null>(null);
 
   const category = categoryId ? (getCategoryById(categoryId) ?? null) : null;
   const subCategory = category?.subCategories.find((s) => s.id === subCategoryId) ?? null;
@@ -197,12 +205,14 @@ const PostRequirement = () => {
 
   const sVal = (k: string) => (values[k] as string) ?? "";
   const aVal = (k: string) => (Array.isArray(values[k]) ? (values[k] as string[]) : []);
-  const setVal = (k: string, v: string | string[]) => setValues((prev) => ({ ...prev, [k]: v }));
-  const toggleArr = (k: string, v: string) =>
+  const setVal = (k: string, v: string | string[]) => { setValues((prev) => ({ ...prev, [k]: v })); if (k === missing) setMissing(null); };
+  const toggleArr = (k: string, v: string) => {
+    if (k === missing) setMissing(null);
     setValues((prev) => {
       const cur = Array.isArray(prev[k]) ? (prev[k] as string[]) : [];
       return { ...prev, [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] };
     });
+  };
 
   // ── Voice to text (Web Speech API, graceful fallback) ──
   const toggleVoice = () => {
@@ -216,7 +226,15 @@ const PostRequirement = () => {
     rec.interimResults = false;
     rec.continuous = false;
     rec.onstart = () => { setRecording(true); toast.info("Listening... speak now"); };
-    rec.onerror = () => { setRecording(false); toast.error("Couldn't capture audio"); };
+    rec.onerror = (e) => {
+      setRecording(false);
+      if (e?.error === "aborted") return;
+      if (e?.error === "not-allowed" || e?.error === "service-not-allowed") {
+        toast.error("Your microphone is turned off for Cosora", { description: "Allow it in your browser's settings, or type what you need." });
+      } else if (e?.error === "no-speech") {
+        toast.info("We didn't hear anything", { description: "Tap the microphone and try again." });
+      } else toast.error("Voice input isn't working right now", { description: "Type what you need instead." });
+    };
     rec.onend = () => setRecording(false);
     rec.onresult = (e) => {
       const text = Array.from(e.results).map((r) => r[0].transcript).join(" ");
@@ -259,7 +277,16 @@ const PostRequirement = () => {
         if (!f.required) continue;
         const val = values[f.key];
         const empty = Array.isArray(val) ? val.length === 0 : !String(val ?? "").trim();
-        if (empty) { toast.error(`Please fill in "${f.label || section.title}"`); return; }
+        // Marked on the form too, and brought into view (buyer check, 2026-12-22): only a message at the top of the
+        // screen named the box, screens away from it.
+        if (empty) {
+          toast.error(`Please fill in "${f.label || section.title}"`, { id: "requirement-missing", duration: 2500 });
+          setMissing(f.key);
+          const box = document.getElementById(fieldId(f.key));
+          box?.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+          box?.focus({ preventScroll: true });
+          return;
+        }
       }
     }
 
@@ -286,7 +313,9 @@ const PostRequirement = () => {
     // buyer wants, and this title is the first line of search_text -- so a
     // vague title makes a vaguer embedding, not just an uglier lead card.
     const categoryLabel = subCategory?.name ?? category?.name;
-    const productName = findVal(["producttype", "apparel", "type", "item", "name"]) || categoryLabel || "Requirement";
+    // The buyer's own words first ("100% Cotton Polo"): the picked type is kept with the other answers either way.
+    const productName = String(values.productName ?? "").trim()
+      || findVal(["producttype", "apparel", "type", "item", "name"]) || categoryLabel || "Requirement";
     const quantity = quantityFrom(findVal(["quantity", "qty", "units", "moq", "order"]));
     // The price-range field stores its two boxes as budgetMin / budgetMax: read those
     // first. The guesses are for schemas that name their price fields differently.
@@ -356,16 +385,17 @@ const PostRequirement = () => {
       case "text":
         return (
           <div key={f.key}>
-            {f.label && <label className="block text-xs font-semibold text-gray-700 mb-1.5">{f.label}{f.required && <span className="text-brand-buyer"> *</span>}</label>}
-            <input className={inputCls} placeholder={f.placeholder} value={sVal(f.key)} onChange={(e) => setVal(f.key, e.target.value)} />
+            {f.label && <label htmlFor={fieldId(f.key)} className="block text-xs font-semibold text-gray-700 mb-1.5">{f.label}{f.required && <span className="text-brand-buyer"> *</span>}</label>}
+            <input id={fieldId(f.key)} aria-invalid={missing === f.key || undefined} className={cn(inputCls, missing === f.key && missingCls)} placeholder={f.placeholder} value={sVal(f.key)} onChange={(e) => setVal(f.key, e.target.value)} />
+            {missing === f.key && missingNote}
           </div>
         );
 
       case "textarea":
         return (
           <div key={f.key}>
-            {f.label && <label className="block text-xs font-semibold text-gray-700 mb-1.5">{f.label}</label>}
-            <textarea rows={3} className={cn(inputCls, "resize-none")} placeholder={f.placeholder} value={sVal(f.key)} onChange={(e) => setVal(f.key, e.target.value)} />
+            {f.label && <label htmlFor={fieldId(f.key)} className="block text-xs font-semibold text-gray-700 mb-1.5">{f.label}</label>}
+            <textarea id={fieldId(f.key)} rows={3} className={cn(inputCls, "resize-none")} placeholder={f.placeholder} value={sVal(f.key)} onChange={(e) => setVal(f.key, e.target.value)} />
           </div>
         );
 
@@ -375,12 +405,14 @@ const PostRequirement = () => {
             <div className="relative">
               <textarea
                 rows={4}
+                aria-label="Describe what you need"
                 className={cn(inputCls, "resize-none pr-12")}
                 placeholder={f.placeholder}
                 value={sVal("description")}
                 onChange={(e) => setVal("description", e.target.value)}
               />
               <button
+                type="button"
                 onClick={toggleVoice}
                 aria-label="Voice to text"
                 className={cn("absolute bottom-3 right-3 w-10 h-10 rounded-full flex items-center justify-center text-white transition-colors", recording ? "bg-brand-buyer animate-pulse" : "bg-brand-buyer hover:bg-brand-buyer/90")}
@@ -396,9 +428,9 @@ const PostRequirement = () => {
         const open = openSelect === f.key;
         return (
           <div key={f.key}>
-            {f.label && <label className="block text-xs font-semibold text-gray-700 mb-1.5">{f.label}{f.required && <span className="text-brand-buyer"> *</span>}</label>}
+            {f.label && <label htmlFor={fieldId(f.key)} className="block text-xs font-semibold text-gray-700 mb-1.5">{f.label}{f.required && <span className="text-brand-buyer"> *</span>}</label>}
             <div className="relative">
-              <button type="button" onClick={() => setOpenSelect(open ? null : f.key)} className={cn(inputCls, "flex items-center justify-between text-left")}>
+              <button type="button" id={fieldId(f.key)} aria-expanded={open} onClick={() => setOpenSelect(open ? null : f.key)} className={cn(inputCls, "flex items-center justify-between text-left", missing === f.key && missingCls)}>
                 <span className={sVal(f.key) ? "text-gray-900" : "text-gray-400"}>{sVal(f.key) || f.placeholder || "Select"}</span>
                 <ChevronDown className={cn("w-4 h-4 text-gray-400 transition-transform shrink-0", open && "rotate-180")} />
               </button>
@@ -410,6 +442,7 @@ const PostRequirement = () => {
                 </div>
               )}
             </div>
+            {missing === f.key && missingNote}
           </div>
         );
       }
@@ -433,6 +466,7 @@ const PostRequirement = () => {
                 <button
                   key={opt}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setVal(f.key, active ? "" : opt)}
                   className={cn("flex items-center gap-2 rounded-xl border p-3 text-left transition-all active:scale-[0.98]", active ? "border-brand-buyer bg-brand-buyer/5" : "border-gray-200 hover:border-brand-buyer/40")}
                 >
@@ -453,12 +487,12 @@ const PostRequirement = () => {
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">₹</span>
-                <input className={cn(inputCls, "pl-7")} placeholder="Min" value={sVal("budgetMin")} onChange={(e) => setVal("budgetMin", e.target.value)} />
+                <input className={cn(inputCls, "pl-7")} placeholder="Min" aria-label="Minimum price" inputMode="decimal" value={sVal("budgetMin")} onChange={(e) => setVal("budgetMin", e.target.value)} />
               </div>
               <span className="text-gray-400">-</span>
               <div className="relative flex-1">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">₹</span>
-                <input className={cn(inputCls, "pl-7")} placeholder="Max" value={sVal("budgetMax")} onChange={(e) => setVal("budgetMax", e.target.value)} />
+                <input className={cn(inputCls, "pl-7")} placeholder="Max" aria-label="Maximum price" inputMode="decimal" value={sVal("budgetMax")} onChange={(e) => setVal("budgetMax", e.target.value)} />
               </div>
             </div>
           </div>

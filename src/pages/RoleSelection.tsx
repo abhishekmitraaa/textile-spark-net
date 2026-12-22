@@ -72,7 +72,7 @@ const RoleSelection = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col px-6 py-10">
+    <main className="min-h-screen bg-white flex flex-col px-6 py-10">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -82,7 +82,7 @@ const RoleSelection = () => {
         {/* The COSORA wordmark and the step (review L-57) */}
         <SignupHeader className="mb-8" />
 
-        <h2 id="role-title" className="text-2xl font-bold text-gray-900 text-center mb-1">I am a…</h2>
+        <h1 id="role-title" className="text-2xl font-bold text-gray-900 text-center mb-1">I am a…</h1>
         <p className="text-sm text-gray-500 text-center mb-8">Select your role and get started</p>
 
         {/* Role cards */}
@@ -134,7 +134,7 @@ const RoleSelection = () => {
         </button>
 
       </motion.div>
-    </div>
+    </main>
   );
 };
 

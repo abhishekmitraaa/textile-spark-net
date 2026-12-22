@@ -87,6 +87,19 @@ const Reveal = ({
   );
 };
 
+/** The shop's main pages, as links in the footer: a search engine starts here (buyer check, 2026-12-22). */
+const SHOP_LINKS = [
+  ["/search/results", "Browse products"],
+  ["/home/new-arrivals", "New Arrivals"],
+  ["/categories", "Categories"],
+  ["/home/trends", "Trends"],
+  ["/home/sale", "Sale"],
+  ["/video-closeups", "Video Close-Ups"],
+  ["/requirement/post-requirement", "Post a requirement"],
+  ["/cosora-studio", "Cosora Studio"],
+];
+const FOOT = "text-zinc-500 transition-colors hover:text-zinc-900";
+
 const Landing = () => {
   // Signed in, "Sign in" and "Get started" open the person's side of Cosora instead (review L-34).
   const { user } = useAuth();
@@ -522,10 +535,10 @@ const Landing = () => {
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">Platform</h4>
               <ul className="mt-4 space-y-3 text-sm">
-                <li><Link to="/search" className="text-zinc-500 transition-colors hover:text-zinc-900">Browse products</Link></li>
-                <li><Link to="/post-requirement" className="text-zinc-500 transition-colors hover:text-zinc-900">Post a requirement</Link></li>
-                <li><Link to="/cosora-studio" className="text-zinc-500 transition-colors hover:text-zinc-900">Cosora Studio</Link></li>
-                <li><Link to={user ? "/seller-home" : "/seller"} className="text-zinc-500 transition-colors hover:text-zinc-900">Become a seller</Link></li>
+                {SHOP_LINKS.map(([to, label]) => (
+                  <li key={to}><Link to={to} className={FOOT}>{label}</Link></li>
+                ))}
+                <li><Link to={user ? "/seller-home" : "/seller"} className={FOOT}>Become a seller</Link></li>
               </ul>
             </div>
 
@@ -535,19 +548,19 @@ const Landing = () => {
                 {/* The Journal app is reverse-proxied onto this origin, so /blogs
                     is same-origin but outside this router. A plain anchor, not a
                     <Link>: react-router would match nothing and render the 404. */}
-                <li><a href="/blogs/about" className="text-zinc-500 transition-colors hover:text-zinc-900">About</a></li>
-                <li><Link to="/contact" className="text-zinc-500 transition-colors hover:text-zinc-900">Contact</Link></li>
-                <li><a href="#why" className="text-zinc-500 transition-colors hover:text-zinc-900">Why Cosora</a></li>
-                <li><a href="#how" className="text-zinc-500 transition-colors hover:text-zinc-900">How it works</a></li>
+                <li><a href="/blogs/about" className={FOOT}>About</a></li>
+                <li><Link to="/contact" className={FOOT}>Contact</Link></li>
+                <li><a href="#why" className={FOOT}>Why Cosora</a></li>
+                <li><a href="#how" className={FOOT}>How it works</a></li>
               </ul>
             </div>
 
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">Support</h4>
               <ul className="mt-4 space-y-3 text-sm">
-                <li><Link to="/help" className="text-zinc-500 transition-colors hover:text-zinc-900">Help center</Link></li>
-                <li><Link to="/report-fraud" className="text-zinc-500 transition-colors hover:text-zinc-900">Report fraud</Link></li>
-                {!user && <li><Link to="/login" className="text-zinc-500 transition-colors hover:text-zinc-900">Sign in</Link></li>}
+                <li><Link to="/help" className={FOOT}>Help center</Link></li>
+                <li><Link to="/report-fraud" className={FOOT}>Report fraud</Link></li>
+                {!user && <li><Link to="/login" className={FOOT}>Sign in</Link></li>}
               </ul>
             </div>
           </div>

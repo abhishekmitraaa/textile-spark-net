@@ -4,6 +4,8 @@ import { useUserRole } from "@/contexts/UserRoleContext";
 import { routeSide } from "@/lib/sellerRoutes";
 import { DisplaySide } from "@/contexts/DisplaySideContext";
 import BuyerTopBar from "./BuyerTopBar";
+import { OwnHeaderPage } from "./OwnHeaderPage";
+import { BuyerFooter, hasBuyerFooter } from "./BuyerFooter";
 import ToTopButton from "./ToTopButton";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import BuyerSignupGate from "@/components/auth/BuyerSignupGate";
@@ -25,6 +27,7 @@ interface BuyerShellProps {
  *  - Page content area with correct top/bottom padding for the fixed
  *    bottom nav on mobile
  *  - MobileBottomNav (already role-aware; reused as-is)
+ *  - BuyerFooter on public pages: links to the main sections and the company lines
  *  - ToTop button (global pattern per buyer-side documentation Section 1.3:
  *    "appears on all pages when user scrolls down")
  *  - BuyerSignupGate: an account that hasn't finished buyer sign-up is sent back to it (switch buyer_signup_required)
@@ -37,8 +40,11 @@ interface BuyerShellProps {
  * What every buyer page needs whatever its own frame: the side the address decides and the sign-up gate. BuyerShell is
  * this plus the top bar and bottom bar; a buyer page with its own frame (Trends, Following › View All, Search, a seller's
  * store, the reel, chats, the profile pages) wraps in this (2026-11-19, review M-12, M-13: they skipped both).
+ *
+ * `ownHeader`: the page has only its own "← Edit profile" bar, so a laptop gets the Cosora bar above it
+ * (<OwnHeaderPage>). Not for a page that already draws the bar (Trends, Search Results, chats).
  */
-export function BuyerFrame({ children }: { children: ReactNode }) {
+export function BuyerFrame({ children, ownHeader = false }: { children: ReactNode; ownHeader?: boolean }) {
   const { pathname } = useLocation();
   const { role, setRole, vendorRegistered } = useUserRole();
 
@@ -54,19 +60,22 @@ export function BuyerFrame({ children }: { children: ReactNode }) {
   const buyerSide = routeSide(pathname) === "buyer" && (role === "buyer" || vendorRegistered);
   return (
     <DisplaySide side={buyerSide ? "buyer" : null}>
-      <BuyerSignupGate>{children}</BuyerSignupGate>
+      <BuyerSignupGate>{ownHeader ? <OwnHeaderPage>{children}</OwnHeaderPage> : children}</BuyerSignupGate>
     </DisplaySide>
   );
 }
 
 export default function BuyerShell({ children }: BuyerShellProps) {
+  const footer = hasBuyerFooter(useLocation().pathname);
   return (
     <BuyerFrame>
       <div className="min-h-screen bg-white">
         <BuyerTopBar />
-        <main className="pb-20 lg:pb-10">
+        {/* A page with the footer is at least a screen tall, so the footer isn't seen before the page has loaded. */}
+        <main className={footer ? "min-h-screen pb-8 lg:pb-12" : "pb-20 lg:pb-10"}>
           {children}
         </main>
+        <BuyerFooter />
         <MobileBottomNav />
         <ToTopButton />
       </div>

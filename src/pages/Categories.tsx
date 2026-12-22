@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { entrance, entrancesOn } from "@/lib/entrance";
 import BuyerShell from "@/components/buyer/BuyerShell";
 import {
   CATEGORY_TAXONOMY, subCategoryHref, flatSubcategories,
-  type TopCategory, type SubCategory,
+  type SubCategory,
 } from "@/lib/categoryTaxonomy";
 import {
   Search, X, ChevronRight, Shirt, Flower2, Baby, Footprints, Watch, Sparkles,
@@ -25,7 +25,6 @@ const ICONS: Record<string, typeof Shirt> = {
 };
 
 const Categories = () => {
-  const navigate = useNavigate();
   const reduced = useReducedMotion();
   const [activeId, setActiveId] = useState(CATEGORY_TAXONOMY[0].id);
   const [query, setQuery] = useState("");
@@ -53,7 +52,12 @@ const Categories = () => {
       .slice(0, 40);
   }, [query]);
 
-  const go = (cat: TopCategory, s: SubCategory) => navigate(subCategoryHref(cat, s));
+  // A category picked half-way down a long one opens at its own top, under the header (buyer check, 2026-12-22): its
+  // banner and first tiles used to be off the screen.
+  const pick = (id: string) => {
+    setActiveId(id);
+    if (window.scrollY > 0) window.scrollTo({ top: 0, left: 0 });
+  };
 
   return (
     <BuyerShell>
@@ -92,11 +96,8 @@ const Categories = () => {
           ) : (
             <motion.div variants={grid} initial={entrance()} animate="show" className="divide-y divide-gray-100">
               {searchResults.map(({ category, sub }) => (
-                <motion.button
-                  key={category.id + sub.label} variants={tile}
-                  onClick={() => go(category, sub)}
-                  className="w-full flex items-center gap-3 py-3 text-left"
-                >
+                <motion.div key={category.id + sub.label} variants={tile}>
+                  <Link to={subCategoryHref(category, sub)} className="w-full flex items-center gap-3 py-3 text-left">
                   <span className="w-9 h-9 rounded-lg bg-brand-buyer/10 flex items-center justify-center shrink-0">
                     {(() => { const I = ICONS[category.icon] ?? Grid2X2; return <I className="w-4 h-4 text-brand-buyer" />; })()}
                   </span>
@@ -105,7 +106,8 @@ const Categories = () => {
                     <span className="block text-[11px] text-gray-400">{category.label}{sub.group ? ` · ${sub.group}` : ""}</span>
                   </span>
                   <ChevronRight className="w-4 h-4 text-gray-300 shrink-0" />
-                </motion.button>
+                  </Link>
+                </motion.div>
               ))}
             </motion.div>
           )}
@@ -115,12 +117,12 @@ const Categories = () => {
         <div className="max-w-2xl lg:max-w-6xl mx-auto px-2 lg:px-6 pb-24 flex gap-2 lg:gap-6">
           {/* Left rail */}
           <div className="w-[86px] lg:w-56 shrink-0">
-            <div className="sticky top-[68px] max-h-[calc(100dvh-90px)] overflow-y-auto scrollbar-hide pr-1 space-y-1.5">
+            <div className="sticky top-[68px] max-h-[calc(100dvh-90px)] overflow-y-auto scrollbar-hide pr-1 space-y-1.5 pb-[var(--bottom-nav-h,0px)] lg:pb-0">
               {CATEGORY_TAXONOMY.map((c) => {
                 const I = ICONS[c.icon] ?? Grid2X2;
                 const on = c.id === activeId;
                 return (
-                  <button key={c.id} onClick={() => setActiveId(c.id)}
+                  <button key={c.id} onClick={() => pick(c.id)} aria-pressed={on}
                     className={cn("w-full rounded-xl border p-2 flex flex-col lg:flex-row items-center lg:gap-2.5 text-center lg:text-left transition-colors relative",
                       on ? "border-brand-buyer bg-brand-buyer/5" : "border-transparent hover:bg-gray-50")}>
                     {on && <motion.span layoutId="cat-rail" className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r bg-brand-buyer" transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
@@ -162,9 +164,8 @@ const Categories = () => {
                     <motion.div variants={grid} initial={entrance()} animate="show"
                       className="grid grid-cols-3 lg:grid-cols-5 gap-2.5">
                       {subs.map((s) => (
-                        <motion.button key={s.label} variants={tile} whileTap={reduced ? undefined : { scale: 0.96 }}
-                          onClick={() => go(active, s)}
-                          className="group flex flex-col items-center gap-1.5">
+                        <motion.div key={s.label} variants={tile} whileTap={reduced ? undefined : { scale: 0.96 }}>
+                        <Link to={subCategoryHref(active, s)} className="group flex flex-col items-center gap-1.5">
                           <span className="relative w-full aspect-square rounded-2xl overflow-hidden bg-gray-100 ring-1 ring-gray-100 group-hover:ring-brand-buyer/40 transition">
                             {pictures.ready && (
                               <img src={categoryImageUrl(pictures.images, categoryTileSlot(active.id, s.label), categoryTileDefault(active.id, s.label) ?? active.image)} alt=""
@@ -173,8 +174,9 @@ const Categories = () => {
                             )}
                             <span className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
                           </span>
-                          <span className="text-[11px] font-medium text-gray-700 text-center leading-tight line-clamp-2">{s.label}</span>
-                        </motion.button>
+                          <span className="text-[11px] font-medium text-gray-700 text-center leading-tight line-clamp-2 lg:text-sm">{s.label}</span>
+                        </Link>
+                        </motion.div>
                       ))}
                     </motion.div>
                   </div>

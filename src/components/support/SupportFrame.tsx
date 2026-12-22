@@ -4,6 +4,7 @@ import { useStepBack } from "@/hooks/useStepBack";
 import { ArrowLeft, Mail, Phone, LogIn, Clock } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
+import { OwnHeaderPage } from "@/components/buyer/OwnHeaderPage";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useUserRole } from "@/contexts/UserRoleContext";
@@ -51,6 +52,7 @@ export function SupportFrame({ title, children, back }: { title: string; childre
     );
   }
   return (
+    <OwnHeaderPage>
     <div className="min-h-screen bg-gray-50">
       <div className="sticky top-0 z-30 bg-white border-b border-gray-100">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center gap-3">
@@ -63,6 +65,7 @@ export function SupportFrame({ title, children, back }: { title: string; childre
       <div className="max-w-2xl mx-auto px-4 py-6 pb-28">{children}</div>
       <MobileBottomNav />
     </div>
+    </OwnHeaderPage>
   );
 }
 

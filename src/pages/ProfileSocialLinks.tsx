@@ -102,7 +102,7 @@ const ProfileSocialLinks = () => {
 
   const set = (key: keyof SocialLinks, v: string) => setDraft((d) => ({ ...d, [key]: v }));
 
-  const connectedCount = CHANNELS.filter((c) => (draft[c.key] || "").trim().length > 0).length;
+  const connectedCount = CHANNELS.filter((c) => (draft[c.key] || "").trim().length > 0 && savedLink(c.key, draft[c.key] || "") !== null).length;
 
   const onSave = async () => {
     if (settingsUnknown || !ready) return;
@@ -121,7 +121,7 @@ const ProfileSocialLinks = () => {
           toast.error(`Check the ${label} link`, {
             description: bad[0] === "other"
               ? "Enter a website address, like yourbrand.com. Social profiles go in their own boxes."
-              : `Enter a ${label} address or @handle.`,
+              : `Enter the link to your ${label} page, or your @handle.`,
           });
           return;
         }
@@ -183,7 +183,8 @@ const ProfileSocialLinks = () => {
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {CHANNELS.map(({ key, label, hint, icon: Icon, color, tint, placeholder }) => {
             const value = (draft[key] || "").trim();
-            const filled = value.length > 0;
+            // "Added" only for something that will save as this channel's link (buyer check, 2026-12-22: any text got it).
+            const filled = value.length > 0 && savedLink(key, value) !== null;
             return (
               <div
                 key={key}

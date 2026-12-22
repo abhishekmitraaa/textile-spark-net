@@ -24,6 +24,12 @@ export function useSampleVendorIds(): ReadonlySet<string> {
   return useMemo(() => new Set(data ?? []), [data]);
 }
 
+/** The same answer, or null until it is known: for a page that says something different once it is sure. */
+export function useSampleVendorCheck(vendorId: string | null | undefined): boolean | null {
+  const { data } = useQuery(SAMPLE_IDS_QUERY);
+  return vendorId && data ? data.includes(vendorId) : null;
+}
+
 export function useIsSampleVendor(vendorId: string | null | undefined): boolean {
   const ids = useSampleVendorIds();
   return Boolean(vendorId) && ids.has(vendorId as string);

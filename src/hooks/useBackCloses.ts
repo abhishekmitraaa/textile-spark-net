@@ -43,6 +43,30 @@ function popOverlayEntry(navigate: (delta: number) => void) {
   navigate(-1);
 }
 
+/**
+ * Escape closes the overlay on top, as Back does (buyer review 2026-12-22: the ones drawn without Radix, such as the
+ * search filters, a quote's details and the review form, ignored it). Radix's own overlays have answered it already
+ * (defaultPrevented). The one on top is noted before anyone acts on the key, so an overlay that closes itself doesn't
+ * take the one under it along.
+ */
+const openOverlays: { close: () => void }[] = [];
+let topAtEscape: { close: () => void } | undefined;
+function noteTop(e: KeyboardEvent) {
+  if (e.key === "Escape") topAtEscape = openOverlays.at(-1);
+}
+function closeTop(e: KeyboardEvent) {
+  if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return;
+  if (openOverlays.at(-1) === topAtEscape) topAtEscape?.close();
+}
+function overlayOpened(close: () => void): () => void {
+  // Adding the same listener again does nothing, and with no overlay open both do nothing, so neither is taken off.
+  window.addEventListener("keydown", noteTop, true);
+  window.addEventListener("keydown", closeTop);
+  const entry = { close };
+  openOverlays.push(entry);
+  return () => void openOverlays.splice(openOverlays.indexOf(entry), 1);
+}
+
 export function useBackCloses(isOpen: boolean, onClose: () => void, enabled = true): void {
   const navigate = useNavigate();
   const [, setTick] = useState(0);
@@ -56,6 +80,11 @@ export function useBackCloses(isOpen: boolean, onClose: () => void, enabled = tr
   onCloseRef.current = onClose;
   const locationRef = useRef(location);
   locationRef.current = location;
+
+  useEffect(() => {
+    if (!isOpen || !enabled) return;
+    return overlayOpened(() => onCloseRef.current());
+  }, [isOpen, enabled]);
 
   // Runs after every render (a pop or push landing re-renders through the location); the phases make it idempotent.
   useEffect(() => {

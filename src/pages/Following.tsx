@@ -90,20 +90,20 @@ function FollowingRow({ brand, onUnfollow, onHide }: { brand: Brand; onUnfollow:
   const navigate = useNavigate();
   return (
     <div className="flex items-center gap-3 py-2.5">
-      <button onClick={() => navigate(`/vendor/${brand.id}`)} className="shrink-0">
+      <Link to={`/vendor/${brand.id}`} tabIndex={-1} aria-hidden className="shrink-0">
         <span className="relative block">
           <BrandAvatar name={brand.name} logo={brand.logo} className="block w-11 h-11 text-sm" />
           <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-brand-buyer flex items-center justify-center">
             <Check className="w-2.5 h-2.5 text-white" />
           </span>
         </span>
-      </button>
-      <button onClick={() => navigate(`/vendor/${brand.id}`)} className="min-w-0 flex-1 text-left">
+      </Link>
+      <Link to={`/vendor/${brand.id}`} className="min-w-0 flex-1 text-left">
         <p className="text-sm font-bold text-gray-900 truncate">{brand.name}</p>
         <p className="text-[11px] text-gray-500 truncate">
-          {brand.handle} · Followers {brand.followers} · items {brand.items}
+          {brand.location} · Followers {brand.followers} · items {brand.items}
         </p>
-      </button>
+      </Link>
       <BackDropdownMenu>
         <DropdownMenuTrigger className="shrink-0 p-1 text-gray-400 hover:text-gray-700 focus:outline-none" aria-label="More options">
           <MoreVertical className="w-4 h-4" />
@@ -186,7 +186,7 @@ function FeedControls({
         <DropdownMenuContent align="end" className="w-48">
           <DropdownMenuItem onClick={() => setVerifiedOnly(!verifiedOnly)} className="gap-2 text-sm">
             <Check className={cn("w-4 h-4", verifiedOnly ? "opacity-100 text-brand-buyer" : "opacity-0")} />
-            <SlidersHorizontal className="w-4 h-4" /> TradeSEAL brands only
+            <SlidersHorizontal className="w-4 h-4" /> TrustedSEAL brands only
           </DropdownMenuItem>
         </DropdownMenuContent>
       </BackDropdownMenu>
@@ -364,6 +364,7 @@ const Following = () => {
 
   return (
     <BuyerShell>
+      <h1 className="sr-only">Following</h1>
       <HomeTabs />
 
       <div className="max-w-2xl lg:max-w-6xl mx-auto px-4 lg:px-6 pb-24 space-y-6 lg:space-y-8">
@@ -444,8 +445,9 @@ const Following = () => {
           )}
         </section>
 
-        {/* Following New-In */}
-        <section>
+        {/* Following New-In: only for someone who follows a brand. Under "Sign in to follow brands" and "You aren't
+            following any brands yet" it said "No new arrivals from your followed brands" (buyer check, 2026-12-22). */}
+        <section className={cn(!hasFollowed && !followsLoading && "hidden")}>
           <h2 className="text-base lg:text-xl font-bold text-gray-900 mb-2">Following New-In</h2>
           <FeedControls
             gender={gender} setGender={setGender}
@@ -477,8 +479,8 @@ const Following = () => {
         {showMostPopular && (
           <section>
             <h2 className="text-base lg:text-xl font-bold text-gray-900 mb-2">Most Popular</h2>
-            <p className="text-[11px] text-gray-400 mb-2">
-              You've seen everything new from your brands. Here's what's trending across Cosora.
+            <p className="text-xs text-gray-500 mb-2">
+              {hasFollowed ? "You've seen everything new from your brands. Here's what's trending across Cosora." : "What buyers are looking at across Cosora."}
             </p>
             {/* Open Listing campaigns, shown only once the followed-brand feed
                 has run dry — the one point on this page where a buyer has

@@ -1,6 +1,6 @@
 import { useDisplayCurrency } from "@/contexts/DisplayCurrencyContext";
 import {
-  BadgeCheck, Star, MapPin, Clock, DollarSign, Package, FlaskConical,
+  BadgeCheck, Star, MapPin, Clock, IndianRupee, Package, FlaskConical,
   MessageCircle, Phone, Eye, X, Star as StarIcon, Check,
 } from "lucide-react";
 import { fmtMoney, samplingText, type QuoteStatus, type VendorQuote } from "@/lib/quotesData";
@@ -76,24 +76,28 @@ export default function ReceivedQuoteCard({
           )}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-0.5 text-[11px] text-gray-500">
             <span className="inline-flex items-center gap-0.5 text-gray-700 font-semibold">
-              <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" /> {quoteRatingText(q)}
+              {q.rating > 0 && <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />} {quoteRatingText(q)}
             </span>
             <span className="inline-flex items-center gap-0.5"><MapPin className="w-3 h-3" /> {q.location}</span>
-            <span className="inline-flex items-center gap-0.5"><Clock className="w-3 h-3" /> {q.responseTime}</span>
+            {q.responseTime !== "—" && (
+              <span className="inline-flex items-center gap-0.5"><Clock className="w-3 h-3" /> {q.responseTime}</span>
+            )}
           </div>
         </div>
       </div>
 
       {/* For + status */}
-      <p className="mt-2.5 text-xs text-gray-500">For: <span className="font-semibold text-gray-800">{forProduct}</span></p>
-      <span className={cn("inline-block mt-1.5 w-full text-center rounded-md py-1 text-[11px] font-semibold", status.cls)}>
-        {status.label}
-      </span>
+      <div className="mt-2.5 flex items-center justify-between gap-3">
+        <p className="min-w-0 text-xs text-gray-500">For: <span data-no-translate className="font-semibold text-gray-800">{forProduct}</span></p>
+        <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold", status.cls)}>
+          {status.label}
+        </span>
+      </div>
 
       {/* Quote grid */}
       <div className="grid grid-cols-2 gap-y-3 gap-x-4 rounded-xl bg-gray-50 p-3 mt-3">
-        <StatCell icon={DollarSign} label="Price/Unit" value={showBoth(q.pricePerUnit, fmtMoney(q.currency, q.pricePerUnit), q.currency)} />
-        <StatCell icon={Package} label="MOQ" value={`${q.moq.toLocaleString()} units`} />
+        <StatCell icon={IndianRupee} label="Price/Unit" value={showBoth(q.pricePerUnit, fmtMoney(q.currency, q.pricePerUnit), q.currency)} />
+        <StatCell icon={Package} label="MOQ" value={`${q.moq.toLocaleString("en-IN")} units`} />
         <StatCell icon={Clock} label="Lead Time" value={q.leadTime} />
         <StatCell icon={FlaskConical} label="Sampling" value={samplingText(q, showBoth)} />
       </div>

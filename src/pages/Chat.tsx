@@ -119,6 +119,8 @@ const Chat = () => {
       .filter((g) => g.calls.length > 0);
   }, [groups, query]);
 
+  const callCount = filteredGroups.reduce((n, g) => n + g.calls.length, 0);
+
   // Sellers quote on buyer requirements (/quotes); buyers track their own RFQs.
   const goQuotes = () => navigate(isSeller ? "/quotes" : "/requirement/my-quotes");
 
@@ -175,7 +177,9 @@ const Chat = () => {
                 <div>
                   <h1 className="text-xl font-extrabold text-gray-900">Messages</h1>
                   <p className="text-xs text-gray-500">
-                    {tab === "chats" ? `${convos.length} Conversations` : `${filteredGroups.reduce((n, g) => n + g.calls.length, 0)} Calls`}
+                    {tab === "chats"
+                      ? convos.length === 1 ? "1 Conversation" : `${convos.length} Conversations`
+                      : callCount === 1 ? "1 Call" : `${callCount} Calls`}
                   </p>
                 </div>
               </div>
@@ -247,7 +251,8 @@ const Chat = () => {
                   <Empty icon={MessageCircle} label={
                     view === "starred" && !query.trim() ? "No starred chats. Star one from its menu."
                       : view === "archived" && !query.trim() ? "No archived chats"
-                      : "No conversations found"
+                      : query.trim() ? "No conversations found"
+                      : isSeller ? "No chats yet" : "No chats yet. Open a seller's store and tap Chat to start one."
                   } />
                 ) : (
                   <>
@@ -270,7 +275,7 @@ const Chat = () => {
                 {user && callsQuery.isError && !dbCalls ? (
                   <LoadFailed label="Couldn't load your calls" onRetry={() => void callsQuery.refetch()} />
                 ) : filteredGroups.length === 0 ? (
-                  <Empty icon={Phone} label="No calls found" />
+                  <Empty icon={Phone} label={query.trim() ? "No calls found" : "No calls yet"} />
                 ) : (
                   filteredGroups.map((g) => (
                     <div key={g.group} className="mb-2">
@@ -304,7 +309,7 @@ const Chat = () => {
         <motion.button
           whileTap={reduced ? undefined : { scale: 0.95 }}
           onClick={() => navigate("/requirement/post-requirement")}
-          className="fixed bottom-[84px] left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-2 rounded-full bg-brand-vendor px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-vendor/30 hover:bg-brand-vendor/90"
+          className="fixed bottom-[84px] left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-2 rounded-full bg-brand-side px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-side/30 hover:bg-brand-side/90"
         >
           <FileText className="w-4 h-4" /> Post Requirement
         </motion.button>
@@ -321,13 +326,13 @@ const Chat = () => {
       <div className="grid min-h-[60vh] place-items-center px-6 text-center" data-testid="chat-signed-out">
         <div>
           <MessageCircle className="mx-auto h-10 w-10 text-gray-300" />
-          <p className="mt-3 text-base font-bold text-gray-900">Sign in to see your messages</p>
+          <h1 className="mt-3 text-base font-bold text-gray-900">Sign in to see your messages</h1>
           <p className="mt-1 text-sm text-gray-500">Your chats with buyers and sellers appear here once you're signed in.</p>
-          <button onClick={() => navigate("/login")} className="mt-4 rounded-full bg-brand-vendor px-5 py-2 text-sm font-bold text-white">Sign in</button>
+          <button onClick={() => navigate("/login")} className="mt-4 rounded-full bg-brand-side px-6 py-2.5 text-sm font-bold text-white">Sign in</button>
         </div>
       </div>
     );
-    return isSeller ? <DashboardLayout>{signIn}</DashboardLayout> : <>{signIn}<MobileBottomNav /></>;
+    return isSeller ? <DashboardLayout>{signIn}</DashboardLayout> : <><BuyerTopBar /><main>{signIn}</main><MobileBottomNav /></>;
   }
 
   // Sellers get the vendor dashboard chrome. Buyers get a minimal desktop
@@ -342,11 +347,11 @@ const Chat = () => {
         <div className="shrink-0">
           <BuyerTopBar />
         </div>
-        <div className="min-h-0 flex-1">{body}</div>
+        <main className="min-h-0 flex-1">{body}</main>
       </div>
     );
   }
-  return body;
+  return <main>{body}</main>;
 };
 
 function Avatar({ src, name, size = 48, online }: { src: string | null; name: string; size?: number; online?: boolean }) {
@@ -389,10 +394,10 @@ function ChatRow({ conv, active, onOpen, onQuote }: { conv: ChatSummary; active?
           <span className="text-[11px] text-gray-400 shrink-0">{conv.timestamp}</span>
         </div>
         <p className={cn("mt-0.5 text-xs truncate", conv.unread ? "text-gray-800 font-medium" : "text-gray-500")} data-no-translate>{conv.lastMessage}</p>
-        <div className="mt-1 flex items-center justify-between gap-2">
-          <QuoteChip product={conv.rfqProduct} onClick={onQuote} />
+        <div className="mt-1 flex items-center justify-between gap-2 empty:hidden">
+          {conv.rfqProduct && <QuoteChip product={conv.rfqProduct} onClick={onQuote} />}
           {conv.unread > 0 && (
-            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-brand-side text-[10px] font-bold text-white shrink-0">{conv.unread}</span>
+            <span className="ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-brand-side text-[10px] font-bold text-white shrink-0">{conv.unread}</span>
           )}
         </div>
       </div>

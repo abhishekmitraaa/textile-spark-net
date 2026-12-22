@@ -119,7 +119,7 @@ const InterestPreference = () => {
         </div>
       )}
 
-      <motion.main
+      <motion.div
         initial={reduced ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
@@ -155,7 +155,7 @@ const InterestPreference = () => {
           />
         </fieldset>
         {inProfile && user && <PersonalisedAdsCard userId={user.id} />}
-      </motion.main>
+      </motion.div>
 
       <div ref={barRef} className="fixed inset-x-0 bottom-0 z-10 border-t border-gray-100 bg-white/95 backdrop-blur">
         <div className="mx-auto max-w-lg px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

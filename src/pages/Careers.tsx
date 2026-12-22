@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, Briefcase, Loader2 } from "lucide-react";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
+import { OwnHeaderPage } from "@/components/buyer/OwnHeaderPage";
 import { useStepBack } from "@/hooks/useStepBack";
 import { useHomePath } from "@/hooks/useHomePath";
 import { useCareersPageOn } from "@/lib/queries/careers";
@@ -26,6 +27,7 @@ const Careers = () => {
   if (!on) return <NotFound />;
 
   return (
+    <OwnHeaderPage>
     <div className="min-h-screen bg-white">
       <div className="sticky top-0 z-30 bg-white border-b border-gray-100">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center gap-3">
@@ -37,8 +39,8 @@ const Careers = () => {
       </div>
 
       <div className="max-w-2xl mx-auto px-4 pt-6 pb-28">
-        <div className="w-12 h-12 rounded-2xl bg-brand-vendor/10 flex items-center justify-center">
-          <Briefcase className="w-6 h-6 text-brand-vendor" aria-hidden />
+        <div className="w-12 h-12 rounded-2xl bg-brand-side/10 flex items-center justify-center">
+          <Briefcase className="w-6 h-6 text-brand-side" aria-hidden />
         </div>
         <h2 className="mt-4 text-xl font-bold text-gray-900">Careers at Cosora</h2>
         <p className="mt-2 text-sm leading-relaxed text-gray-700">
@@ -56,13 +58,14 @@ const Careers = () => {
           <p className="mt-1 text-sm text-gray-600">
             Tell us who you are and what you'd like to do through Help, and the team will get back to you.
           </p>
-          <Link to="/help" className="mt-3 inline-flex rounded-xl bg-brand-vendor px-4 py-2 text-sm font-bold text-white hover:bg-brand-vendor/90">
+          <Link to="/help" className="mt-3 inline-flex rounded-xl bg-brand-side px-4 py-2 text-sm font-bold text-white hover:bg-brand-side/90">
             Go to Help
           </Link>
         </section>
       </div>
       <MobileBottomNav />
     </div>
+    </OwnHeaderPage>
   );
 };
 

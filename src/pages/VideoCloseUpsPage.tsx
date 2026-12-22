@@ -139,7 +139,7 @@ export default function VideoCloseUpsPage() {
   // page, so this route owns those states itself.
   if (isPending || waitingForShared || readFailed || rankedVideoCloseUps.length === 0) {
     return (
-      <div className="min-h-screen bg-white flex flex-col">
+      <main className="min-h-screen bg-white flex flex-col">
         <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-100">
           <button onClick={goBack} aria-label="Go back" className="-ml-1 p-1.5 rounded-full hover:bg-gray-100">
             <ArrowLeft className="w-5 h-5 text-gray-700" />
@@ -182,12 +182,13 @@ export default function VideoCloseUpsPage() {
             </>
           )}
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <main className="min-h-screen bg-white">
+      <h1 className="sr-only">Video Close-Ups</h1>
       <VideoCloseUpsViewer
         videos={openList.length ? openList : rankedVideoCloseUps}
         initialIndex={0}
@@ -204,6 +205,6 @@ export default function VideoCloseUpsPage() {
           if (!snapshotFromDev && list.findIndex((x) => x.id === v.id) >= list.length - 5) loadMore();
         }}
       />
-    </div>
+    </main>
   );
 }

@@ -155,7 +155,7 @@ test("chat: files, voice notes, contact cards, block, star, archive and delete a
   // ── Block: the buyer blocks; the seller can't send; unblock restores it.
   await openMenuItem(bp, "Block seller");
   await expect(bp.getByText(/You blocked .+ Neither of you can message, call or send quotes to the other\./)).toBeVisible();
-  await expect(bp.getByPlaceholder("Messages are blocked in this chat")).toBeDisabled();
+  await expect(bp.getByPlaceholder("Messages are blocked")).toBeDisabled();
   const before = count("text");
   await sp.getByPlaceholder("Message").fill(`FF ${tag} still there?`);
   await sp.getByRole("button", { name: "Send" }).click();

@@ -1,6 +1,6 @@
 import { brand } from "@/lib/brand";
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { toast } from "@/lib/toast";
 import {
@@ -143,7 +143,7 @@ const MyReviews = () => {
 
   const avg = reviews.length
     ? (reviews.reduce((a, r) => a + r.rating, 0) / reviews.length).toFixed(1)
-    : "0.0";
+    : null;
 
   const openEdit = (r: MyReview) => {
     setEditing(r);
@@ -328,12 +328,12 @@ const MyReviews = () => {
                 )}
 
                 {r.href && (
-                  <button
-                    onClick={() => navigate(r.href!)}
+                  <Link
+                    to={r.href}
                     className="mt-3 inline-flex items-center gap-0.5 text-xs font-semibold text-brand-buyer hover:underline"
                   >
                     View {r.type.toLowerCase()} <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
+                  </Link>
                 )}
               </motion.div>
             );
@@ -367,20 +367,20 @@ const MyReviews = () => {
               <div className="w-px self-stretch bg-gray-100" />
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl font-extrabold text-gray-900 leading-none">{avg}</span>
-                  <StarRating value={Math.round(Number(avg))} />
+                  <span className="text-2xl font-extrabold text-gray-900 leading-none">{avg ?? "–"}</span>
+                  {avg && <StarRating value={Number(avg)} />}
                 </div>
                 <p className="text-[11px] text-gray-500 mt-1.5">Average rating you've given to vendors, products &amp; services</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 mb-3">
+            <div className="flex flex-wrap items-center gap-2 pb-1 mb-3">
               {FILTERS.map((f) => {
                 const active = filter === f;
                 const count = f === "All" ? reviews.length : reviews.filter((r) => r.type === f).length;
                 return (
                   <button key={f} onClick={() => setFilter(f)}
-                    className={`shrink-0 px-3.5 py-1.5 rounded-full text-sm font-semibold border transition-colors ${
+                    className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold border transition-colors ${
                       active ? "text-white border-transparent" : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
                     }`}
                     style={active ? { backgroundColor: CORAL } : undefined}>
@@ -399,12 +399,14 @@ const MyReviews = () => {
       <AnimatePresence>
         {editing && (
           <motion.div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50"
+            // Above the phone's bottom menu (z-50, later in the page), which covered Save (buyer check, 2026-12-22).
+            className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/50"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={() => setEditing(null)}
           >
             <motion.div
-              className="w-full max-w-lg bg-white rounded-t-2xl sm:rounded-2xl p-5 max-h-[90vh] overflow-y-auto"
+              role="dialog" aria-modal="true" aria-labelledby="edit-review-title"
+              className="w-full max-w-lg bg-white rounded-t-2xl sm:rounded-2xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-h-[90vh] overflow-y-auto"
               initial={reduced ? { opacity: 0 } : { y: "100%" }}
               animate={{ y: 0, opacity: 1 }}
               exit={reduced ? { opacity: 0 } : { y: "100%" }}
@@ -412,8 +414,8 @@ const MyReviews = () => {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-base font-bold text-gray-900">Edit review</h2>
-                <button onClick={() => setEditing(null)} className="p-1 text-gray-400 hover:text-gray-700">
+                <h2 id="edit-review-title" className="text-base font-bold text-gray-900">Edit review</h2>
+                <button onClick={() => setEditing(null)} aria-label="Close" className="p-1 text-gray-400 hover:text-gray-700">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -436,6 +438,7 @@ const MyReviews = () => {
                 rows={4}
                 className="w-full rounded-xl border border-gray-200 p-3 text-sm text-gray-800 focus:outline-none focus:border-brand-buyer resize-none"
                 placeholder="Share your experience…"
+                aria-label="Your review"
               />
 
               {/* photos exist on product_reviews only */}

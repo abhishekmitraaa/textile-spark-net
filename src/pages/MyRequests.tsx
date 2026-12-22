@@ -3,7 +3,7 @@ import { ChevronRight, Flag, Lightbulb, Loader2, MessageCircle, PhoneCall } from
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
-import { istFormat, labelIn, useMyRequests, type MyRequest } from "@/lib/queries/support";
+import { istFormat, labelIn, useMyRequests, useSupportStatus, type MyRequest } from "@/lib/queries/support";
 import { useLang } from "@/lib/i18n";
 import { CallOrEmail, SignInForSupport, SupportFrame, useSupportSide } from "@/components/support/SupportFrame";
 
@@ -28,6 +28,8 @@ export default function MyRequests() {
   useLang(); // dates follow the language (istFormat)
   const { accent } = useSupportSide();
   const mine = useMyRequests(Boolean(user));
+  // Chat is offered only while Cosora's chat takes messages, as on Help (buyer check, 2026-12-22).
+  const status = useSupportStatus(user?.id);
 
   if (!loading && !user) {
     return (
@@ -50,7 +52,9 @@ export default function MyRequests() {
               <p className="text-sm font-semibold text-gray-900">No requests yet.</p>
               <p className="text-sm text-gray-600">When you chat with us, book a callback, report fraud or send feedback, it shows here.</p>
               <div className="flex flex-wrap gap-2">
-                <Link to="/help/chat" className={cn("rounded-full px-4 py-2 text-sm font-semibold text-white", accent.bg, accent.hoverBg)}>Start a chat</Link>
+                {status.data?.available && (
+                  <Link to="/help/chat" className={cn("rounded-full px-4 py-2 text-sm font-semibold text-white", accent.bg, accent.hoverBg)}>Start a chat</Link>
+                )}
                 <Link to="/help" className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700">Back to Help</Link>
               </div>
             </CardContent>

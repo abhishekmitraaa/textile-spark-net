@@ -14,6 +14,7 @@
  *      src/entry-prerender.tsx: what a signed-out English visitor's browser draws first. Pages that read data show
  *      the same loading state they always have; nothing here reads the database. The rules it uses go inline
  *      (scripts/lib/critical-css.mjs) and the whole stylesheet downloads without holding it back.
+ * Every page also gets its own title, description, canonical address and robots tag (src/lib/seo.ts, 2026-12-22).
  * Where they go: dist/index.html (Landing, "/"), dist/app-pages/<route>.html (vercel.json's rewrites, kept in step by
  * scripts/spa-routes.mjs) and dist/app-pages/app.html, the page with nothing added, which becomes 404.html.
  *
@@ -213,6 +214,28 @@ async function firstScreen(route) {
     .replace(/<(button|select)\b/g, '<$1 tabindex="-1"');
 }
 
+/** The page with its own title, description, address and robots (src/lib/seo.ts), in place of the landing page's. */
+function withWords(page, route) {
+  const { title, description, index, canonical } = app.seoFor(route);
+  const once = (text, pattern, value) => {
+    if ((text.match(new RegExp(pattern.source, "g")) ?? []).length !== 1) fail(`index.html should have ${pattern} exactly once`);
+    return text.replace(pattern, () => value);
+  };
+  const content = (name) => new RegExp(`<meta ${name} content="[^"]*" />`);
+  let text = once(page, /<title>[^<]*<\/title>/, `<title>${attr(title)}</title>`);
+  text = once(text, content('name="description"'), `<meta name="description" content="${attr(description)}" />`);
+  text = once(text, content('property="og:title"'), `<meta property="og:title" content="${attr(title)}" />`);
+  text = once(text, content('property="og:description"'), `<meta property="og:description" content="${attr(description)}" />`);
+  // A product's or a store's address is known only to the page: no address is better than the landing page's.
+  text = once(text, content('property="og:url"'), [
+    canonical ? `<meta property="og:url" content="${attr(canonical)}" />\n    <link rel="canonical" href="${attr(canonical)}" />` : "",
+    index ? "" : '<meta name="robots" content="noindex, follow" />',
+    // Data, not code: the content security policy's script hashes don't apply to it.
+    ...(route === "/" ? app.homeLd.map((o) => `<script type="application/ld+json" data-page-ld>${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`) : []),
+  ].filter(Boolean).join("\n    "));
+  return text;
+}
+
 const out = path.join(dist, "app-pages");
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
@@ -252,7 +275,7 @@ for (const { path: route, pages } of routes) {
     <noscript>${sheetTag}</noscript>`;
     drawnCount++;
   }
-  const page = html.replace(ROUTE_MARK, () => head).replace(sheetTag, () => styles)
+  const page = withWords(html, route).replace(ROUTE_MARK, () => head).replace(sheetTag, () => styles)
     .replace("</head>", () => `${files ? `${files}\n  ` : ""}</head>`).replace(ROOT_MARK, () => body);
   if (route === "/") landing = page;
   else {

@@ -8,6 +8,11 @@ import { QueryClient } from "@tanstack/react-query";
 import App from "./App";
 import { proxiedUrl as proxied } from "./lib/publicData";
 import { prefetchRouteData } from "./lib/routeData";
+import { HOME_LD } from "./lib/structuredData";
+
+/** Each route's title, description, canonical address and robots, and the landing page's facts (lib/seo.ts). */
+export { seoFor } from "./lib/seo";
+export const homeLd = HOME_LD;
 
 export const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
 

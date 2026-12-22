@@ -13,6 +13,7 @@ import { COUNTRY_CODES, cleanPhoneDigits, isCompletePhone, toE164, type CountryC
 import { sendOtp } from "@/lib/auth/otp";
 import type { OtpVerifyState } from "@/pages/OtpVerify";
 import { historyIndex, markAuthStart, takeAuthLanding } from "@/lib/authHistory";
+import { useBackCloses } from "@/hooks/useBackCloses";
 
 // ─────────────────────────────────────────────────────────────
 // DATA
@@ -32,6 +33,7 @@ const LANGUAGES = LANG_OPTIONS;
 function LanguageModal({
   isOpen, onClose, selected, onSelect,
 }: { isOpen: boolean; onClose: () => void; selected: Lang; onSelect: (l: Lang) => void }) {
+  useBackCloses(isOpen, onClose);
   return (
     <AnimatePresence>
       {isOpen && (
@@ -43,11 +45,12 @@ function LanguageModal({
           <motion.div
             initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
             onClick={e => e.stopPropagation()}
+            role="dialog" aria-modal="true"
             className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl max-h-[70vh] flex flex-col"
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
               <h3 className="text-base font-bold text-gray-900">Language</h3>
-              <button onClick={onClose}><X className="w-5 h-5 text-gray-400" /></button>
+              <button onClick={onClose} aria-label="Close" className="-m-2 p-2"><X className="w-5 h-5 text-gray-400" /></button>
             </div>
             <div className="overflow-y-auto py-2">
               {LANGUAGES.map(lang => (
@@ -79,6 +82,7 @@ function LanguageModal({
 function CountryModal({
   isOpen, onClose, onSelect,
 }: { isOpen: boolean; onClose: () => void; onSelect: (c: CountryCode) => void }) {
+  useBackCloses(isOpen, onClose);
   return (
     <AnimatePresence>
       {isOpen && (
@@ -90,11 +94,12 @@ function CountryModal({
           <motion.div
             initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
             onClick={e => e.stopPropagation()}
+            role="dialog" aria-modal="true"
             className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl max-h-[70vh] flex flex-col"
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
               <h3 className="text-base font-bold text-gray-900">Country</h3>
-              <button onClick={onClose}><X className="w-5 h-5 text-gray-400" /></button>
+              <button onClick={onClose} aria-label="Close" className="-m-2 p-2"><X className="w-5 h-5 text-gray-400" /></button>
             </div>
             <div className="overflow-y-auto py-2">
               {COUNTRY_CODES.map((c, i) => (
@@ -217,7 +222,8 @@ const Login = () => {
       </div>
 
       {/* ── Main content ── */}
-      <div className="flex-1 flex items-center justify-center px-6 py-8">
+      <main className="flex-1 flex items-center justify-center px-6 py-8">
+        <h1 className="sr-only">Sign in to Cosora</h1>
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -247,6 +253,7 @@ const Login = () => {
                 inputMode="numeric"
                 autoComplete="tel-national"
                 placeholder="Phone Number"
+                aria-label="Phone Number"
                 value={phone}
                 onChange={handlePhoneChange}
                 autoFocus
@@ -314,7 +321,7 @@ const Login = () => {
             </button>
           </div>
         </motion.div>
-      </div>
+      </main>
 
       <LanguageModal
         isOpen={langModalOpen}

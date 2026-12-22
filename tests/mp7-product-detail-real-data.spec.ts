@@ -43,7 +43,7 @@ const POLO = {
 const ANARKALI = {
   id: "b0000000-0000-0000-0000-000000000017",
   name: "Chikankari Anarkali",
-  price: "₹1850",
+  price: "₹1,850",
   moq: "MOQ 20 pieces",
   vendor: "Lucknow Chikankari Co.",
   category: "Women's Ethnic Wear",

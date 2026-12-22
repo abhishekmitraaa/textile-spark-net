@@ -26,21 +26,21 @@ function BrandRow({ brand, onUnfollow, onToggleHidden }: { brand: Brand; onUnfol
   const navigate = useNavigate();
   return (
     <div className="flex items-center gap-3 py-3">
-      <button onClick={() => navigate(`/vendor/${brand.id}`)} className="shrink-0">
+      <Link to={`/vendor/${brand.id}`} tabIndex={-1} aria-hidden className="shrink-0">
         <span className="relative block">
           <BrandAvatar name={brand.name} logo={brand.logo} className="w-12 h-12 text-sm" />
           <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-brand-buyer flex items-center justify-center">
             <Check className="w-2.5 h-2.5 text-white" />
           </span>
         </span>
-      </button>
+      </Link>
 
-      <button onClick={() => navigate(`/vendor/${brand.id}`)} className="min-w-0 flex-1 text-left">
+      <Link to={`/vendor/${brand.id}`} className="min-w-0 flex-1 text-left">
         <div className="flex items-center gap-1.5">
           <span className="text-sm font-bold text-gray-900 truncate">{brand.name}</span>
           {brand.verified && (
             <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-brand-buyer bg-brand-buyer/10 px-1.5 py-0.5 rounded-full shrink-0">
-              <BadgeCheck className="w-3 h-3" /> TradeSEAL
+              <BadgeCheck className="w-3 h-3" /> TrustedSEAL
             </span>
           )}
           {brand.isHidden && (
@@ -49,11 +49,11 @@ function BrandRow({ brand, onUnfollow, onToggleHidden }: { brand: Brand; onUnfol
             </span>
           )}
         </div>
-        <p className="text-[11px] text-gray-500 truncate">
-          {brand.location} · Followers {brand.followers}
+        {/* One line: the handle is the same city as the location (buyer check, 2026-12-22: "Surat … Surat"). */}
+        <p className="text-xs text-gray-500 truncate">
+          {brand.location} · Followers {brand.followers} · items {brand.items}
         </p>
-        <p className="text-[11px] text-gray-400 truncate">{brand.handle} · items {brand.items}</p>
-      </button>
+      </Link>
 
       <DropdownMenu>
         <DropdownMenuTrigger className="shrink-0 p-1 text-gray-400 hover:text-gray-700 focus:outline-none" aria-label="More options">
@@ -113,12 +113,15 @@ const FollowingViewAll = () => {
           <button onClick={goBack} aria-label="Go back" className="-ml-1 p-1">
             <ArrowLeft className="w-5 h-5 text-gray-700" />
           </button>
-          <button onClick={() => navigate("/home/followings")} className="flex-1 text-left">
+          <Link to="/home/followings" className="flex-1">
             <CosoraLogo height={22} />
-          </button>
-          <button onClick={() => navigate("/saved")} aria-label="Saved" className="p-1">
+          </Link>
+          <Link to="/search" aria-label="Search" className="p-1.5">
+            <Search className="w-5 h-5 text-gray-700" />
+          </Link>
+          <Link to="/saved" aria-label="Saved" className="p-1.5">
             <Bookmark className="w-5 h-5 text-gray-700" />
-          </button>
+          </Link>
         </div>
       </div>
 
@@ -175,8 +178,8 @@ const FollowingViewAll = () => {
         )}
 
         {/* End-of-list marker */}
-        {filtered.length > 0 && (
-          <p className="py-5 text-center text-xs text-gray-300">no more data</p>
+        {filtered.length > 0 && !query && (
+          <p className="py-5 text-center text-xs text-gray-400">That's every brand you follow.</p>
         )}
       </div>
 

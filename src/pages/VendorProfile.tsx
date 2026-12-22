@@ -34,7 +34,7 @@ import type { Gender as SavedGender } from "@/lib/listingProducts";
 import {
   ArrowLeft, MapPin, Phone, MessageCircle, X, Check,
   Bookmark, BookmarkCheck, Star, ChevronDown, Users, Globe,
-  Search, ArrowUpDown, Filter, Grid2X2, Grid3X3, Play, Factory, Send,
+  Search, ArrowUpDown, Plus, Grid2X2, Grid3X3, Play, Factory, Send,
   FileText, Download, LogIn, Crown,
 } from "lucide-react";
 import trustedSeal from "@/assets/Trustedseal.png";
@@ -52,6 +52,10 @@ import { useSavedVendors, useToggleSavedVendor } from "@/lib/queries/savedVendor
 import { SampleListingNotice } from "@/components/buyer/SampleProfile";
 import { ThumbImg } from "@/components/buyer/CardPhotos";
 import { SealTierChip } from "@/components/buyer/SealTierChip";
+import { RatingChip } from "@/components/buyer/RatingChip";
+import { usePageMeta } from "@/lib/pageMeta";
+import { useSampleVendorCheck } from "@/lib/samples";
+import { clip } from "@/lib/seo";
 
 // === Animation constants (project convention) ===
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
@@ -172,6 +176,20 @@ const VendorProfile = () => {
   };
 
   const vendorLocation = [vendor?.city, vendor?.country].filter(Boolean).join(", ");
+  // What a search result and a link preview say about this store (buyer check, 2026-12-22): the seller's own words.
+  // A sample store goes before launch, so it stays out of search.
+  const isSample = useSampleVendorCheck(vendor?.id);
+  usePageMeta(!vendor
+    ? (vendorPending && id ? null : { title: "Seller not found | Cosora", index: false, canonical: null })
+    : {
+        title: `${clip([brandName, vendor.city].filter(Boolean).join(", "), 60)} | Cosora`,
+        description: clip([
+          vendor.businessType, vendorLocation, vendor.categories.slice(0, 4).join(", "),
+          vendor.about?.trim() || `See ${brandName}'s products and ask for a quote on Cosora.`,
+        ].filter(Boolean).join(" · "), 155),
+        index: isSample !== true,
+        canonical: isSample === true ? null : `https://www.cosora.in/vendor/${vendor.id}`,
+      });
   // The vendor's own words, or nothing. This used to be an invented paragraph
   // about T-shirts, sweaters and hospital uniforms, the same for every vendor.
   const aboutText = vendor?.about?.trim() || null;
@@ -240,7 +258,6 @@ const VendorProfile = () => {
         reviews: p.enquiries,
         enquiriesNum: p.enquiriesNum,
         gender: (p.gender as GenderFilter),
-        latest: false,
         image: p.image,
       })),
     [vendor],
@@ -471,7 +488,7 @@ const VendorProfile = () => {
           <div className="bg-white px-3 py-3 grid gap-2 grid-cols-3">
             <motion.button whileTap={TAP} transition={TAP_T} onClick={toggleFollow}
               className={cn(STORE_ACTION, following ? "bg-gray-100 text-gray-700 hover:bg-gray-200" : "bg-brand-buyer/10 text-brand-buyer hover:bg-brand-buyer/15")}>
-              {following ? <X className={STORE_ACTION_ICON} /> : <Check className={STORE_ACTION_ICON} />}
+              {following ? <X className={STORE_ACTION_ICON} /> : <Plus className={STORE_ACTION_ICON} />}
               {following ? "Unfollow" : "Follow"}
             </motion.button>
             <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate(chatHref)}
@@ -605,7 +622,7 @@ const VendorProfile = () => {
           <div className="flex items-center gap-4 mb-5">
             <div className="text-center">
               <span className="text-4xl font-extrabold text-gray-900">{hasRealReviews ? reviewAvg.toFixed(1) : "–"}</span>
-              <span className="text-base text-gray-400">/5</span>
+              {hasRealReviews && <span className="text-base text-gray-400">/5</span>}
             </div>
             <div>
               <div className="flex items-center gap-0.5 mb-0.5">
@@ -859,19 +876,19 @@ const VendorProfile = () => {
               const isSaved = Boolean(saved.products[product.id]);
               return (
                 <motion.div variants={listItem} key={product.id} className="rounded-xl border border-gray-200 overflow-hidden bg-white">
+                  {/* The picture and the text open the product, as in the grid below (buyer check, 2026-12-22: neither did). */}
                   <div className="relative aspect-[3/4] bg-gray-100">
-                    <ThumbImg src={product.image} alt={product.name} className="h-full w-full object-cover" loading="lazy" />
+                    <Link to={`/product/${product.id}`} className="block h-full w-full">
+                      <ThumbImg src={product.image} alt={product.name} className="h-full w-full object-cover" loading="lazy" />
+                    </Link>
                     <button onClick={() => openSaveModal(toSavePayload(product))}
-                      aria-label="Save" className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 shadow-sm">
+                      aria-label="Save" className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 shadow-sm">
                       {isSaved ? <BookmarkCheck className="h-3 w-3 text-brand-buyer fill-brand-buyer/15" /> : <Bookmark className="h-3 w-3 text-gray-500" />}
                     </button>
-                    <div className="absolute bottom-1.5 left-1.5 flex items-center gap-0.5 bg-white/90 rounded-full px-1.5 py-0.5">
-                      <Star className="h-2.5 w-2.5 text-yellow-400 fill-yellow-400" />
-                      <span className="text-[9px] font-bold text-gray-800">{product.rating}</span>
-                      <span className="text-[9px] text-gray-400">| {product.reviews}</span>
-                    </div>
+                    <RatingChip rating={product.rating} size="xs" className="absolute bottom-1.5 left-1.5" />
                   </div>
-                  <div className="p-1.5">
+                  <div className="relative p-1.5">
+                    <CardLinkOverlay to={`/product/${product.id}`} />
                     <p className="text-[10px] font-bold text-brand-buyer">{showText(product.price)} | MOQ: {product.moq}{product.views && <> | {product.views}</>}</p>
                     <p className="text-[9px] text-gray-500 truncate">{product.name} | <span className="font-bold">{brandName}</span></p>
                   </div>
@@ -992,7 +1009,7 @@ const VendorProfile = () => {
           <div className="flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 mb-3">
             <Search className="h-4 w-4 text-gray-400 shrink-0" />
             <input type="text" value={productSearch} onChange={(e) => setProductSearch(e.target.value)}
-              placeholder="Search items" className="flex-1 text-sm text-gray-700 placeholder-gray-400 focus:outline-none bg-transparent" />
+              aria-label="Search items" placeholder="Search items" className="flex-1 text-sm text-gray-700 placeholder-gray-400 focus:outline-none bg-transparent" />
           </div>
 
           {/* Filter row */}
@@ -1004,24 +1021,21 @@ const VendorProfile = () => {
               </button>
             )}
             <div className="relative">
-              <select value={genderFilter} onChange={(e) => setGenderFilter(e.target.value as "" | GenderFilter)}
+              <select aria-label="Gender" value={genderFilter} onChange={(e) => setGenderFilter(e.target.value as "" | GenderFilter)}
                 className="appearance-none rounded-full border border-gray-200 px-3 py-1.5 text-xs text-gray-700 font-semibold focus:outline-none pr-6">
-                <option value="">GENDER</option>
+                <option value="">Gender</option>
                 <option value="Men">Men</option><option value="Women">Women</option><option value="Unisex">Unisex</option>
               </select>
               <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 text-gray-400" />
             </div>
             <div className="relative">
-              <select value={sortKey} onChange={(e) => setSortKey(e.target.value as "" | "sold" | "rating")}
+              <select aria-label="Sort by" value={sortKey} onChange={(e) => setSortKey(e.target.value as "" | "sold" | "rating")}
                 className="appearance-none rounded-full border border-gray-200 px-3 py-1.5 text-xs text-gray-700 font-semibold focus:outline-none pr-6">
-                <option value="">SORT</option>
+                <option value="">Sort by</option>
                 <option value="sold">Most Enquired</option><option value="rating">Top Rated</option>
               </select>
               <ArrowUpDown className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 text-gray-400" />
             </div>
-            <button className="flex items-center gap-1 rounded-full border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700">
-              <Filter className="h-3 w-3" /> FILTER
-            </button>
             <div className="ml-auto flex items-center gap-1">
               <button onClick={() => setGridCols(2)} aria-label="2 columns"
                 className={cn("flex h-7 w-7 items-center justify-center rounded-full border transition-colors", gridCols === 2 ? "border-brand-buyer text-brand-buyer" : "border-gray-200 text-gray-400")}>
@@ -1034,7 +1048,7 @@ const VendorProfile = () => {
             </div>
           </div>
 
-          <p className="text-sm font-semibold text-gray-700 mb-3">Product <span className="text-brand-buyer">{vendor.liveCount}</span></p>
+          <p className="text-sm font-semibold text-gray-700 mb-3">Products <span className="text-brand-buyer">{productSearch || genderFilter || categoryFilter ? filteredProducts.length : vendor.liveCount}</span></p>
           {vendor.liveCount > vpProducts.length && (
             <p className="-mt-2 mb-3 text-xs text-gray-500">
               Showing the newest {vpProducts.length} of {vendor.liveCount} listings.
@@ -1054,19 +1068,10 @@ const VendorProfile = () => {
                       aria-label="Save" className={cn("absolute top-2 right-2 flex items-center justify-center rounded-full bg-white/90 shadow", gridCols === 2 ? "h-7 w-7" : "h-6 w-6")}>
                       {isSaved ? <BookmarkCheck className={cn("text-brand-buyer fill-brand-buyer/15", gridCols === 2 ? "h-3.5 w-3.5" : "h-3 w-3")} /> : <Bookmark className={cn("text-gray-500", gridCols === 2 ? "h-3.5 w-3.5" : "h-3 w-3")} />}
                     </button>
-                    <div className="absolute bottom-2 left-2 flex items-center gap-0.5 bg-white/90 rounded-full px-1.5 py-0.5">
-                      <Star className="h-2.5 w-2.5 text-yellow-400 fill-yellow-400" />
-                      <span className="text-[9px] font-bold text-gray-800">{product.rating}</span>
-                      <span className="text-[9px] text-gray-400">| {product.reviews}</span>
-                    </div>
+                    <RatingChip rating={product.rating} size={gridCols === 2 ? "sm" : "xs"} className="absolute bottom-2 left-2" />
                   </Link>
                   <div className={cn("relative flex flex-col flex-1", gridCols === 2 ? "p-2" : "p-1.5")}>
                     <CardLinkOverlay to={`/product/${product.id}`} />
-                    {gridCols === 2 && (
-                      <div className="h-5 mb-0.5">
-                        {product.latest && <span className="inline-block rounded-full bg-brand-buyer/10 px-2 py-0.5 text-[9px] font-semibold text-brand-buyer">Latest Products</span>}
-                      </div>
-                    )}
                     <p className={cn("font-bold text-brand-buyer leading-tight", gridCols === 2 ? "text-xs" : "text-[9px] truncate")}>
                       {showText(product.price)} | MOQ: {product.moq}{product.views && <> | {product.views}</>}
                     </p>
@@ -1078,10 +1083,12 @@ const VendorProfile = () => {
                       <span className={cn("font-bold text-gray-700 truncate", gridCols === 2 ? "text-[10px]" : "text-[8px]")}>{product.location}</span>
                     </div>
                     <CardSpecs fabric={product.fabric} gsm={product.gsm} fit={product.fit} className="mt-0.5" lineClassName={cn(gridCols === 2 ? "text-[10px]" : "text-[8px] truncate")} />
+                    <div className="mt-auto pt-2">
                     <button onClick={() => callVendor(vendorId, product.name)}
-                      className={cn(ABOVE_CARD_LINK, "mt-auto pt-2 w-full flex items-center justify-center gap-1.5 bg-brand-buyer hover:bg-brand-buyer/90 text-white font-bold rounded-lg transition-colors", gridCols === 2 ? "text-xs py-2" : "text-[9px] py-1.5")}>
+                      className={cn(ABOVE_CARD_LINK, "w-full flex items-center justify-center gap-1.5 bg-brand-buyer hover:bg-brand-buyer/90 text-white font-bold rounded-lg transition-colors", gridCols === 2 ? "text-xs py-2" : "text-[9px] py-1.5")}>
                       <Phone className={gridCols === 2 ? "h-3 w-3" : "h-2.5 w-2.5"} /> Call Now
                     </button>
+                    </div>
                   </div>
                 </div>
               );

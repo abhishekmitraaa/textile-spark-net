@@ -31,7 +31,9 @@ if (!existsSync(HTML)) {
 }
 
 const html = readFileSync(HTML, "utf8");
-const inlineHashes = (page) => [...page.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
+// JSON-LD (what search engines read about a page, src/lib/structuredData.ts) is data the browser never runs, so
+// script-src doesn't cover it.
+const inlineHashes = (page) => [...page.matchAll(/<script(?![^>]*\b(?:src=|type="application\/ld\+json"))[^>]*>([\s\S]*?)<\/script>/gi)]
   .map((m) => m[1])
   .filter((body) => body.trim())
   .map((body) => `'sha256-${createHash("sha256").update(body, "utf8").digest("base64")}'`);

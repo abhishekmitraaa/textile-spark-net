@@ -67,18 +67,18 @@ const Contact = () => {
           <h2 id="contact-reach" className="text-sm font-bold text-gray-900">Customer support</h2>
           <ul className="mt-3 space-y-3 text-sm">
             <li>
-              <a href={`mailto:${COMPANY.email}`} className="flex items-center gap-2 font-medium text-blue-600 hover:underline">
+              <a href={`mailto:${COMPANY.email}`} className="flex items-center gap-2 font-medium text-brand-side hover:underline">
                 <Mail className="h-4 w-4 shrink-0" /> <span data-no-translate>{COMPANY.email}</span>
               </a>
             </li>
             <li>
-              <a href={`tel:${COMPANY.phone}`} className="flex items-center gap-2 font-medium text-blue-600 hover:underline">
+              <a href={`tel:${COMPANY.phone}`} className="flex items-center gap-2 font-medium text-brand-side hover:underline">
                 <Phone className="h-4 w-4 shrink-0" /> <span data-no-translate>{COMPANY.phoneLabel}</span>
               </a>
               <p className="ml-6 text-xs text-gray-500">Phone and WhatsApp</p>
             </li>
             <li>
-              <a href={COMPANY_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-medium text-blue-600 hover:underline">
+              <a href={COMPANY_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-medium text-brand-side hover:underline">
                 <MessageCircle className="h-4 w-4 shrink-0" /> Message us on WhatsApp
               </a>
             </li>
@@ -91,7 +91,7 @@ const Contact = () => {
             </li>
           </ul>
           <p className="mt-4 text-xs text-gray-500">
-            You can also reach us from <Link to="/help" className="font-medium text-blue-600 hover:underline">Help &amp; Support</Link>.
+            You can also reach us from <Link to="/help" className="font-medium text-brand-side hover:underline">Help &amp; Support</Link>.
           </p>
         </section>
 
@@ -102,15 +102,15 @@ const Contact = () => {
             </h2>
             <div className="mt-3 space-y-2 text-sm">
               <p className="font-medium text-gray-900" data-no-translate>{officer.name}</p>
-              <a href={`mailto:${officer.email}?subject=${encodeURIComponent("Grievance")}`} className="flex items-center gap-2 font-medium text-blue-600 hover:underline">
+              <a href={`mailto:${officer.email}?subject=${encodeURIComponent("Grievance")}`} className="flex items-center gap-2 font-medium text-brand-side hover:underline">
                 <Mail className="h-4 w-4 shrink-0" /> <span data-no-translate>{officer.email}</span>
               </a>
-              <a href={`tel:${officer.phone}`} className="flex items-center gap-2 font-medium text-blue-600 hover:underline">
+              <a href={`tel:${officer.phone}`} className="flex items-center gap-2 font-medium text-brand-side hover:underline">
                 <Phone className="h-4 w-4 shrink-0" /> <span data-no-translate>{officer.phoneLabel}</span>
               </a>
               <p className="pt-1 text-gray-700">{`We acknowledge every grievance within ${officer.acknowledgeWithin} and resolve it within ${officer.resolveWithin}.`}</p>
               <p>
-                <Link to="/grievance" className="text-xs font-medium text-blue-600 hover:underline">How to raise a grievance</Link>
+                <Link to="/grievance" className="text-xs font-medium text-brand-side hover:underline">How to raise a grievance</Link>
               </p>
             </div>
           </section>
