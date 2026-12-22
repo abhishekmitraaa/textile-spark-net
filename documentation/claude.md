@@ -353,6 +353,8 @@ undocumented. Deep technical rationale for each lives in
     `public/robots.txt`. `node scripts/buyer-pages-check.mjs` fails a seller route (`routeSide()` = "seller") without both.
   - **The seller menu scrolls as one**, switch, menu and Support together. Never give the menu its own scroll between them:
     on a 900 px laptop it hid Analytics, Subscription and My Payments with nothing to say the list went on.
+    Below 1024 px (Tailwind's lg, where DashboardLayout makes room for it) it opens over the page from the menu button and closes
+    with Back and Escape; never drawn always-open below lg.
   - **A home-made sheet or menu closes with Back and Escape** (`useOverlayCloses()`), and a bottom sheet sits above the phone's
     bottom bar (`z-50`): `z-[60]` for its shade, `z-[61]` for the sheet.
   - **A badge bought alone is not advertising**: a Trusted Seal or Verified Certificate order is named as itself in My Payments,

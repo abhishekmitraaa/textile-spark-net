@@ -1521,7 +1521,7 @@ export default function Onboarding() {
           <button
             type="button"
             onClick={() => window.open(SUPPORT_WHATSAPP_URL, "_blank")}
-            className={cn("fixed bottom-6 right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-brand-success text-white shadow-lg", fieldFocused && "hidden")}
+            className={cn("fixed bottom-6 right-6 z-40 hidden h-12 w-12 items-center justify-center rounded-full bg-brand-success text-white shadow-lg lg:flex", fieldFocused && "lg:hidden")}
             aria-label="WhatsApp help"
           >
             <MessageCircle className="h-5 w-5" />
@@ -1723,7 +1723,7 @@ export default function Onboarding() {
         <button
           type="button"
           onClick={() => window.open(SUPPORT_WHATSAPP_URL, "_blank")}
-          className={cn("fixed bottom-6 right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-brand-success text-white shadow-lg", fieldFocused && "hidden")}
+          className={cn("fixed bottom-6 right-6 z-40 hidden h-12 w-12 items-center justify-center rounded-full bg-brand-success text-white shadow-lg lg:flex", fieldFocused && "lg:hidden")}
           aria-label="WhatsApp help"
         >
           <MessageCircle className="h-5 w-5" />

@@ -68,7 +68,16 @@ test("step 3 has no dead search box or movable-pin claim, and the X clears the a
 });
 
 test("leaving mid-registration asks first; the help button steps aside while a field is in use", async ({ browser }) => {
+  // On a phone the floating help button covered fields and Skip buttons, so each step's bar has a "Help?" link there
+  // instead (vendor check 2026-12-23); on a laptop the button stays and steps aside while a field is in use.
+  const phone = await open(browser, "oi-help-phone");
+  await phone.page.getByRole("button", { name: "Start registration", exact: true }).click();
+  await expect(phone.page.getByRole("link", { name: "Help?" })).toBeVisible();
+  await expect(phone.page.getByRole("button", { name: "WhatsApp help" })).toBeHidden();
+  await phone.ctx.close();
+
   const { ctx, page } = await open(browser, "oi-leave");
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.getByRole("button", { name: "Start registration", exact: true }).click();
   await page.getByPlaceholder("Business name").fill("Half Done Mills");
   const help = page.getByRole("button", { name: "WhatsApp help" });

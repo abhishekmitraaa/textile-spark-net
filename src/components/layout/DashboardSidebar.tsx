@@ -37,7 +37,9 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useMinWidth } from "@/hooks/useMinWidth";
+import { isOverOverlay } from "@/hooks/useBackCloses";
+import { useOverlayCloses } from "@/hooks/useOverlayCloses";
 import { useUserRole } from "@/contexts/UserRoleContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/lib/toast";
@@ -108,9 +110,13 @@ interface DashboardSidebarProps {
 export const DashboardSidebar = ({ isOpen, onClose }: DashboardSidebarProps) => {
   const location = useLocation();
   const navigate = useNavigate();
-  // Known on the first render too (review L-80): useIsMobile() answers false until its effect runs, so on a phone the
-  // menu was drawn open and then slid shut on every page load.
-  const isMobile = useIsMobile() || (typeof window !== "undefined" && window.innerWidth < 768);
+  // Below Tailwind's lg (1024 px) the menu opens over the page, as on a phone (vendor check 2026-12-23): between 768 and
+  // 1023 px it was drawn always open while the page had no room kept for it (DashboardLayout pads at lg), so it covered
+  // the left third of every page on a tablet with no way to close it. useMinWidth answers on the first render too.
+  const isMobile = !useMinWidth(1024);
+  // Open over the page, the menu closes with the phone's Back and with Escape: Back left the page under it (vendor check
+  // 2026-12-23). A link out of it replaces the menu's history entry (isOverOverlay), so Back from there returns here.
+  useOverlayCloses(isMobile && isOpen, onClose);
   const role = useDisplayRole();
   const { user, profile, signOut } = useAuth();
   // Seller-side plan chip in the bottom user area (sourced from the same hook
@@ -204,7 +210,7 @@ export const DashboardSidebar = ({ isOpen, onClose }: DashboardSidebarProps) => 
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => navigate(homeHref)}
+              onClick={() => { if (isMobile) onClose(); navigate(homeHref, { replace: isOverOverlay() }); }}
               aria-label={`Go to ${role === "buyer" ? "buyer" : "seller"} homepage`}
               className="inline-flex items-center rounded-md transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
@@ -288,6 +294,7 @@ export const DashboardSidebar = ({ isOpen, onClose }: DashboardSidebarProps) => 
               <Link
                 key={item.name}
                 to={item.href}
+                replace={isOverOverlay()}
                 onClick={isMobile ? onClose : undefined}
                 className={itemClass}
               >
@@ -308,6 +315,7 @@ export const DashboardSidebar = ({ isOpen, onClose }: DashboardSidebarProps) => 
               <Link
                 key={item.name}
                 to={item.href}
+                replace={isOverOverlay()}
                 onClick={isMobile ? onClose : undefined}
                 className={cn(
                   "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",

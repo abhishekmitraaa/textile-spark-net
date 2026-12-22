@@ -333,7 +333,8 @@ test("forward after that shows the buyer menu", async ({ browser }) => {
   await page.setViewportSize(PHONE);
   await page.goForward();
   await expect(page).toHaveURL(/\/home\/new-arrivals$/);
-  const tabs = page.locator("nav").filter({ has: page.locator('a[href="/categories"]') });
+  // The bottom tabs, not the page footer's "Site" links (buyer check 2026-12-22 added /categories there too).
+  const tabs = page.locator("nav:not([aria-label='Site'])").filter({ has: page.locator('a[href="/categories"]') });
   await expect(tabs.locator('a[href="/categories"]')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('nav a[href="/upload"]')).toHaveCount(0);
   await page.context().close();

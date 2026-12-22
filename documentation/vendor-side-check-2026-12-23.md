@@ -21,7 +21,7 @@ Everything was done on the local copy of Cosora (`.claude/tmp/localstack`), neve
     added her PAN later from KYC; stays on the Free plan.
   - Imran Shaikh of Shaikh Laces & Trims, Mumbai, on a phone: stopped at step 8 of registration, to leave an unfinished one.
 - **Every seller page was opened** at a phone's and a laptop's width: 44 pages, before and after Silver, and 27 again in
-  Gujarati. None scrolls sideways.
+  Gujarati; eight again at a tablet's width. None scrolls sideways.
 - **Every menu row, notice button, sheet and dialog** was tapped and closed again with its own button, Back and Escape.
 - **Links and page titles** were read on the signed-out seller pages and every seller page.
 
@@ -39,6 +39,10 @@ Everything was done on the local copy of Cosora (`.claude/tmp/localstack`), neve
 - **The seller menu hid half of itself.** On a laptop it scrolled on its own between the mode switch and Support: only half of
   "Advertisements" showed, and Visibility, Cosora Studio, Analytics, Subscription, My Payments and Blogs were out of sight with
   nothing to say the list went on. On a phone they didn't show at all. The whole menu scrolls as one now.
+- **On a tablet (768–1023 px) the seller menu covered a third of every page**, always open, with no way to close it: the page
+  only makes room for it from 1024 px. Below 1024 px it now opens over the page from the menu button, as on a phone.
+- **The phone's Back with the seller menu open left the page** under it. Back and Escape close the menu now, and a page
+  opened from the menu comes back to the page the menu was opened on.
 - **An ad goal added ₹1,500 to the bill by itself.** Choosing "Message you" put Direct Broadcast (100 messages at ₹15) in the
   campaign with only a four-second message to say so; the total jumped from ₹182 to ₹1,952. A goal now suggests, and the seller
   taps Add if they want it.
@@ -130,10 +134,17 @@ catalogues, and one other test seller's catalogue that was first in the queue.
 ## Checks
 
 - Typecheck, lint of the changed files, translations (8,566 of 8,566), the offline page check with its new seller rows, and the full
-  build within its size limit (first load 221.9 KB of 222).
-- Each fix was looked at again on a phone and a laptop with the sellers above.
-- Browser tests on the local copy: see the release note in the summary to Mitra. One test changed with the behaviour: "A goal adds
-  the ad types that serve it" is now "A goal suggests the ad types that serve it; Add puts them in".
+  build within its size limit (first load 221.8 KB of 222).
+- Each fix was looked at again on a phone, a tablet and a laptop with the sellers above.
+- Browser tests on the local copy, 253 in 33 files: the seller feature tests (105), registration, onboarding and KYC (63), and Seller
+  Home, the seller menu, quotes, reviews, catalogues, plans and the other seller suites (85). All pass but three Seller Home tests
+  that fail the same way on main ("at most 8 API calls", "vendor blue", "switch off keeps today's behaviour"). Tests that make
+  new, unregistered sellers need the seller-registration and email-verification switches off on the local copy; they were turned
+  off for those runs and back on after.
+- Five tests were brought up to date: the ad goal now suggests ("…; Add puts them in"); the registration help is a "Help?" link
+  on a phone (the floating button stays on a laptop); "Your Campaigns" in a test name; the buyer-menu test now ignores the footer's
+  Categories link (added by the buyer check); the help-guide test waits for the guide's text (it read the page too early).
+- The upload-form suite (185 tests) and the sideways-scroll sweep were not run again: neither page changed.
 
 ## Release
 

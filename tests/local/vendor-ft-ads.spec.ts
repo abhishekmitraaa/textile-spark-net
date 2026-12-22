@@ -250,7 +250,7 @@ test("Your Campaigns: each state in words; pause and resume a running campaign",
   await ctx.close();
 });
 
-test("Old Advertisements: finished campaigns, placements in words; Edit and resubmit opens that campaign", async ({ browser }) => {
+test("Your Campaigns (was Old Advertisements): finished campaigns, placements in words; Edit and resubmit opens that campaign", async ({ browser }) => {
   const ctx = await sellerContext(browser, gold, false);
   const page = await ctx.newPage();
   await page.goto(`${BUYER_URL}/old-advertisements`);

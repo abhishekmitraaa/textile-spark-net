@@ -95,7 +95,8 @@ test("the guides open, each with its own text", async ({ browser }) => {
   const href = await guides.first().getAttribute("href");
   await page.goto(`${BUYER_URL}${href}`);
   await expect(page.locator("main h1, main h2").first()).toBeVisible();
-  expect((await page.locator("main").innerText()).length).toBeGreaterThan(200);
+  // The guide's steps arrive after its heading: wait for them (vendor check 2026-12-23: read too early, it saw 20 characters).
+  await expect.poll(async () => (await page.locator("main").innerText()).length, { timeout: 15_000 }).toBeGreaterThan(200);
   await ctx.close();
 });
 
