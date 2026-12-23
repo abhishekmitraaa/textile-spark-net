@@ -1,3 +1,17 @@
+- 2026-12-23 (applied to production via CLI, not in the ledger; files committed to `supabase/migrations/`) **Security
+  audit deep-dive fixes D1 + D2** (from `/security-audit`, `documentation/2026-12-23-security-pentest.md`). Backend only;
+  no frontend change.
+  - **D1 — embedding-batch starvation** (`20261223130000_embedding_input_length_caps.sql`): `products.description` and
+    `rfqs.description` had no length cap, so one token-dense ~30k-char description (≈10k tokens) 400s the shared OpenAI
+    embedding batch and fails the 19 jobs it rides with. Now capped: description ≤ 8,000, and the generated `search_text`
+    ≤ 20,000, on both tables (NOT VALID + VALIDATE). Prod max today is 736 / 1,141, so nothing real is rejected.
+  - **D2 — off-site listing media** (`20261223140000_listing_media_own_host.sql`): `product_images.url`,
+    `product_videos.video_url`/`thumbnail_url` and `catalogues.file_url`/`cover_url` accepted any host (the
+    `storage_url_plain` import escape), so a seller could point buyer browsers at a self-controlled host (tracking
+    beacon / bait-and-switch past moderation). New SECURITY DEFINER trigger `listing_media_urls_check` (mirrors
+    `image_urls_check`, same `trusted_caller()` bypass): a changed media URL must be Cosora's own Supabase Storage, or —
+    videos only — a Bunny playback/thumbnail URL. Every existing prod row already passes; residual (a seller mimicking
+    the Bunny path on their own b-cdn zone) noted in securityflags.
 - 2026-12-23 (released with the entry below: migration `20261222100000` via CLI, not in the ledger; main 2db6511) **Buyer side: the
   suggestions Mitra chose** (7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 19 of the buyer check).
   - Services and Freelancers: search, category, location and A to Z act on the real listings (`feed_products` `p_place`, `listing_places()`).
