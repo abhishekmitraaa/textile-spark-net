@@ -1,4 +1,6 @@
-- 2026-12-23 **A seller's new business name waits for Cosora; the rest of the security deep dive** (Mitra: "if a brand wants to
+- 2026-12-23 (released 2026-12-23, Mitra: "yes, release it": migrations `20261223160000` and `20261223170000` via CLI, not in the ledger;
+  buyer main 74ef022, Cosora-Admin main a9aeeb4) **A seller's new business name waits for Cosora; the rest of the security deep
+  dive** (Mitra: "if a brand wants to
   change its name it should go to a re review and till the brand name change is accepted, it goes with the old name").
   - Business Profile has a **Business name** card: the seller sends a new name, sees it waiting, can withdraw it, and reads the
     reason if it's refused. Buyers keep seeing the old name. Cosora-Admin › Registrations › **Business names** approves or refuses,
