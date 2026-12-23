@@ -70,9 +70,8 @@ do $$ begin
   end if;
   raise notice 'PASS the buyer is told about a new file'; end $$;
 
--- 2. A change to an accepted quote puts it back to pending, and the buyer is told so.
-update public.notifications set read = true
- where profile_id = (select buyer_id from public.rfqs where id = (select v::uuid from _t where k = 'rfq'));
+-- 2. A change to an accepted quote puts it back to pending, and the buyer is told so, with its own notice: an unread
+--    routine revision notice from moments ago (the file test above) neither drops nor overwrites it.
 set local role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub', :'buyer', 'role', 'authenticated')::text, true);
 update public.quotes set status = 'accepted' where id = :'qid';
@@ -89,6 +88,41 @@ do $$ begin
     raise exception 'FAIL: the buyer was not told an accepted quote changed';
   end if;
   raise notice 'PASS a change to an accepted quote goes back to pending and the buyer is told'; end $$;
+
+-- A second, routine change leaves that notice as it was.
+set local role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'seller', 'role', 'authenticated')::text, true);
+update public.quotes set comment = 'And again' where id = :'qid';
+reset role;
+do $$ begin
+  if not exists (select 1 from public.notifications n where not n.read and n.title = 'A seller changed a quote you accepted'
+                  and n.dedupe_key like 'quote_accepted_changed:%') then
+    raise exception 'FAIL: a later revision overwrote the accepted-quote notice';
+  end if;
+  raise notice 'PASS a later revision leaves the accepted-quote notice'; end $$;
+
+-- A seller taking an accepted quote back to pending without changing a term is told too; the buyer's own decisions aren't.
+update public.notifications set read = true
+ where profile_id = (select buyer_id from public.rfqs where id = (select v::uuid from _t where k = 'rfq'));
+set local role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'buyer', 'role', 'authenticated')::text, true);
+update public.quotes set status = 'accepted' where id = :'qid';
+reset role;
+do $$ begin
+  if exists (select 1 from public.notifications n where not n.read and n.kind = 'quote_revised'
+              and n.profile_id = (select buyer_id from public.rfqs where id = (select v::uuid from _t where k = 'rfq'))) then
+    raise exception 'FAIL: the buyer was told about their own accept';
+  end if; end $$;
+set local role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'seller', 'role', 'authenticated')::text, true);
+update public.quotes set status = 'pending' where id = :'qid';
+reset role;
+do $$ begin
+  if not exists (select 1 from public.notifications n where not n.read and n.title = 'A seller changed a quote you accepted'
+                  and n.profile_id = (select buyer_id from public.rfqs where id = (select v::uuid from _t where k = 'rfq'))) then
+    raise exception 'FAIL: a seller un-accepted a quote silently';
+  end if;
+  raise notice 'PASS a seller taking an accepted quote back is told; the buyer''s own accept isn''t'; end $$;
 
 -- 4. A seller can't choose a saved quote's id or time.
 do $$ declare r uuid; mine uuid := gen_random_uuid(); got record; begin

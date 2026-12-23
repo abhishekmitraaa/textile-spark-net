@@ -339,14 +339,17 @@ declare
 begin
   begin
     if tg_op = 'UPDATE' then
-      -- A seller's revision only: the buyer's own decisions change no terms, and aren't news to the buyer.
-      -- 20261223110000: a new file is a revision too, and a revision of an accepted or shortlisted quote is told as well
-      -- (the seller's change put it back to pending; this used to return early whenever the status changed).
-      if (new.price_per_unit, new.moq, new.lead_time, new.sampling_cost, new.sample_timeline, new.fabric, new.comment,
-          new.currency, new.file_path, new.file_name)
+      -- What the seller does only: the buyer's own decisions (accept, shortlist, reject) aren't news to the buyer.
+      -- 20261223110000: a revision is any change of terms, the INR price and the file included; and a seller taking an
+      -- accepted or shortlisted quote back to pending is told even with no term changed (enforce_quote_update_roles lets
+      -- a seller set pending). This used to return early whenever the status changed, which hid both.
+      if (new.price_per_unit, new.price_inr, new.moq, new.lead_time, new.sampling_cost, new.sample_timeline, new.fabric,
+          new.comment, new.currency, new.file_path, new.file_name)
          is not distinct from
-         (old.price_per_unit, old.moq, old.lead_time, old.sampling_cost, old.sample_timeline, old.fabric, old.comment,
-          old.currency, old.file_path, old.file_name) then
+         (old.price_per_unit, old.price_inr, old.moq, old.lead_time, old.sampling_cost, old.sample_timeline, old.fabric,
+          old.comment, old.currency, old.file_path, old.file_name)
+         and not (old.status in ('accepted', 'shortlisted') and new.status = 'pending'
+                  and auth.uid() is not distinct from old.vendor_id) then
         return new;
       end if;
       if new.status not in ('pending', 'shortlisted') then
@@ -372,7 +375,9 @@ begin
       concat_ws(' · ', nullif(btrim(v_brand), ''), nullif(btrim(v_rfq.title), '')),
       v_link,
       new.vendor_id,
-      'quote:' || v_rfq.id::text || ':' || new.vendor_id::text);
+      -- Its own key for "a quote you accepted changed": a later routine revision neither overwrites it nor, within 30
+      -- seconds, drops it (notify_activity's burst rule is per key).
+      case when v_accepted then 'quote_accepted_changed:' else 'quote:' end || v_rfq.id::text || ':' || new.vendor_id::text);
   exception when others then
     insert into admin.notify_failures (source, ref, sqlstate, message)
     values ('quote_' || lower(tg_op), new.id::text, sqlstate, left(sqlerrm, 500));
@@ -382,7 +387,8 @@ end
 $function$;
 
 create or replace trigger trg_quotes_notify_revised
-  after update of price_per_unit, moq, lead_time, sampling_cost, sample_timeline, fabric, comment, currency, file_path, file_name
+  after update of price_per_unit, price_inr, moq, lead_time, sampling_cost, sample_timeline, fabric, comment, currency,
+                  file_path, file_name, status
   on public.quotes for each row execute function admin.notify_quote_activity();
 
 -- ── Self-checks ───────────────────────────────────────────────────────────────────────────────────────────────────
