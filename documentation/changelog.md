@@ -1,4 +1,4 @@
-- 2026-12-23 (built on `fix/vendor-signed-in-qa-2026-12-23`, not released) **The seller's signed-in pages, tried again as a
+- 2026-12-23 (released 2026-12-23, Mitra: "Just change MOQ back … and then release") **The seller's signed-in pages, tried again as a
   customer** (Mitra: "test the vendor side signed in pages"). 49 addresses as five sellers at four screen sizes, every button tapped, on
   the local copy. `documentation/vendor-signed-in-check-2026-12-23.md` has what was fixed, what is suggested and the test data. No migration.
   - Fixed: the Business Profile's Edit opened an empty upload form; the phone's Back left the page from under a sheet; featured products
