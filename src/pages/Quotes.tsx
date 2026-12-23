@@ -299,13 +299,13 @@ function SubmittedQuotesList({ quotes }: { quotes: MySubmittedQuote[] }) {
                   </div>
                 </div>
 
-                {/* Requirement number / price / minimum order / delivery time — stacked on mobile, one wrapping meta row
-                    once the card goes side-on. Plain words (2026-12-23): no "RFQ", "MOQ" or "Lead time". */}
+                {/* Requirement number / price / MOQ / delivery time — stacked on mobile, one wrapping meta row
+                    once the card goes side-on. Plain words (2026-12-23): no "RFQ" or "Lead time"; "MOQ" stays (Mitra). */}
                 {q.image && (
                   <div className="lg:flex lg:flex-wrap lg:items-center lg:gap-x-5 lg:gap-y-1 lg:mb-2">
                     <p className="text-xs text-gray-600 mb-1 lg:mb-0">Requirement no. {q.rfqCode.replace(/^RFQ-/, "")}</p>
                     <p className="text-xs text-gray-700 mb-1 lg:mb-0">Price: {priceText("₹", q.pricePerUnit)} per unit</p>
-                    <p className="text-xs text-gray-700 mb-1 lg:mb-0">Minimum order: {q.moq}</p>
+                    <p className="text-xs text-gray-700 mb-1 lg:mb-0">MOQ: {q.moq}</p>
                     <p className="text-xs text-gray-700 mb-2 lg:mb-0">Delivery time: {q.leadTime}</p>
                   </div>
                 )}

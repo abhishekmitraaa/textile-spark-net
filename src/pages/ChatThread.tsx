@@ -614,8 +614,8 @@ function QuoteCard({ message }: { message: ThreadMessage }) {
   const mine = message.sender === "user";
   const isReply = message.kind === "quote_reply";
   const [heading, ...details] = (message.text || "").split("\n").filter(Boolean)
-    // Quotes sent before 2026-12-23 say "MOQ:" and "Lead time:"; the card reads in today's words.
-    .map((line) => line.replace(/^MOQ: /, "Minimum order: ").replace(/^Lead time: /, "Delivery time: "));
+    // Quotes sent before 2026-12-23 say "Lead time:"; the card reads in today's words.
+    .map((line) => line.replace(/^Lead time: /, "Delivery time: "));
 
   return (
     <button

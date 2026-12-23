@@ -191,7 +191,7 @@ export default function DirectRequestThread({ rfq, quote, onBack, onChat, onCall
 
           <div className="grid grid-cols-2 gap-y-3 gap-x-4 rounded-xl bg-gray-50 p-3 mt-3">
             <StatCell icon={IndianRupee} label="Price per unit" value={showBoth(quote.pricePerUnit, fmtMoney(quote.currency, quote.pricePerUnit), quote.currency)} />
-            <StatCell icon={Package} label="Minimum order" value={`${quote.moq.toLocaleString("en-IN")} units`} />
+            <StatCell icon={Package} label="MOQ" value={`${quote.moq.toLocaleString("en-IN")} units`} />
             <StatCell icon={Clock} label="Delivery time" value={quote.leadTime} />
             <StatCell icon={FlaskConical} label="Sampling" value={samplingText(quote, showBoth)} />
           </div>

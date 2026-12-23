@@ -2,7 +2,7 @@
  * Plain words on the seller side, option A (Mitra, 2026-12-23: "do option A for the plain words";
  * documentation/plain-words-plan-2026-12-23.md). Local stack only; needs the buyer app.
  *   * The menu reads Leads, My quotes, Chats, Plans & billing; Leads lists requirements, My quotes only the quotes sent.
- *   * A quote card says "Requirement no.", "Minimum order" and "Delivery time", never RFQ, MOQ or Lead time.
+ *   * A quote card says "Requirement no.", "MOQ" and "Delivery time", never RFQ or Lead time ("MOQ" stays: Mitra, the same day).
  *   * A phone is asked to add photos, a PDF or a video, not to drag them.
  *   * Accepting a quote the seller revised after the buyer looked matches nothing (20261223110000, updated_at).
  */
@@ -71,17 +71,17 @@ test("Leads lists the requirement; My quotes lists only the quote sent, in plain
   // The requirements are Leads' job now: the open one isn't listed here.
   await expect(page.getByText(`PW ${tag} open denim`)).toHaveCount(0);
   await expect(page.getByText(`Requirement no. ${quoted.slice(0, 8).toUpperCase()}`)).toBeVisible();
-  await expect(page.getByText("Minimum order: 150").first()).toBeVisible();
+  await expect(page.getByText("MOQ: 150").first()).toBeVisible();
   await expect(page.getByText("Delivery time: 20 days").first()).toBeVisible();
   const main = (await page.locator("main").innerText()).replace(/\s+/g, " ");
-  expect(main).not.toMatch(/\bRFQs?\b|\bMOQ\b|Lead Time/);
+  expect(main).not.toMatch(/\bRFQs?\b|[Mm]inimum order|Lead Time/);
 
   // The quote's own sheet says the same.
   await page.getByRole("button", { name: /View quote/ }).first().click();
   const sheet = page.getByTestId("quote-detail");
-  await expect(sheet).toContainText("Minimum order");
+  await expect(sheet).toContainText("MOQ");
   await expect(sheet).toContainText("Delivery time");
-  await expect(sheet).not.toContainText("MOQ");
+  await expect(sheet).not.toContainText("Minimum order");
   await page.keyboard.press("Escape");
 
   await page.getByRole("link", { name: "See buyer requirements" }).first().click();

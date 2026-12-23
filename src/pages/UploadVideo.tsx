@@ -697,7 +697,7 @@ const UploadVideo = () => {
                 id="video-caption"
                 rows={3}
                 maxLength={150}
-                placeholder="What it's made of, the minimum order, why buyers like it…"
+                placeholder="What it's made of, the MOQ, why buyers like it…"
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
                 className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-vendor/30 focus:border-brand-vendor/50 resize-none transition-all"

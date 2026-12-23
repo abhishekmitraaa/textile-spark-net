@@ -62,8 +62,9 @@ Nothing in the database changes: there is no migration.
 - The Free plan had a green tick beside "No ad targeting". It is a cross beside "Ads not included".
 - The Advertisements page counted 205 "Open Leads" against 101 on Seller Home, because it included closed ones. It is called "Buyer
   requirements".
-- RFQ, MOQ and lead time are gone from 17 more places on seller pages (three are left: a quote's details show "RFQ-…" as the reference, the
-  listing form and the filters ask "Lead Time", and one example there reads "No MOQ"), and three names for one button are one: "Send quote".
+- RFQ and lead time are gone from more places on seller pages (two are left: a quote's details show "RFQ-…" as the reference, and the
+  listing form and the filters ask "Lead Time"). "MOQ" had become "Minimum order" and is "MOQ" again (Mitra, the same day).
+- The button that sends a quote had three names; it is "Send quote" everywhere.
 - "1 inquiries", "1 views", "1m" for a minute, "₹420 / pieces", "Gsm", "Product 6", "Reviewed by 1 User".
 - The chat list is called Chats everywhere; it was "Messages" on the page and "Chats" in the menu.
 - The plan's catalogue limit was said twice on one screen.

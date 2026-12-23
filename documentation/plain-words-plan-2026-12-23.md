@@ -44,7 +44,7 @@ Either way the old address (`/quotes`) keeps working, the notices that open it g
 | Upload catalogue (`UploadCatalogue.tsx`) | "Drag & drop your catalogue" on a phone | "Choose a PDF" |
 | Upload video (`UploadVideo.tsx`) | "Drag & drop your video" on a phone | "Choose a video" |
 | Quotes page (`Quotes.tsx`) | "Browse RFQs", "RFQ: RFQ-D7D84F71" | "See buyer requirements", "Requirement no. D7D84F71" |
-| Quote cards, seller and buyer | "MOQ", "Lead time" | "Minimum order", "Delivery time" (the quote form already says so since suggestion 8) |
+| Quote cards, seller and buyer | "MOQ", "Lead time" | "Delivery time"; "MOQ" was "Minimum order" for part of the day and is "MOQ" again (Mitra: "Just change MOQ back") |
 | Business categories sheet (`AddBusinessCategoriesModal.tsx`) | "Proceed" | "Save" |
 | My Store (`MyStore.tsx`) | "Lead Notification" | "Lead alerts" (the page it opens) |
 | Reviews (`Reviews.tsx`) | "Get Ratings", "Respond To Reviews", "Rate My Business" | "Your rating", "Reply to reviews", "Ask for reviews" |
@@ -78,11 +78,11 @@ Mitra chose **option A**; "Leads" stays "Leads".
   was "Quotation Requests") shows only the quotes sent: no requirement list, one heading, "See buyer requirements" links to
   Leads. Seller Home's tile reads "My quotes"; the profile-score task "Send 2 quotes to buyers" opens Leads.
 - The seller menu: Leads, My quotes, Chats (was Messages), Plans & billing (was Subscription).
-- Every word in section 2's table, plus on My quotes: "Requirement no. …", "Price: ₹… per unit", "Minimum order",
+- Every word in section 2's table, plus on My quotes: "Requirement no. …", "Price: ₹… per unit", "MOQ",
   "Delivery time", "Waiting for the buyer", "Not chosen", "How you're doing", "Average reply time", "Total order value",
   "N quotes on this requirement", "The buyer's answer", "Continue the chat", "Open the chat" (it said "View Order Details"
   and opened the chat), "Call the buyer", sorts "Newest first / Highest price / Lowest price / By status".
-- The buyer's quote cards and comparison table say "Price per unit", "Minimum order", "Delivery time". The quote form's
+- The buyer's quote cards and comparison table say "Price per unit", "MOQ", "Delivery time". The quote form's
   boxes show "e.g. 100" and "e.g. 20 days" under their labels.
 - Leads' headings in sentence case ("Buyer requirements", "Direct quote requests"); the plans page "Choose your plan".
 - 58 new lines in Hindi and Gujarati.

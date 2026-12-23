@@ -100,10 +100,10 @@ test("#12 the quote form starts empty on another lead", async ({ browser }) => {
 
   await card("A").getByRole("button", { name: "Send quote" }).click();
   await page.getByPlaceholder("Price / unit (₹)").fill("450");
-  await page.getByLabel("Minimum order (optional)").fill("500");
+  await page.getByLabel("MOQ (optional)").fill("500");
   await card("B").getByRole("button", { name: "Send quote" }).click();
   await expect(page.getByPlaceholder("Price / unit (₹)")).toHaveValue("");
-  await expect(page.getByLabel("Minimum order (optional)")).toHaveValue("");
+  await expect(page.getByLabel("MOQ (optional)")).toHaveValue("");
   await page.context().close();
 });
 

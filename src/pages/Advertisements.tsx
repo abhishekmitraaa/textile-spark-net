@@ -143,7 +143,7 @@ const GOAL_PLACEMENTS: Record<string, string[]> = Object.fromEntries(
 // Every line is something a vendor can check on Cosora (2026-11-14). It used to say every buyer is vetted, that
 // ads reach millions and that thousands of suppliers had joined: none of it was measured.
 const WHY_FEATURES = [
-  { title: "Built for Business Buying",   desc: "Buyers post requirements and ask for quotes in bulk.",                         Icon: Boxes },
+  { title: "Built for Business Buying",   desc: "Buyers post requirements and ask for quotes in bulk, by MOQ.",                 Icon: Boxes },
   { title: "Fashion & Sourcing Focus",    desc: "Built specifically for fashion, textiles, and related industries.",                   Icon: Shirt },
   { title: "Built for Suppliers",         desc: "Manufacturers, wholesalers, job workers and service providers sell here.",            Icon: Factory },
   { title: "India & Overseas Buyers",     desc: "Buyers in India and abroad post requirements on the same platform.",                  Icon: Globe },

@@ -186,7 +186,7 @@
  "Check your PAN, the name on it and the address.": "अपना PAN, उस पर लिखा नाम और पता जाँचें।",
  "Check your business registration: its kind and its number.": "अपना व्यवसाय पंजीकरण जाँचें: उसका प्रकार और उसका नंबर।",
  "Check your connection and try again.": "अपना कनेक्शन जाँचें और फिर से प्रयास करें।",
- "Check your first product: it needs a name and at least one photo. A price must be above zero and the minimum order a whole number, or leave them blank.": "अपना पहला प्रोडक्ट जाँचें: उसे एक नाम और कम से कम एक फ़ोटो चाहिए। कीमत शून्य से ज़्यादा और न्यूनतम ऑर्डर पूरी संख्या में हो, या इन्हें खाली छोड़ दें।",
+ "Check your first product: it needs a name and at least one photo. A price must be above zero and the MOQ a whole number, or leave them blank.": "अपना पहला उत्पाद जाँचें: उसका नाम और कम से कम एक फ़ोटो चाहिए। कीमत शून्य से ज़्यादा और MOQ पूर्ण संख्या होनी चाहिए, या उन्हें खाली छोड़ दें।",
  "Chemicals": "रसायन",
  "Chemicals & Dyes": "रसायन और डाई",
  "Chennai, India": "चेन्नई, भारत",

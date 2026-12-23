@@ -1782,7 +1782,7 @@ const BusinessProfile = () => {
                     </p>
                     {minimumOrder(product) && (
                       <p className={`mt-0.5 truncate text-gray-600 ${gridCols === 2 ? "text-[11px]" : "text-[10px]"}`}>
-                        {gridCols === 2 ? `Min. order: ${minimumOrder(product)}` : `Min. ${minimumOrder(product)}`}
+                        {`MOQ: ${minimumOrder(product)}`}
                       </p>
                     )}
                     {product.location && (
@@ -1917,7 +1917,7 @@ const BusinessProfile = () => {
                         <img src={cdnUrl(product.image)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium text-gray-900">{product.name}</p>
-                          <p className="text-xs text-gray-500">{product.priced ? priceText(product.currency, Number(product.price)) : "Price not set"}{minimumOrder(product) && ` · Minimum order: ${minimumOrder(product)}`}</p>
+                          <p className="text-xs text-gray-500">{product.priced ? priceText(product.currency, Number(product.price)) : "Price not set"}{minimumOrder(product) && ` · MOQ: ${minimumOrder(product)}`}</p>
                         </div>
                         <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
                           picked ? "bg-brand-vendor text-white" : "border-2 border-gray-300 text-transparent"

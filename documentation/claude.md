@@ -386,8 +386,9 @@ undocumented. Deep technical rationale for each lives in
 - **Plain words on the seller side, option A** (Mitra, 2026-12-23: "do option A for the plain words";
   `documentation/plain-words-plan-2026-12-23.md`). **Leads** (`/leads`) is buyers' requirements to quote on, direct
   requests first; **My quotes** (`/quotes`) is only the quotes sent and the buyers' answers, never the requirements again.
-  The menu reads Leads, My quotes, Chats, Plans & billing. A seller page says "Requirement no.", "Minimum order",
-  "Delivery time", never RFQ, MOQ or Lead time; asks a phone to add or choose a file, never to drag one; and is written in
+  The menu reads Leads, My quotes, Chats, Plans & billing. A seller page says "Requirement no." and
+  "Delivery time", never RFQ or Lead time. **"MOQ" stays "MOQ"**, on both sides (Mitra, 2026-12-23: "Just change MOQ back"; it was
+  "Minimum order" for part of that day). It asks a phone to add or choose a file, never to drag one; and is written in
   sentence case. A new seller page or label follows the same words; "Leads" stays "Leads" (sellers in the trade say it).
 - **The seller's signed-in pages after the second check of 2026-12-23** (`documentation/vendor-signed-in-check-2026-12-23.md`;
   `tests/local/vendor-signed-in-2026-12-23.spec.ts`).

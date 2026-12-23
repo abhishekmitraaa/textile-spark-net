@@ -454,7 +454,7 @@ const UploadCatalogue = () => {
             </label>
             <textarea
               rows={3}
-              placeholder="What's in this catalogue: categories, season, minimum order…"
+              placeholder="What's in this catalogue: categories, season, MOQ…"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-vendor/30 focus:border-brand-vendor/50 resize-none transition-all"

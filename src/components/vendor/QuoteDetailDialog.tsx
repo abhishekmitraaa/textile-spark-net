@@ -40,7 +40,7 @@ export function QuoteDetailDialog({ quote, onClose }: { quote: MySubmittedQuote 
             </DialogHeader>
             <dl className="divide-y divide-gray-100">
               <Row label="Price per unit">{priceText("₹", quote.pricePerUnit)}</Row>
-              <Row label="Minimum order">{quote.moq}</Row>
+              <Row label="MOQ">{quote.moq}</Row>
               <Row label="Delivery time" userText>{quote.leadTime}</Row>
               <Row label="Sent">{quote.submittedDate}</Row>
               {quote.lastUpdated !== quote.submittedDate && <Row label="Last changed">{quote.lastUpdated}</Row>}

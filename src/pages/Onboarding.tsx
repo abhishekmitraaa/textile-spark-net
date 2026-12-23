@@ -1321,7 +1321,7 @@ export default function Onboarding() {
   const hasProduct = !productSkipped && productReady;
   const productProblem = !productStarted || productReady ? null
     : !priceValid ? "Enter a price above zero, or leave it blank."
-    : !moqValid ? "The minimum order is a whole number, or leave it blank."
+    : !moqValid ? "The MOQ is a whole number, or leave it blank."
     : productImages.length === 0 ? "Add a photo of the product."
     : "Add the product's name.";
   const canFinishProducts = productReady || (catalogueFiles.length > 0 && !productStarted);
@@ -3391,7 +3391,7 @@ export default function Onboarding() {
                         </Select>
                       </div>
                     </div>
-                    <div className="space-y-2"><Label htmlFor="product-moq">Minimum order</Label><Input id="product-moq" type="number" min="1" step="1" inputMode="numeric" value={moq} onChange={(e) => setMoq(e.target.value)} /></div>
+                    <div className="space-y-2"><Label htmlFor="product-moq">MOQ (Minimum Order Qty)</Label><Input id="product-moq" type="number" min="1" step="1" inputMode="numeric" value={moq} onChange={(e) => setMoq(e.target.value)} /></div>
                   </div>
                 </OptionalSection>
 

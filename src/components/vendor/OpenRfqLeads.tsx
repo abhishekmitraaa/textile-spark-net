@@ -154,7 +154,7 @@ export default function OpenRfqLeads({ overseasOnly = false, focusRfqId = null, 
     const price = quotePrice(form.price);
     if (price === null) { toast.error("Enter a price per unit above 0, like 450 or 450.75"); return; }
     const moq = quoteMoq(form.moq);
-    if (moq === undefined) { toast.error("Enter the minimum order as a whole number, or leave it blank"); return; }
+    if (moq === undefined) { toast.error("Enter the MOQ as a whole number, or leave it blank"); return; }
     setBusy(true);
     let filePath: string | null = null;
     try {

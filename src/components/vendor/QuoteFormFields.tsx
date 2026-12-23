@@ -27,7 +27,7 @@ export function QuoteFormFields({ id, form, setForm }: {
   };
   return (
     <>
-      {/* Bottom-aligned: "Minimum order (optional)" takes two lines on a phone, and the boxes stood at two heights. */}
+      {/* Bottom-aligned: a label that takes two lines in Hindi or at a large text size left the boxes at two heights. */}
       <div className="grid grid-cols-2 items-end gap-2">
         <div>
           <label htmlFor={`${id}-price`} className={LABEL}>Price per unit (₹)</label>
@@ -35,7 +35,7 @@ export function QuoteFormFields({ id, form, setForm }: {
             onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} />
         </div>
         <div>
-          <label htmlFor={`${id}-moq`} className={LABEL}>Minimum order (optional)</label>
+          <label htmlFor={`${id}-moq`} className={LABEL}>MOQ (optional)</label>
           <input id={`${id}-moq`} className={INPUT} inputMode="numeric" placeholder="e.g. 100" value={form.moq}
             onChange={(e) => setForm((f) => ({ ...f, moq: e.target.value }))} />
         </div>

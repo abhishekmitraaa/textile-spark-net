@@ -108,7 +108,7 @@ export default function ReceivedQuoteCard({
       {/* Quote grid */}
       <div className="grid grid-cols-2 gap-y-3 gap-x-4 rounded-xl bg-gray-50 p-3 mt-3">
         <StatCell icon={IndianRupee} label="Price per unit" value={showBoth(q.pricePerUnit, fmtMoney(q.currency, q.pricePerUnit), q.currency)} />
-        <StatCell icon={Package} label="Minimum order" value={`${q.moq.toLocaleString("en-IN")} units`} />
+        <StatCell icon={Package} label="MOQ" value={`${q.moq.toLocaleString("en-IN")} units`} />
         <StatCell icon={Clock} label="Delivery time" value={q.leadTime} />
         <StatCell icon={FlaskConical} label="Sampling" value={samplingText(q, showBoth)} />
       </div>
