@@ -34,7 +34,7 @@ import { runStateOf, moderationReasonText } from "@/lib/campaignRunState";
 import { AdTypePicture, hasAdTypeShot } from "@/components/vendor/AdPlacementShot";
 import { EditCampaignDialog } from "@/components/vendor/EditCampaignDialog";
 import { paidAdOutcome, freeAdOutcome, type AdCheckoutMessage } from "@/lib/adPaymentOutcome";
-import { useMyProducts, type VendorProductRow } from "@/lib/queries/products";
+import { useMyProducts, type VendorProductRow } from "@/lib/queries/myProducts";
 import { useVendorCalls, callAnalyticsForWindow, MISSED_CALLS_UNAVAILABLE } from "@/lib/queries/callAnalytics";
 import { useAdPerformance, adCountersTotal, revenueBookedSince } from "@/lib/queries/adPerformance";
 import { useLeadFunnelData, funnelForWindow, formatInrCompact } from "@/lib/queries/vendorAnalytics";

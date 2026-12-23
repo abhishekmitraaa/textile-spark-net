@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useVendorDashboard, profileScoreSignals } from "@/lib/queries/vendorDashboard";
-import { useMyProducts } from "@/lib/queries/products";
+import { useMyProducts } from "@/lib/queries/myProducts";
 import { useVendorReviews } from "@/lib/queries/reviews";
 import { useAdBenchmarks } from "@/lib/queries/ads";
 import {

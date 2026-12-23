@@ -6,7 +6,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { SellerLoader } from "@/components/vendor/SellerLoader";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
-import { useMyProducts, type VendorProductRow } from "@/lib/queries/products";
+import { useMyProducts, type VendorProductRow } from "@/lib/queries/myProducts";
 import { toast } from "@/lib/toast";
 
 // Why buyers can't see the listing yet, by its status on Products. Live listings need no note.

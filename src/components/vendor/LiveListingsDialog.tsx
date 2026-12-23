@@ -5,7 +5,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { keepProducts, setLiveProducts, type VendorProductRow } from "@/lib/queries/products";
+import { keepProducts, setLiveProducts, type VendorProductRow } from "@/lib/queries/myProducts";
 import { errorMessage } from "@/lib/errorMessage";
 import { cdnUrl } from "@/lib/imageCdn";
 import { useBackCloses } from "@/hooks/useBackCloses";

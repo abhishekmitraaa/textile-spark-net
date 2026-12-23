@@ -27,7 +27,7 @@ import { useVendorReviews } from "@/lib/queries/reviews";
 import { useVendorDashboard } from "@/lib/queries/vendorDashboard";
 import { useMyCatalogues, webUrl } from "@/lib/queries/catalogues";
 import { useMyVideos, onThumbError } from "@/lib/queries/videos";
-import { useMyProducts, type VendorProductRow } from "@/lib/queries/products";
+import { useMyProducts, type VendorProductRow } from "@/lib/queries/myProducts";
 import { trustSealFromParts } from "@/lib/plan";
 import {
   useMyPremisesPhotos, addPremisesPhotos, deletePremisesPhoto, countedPhotos, premisesPhotosKey,

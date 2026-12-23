@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
-import { useMyProducts, useProductCap, deleteProduct, duplicateProduct, type VendorProductRow } from "@/lib/queries/products";
+import { useMyProducts, useProductCap, deleteProduct, duplicateProduct, type VendorProductRow } from "@/lib/queries/myProducts";
 import { setProductOutOfStock } from "@/lib/queries/productStock";
 import { priceText } from "@/lib/currency";
 import { LiveListingsDialog } from "@/components/vendor/LiveListingsDialog";

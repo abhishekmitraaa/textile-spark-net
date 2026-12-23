@@ -8,7 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMyStoreName } from "@/lib/queries/vendorStore";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useAuth } from "@/contexts/AuthContext";
-import { useMyProducts } from "@/lib/queries/products";
+import { useMyProducts } from "@/lib/queries/myProducts";
 import {
   useMyVideos, createProductVideo, deleteProductVideo, probeVideoFile, sniffVideoContainer, onThumbError,
   MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS, MIN_VIDEO_SECONDS, ACCEPTED_VIDEO_MIME, type VideoProbe,
