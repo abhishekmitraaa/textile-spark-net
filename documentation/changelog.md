@@ -1,3 +1,8 @@
+- 2026-12-23 (tests only) **Six tests GitHub skipped run there again** (Mitra: "Yes change and rerun").
+  - `tests/vendor-analytics.spec.ts` (5) asked for the demo admin's password and never used it: it asks for the seller's only.
+  - `tests/profile-quotes-chats-stat.spec.ts` skips per account, so its buyer half runs. The admin half stays a hand-run check,
+    because the admin's password is kept off GitHub on purpose: run it after changing `useProfileStats()` or the policies on
+    quotes and conversations.
 - 2026-12-23 (released 2026-12-23, Mitra: "yes, release it": migration `20261223180000` via CLI, not in the ledger;
   `billing-reconcile` version 4) **The backup payment check takes turns by seller** (security audit D4; Mitra: "fix D4 and the two older registration tests").
   - It asked Razorpay about the 50 oldest unpaid plan orders, so one seller's abandoned checkouts could keep another's paid order
