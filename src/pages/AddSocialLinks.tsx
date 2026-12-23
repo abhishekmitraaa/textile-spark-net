@@ -226,7 +226,7 @@ function PlatformCard({ platform, fields, invalid, ready, onChange, onAdd, onRem
                   transition={TAP_T}
                   aria-label="Remove this link"
                   onClick={() => onRemove(field.id)}
-                  className="w-7 h-7 rounded-lg flex items-center justify-center text-red-400 hover:bg-red-50 transition-colors shrink-0"
+                  className="-m-1 h-9 w-9 rounded-lg flex items-center justify-center text-red-400 hover:bg-red-50 transition-colors shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </motion.button>
