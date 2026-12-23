@@ -94,7 +94,7 @@ export default function InvoiceDetail() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-muted/30 p-6 text-center">
         <LoadFailed label="We couldn't load this invoice." onRetry={() => setAttempt((n) => n + 1)} className="py-4 text-center" />
-        <button type="button" onClick={back} className="text-sm font-medium text-brand-vendor hover:underline">← Back to Subscription</button>
+        <button type="button" onClick={back} className="text-sm font-medium text-brand-vendor hover:underline">← Back to Plans & billing</button>
       </div>
     );
   }
@@ -102,19 +102,19 @@ export default function InvoiceDetail() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-muted/30 p-6 text-center">
         <p className="text-lg font-semibold text-foreground">Invoice not found</p>
-        <button type="button" onClick={back} className="text-sm font-medium text-brand-vendor hover:underline">← Back to Subscription</button>
+        <button type="button" onClick={back} className="text-sm font-medium text-brand-vendor hover:underline">← Back to Plans & billing</button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-muted/30 px-4 py-8 print:bg-white print:py-0">
+    <main className="min-h-screen bg-muted/30 px-4 py-8 print:bg-white print:py-0">
       <style>{`@media print { .no-print { display: none !important; } @page { margin: 16mm; } }`}</style>
 
       {/* Controls (hidden on print) */}
       <div className="no-print mx-auto mb-4 flex max-w-2xl flex-wrap items-center justify-between gap-3">
         <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" /> Back to Subscription
+          <ArrowLeft className="h-4 w-4" /> Back to Plans & billing
         </button>
         <div className="flex items-center gap-2">
           <button
@@ -134,6 +134,6 @@ export default function InvoiceDetail() {
       </div>
 
       <InvoiceSheet invoice={invoice} planName={planName} legacyBillTo={billTo} />
-    </div>
+    </main>
   );
 }

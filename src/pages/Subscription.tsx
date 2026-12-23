@@ -666,12 +666,13 @@ export default function Subscription() {
                         </motion.div>
                       ))}
                     </AnimatePresence>
-                    <div className="flex justify-center border-b border-border p-3">
-                      <Button variant="ghost" onClick={() => setShowAllFeatures(!showAllFeatures)} className="text-muted-foreground hover:text-foreground">
-                        {showAllFeatures ? (<>Show Less <ChevronUp className="ml-1 h-4 w-4" /></>) : (<>View all {FEATURE_ROWS.length} features <ChevronDown className="ml-1 h-4 w-4" /></>)}
-                      </Button>
-                    </div>
                   </div>
+                </div>
+                {/* Outside the sideways scroll: inside it, a phone showed "View all 10" cut at the edge (2026-12-23). */}
+                <div className="flex justify-center p-3">
+                  <Button variant="ghost" onClick={() => setShowAllFeatures(!showAllFeatures)} className="text-muted-foreground hover:text-foreground">
+                    {showAllFeatures ? (<>Show Less <ChevronUp className="ml-1 h-4 w-4" /></>) : (<>View all {FEATURE_ROWS.length} features <ChevronDown className="ml-1 h-4 w-4" /></>)}
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -749,7 +750,7 @@ export default function Subscription() {
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-semibold text-foreground">{formatINR(inv.amount + (inv.gstAmount ?? 0))}</span>
                           <Badge className={inv.status === "paid" ? "bg-green-500/10 text-green-600 hover:bg-green-500/20" : "bg-amber-500/10 text-amber-600"}>
-                            {inv.status === "paid" && <Check className="mr-1 h-3 w-3" />}{inv.status}
+                            {inv.status === "paid" && <Check className="mr-1 h-3 w-3" />}<span className="capitalize">{inv.status}</span>
                           </Badge>
                         </div>
                         <p className="mt-0.5 truncate text-xs text-muted-foreground">
@@ -789,7 +790,7 @@ export default function Subscription() {
                           </td>
                           <td className="py-4">
                             <Badge className={inv.status === "paid" ? "bg-green-500/10 text-green-600 hover:bg-green-500/20" : "bg-amber-500/10 text-amber-600"}>
-                              {inv.status === "paid" && <Check className="mr-1 h-3 w-3" />}{inv.status}
+                              {inv.status === "paid" && <Check className="mr-1 h-3 w-3" />}<span className="capitalize">{inv.status}</span>
                             </Badge>
                           </td>
                           <td className="py-4 text-right">

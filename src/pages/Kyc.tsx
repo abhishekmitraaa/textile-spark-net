@@ -548,6 +548,7 @@ const Kyc = () => {
 
   const verifiedCount = submitted.filter((d) => d.verified).length;
   const rejectedCount = submitted.filter(isRejected).length;
+  const allVerified = submitted.length > 0 && verifiedCount === submitted.length;
 
   return (
     <DashboardLayout>
@@ -598,7 +599,10 @@ const Kyc = () => {
                     // skipped them all read "Verification in progress").
                     : missing > 0
                       ? "Documents needed"
-                      : "Verification in progress"}
+                      // 5 of 5 verified still read "Verification in progress" (2026-12-23).
+                      : allVerified
+                        ? "Your documents are verified"
+                        : "Verification in progress"}
               </p>
               <p className="mt-0.5 text-xs text-gray-500">
                 {store?.isVerified
@@ -609,7 +613,9 @@ const Kyc = () => {
                       ? "1 document is missing. Add it below and our team reviews it within 3–5 days."
                     : missing > 1
                       ? `${missing} documents are missing. Add them below and our team reviews them within 3–5 days.`
-                      : `${verifiedCount} of ${submitted.length} document${submitted.length === 1 ? "" : "s"} verified. Our team reviews submissions within 3–5 days.`}
+                      : allVerified
+                        ? "There is nothing more to send. If a document changes, contact Help & Support."
+                        : `${verifiedCount} of ${submitted.length} document${submitted.length === 1 ? "" : "s"} verified. Our team reviews submissions within 3–5 days.`}
               </p>
             </div>
           </div>

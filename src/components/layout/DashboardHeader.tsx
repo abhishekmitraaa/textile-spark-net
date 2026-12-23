@@ -81,7 +81,8 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
               {/* The seller's own name and city; nothing while loading or when the store has no name yet. */}
               {role === "seller" && store?.brandName && (
                 <div className="flex min-w-0 items-center gap-1" data-no-translate>
-                  <span className="min-w-0 truncate text-sm font-semibold text-brand-ink leading-none">{store.brandName}</span>
+                  {/* leading-snug: at leading-none the clip that shortens a long name also cut the tails of g, y and p (2026-12-23). */}
+                  <span className="min-w-0 truncate text-sm font-semibold leading-snug text-brand-ink">{store.brandName}</span>
                   {store.city && <span className="shrink-0 text-xs text-muted-foreground">• {store.city}</span>}
                 </div>
               )}

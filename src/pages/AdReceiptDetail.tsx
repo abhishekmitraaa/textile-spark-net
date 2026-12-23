@@ -111,7 +111,7 @@ export default function AdReceiptDetail() {
 
   if (invoice) {
     return (
-      <div className="min-h-screen bg-muted/30 px-4 py-8 print:bg-white print:py-0">
+      <main className="min-h-screen bg-muted/30 px-4 py-8 print:bg-white print:py-0">
         <style>{`@media print { .no-print { display: none !important; } @page { margin: 16mm; } }`}</style>
         <div className="no-print mx-auto mb-4 flex max-w-2xl flex-wrap items-center justify-between gap-3">
           <Link to="/my-payments" className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-muted-foreground hover:text-foreground">
@@ -122,7 +122,7 @@ export default function AdReceiptDetail() {
           </button>
         </div>
         <AdInvoiceSheet invoice={invoice} status={receipt.status} />
-      </div>
+      </main>
     );
   }
 
@@ -134,7 +134,7 @@ export default function AdReceiptDetail() {
   const products = Math.max(1, receipt.itemCount);
 
   return (
-    <div className="min-h-screen bg-muted/30 px-4 py-8 print:bg-white print:py-0">
+    <main className="min-h-screen bg-muted/30 px-4 py-8 print:bg-white print:py-0">
       <style>{`@media print { .no-print { display: none !important; } @page { margin: 16mm; } }`}</style>
 
       <div className="no-print mx-auto mb-4 flex max-w-2xl flex-wrap items-center justify-between gap-3">
@@ -149,11 +149,11 @@ export default function AdReceiptDetail() {
       <div className="mx-auto max-w-2xl rounded-2xl border border-border bg-card p-8 shadow-sm print:border-0 print:shadow-none">
         <div className="flex items-start justify-between border-b border-border pb-6">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Cosora</h1>
+            <p className="text-2xl font-bold text-foreground">Cosora</p>
             <p className="text-sm text-muted-foreground">B2B Sourcing Marketplace</p>
           </div>
           <div className="text-right">
-            <p className="text-lg font-bold text-foreground">PAYMENT RECEIPT</p>
+            <h1 className="text-lg font-bold text-foreground">PAYMENT RECEIPT</h1>
             <p className="font-mono text-xs text-muted-foreground">{receipt.orderId}</p>
             <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
               receipt.status === "paid" ? "bg-green-500/10 text-green-600" : "bg-amber-500/10 text-amber-600"}`}>
@@ -242,6 +242,6 @@ export default function AdReceiptDetail() {
           advertising purchases. Contact Cosora if you need a GST invoice for this payment.
         </p>
       </div>
-    </div>
+    </main>
   );
 }

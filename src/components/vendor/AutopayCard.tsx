@@ -73,7 +73,8 @@ export function AutopayCard({ autopay, hasPaidPlan, periodEnd, busy, onTurnOn, o
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        {/* shrink-0 only beside the text: on its own line on a phone it kept the two buttons wider than the card (2026-12-23). */}
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
           {(state === "on" || state === "pending") && !confirming && (
             <>
               <Button variant="outline" size="sm" disabled={busy} onClick={onTurnOn}>Change payment method</Button>

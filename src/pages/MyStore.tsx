@@ -279,7 +279,8 @@ const MyStore = () => {
           <div className="max-w-4xl mx-auto">
             {/* Title row */}
             <div className="flex items-start justify-between mb-4">
-              <h1 className="text-lg font-bold text-gray-900 px-3 py-1">{t("MY STORE")}</h1>
+              {/* Lined up with the logo and name under it (it stood 12 px in), and written as every other heading (2026-12-23). */}
+              <h1 className="py-1 text-lg font-bold text-gray-900">{t("My Store")}</h1>
               <div className="w-6" />
             </div>
 
@@ -337,7 +338,7 @@ const MyStore = () => {
                   </button>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start gap-1 mb-1">
-                      <span className="min-w-0 break-words text-base font-semibold text-gray-900 px-2">
+                      <span className="min-w-0 break-words pr-1 text-base font-semibold text-gray-900">
                         {brandName || t("Add your business name")}
                       </span>
                       {/* A 32 px tap target around a 16 px pencil (it was 16 × 16). */}

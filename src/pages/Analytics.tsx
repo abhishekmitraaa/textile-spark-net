@@ -124,12 +124,13 @@ function Panel({
         className,
       )}
     >
-      <header className="flex items-start justify-between gap-3 px-4 pt-4 lg:px-5 lg:pt-5">
+      {/* Centred on the title: the scope sat a few pixels under it (2026-12-23). */}
+      <header className="flex items-center justify-between gap-3 px-4 pt-4 lg:px-5 lg:pt-5">
         <h2 className={cn("flex min-w-0 items-center gap-2 text-[15px] font-semibold leading-tight", muted ? "text-muted-foreground" : "text-foreground")}>
           {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
           <span className="min-w-0">{title}</span>
         </h2>
-        {scope && <div className="pt-0.5">{scope}</div>}
+        {scope && <div className="flex shrink-0 items-center">{scope}</div>}
       </header>
       {description && <div className="mt-1.5 px-4 text-xs leading-relaxed text-muted-foreground lg:px-5">{description}</div>}
       <div className={cn("px-4 pb-4 pt-3 lg:px-5 lg:pb-5", bodyClassName)}>{children}</div>
