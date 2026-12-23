@@ -152,7 +152,7 @@ const PAGES: Record<string, Row> = {
   "/leads": { title: "Leads | Cosora", description: "Buyer requirements you can quote on.", index: false },
   "/lead-alerts": { title: "Lead Alerts | Cosora", description: "How you are told about new buyer requirements.", index: false },
   "/overseas-leads": { title: "Overseas Leads | Cosora", description: "Requirements from buyers outside India.", index: false },
-  "/quotes": { title: "My Quotes to Buyers | Cosora", description: "The quotes you have sent to buyers and their answers.", index: false },
+  "/quotes": { title: "My Quotes | Cosora", description: "The quotes you have sent to buyers and their answers.", index: false },
   "/advertisements": { title: "Advertise on Cosora | Cosora", description: "Promote your listings or your store, and buy a trust badge.", index: false },
   "/old-advertisements": { title: "Your Campaigns | Cosora", description: "Your running, waiting and past ad campaigns.", index: false },
   "/competitor-ads": { title: "Category Benchmarks | Cosora", description: "How your listings compare with other sellers in your categories.", index: false },

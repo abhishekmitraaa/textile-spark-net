@@ -250,13 +250,16 @@ const VendorLanding = () => {
                 </Link>
               </Button>
               {/* Was a button with no action (2026-12-12). Seller Home shows where a registration stands, and asks a
-                  signed-out visitor to sign in first. */}
-              <Link
-                to="/seller-home"
-                className="flex min-h-[44px] w-full items-center justify-center text-xs font-medium text-brand-vendor underline"
-              >
-                View existing applications
-              </Link>
+                  signed-out visitor to sign in first. Plain words (2026-12-23): it said "View existing applications".
+                  A registered seller's main button already goes there. */}
+              {!vendorRegistered && (
+                <Link
+                  to="/seller-home"
+                  className="flex min-h-[44px] w-full items-center justify-center text-xs font-medium text-brand-vendor underline"
+                >
+                  {user ? "Already registered? Open Seller Home" : "Already registered? Sign in"}
+                </Link>
+              )}
             </div>
           </div>
 

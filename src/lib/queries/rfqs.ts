@@ -103,7 +103,8 @@ function mapQuote(q: RawQuote, v?: RawVendor): VendorQuote {
     file: q.file_path ? { path: q.file_path, name: q.file_name ?? null } : null,
     terms: {
       currency: q.currency, price_per_unit: q.price_per_unit, moq: q.moq, lead_time: q.lead_time,
-      sampling_cost: q.sampling_cost, sample_timeline: q.sample_timeline,
+      sampling_cost: q.sampling_cost, sample_timeline: q.sample_timeline, file_path: q.file_path ?? null,
+      updated_at: q.updated_at ?? null,
     },
   };
 }
@@ -575,7 +576,9 @@ export async function setQuoteStatusDb(id: string, status: QuoteStatus, seen?: Q
     return;
   }
   let q = supabase.from("quotes").update({ status }).eq("id", id).eq("currency", seen.currency);
-  for (const col of ["price_per_unit", "moq", "lead_time", "sampling_cost", "sample_timeline"] as const) {
+  // The quote's file too, and when it was last revised (20261223110000): any revision after the buyer looked, a new
+  // photo or PDF included, or one changed and changed back, moves updated_at, so the accept matches nothing.
+  for (const col of ["price_per_unit", "moq", "lead_time", "sampling_cost", "sample_timeline", "file_path", "updated_at"] as const) {
     const v = seen[col];
     q = v == null ? q.is(col, null) : q.eq(col, v);
   }

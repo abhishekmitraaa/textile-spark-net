@@ -7,7 +7,7 @@ import { CATEGORY_GROUPS } from "@/data/businessCategoryGroups";
 //
 // Both surfaces write the same column (vendor_profiles.category), so they use
 // this one component rather than two copies that drift. It is presentational:
-// it hands the caller a finished list on "Proceed" and knows nothing about
+// it hands the caller a finished list on "Save" and knows nothing about
 // persistence — /business-profile saves optimistically through
 // saveVendorProfile, /onboarding holds the list until the registration is
 // submitted.
@@ -107,7 +107,7 @@ export function AddBusinessCategoriesModal({
   // This component stays mounted while closed, so `local` would otherwise keep
   // whatever it was seeded with on first render. That used to be harmless
   // against a hardcoded array; now that `categories` arrives asynchronously
-  // from the profile row, a stale seed would let "Proceed" save an empty list
+  // from the profile row, a stale seed would let "Save" save an empty list
   // over the vendor's real categories. Re-seed each time the sheet opens.
   useEffect(() => { if (isOpen) setLocal(categories); }, [isOpen, categories]);
 
@@ -148,7 +148,7 @@ export function AddBusinessCategoriesModal({
               onClick={() => { onCategoriesChange(local); onClose(); }}
               className="w-full py-3 bg-brand-vendor text-white font-bold rounded-xl hover:bg-brand-vendor-deep transition-colors"
             >
-              Proceed
+              Save
             </button>
           </div>
         </div>

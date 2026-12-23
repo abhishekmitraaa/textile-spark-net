@@ -110,7 +110,7 @@ test("the PAN step says the format looks right, not that anything was submitted;
   await page.getByRole("button", { name: "Add categories", exact: true }).click();
   await page.getByText("Garment Manufacturer", { exact: true }).click();
   await page.getByRole("button", { name: /Done \(1\)/ }).click();
-  const proceed = page.getByRole("button", { name: "Proceed", exact: true });
+  const proceed = page.getByRole("button", { name: "Save", exact: true });
   if (await proceed.isVisible().catch(() => false)) await proceed.click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByLabel("Business images").setInputFiles([png("front.png")]);
@@ -141,7 +141,7 @@ test("the PAN step says the format looks right, not that anything was submitted;
   await expect(page.getByText("Product details uploaded")).toHaveCount(0);
 
   // Step 9: draw and save a signature, then open the drawer again and Close without saving.
-  await page.getByRole("button", { name: "Open the contract", exact: true }).click({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Read and sign", exact: true }).click({ timeout: 10_000 });
   await page.getByTestId("signature-box").click();
   const canvas = page.locator("canvas");
   // The drawer slides up: read the canvas's place once it has stopped moving, or the stroke lands beside it.

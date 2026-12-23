@@ -92,15 +92,18 @@ test("My Products: each status filter shows its listings, and a rejection shows 
   await ctx.close();
 });
 
-test("Leads shows the open requirement with its budget in words; Quote Requests shows the direct one", async ({ browser }) => {
+// Option A (Mitra, 2026-12-23): Leads holds the requirements, the direct request included; My quotes only the quotes sent.
+test("Leads shows the open requirement with its budget in words and the direct one; My quotes doesn't", async ({ browser }) => {
   const ctx = await sellerContext(browser, gold, false);
   const page = await ctx.newPage();
   await page.goto(`${BUYER_URL}/leads`);
   await expect(page.getByText("Need 2,000 m of khadi for kurtas").first()).toBeVisible();
   await expect(page.getByText(/Up to ₹180/).first()).toBeVisible();
   await expect(page.getByText(/₹0/)).toHaveCount(0);
-  await page.goto(`${BUYER_URL}/quotes`);
   await expect(page.getByText("Quote for handloom khadi").first()).toBeVisible();
+  await page.goto(`${BUYER_URL}/quotes`);
+  await expect(page.getByRole("heading", { level: 1, name: "My quotes" })).toBeVisible();
+  await expect(page.getByText("Need 2,000 m of khadi for kurtas")).toHaveCount(0);
   await ctx.close();
 });
 

@@ -100,10 +100,10 @@ test("#12 the quote form starts empty on another lead", async ({ browser }) => {
 
   await card("A").getByRole("button", { name: "Submit Quote" }).click();
   await page.getByPlaceholder("Price / unit (₹)").fill("450");
-  await page.getByPlaceholder("MOQ").fill("500");
+  await page.getByLabel("Minimum order (optional)").fill("500");
   await card("B").getByRole("button", { name: "Submit Quote" }).click();
   await expect(page.getByPlaceholder("Price / unit (₹)")).toHaveValue("");
-  await expect(page.getByPlaceholder("MOQ")).toHaveValue("");
+  await expect(page.getByLabel("Minimum order (optional)")).toHaveValue("");
   await page.context().close();
 });
 
@@ -158,7 +158,7 @@ test("low: a revised quote shows its revision date, and buyer text isn't machine
   const page = await openAs(browser, seller.session, "/quotes");
   const today = new Date().toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" });
   await expect(page.getByText(`Last updated: ${today}`).first()).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("Submitted 5 Jan 2026").first()).toBeVisible();
+  await expect(page.getByText("Sent 5 Jan 2026").first()).toBeVisible();
   // What the buyer typed is kept out of the page translator.
   const title = page.getByText(`RLQ ${tag} jackets`, { exact: true }).first();
   expect(await title.evaluate((el) => Boolean(el.closest("[data-no-translate]")))).toBe(true);

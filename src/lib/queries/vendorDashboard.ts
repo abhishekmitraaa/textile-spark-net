@@ -142,7 +142,7 @@ export function profileScoreSignals(input: ProfileScoreInput): ProfileScoreSigna
     { key: "reviews",         label: "Collect 20 buyer reviews",              points: w.reviews,         met: input.reviewsCount >= 20,                  href: "/reviews" },
     { key: "social",          label: "Link a social profile",                 points: w.social,          met: hasSocial(input.social),                   href: "/business-profile" },
     { key: "website",         label: "Add your website",                      points: w.website,         met: filled(input.website),                     href: "/business-profile" },
-    { key: "twoQuotes",       label: "Send 2 quotes to buyers",               points: w.twoQuotes,       met: input.quotesSent >= 2,                     href: "/quotes" },
+    { key: "twoQuotes",       label: "Send 2 quotes to buyers",               points: w.twoQuotes,       met: input.quotesSent >= 2,                     href: "/leads" },
     { key: "yearEstablished", label: "Add the year you were established",     points: w.yearEstablished, met: input.yearEstablished != null,             href: "/business-profile" },
     { key: "employeeCount",   label: "Add your team size",                    points: w.employeeCount,   met: filled(input.employeeCount),               href: "/business-profile?focus=employees" },
     { key: "annualTurnover",  label: "Add your annual turnover",             points: w.annualTurnover,  met: filled(input.annualTurnover),              href: "/business-profile?focus=turnover" },

@@ -81,13 +81,15 @@ const sellerNavigation: NavItem[] = [
   { name: "Dashboard", href: "/seller-home", icon: LayoutDashboard },
   { name: "My Products", href: "/products", icon: Package },
   { name: "Upload Product", href: "/upload", icon: Upload },
-  { name: "Quote Requests", href: "/quotes", icon: ClipboardList },
-  { name: "Messages", href: "/chat", icon: MessageCircle },
+  // Plain words (Mitra, 2026-12-23, option A): Leads is buyers' requirements to quote on, My quotes the quotes sent, in
+  // that order; "Chats" as the bottom bar and the page say.
   { name: "Leads", href: "/leads", icon: Users },
+  { name: "My quotes", href: "/quotes", icon: ClipboardList },
+  { name: "Chats", href: "/chat", icon: MessageCircle },
   { name: "Advertisements", href: "/advertisements", icon: Megaphone },
   { name: "Cosora Studio", href: "/cosora-studio", icon: Camera },
   { name: "Analytics", href: "/analytics", icon: TrendingUp },
-  { name: "Subscription", href: "/subscription", icon: Crown },
+  { name: "Plans & billing", href: "/subscription", icon: Crown },
   // Billing: every payment made to Cosora, the printable bill for each, and the
   // delivery state of any physical certificate ordered. Sits below Subscription
   // because that is the page most payments originate from.
@@ -255,7 +257,7 @@ export const DashboardSidebar = ({ isOpen, onClose }: DashboardSidebarProps) => 
             {t(role === "buyer" ? "Buyer Menu" : "Seller Menu")}
           </p>
           {navigation.map((item) => {
-            // "Messages" stays lit inside an open thread (/chats/:id), which is
+            // "Chats" stays lit inside an open thread (/chats/:id), which is
             // shared by both sides and so can't match either hub href exactly.
             const isActive =
               location.pathname === item.href ||

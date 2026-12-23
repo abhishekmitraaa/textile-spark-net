@@ -590,7 +590,7 @@ const UploadVideo = () => {
 
           {/* LEFT — Upload form */}
           <motion.div variants={section} className="flex-1 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
-            <h2 className="text-sm font-bold text-gray-900">Upload Video</h2>
+            <h2 className="text-sm font-bold text-gray-900">Upload a video</h2>
 
             {/* Drop zone / video preview */}
             {!selectedFile ? (
@@ -614,10 +614,16 @@ const UploadVideo = () => {
                   <Video className={cn("w-8 h-8 transition-colors", dragActive ? "text-brand-vendor" : "text-gray-400")} />
                 </div>
                 <div className="text-center px-4">
+                  {/* A phone has nothing to drag (plain words, 2026-12-23). */}
                   <p className="text-sm font-semibold text-gray-900">
-                    {dragActive ? "Drop your video here" : "Drag & drop your video"}
+                    {dragActive ? "Drop your video here" : (
+                      <>
+                        <span className="lg:hidden">Choose a video</span>
+                        <span className="hidden lg:inline">Drag & drop your video</span>
+                      </>
+                    )}
                   </p>
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <p className="hidden text-xs text-gray-400 mt-0.5 lg:block">
                     or <span className="text-brand-vendor font-semibold">browse files</span>
                   </p>
                 </div>

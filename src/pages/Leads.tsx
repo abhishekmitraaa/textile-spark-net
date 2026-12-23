@@ -75,10 +75,13 @@ const Leads = () => {
         <motion.div variants={section}>
           <h1 className="text-xl font-semibold text-foreground lg:text-2xl">Leads</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Live buyer requirements you can quote on. Your quote reaches the buyer's My Quotes instantly.
+            Buyers' requirements you can quote on. A quote you send reaches the buyer straight away.
           </p>
-          {(entitlements?.features.lead_alerts || entitlements?.features.overseas_leads) && (
-            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+          {/* Option A (Mitra, 2026-12-23): requirements here, the quotes sent on My quotes. */}
+          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+            <Link to="/quotes" className="inline-flex min-h-[44px] items-center gap-1 text-sm font-medium text-brand-vendor hover:underline lg:min-h-0" data-testid="my-quotes-link">
+              Quotes you've sent <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
               {entitlements?.features.lead_alerts && (
                 <Link to="/lead-alerts" className="inline-flex items-center gap-1 text-sm font-medium text-brand-vendor hover:underline" data-testid="lead-alerts-link">
                   How you're told about new requirements <ArrowRight className="h-3.5 w-3.5" />
@@ -89,8 +92,7 @@ const Leads = () => {
                   Overseas requirements <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               )}
-            </div>
-          )}
+          </div>
         </motion.div>
 
         <motion.div variants={section}>

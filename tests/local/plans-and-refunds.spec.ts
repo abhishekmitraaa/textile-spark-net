@@ -73,7 +73,7 @@ test("upgrade is prorated, a downgrade waits for the next period, and only one i
   expect(sql(`select plan_id || '|' || scheduled_plan_id from public.vendor_subscriptions where vendor_id = '${who.id}'`)).toBe("gold|silver");
 
   // Only one period is paid ahead: renewing Gold is off, and another lower plan is refused before paying.
-  await expect(page.getByRole("button", { name: /^Current Plan/ }).first()).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Current plan/i }).first()).toBeDisabled();
   await choose(page, /^Switch to Basic/);
   await expect(page.getByText("You've already paid for your next plan period. You can change plans again once it starts.")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Pay |Activate for free/ })).toBeDisabled();

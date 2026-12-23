@@ -363,6 +363,26 @@ undocumented. Deep technical rationale for each lives in
     joins the bill by itself.
   - **A phone number is shown grouped** with `displayPhone()` (`src/lib/contactPhone.ts`): "+91 98241 00231".
   - **A disabled Next in registration says why**, in red under it (`docsProblem`, `productProblem`).
+- **Seller suggestions Mitra chose on 2026-12-23** (migrations `20261223100000`, hardened by `20261223110000`).
+  - **A live listing whose only change is its price stays live** ("the change in pricing doesnt have to go under the
+    review"): price, the price it is marked down from, a unit the form offers (`public.listing_unit_known()`, the list of
+    `unitOptionsFor()`) and the currency "₹" (`admin.listing_edit_rereview()`). Anything else, a made-up unit included,
+    goes to review. A new unit goes in `listing_unit_known()` with `moqWithUnit()` and `moq_text()`.
+  - **Out of stock is the seller's pause** (`products.paused_by_seller`, `product_set_out_of_stock()`): hidden from buyers,
+    counted against no limit, back with "Show again" and no review; the plan never resumes it and "Choose which stay live"
+    never offers it. Edited while out of stock beyond its price, it comes back through review (`products_pause_guard`).
+  - **A quote's photo or PDF stays as the buyer saw it** (private `quote-files`, `src/lib/quoteFiles.ts`): uploaded
+    before the quote is saved, which may name only a file that is there (`quote_file_must_exist`); once named, nobody
+    deletes, moves or overwrites it, the storage service included (`quote_file_pinned` on `storage.objects`, both under
+    one lock per path). A new file is a revision (`updated_at`, the buyer's `quote_revised` notice), and accepting a
+    quote matches `updated_at` as well as the terms (`setQuoteStatusDb`), so a quote revised after the buyer looked can't
+    be accepted unseen.
+- **Plain words on the seller side, option A** (Mitra, 2026-12-23: "do option A for the plain words";
+  `documentation/plain-words-plan-2026-12-23.md`). **Leads** (`/leads`) is buyers' requirements to quote on, direct
+  requests first; **My quotes** (`/quotes`) is only the quotes sent and the buyers' answers, never the requirements again.
+  The menu reads Leads, My quotes, Chats, Plans & billing. A seller page says "Requirement no.", "Minimum order",
+  "Delivery time", never RFQ, MOQ or Lead time; asks a phone to add or choose a file, never to drag one; and is written in
+  sentence case. A new seller page or label follows the same words; "Leads" stays "Leads" (sellers in the trade say it).
 - **Every list of listings filters the same way** (Mitra, 2026-12-23: "filters relevant to just shirts should come up";
   `documentation/filters-plan-2026-12-23.md`). `buildResultFacets()` (`src/lib/searchFacets.ts`) decides the filters from the
   listings themselves; `<FilterSheet>` (phone: the filter names on the left, the choices on the right), `<FilterSidebar>`

@@ -194,7 +194,7 @@ test.describe("Vendor analytics is counted, not fabricated", () => {
     expect(body, "the ₹24.5L Total Order Value fixture is back").not.toContain("₹24.5L");
     expect(body, "the 1.5 days response-time fixture is back").not.toContain("1.5 days");
     expect(body, "the 'This Month: 8 quotes' fixture is back").not.toContain("This Month: 8 quotes");
-    expect(body).toContain("Total Order Value");
+    expect(body.toLowerCase()).toContain("total order value");
 
     await pageObj.screenshot({ path: path.join(SHOTS, "quotes-performance.png"), fullPage: true });
     await ctx.close();

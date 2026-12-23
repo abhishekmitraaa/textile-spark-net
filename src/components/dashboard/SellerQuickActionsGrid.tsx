@@ -41,7 +41,7 @@ const primaryActions: QuickActionItem[] = [
 ];
 
 const secondaryActions: QuickActionItem[] = [
-  { name: "My Quotes", icon: FileText, href: "/quotes", color: "text-brand-vendor", bgColor: "bg-brand-vendor/10" },
+  { name: "My quotes", icon: FileText, href: "/quotes", color: "text-brand-vendor", bgColor: "bg-brand-vendor/10" },
   // Website and email are both fields of Business Profile's Contact Details
   // section, not My Store — `?focus=` scrolls to and highlights it, the same
   // deep link the Profile Score checklist uses for these two tasks.

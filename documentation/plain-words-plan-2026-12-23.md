@@ -1,7 +1,8 @@
 # Plain words on the seller side: plan (2026-12-23)
 
 Seller suggestion 7 of `documentation/vendor-side-check-2026-12-23.md`. Mitra (2026-12-23): "just make the plan for the 7 and
-tell me what the plan is". Nothing here is built yet.
+tell me what the plan is", then "do option A for the plain words". Built on branch `fix/plain-words-2026-12-23`: see
+section 5.
 
 The aim: a seller of about 40 who isn't used to apps reads every button and heading once and knows what it does. Words
 that only Cosora's team or the software uses (RFQ, MOQ, checkpoint, unlocked) give way to the words a seller uses at the
@@ -68,3 +69,26 @@ addresses (one migration line each, `notificationKindMeta` in the app).
 - Option A or B for the two requirement pages.
 - Whether "Leads" stays "Leads" or becomes "Buyer requirements" (sellers in the trade say "enquiries" or "leads"; "Leads" is
   kept in this plan).
+
+## 5. What was built (2026-12-23)
+
+Mitra chose **option A**; "Leads" stays "Leads".
+
+- **Leads** keeps the requirements (direct requests first) and links to "Quotes you've sent". **My quotes** (`/quotes`, it
+  was "Quotation Requests") shows only the quotes sent: no requirement list, one heading, "See buyer requirements" links to
+  Leads. Seller Home's tile reads "My quotes"; the profile-score task "Send 2 quotes to buyers" opens Leads.
+- The seller menu: Leads, My quotes, Chats (was Messages), Plans & billing (was Subscription).
+- Every word in section 2's table, plus on My quotes: "Requirement no. …", "Price: ₹… per unit", "Minimum order",
+  "Delivery time", "Waiting for the buyer", "Not chosen", "How you're doing", "Average reply time", "Total order value",
+  "N quotes on this requirement", "The buyer's answer", "Continue the chat", "Open the chat" (it said "View Order Details"
+  and opened the chat), "Call the buyer", sorts "Newest first / Highest price / Lowest price / By status".
+- The buyer's quote cards and comparison table say "Price per unit", "Minimum order", "Delivery time". The quote form's
+  boxes show "e.g. 100" and "e.g. 20 days" under their labels.
+- Leads' headings in sentence case ("Buyer requirements", "Direct quote requests"); the plans page "Choose your plan".
+- 58 new lines in Hindi and Gujarati.
+- Tests: `tests/local/plain-words-2026-12-23.spec.ts` (6) and 14 test files brought up to the new words (131 tests pass).
+
+Also on this branch, from the automated security review of the 2026-12-23 release: migration
+`20261223110000_seller_suggestions_hardening.sql` (a price edit stays live only with a known unit and "₹"; a quote's file is
+pinned once named, for every role; a new file is a revision the buyer is told about; accepting checks `updated_at`).
+`scripts/seller-suggestions/hardening.sql` checks it on the local copy.

@@ -115,7 +115,7 @@ const ROUTE_CONTEXT: Array<[string[], string]> = [
   [["/kyc"], "Opening your documents"],
   [["/reviews"], "Opening your reviews"],
   [["/settings"], "Opening your settings"],
-  [["/chat", "/chats"], "Opening your messages"],
+  [["/chat", "/chats"], "Opening your chats"],
   [["/onboarding"], "Opening your registration"],
 ];
 

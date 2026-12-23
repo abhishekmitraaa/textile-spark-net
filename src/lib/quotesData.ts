@@ -135,6 +135,10 @@ export interface QuoteTerms {
   lead_time: string | null;
   sampling_cost: number | null;
   sample_timeline: string | null;
+  /** The quote's photo or PDF in the quote-files bucket. */
+  file_path: string | null;
+  /** When the seller last revised the quote (the database's quotes_touch_updated_at); null until then. */
+  updated_at: string | null;
 }
 
 // ── Money formatting (₹ whole rupees, or with paise when it has them; $ two decimals) ──

@@ -51,7 +51,7 @@ const scoreItems = [
   { key: "reviews",         label: "Collect 20 buyer reviews", href: "/reviews", Icon: Star },
   { key: "social",          label: "Link a social profile", href: "/add-social-links", Icon: Share2 },
   { key: "website",         label: "Add your website", href: "/business-profile?focus=contact-details", Icon: Globe },
-  { key: "twoQuotes",       label: "Send 2 quotes to buyers", href: "/quotes", Icon: Send },
+  { key: "twoQuotes",       label: "Send 2 quotes to buyers", href: "/leads", Icon: Send },
   { key: "yearEstablished", label: "Add the year you were established", href: "/business-profile?focus=year-established", Icon: Calendar },
   { key: "employeeCount",   label: "Add your team size", href: "/business-profile?focus=employees", Icon: Users },
   { key: "annualTurnover",  label: "Add your annual turnover", href: "/business-profile?focus=turnover", Icon: IndianRupee },

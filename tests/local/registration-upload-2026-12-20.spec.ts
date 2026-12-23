@@ -94,7 +94,7 @@ test("registration: each skippable step says so on arrival, and a photo and a na
   await page.screenshot({ path: `${SHOTS}/ru-5-product-open.png`, fullPage: true });
   await next.click();
 
-  await page.getByRole("button", { name: "Open the contract", exact: true }).click({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Read and sign", exact: true }).click({ timeout: 10_000 });
   await page.locator("#contract-name").fill("Evident Owner");
   await drawSignature(page);
   await page.locator("#supplier-agreement").click();

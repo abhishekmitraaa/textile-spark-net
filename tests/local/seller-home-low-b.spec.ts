@@ -214,7 +214,8 @@ test("a direct request's reference image is private and shows for the seller it 
   const pub = await fetch(`${stack().API}/storage/v1/object/public/rfq-attachments/${path}`);
   expect(pub.ok).toBe(false);
 
-  const p = await open(browser, s.session, "/quotes");
+  // Direct requests are on Leads since option A (2026-12-23); My quotes lists only the quotes sent.
+  const p = await open(browser, s.session, "/leads");
   const img = p.getByRole("img", { name: "Reference 1" }).first();
   await expect(img).toBeVisible({ timeout: 30_000 });
   expect(await img.getAttribute("src")).toContain("/object/sign/rfq-attachments/");

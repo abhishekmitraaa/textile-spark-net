@@ -154,7 +154,7 @@ function ReplyableReviewCard({
 
         {replyBody ? (
           <div className="mt-3 bg-blue-50 rounded-lg p-3 border-l-2 border-brand-vendor">
-            <p className="text-xs font-semibold text-brand-vendor mb-1">Your Reply</p>
+            <p className="text-xs font-semibold text-brand-vendor mb-1">Your reply</p>
             <p data-no-translate className="text-sm text-gray-600">{replyBody}</p>
           </div>
         ) : (
@@ -198,7 +198,7 @@ function ReplyableReviewCard({
                     disabled={!text.trim() || posting}
                     onClick={post}
                   >
-                    {posting ? "Posting…" : "Post Reply"}
+                    {posting ? "Posting…" : "Post reply"}
                   </Button>
                 </div>
               </div>
@@ -359,9 +359,10 @@ const Reviews = () => {
       <motion.div variants={reduced ? {} : page} initial="hidden" animate="show" className="space-y-5 pb-8">
         <h1 className="text-lg font-bold text-gray-900">Reviews</h1>
 
-        {/* ── Get Ratings Section ── */}
+        {/* ── Your rating (plain words, 2026-12-23: the three headings were "Get Ratings", "Rate My Business" and
+              "Respond To Reviews") ── */}
         <motion.div variants={section}>
-          <h2 className="text-base font-bold text-brand-vendor mb-3">Get Ratings</h2>
+          <h2 className="text-base font-bold text-brand-vendor mb-3">Your rating</h2>
 
           {/* The same four states as the list: a signed-out visitor's query never
               runs (so never stops pending), and a failed read is not "no reviews". */}
@@ -388,7 +389,7 @@ const Reviews = () => {
                 <div className="flex items-center gap-2">
                   <span className="text-2xl font-bold text-gray-900">{rating}/5</span>
                   <Stars value={Math.floor(rating)} size="h-4 w-4" />
-                  <span className="text-xs text-gray-500">Reviewed by {reviewerCount} {reviewerCount === 1 ? "User" : "Users"}</span>
+                  <span className="text-xs text-gray-500">{reviewerCount === 1 ? "1 review" : `${reviewerCount} reviews`}</span>
                 </div>
               </div>
 
@@ -396,7 +397,7 @@ const Reviews = () => {
               <div className="space-y-1.5">
                 {ratingBreakdown.map((b) => (
                   <div className="flex items-center gap-2" key={b.stars}>
-                    <span className="text-xs text-gray-500 w-10">{b.stars} Star</span>
+                    <span className="text-xs text-gray-500 w-10">{b.stars} star</span>
                     <div className="flex-1 bg-gray-100 rounded-full h-2">
                       <div className="bg-green-500 h-2 rounded-full transition-all" style={{ width: `${b.percent}%` }} />
                     </div>
@@ -414,9 +415,9 @@ const Reviews = () => {
           )}
         </motion.div>
 
-        {/* ── Rate My Business / QR Section ── */}
+        {/* ── Ask for reviews: the QR code ── */}
         <motion.div variants={section}>
-          <h2 className="text-base font-bold text-gray-900 mb-3">Rate My Business</h2>
+          <h2 className="text-base font-bold text-gray-900 mb-3">Ask for reviews</h2>
 
           <div className="flex items-center gap-3">
             {/* The 56px "QR thumbnail" that used to sit here was the same lucide
@@ -431,7 +432,7 @@ const Reviews = () => {
               onClick={() => setQrOpen(true)}
             >
               <Share2 className="h-4 w-4" />
-              Share QR Code
+              Share your QR code
             </motion.button>
 
             {/* Chevron toggle */}
@@ -447,9 +448,9 @@ const Reviews = () => {
           </div>
         </motion.div>
 
-        {/* ── Respond To Reviews ── */}
+        {/* ── Reply to reviews ── */}
         <motion.div variants={section}>
-          <h2 className="text-base font-bold text-brand-vendor mb-3">Respond To Reviews</h2>
+          <h2 className="text-base font-bold text-brand-vendor mb-3">Reply to reviews</h2>
 
           {/* Store reviews are about the business; product reviews are left on
               one of its listings. Both reach the vendor here, and both take a reply. */}
@@ -501,7 +502,7 @@ const Reviews = () => {
             >
               {/* Modal header */}
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-base font-bold text-gray-900">Rate My Business</h3>
+                <h3 className="text-base font-bold text-gray-900">Ask for reviews</h3>
                 <button
                   onClick={() => setQrOpen(false)}
                   className="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"

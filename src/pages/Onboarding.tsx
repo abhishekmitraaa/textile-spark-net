@@ -1119,14 +1119,14 @@ export default function Onboarding() {
       state: businessInfoComplete ? "done" : "locked",
     },
     {
-      label: "Products details",
+      label: "Your first product",
       step: 8,
       helper: "Category, Products.",
       icon: Package,
       state: currentStep > 8 ? "done" : "locked",
     },
     {
-      label: "Partner contract",
+      label: "Supplier agreement",
       step: 9,
       helper: "",
       icon: FileSignature,
@@ -1461,11 +1461,12 @@ export default function Onboarding() {
             </button>
             <div className="rounded-[1.75rem] bg-[#f5f5f5] p-4 shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-vendor">{`Step ${TOTAL_STEPS} of ${TOTAL_STEPS} · Last step`}</p>
-              <h1 className="mt-2 text-2xl font-bold text-brand-ink">Partner contract checkpoint</h1>
+              {/* Plain words (Mitra, 2026-12-23): "Partner contract checkpoint", "unlocked", "e-signature screen". */}
+              <h1 className="mt-2 text-2xl font-bold text-brand-ink">Sign the supplier agreement</h1>
               <p className="mt-2 text-sm text-brand-ink">
                 {documentsSkipped || (productSkipped && !hasProduct)
                   ? "What you skipped can be added after you register. Sign the supplier agreement to send your registration."
-                  : "All prior steps are complete. Review the final contract details before signing the supplier agreement."}
+                  : "Read the agreement, then sign it to send your registration."}
               </p>
 
               <div className="mt-5 space-y-3">
@@ -1506,17 +1507,17 @@ export default function Onboarding() {
               <div className="mt-5 rounded-2xl border border-brand-border bg-white p-4">
                 <div className="flex items-center gap-2 text-sm font-medium text-brand-ink">
                   <FileSignature className="h-4 w-4 text-brand-vendor" />
-                  Edit the final contract details
+                  Your agreement
                 </div>
                 <p className="mt-2 text-sm text-[#6b7280]">
-                  The partner contract is now unlocked. Tap the button below to enter the e-signature screen.
+                  Read it and sign with your finger or mouse.
                 </p>
                 <Button
                   type="button"
                   className="mt-4 w-full rounded-full bg-brand-vendor text-white font-semibold"
                   onClick={() => goToStep(TOTAL_STEPS, { contract: true })}
                 >
-                  Open the contract
+                  Read and sign
                 </Button>
               </div>
             </div>

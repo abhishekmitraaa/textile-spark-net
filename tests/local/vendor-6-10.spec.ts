@@ -62,8 +62,8 @@ test("#6 a quote card counts every seller's quotes on the requirement", async ({
   await quote(a, rfq, 120);
   await quote(b, rfq, 110);
   const page = await openAs(browser, a.session, "/quotes");
-  const card = page.locator("div", { has: page.getByText(`V6 ${tag} polos`) }).filter({ hasText: "quotes total" }).last();
-  await expect(card).toContainText("2 quotes total", { timeout: 30_000 });
+  const card = page.locator("div", { has: page.getByText(`V6 ${tag} polos`) }).filter({ hasText: "quotes on this requirement" }).last();
+  await expect(card).toContainText("2 quotes on this requirement", { timeout: 30_000 });
   await page.context().close();
 });
 

@@ -1074,8 +1074,10 @@ const Upload = () => {
                 <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-secondary lg:mb-4 lg:h-12 lg:w-12">
                   <UploadIcon className="h-5 w-5 text-muted-foreground lg:h-6 lg:w-6" />
                 </div>
+                {/* A phone has nothing to drag (plain words, 2026-12-23). */}
                 <p className="mb-1 text-sm font-medium text-foreground lg:mb-2">
-                  Drag and drop images here
+                  <span className="lg:hidden">Add photos</span>
+                  <span className="hidden lg:inline">Drag and drop images here</span>
                 </p>
                 <p className="mb-3 text-xs text-muted-foreground lg:mb-4">
                   JPG, PNG, WebP, MP4, PDF up to 10MB (max 6 images, 3 videos, 3 PDFs)

@@ -157,7 +157,7 @@ not done.
 | 1 | A change of price (price, compare-at price, unit) keeps a live listing live; any other change still goes to review (`admin.listing_edit_rereview`). |
 | 4 | Basic allows 15 listings (`subscription_plans.limits.product_cap` and its copy); paused Basic listings came back. |
 | 6 | Registration fills the state from an Indian pincode; steps 2–4 show "Step N of 9" and the bar like the rest. |
-| 7 | Plan only: `documentation/plain-words-plan-2026-12-23.md`. |
+| 7 | Plan first, then option A built (Mitra: "do option A for the plain words"), on `fix/plain-words-2026-12-23`: `documentation/plain-words-plan-2026-12-23.md` §5. |
 | 8 | Labelled quote boxes, a photo or PDF with a quote (private `quote-files`), no repeated budget lines. |
 | 9 | "Mark out of stock" / "Show again" on Products; out of stock is hidden from buyers and counts against no limit. |
 | 10 | Seven category names in one style; one Add button in the category sheet. |
@@ -168,6 +168,11 @@ Then the filters on both sides were redone: `documentation/filters-plan-2026-12-
 
 ## Release
 
-Nothing here is live. The branch sits on main 67f6fff (the buyer check went live on 2026-12-23 while this check ran). It needs
-migration `20261223100000_seller_suggestions.sql` on production first (applied on the local copy only), then the buyer and
-admin branches.
+**Live 2026-12-23** (Mitra: "release it"). Migration `20261223100000_seller_suggestions.sql` went to production first by the
+CLI (its nine functions then matched the tested local copy), then buyer main fc690fa and admin main a81d35b. Vercel refused
+the first buyer build: with production's longer Supabase address and key the first load was 44 bytes over its 222 KB budget
+(the local build passed). The seller-only half of `queries/products.ts` moved to `queries/myProducts.ts` (main 80bf6f6,
+first load 220.3 KB) and the core catalogues followed (6f3ac35); that build went live.
+
+Suggestion 7 (plain words, option A) and the security hardening of this release are on `fix/plain-words-2026-12-23`:
+`documentation/plain-words-plan-2026-12-23.md` §5.

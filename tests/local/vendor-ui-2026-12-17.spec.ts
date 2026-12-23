@@ -5,7 +5,7 @@
  *     buyer buttons only say it's a preview.
  *   * The last buttons of Upload clear the phone's bottom bar at the end of the page.
  *   * The listing's location suggests places as it's typed (Photon, stubbed here), and a pick sets Country of Origin.
- *   * "Browse open RFQs" on Quotes opens Leads.
+ *   * "See buyer requirements" (it was "Browse open RFQs") on My quotes opens Leads.
  *   * Registration: the business photos step can be skipped, and the agreement takes a hand-drawn signature only.
  */
 import { expect, test } from "@playwright/test";
@@ -174,12 +174,13 @@ test("Upload: the last buttons clear the phone's bottom bar; the location sugges
   await ctx.close();
 });
 
-test("Quotes' Browse open RFQs opens Leads", async ({ browser }) => {
+// "Browse open RFQs" became "See buyer requirements", a link (plain words, 2026-12-23).
+test("My quotes' See buyer requirements opens Leads", async ({ browser }) => {
   const seller = await freshAccount(`q${tag}`, { seller: true });
   const ctx = await contextWithSession(browser, seller.session, { width: 390, height: 860 }, true);
   const page = await ctx.newPage();
   await page.goto(`${BUYER_URL}/quotes`);
-  await page.getByRole("button", { name: "Browse open RFQs" }).click();
+  await page.getByRole("link", { name: "See buyer requirements" }).first().click();
   await expect(page).toHaveURL(/\/leads$/);
   await ctx.close();
 });

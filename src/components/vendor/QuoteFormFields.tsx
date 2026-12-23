@@ -36,13 +36,13 @@ export function QuoteFormFields({ id, form, setForm }: {
         </div>
         <div>
           <label htmlFor={`${id}-moq`} className={LABEL}>Minimum order (optional)</label>
-          <input id={`${id}-moq`} className={INPUT} inputMode="numeric" placeholder="MOQ" value={form.moq}
+          <input id={`${id}-moq`} className={INPUT} inputMode="numeric" placeholder="e.g. 100" value={form.moq}
             onChange={(e) => setForm((f) => ({ ...f, moq: e.target.value }))} />
         </div>
       </div>
       <div>
         <label htmlFor={`${id}-lead`} className={LABEL}>Delivery time (optional)</label>
-        <input id={`${id}-lead`} className={INPUT} placeholder="Lead time (e.g. 20 days)" value={form.leadTime}
+        <input id={`${id}-lead`} className={INPUT} placeholder="e.g. 20 days" value={form.leadTime}
           onChange={(e) => setForm((f) => ({ ...f, leadTime: e.target.value }))} />
       </div>
       <div>

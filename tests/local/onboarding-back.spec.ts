@@ -54,7 +54,7 @@ async function toStep5(page: Page) {
   await page.getByRole("button", { name: "Add categories" }).click();
   await page.getByText("Garment Manufacturer", { exact: true }).click();
   await page.getByRole("button", { name: /Done \(1\)/ }).click();
-  const proceed = page.getByRole("button", { name: "Proceed", exact: true });
+  const proceed = page.getByRole("button", { name: "Save", exact: true });
   if (await proceed.isVisible().catch(() => false)) await proceed.click();
 }
 async function toStep6(page: Page) {
@@ -83,8 +83,8 @@ async function toStep8(page: Page) {
 }
 async function toContract(page: Page) {
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(heading(page, "Partner contract checkpoint")).toBeVisible({ timeout: 10_000 });
-  await page.getByRole("button", { name: "Open the contract", exact: true }).click();
+  await expect(heading(page, "Sign the supplier agreement")).toBeVisible({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Read and sign", exact: true }).click();
   await expect(heading(page, "E-Signature")).toBeVisible();
 }
 
@@ -167,16 +167,16 @@ test("step 9 has a Back on both screens, and the phone's back works there too", 
   await toStep8(page); await toContract(page);
 
   await page.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(heading(page, "Partner contract checkpoint")).toBeVisible();
+  await expect(heading(page, "Sign the supplier agreement")).toBeVisible();
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(step(page, 8)).toBeVisible();
   await expect(page.locator("#product-name")).toHaveValue("Spec Cotton Kurta");
 
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("button", { name: "Open the contract", exact: true }).click({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Read and sign", exact: true }).click({ timeout: 10_000 });
   await expect(heading(page, "E-Signature")).toBeVisible();
   await page.goBack();
-  await expect(heading(page, "Partner contract checkpoint")).toBeVisible();
+  await expect(heading(page, "Sign the supplier agreement")).toBeVisible();
   await ctx.close();
 });
 

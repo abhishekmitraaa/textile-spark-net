@@ -119,7 +119,7 @@ export async function register(page: Page, o: RegisterOpts = {}) {
     await page.getByRole("button", { name: "Add categories", exact: true }).click();
     await page.getByText("Garment Manufacturer", { exact: true }).click();
     await page.getByRole("button", { name: /Done \(1\)/ }).click();
-    const proceed = page.getByRole("button", { name: "Proceed", exact: true });
+    const proceed = page.getByRole("button", { name: "Save", exact: true });
     if (await proceed.isVisible().catch(() => false)) await proceed.click();
     await page.getByRole("button", { name: "Next", exact: true }).click();
   }
@@ -166,7 +166,7 @@ export async function register(page: Page, o: RegisterOpts = {}) {
     await page.getByRole("button", { name: "Next", exact: true }).click();  // step 8 adds the product; nothing is sent until step 9
   }
   // Step 9: the agreement.
-  await page.getByRole("button", { name: "Open the contract", exact: true }).click({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Read and sign", exact: true }).click({ timeout: 10_000 });
   await page.locator("#contract-name").fill("Spec Owner");
   if (!o.noSignature) await drawSignature(page);
   await page.locator("#supplier-agreement").click();

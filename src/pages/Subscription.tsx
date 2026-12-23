@@ -369,11 +369,12 @@ export default function Subscription() {
         <motion.div variants={section} className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Badge variant="outline" className="mb-3 border-brand-vendor/30 bg-brand-vendor/10 text-brand-vendor">
-              <Sparkles className="mr-1 h-3 w-3" /> Upgrade &amp; Save
+              <Sparkles className="mr-1 h-3 w-3" /> Upgrade &amp; save
             </Badge>
-            <h1 className="text-3xl font-bold text-foreground lg:text-4xl">Choose Your Growth Plan</h1>
+            {/* Plain words (2026-12-23): "Choose Your Growth Plan", "Unlock premium features and accelerate…". */}
+            <h1 className="text-3xl font-bold text-foreground lg:text-4xl">Choose your plan</h1>
             <p className="mt-2 max-w-xl text-muted-foreground">
-              Unlock premium features and accelerate your business growth. Yearly billing = 2 months free.
+              Pick the plan that suits your business. Pay yearly and get 2 months free.
             </p>
           </div>
           <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-sm">
@@ -613,8 +614,8 @@ export default function Subscription() {
                         >
                           {busy ? (
                             <><Loader2 className="mr-1 h-4 w-4 animate-spin" /> Processing…</>
-                          ) : plan.id === "free" ? (isCurrent ? "Current Plan" : "Default")
-                            : renewBlocked || (isCurrent && plan.is_invite_only) ? "Current Plan"
+                          ) : plan.id === "free" ? (isCurrent ? "Current plan" : "Default")
+                            : renewBlocked || (isCurrent && plan.is_invite_only) ? "Current plan"
                             : plan.is_invite_only ? (<><Lock className="mr-1 h-3.5 w-3.5" /> By invitation</>)
                             : (<>{action}<ArrowRight className="ml-1 h-4 w-4" /></>)}
                         </Button>

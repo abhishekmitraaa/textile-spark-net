@@ -399,10 +399,16 @@ const UploadCatalogue = () => {
                 />
               </div>
               <div className="text-center">
+                {/* A phone has nothing to drag (plain words, 2026-12-23). */}
                 <p className="text-sm font-semibold text-gray-900">
-                  {dragActive ? "Drop your PDF here" : "Drag & drop your catalogue"}
+                  {dragActive ? "Drop your PDF here" : (
+                    <>
+                      <span className="lg:hidden">Choose a PDF</span>
+                      <span className="hidden lg:inline">Drag & drop your catalogue</span>
+                    </>
+                  )}
                 </p>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="hidden text-xs text-gray-400 mt-0.5 lg:block">
                   or <span className="text-brand-vendor font-semibold">browse files</span>
                 </p>
               </div>

@@ -243,5 +243,5 @@ test("Leads and Quotes show an error with Try again when the read fails", async 
   await expect(page.getByText("No open buyer requirements right now")).toHaveCount(0);
   await page.goto(`${BUYER_URL}/quotes`);
   await expect(page.getByText("Your quotes couldn't be loaded")).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText("No quotes submitted yet")).toHaveCount(0);
+  await expect(page.getByText("No quotes sent yet")).toHaveCount(0);
 });

@@ -43,6 +43,7 @@ import { cdnUrl } from "@/lib/imageCdn";
 import { COSORA_GOOGLE_REVIEW } from "@/lib/supportContact";
 import CosoraLogo from "@/components/CosoraLogo";
 import { displayPhone } from "@/lib/contactPhone";
+import { useVendorEntitlements } from "@/lib/queries/entitlements";
 
 // ─────────────────────────────────────────────────────────────
 // SHARE APP MODAL
@@ -210,6 +211,8 @@ const MyStore = () => {
   const { user, signOut } = useAuth();
   const qc = useQueryClient();
   const { data: store, isLoading } = useMyVendorProfile(user?.id);
+  // Lead alerts are a plan's page (subscriptions P6); without it the row opens Settings' notices, as before.
+  const { data: entitlements } = useVendorEntitlements(user?.id);
   const { score, isLoading: scoreLoading } = useProfileScoreState();
   const [shareOpen, setShareOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
@@ -476,7 +479,8 @@ const MyStore = () => {
                       The badge counted nothing, so it is gone with the dead
                       handler; the row now opens the notification preferences
                       it was always naming. */}
-                  <MenuRow icon={Bell}          label={t("Lead Notification")} onClick={() => navigate("/settings")} />
+                  {/* "Lead alerts", the name of the page it opens on a plan that has one (plain words, 2026-12-23). */}
+                  <MenuRow icon={Bell}          label={t("Lead alerts")}       onClick={() => navigate(entitlements?.features.lead_alerts ? "/lead-alerts" : "/settings")} />
                 </div>
               </div>
             </motion.div>

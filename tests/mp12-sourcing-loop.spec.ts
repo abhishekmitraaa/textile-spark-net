@@ -128,8 +128,8 @@ test.describe.serial("MP12 sourcing loop: request → quote → accept, and the 
     const card = requestCard(page, openTitle);
     await card.getByRole("button", { name: "Submit Quote" }).click();
     await card.getByPlaceholder("Price / unit (₹)").fill("185");
-    await card.getByPlaceholder("MOQ").fill("200");
-    await card.getByPlaceholder("Lead time (e.g. 20 days)").fill("Twenty days");
+    await card.getByLabel("Minimum order (optional)").fill("200");
+    await card.getByLabel("Delivery time (optional)").fill("Twenty days");
     await card.getByRole("button", { name: "Send Quote" }).click();
     await expect(page.getByText("Quote submitted", { exact: true }).first()).toBeVisible();
 

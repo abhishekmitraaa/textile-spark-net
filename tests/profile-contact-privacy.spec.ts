@@ -222,7 +222,7 @@ test("vendor Call Buyer gets the number from call_buyer_contact(), and is refuse
     expect(acceptErr).toBeNull();
 
     await page.goto("/quotes", { waitUntil: "networkidle" });
-    const callButton = page.getByRole("button", { name: "Call Buyer" });
+    const callButton = page.getByRole("button", { name: /^Call (the )?buyer$/i });
     await expect(callButton).toHaveCount(1);
 
     const released = page.waitForResponse((r) => r.url().includes("/rest/v1/rpc/call_buyer_contact"));

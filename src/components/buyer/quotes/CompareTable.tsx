@@ -50,13 +50,13 @@ export default function CompareTable({ quotes, onClose, onChat, onCall }: Props)
                   </tr>
                 </thead>
                 <tbody className="text-xs">
-                  <Row label="Price/Unit">
+                  <Row label="Price per unit">
                     {quotes.map((q) => <td key={q.id} className="px-4 py-3 font-bold text-brand-buyer whitespace-nowrap">{showBoth(q.pricePerUnit, fmtMoney(q.currency, q.pricePerUnit), q.currency)}</td>)}
                   </Row>
-                  <Row label="MOQ">
+                  <Row label="Minimum order">
                     {quotes.map((q) => <td key={q.id} className="px-4 py-3 text-gray-700 whitespace-nowrap">{q.moq.toLocaleString("en-IN")} units</td>)}
                   </Row>
-                  <Row label="Lead Time">
+                  <Row label="Delivery time">
                     {quotes.map((q) => <td key={q.id} className="px-4 py-3 text-gray-700 whitespace-nowrap">{q.leadTime}</td>)}
                   </Row>
                   <Row label="Fabric">

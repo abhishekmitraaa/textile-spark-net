@@ -49,7 +49,7 @@ export default function DirectQuoteRequests({ focusRfqId = null }: { focusRfqId?
     const price = quotePrice(form.price);
     if (price === null) { toast.error("Enter a price per unit above 0, like 450 or 450.75"); return; }
     const moq = quoteMoq(form.moq);
-    if (moq === undefined) { toast.error("Enter the MOQ as a whole number, or leave it blank"); return; }
+    if (moq === undefined) { toast.error("Enter the minimum order as a whole number, or leave it blank"); return; }
     setBusy(true);
     let filePath: string | null = null;
     try {
@@ -85,7 +85,7 @@ export default function DirectQuoteRequests({ focusRfqId = null }: { focusRfqId?
   return (
     <div className="mb-4 rounded-2xl border border-gray-200 bg-white p-4 lg:p-5">
       <div className="mb-3 flex items-center gap-2 lg:mb-4">
-        <h2 className="text-sm font-bold text-gray-900 lg:text-base">Direct Quote Requests</h2>
+        <h2 className="text-sm font-bold text-gray-900 lg:text-base">Direct quote requests</h2>
         <span className="rounded-full bg-brand-vendor/10 px-2 py-0.5 text-[10px] font-bold text-brand-vendor lg:text-[11px]">
           {requests.length} for you
         </span>
