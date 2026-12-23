@@ -1,11 +1,13 @@
-- 2026-12-23 (built, not live: migration `20261223180000`, `billing-reconcile` to deploy) **The backup payment check takes turns
-  by seller** (security audit D4; Mitra: "fix D4 and the two older registration tests").
+- 2026-12-23 (released 2026-12-23, Mitra: "yes, release it": migration `20261223180000` via CLI, not in the ledger;
+  `billing-reconcile` version 4) **The backup payment check takes turns by seller** (security audit D4; Mitra: "fix D4 and the two older registration tests").
   - It asked Razorpay about the 50 oldest unpaid plan orders, so one seller's abandoned checkouts could keep another's paid order
     from ever being looked at. Each seller's first waiting order now goes before anyone's second (`20261223180000_reconcile_fair_order`).
   - An order Razorpay refuses outright waits its turn too, instead of standing in every run for 3 days.
   - Tests: cases 27 and 28 in `scripts/subscriptions/p1_billing_core.sql`, J7 and E5 in the offline checks. Two older tests in
     `tests/local/registration-fixes.spec.ts` caught up with the app: the filter sheet is worked through its names on the left, and
     a seller signs the agreement before publishing a catalogue.
+  - Seven older subscription checks fail on the local copy for reasons of their own (one outdated rule, leftover test rows), kept
+    with context in `documentation/failing-subscription-checks-2026-12-23.md`.
 - 2026-12-23 (released 2026-12-23, Mitra: "yes, release it": migrations `20261223160000` and `20261223170000` via CLI, not in the ledger;
   buyer main 74ef022, Cosora-Admin main a9aeeb4) **A seller's new business name waits for Cosora; the rest of the security deep
   dive** (Mitra: "if a brand wants to
