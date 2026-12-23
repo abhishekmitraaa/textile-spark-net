@@ -90,5 +90,6 @@ Mitra chose **option A**; "Leads" stays "Leads".
 
 Also on this branch, from the automated security review of the 2026-12-23 release: migration
 `20261223110000_seller_suggestions_hardening.sql` (a price edit stays live only with a known unit and "₹"; a quote's file is
-pinned once named, for every role; a new file is a revision the buyer is told about; accepting checks `updated_at`).
+pinned once named, for every role; a new file is a revision the buyer is told about; accepting checks `updated_at`; a
+change to an accepted quote tells the buyer it no longer stands; a saved quote gets the database's id and time).
 `scripts/seller-suggestions/hardening.sql` checks it on the local copy.

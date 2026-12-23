@@ -69,6 +69,41 @@ do $$ begin
     raise exception 'FAIL: the buyer was not told about a new file';
   end if;
   raise notice 'PASS the buyer is told about a new file'; end $$;
+
+-- 2. A change to an accepted quote puts it back to pending, and the buyer is told so.
+update public.notifications set read = true
+ where profile_id = (select buyer_id from public.rfqs where id = (select v::uuid from _t where k = 'rfq'));
+set local role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'buyer', 'role', 'authenticated')::text, true);
+update public.quotes set status = 'accepted' where id = :'qid';
+select set_config('request.jwt.claims', json_build_object('sub', :'seller', 'role', 'authenticated')::text, true);
+update public.quotes set comment = 'Changed after you accepted' where id = :'qid';
+reset role;
+do $$ begin
+  if (select status::text from public.quotes where id = (select v::uuid from _t where k = 'quote')) <> 'pending' then
+    raise exception 'FAIL: a changed accepted quote stayed accepted';
+  end if;
+  if not exists (select 1 from public.notifications n where n.kind = 'quote_revised' and not n.read
+                  and n.title = 'A seller changed a quote you accepted'
+                  and n.profile_id = (select buyer_id from public.rfqs where id = (select v::uuid from _t where k = 'rfq'))) then
+    raise exception 'FAIL: the buyer was not told an accepted quote changed';
+  end if;
+  raise notice 'PASS a change to an accepted quote goes back to pending and the buyer is told'; end $$;
+
+-- 4. A seller can't choose a saved quote's id or time.
+do $$ declare r uuid; mine uuid := gen_random_uuid(); got record; begin
+  insert into public.rfqs (buyer_id, title, quantity, status, expires_at)
+  select buyer_id, 'Hardening id check', 5, 'active', now() + interval '7 days' from public.rfqs
+   where id = (select v::uuid from _t where k = 'rfq') returning id into r;
+  perform set_config('role', 'authenticated', true);
+  insert into public.quotes (id, rfq_id, vendor_id, price_per_unit, created_at)
+  values (mine, r, (select vendor_id from public.quotes where id = (select v::uuid from _t where k = 'quote')), 5, '2026-01-01')
+  returning id, created_at into got;
+  perform set_config('role', 'postgres', true);
+  if got.id = mine or got.created_at < now() - interval '1 minute' then
+    raise exception 'FAIL: a seller chose a quote''s id or time';
+  end if;
+  raise notice 'PASS a saved quote gets the database''s id and time'; end $$;
 set local role authenticated;
 
 do $$ declare n int; begin

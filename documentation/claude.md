@@ -376,7 +376,9 @@ undocumented. Deep technical rationale for each lives in
     deletes, moves or overwrites it, the storage service included (`quote_file_pinned` on `storage.objects`, both under
     one lock per path). A new file is a revision (`updated_at`, the buyer's `quote_revised` notice), and accepting a
     quote matches `updated_at` as well as the terms (`setQuoteStatusDb`), so a quote revised after the buyer looked can't
-    be accepted unseen.
+    be accepted unseen. A seller's change to an accepted quote puts it back to pending and tells the buyer ("A seller
+    changed a quote you accepted"), and a quote a seller saves gets the database's id and time
+    (`quotes_server_identity`), so a deleted quote saved again is never the one the buyer looked at.
 - **Plain words on the seller side, option A** (Mitra, 2026-12-23: "do option A for the plain words";
   `documentation/plain-words-plan-2026-12-23.md`). **Leads** (`/leads`) is buyers' requirements to quote on, direct
   requests first; **My quotes** (`/quotes`) is only the quotes sent and the buyers' answers, never the requirements again.

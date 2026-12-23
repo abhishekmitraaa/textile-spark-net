@@ -11,8 +11,12 @@
 --    its file is being deleted can't slip between the two checks.
 -- 2. Changing a quote's file is a revision like any other: it moves updated_at and tells the buyer (quote_revised). The
 --    app's accept now matches updated_at too, so a revision between the buyer looking and accepting is caught, a file
---    swapped and swapped back included. (A seller's change also puts an accepted quote back to pending, as before:
---    enforce_quote_update_roles.)
+--    swapped and swapped back included. A seller's change puts an accepted or shortlisted quote back to pending (as
+--    before, enforce_quote_update_roles), and now the buyer is told so: notify_quote_activity skipped every update
+--    whose status changed, which hid exactly that case.
+-- 4. A quote a seller saves gets the database's id and time (quotes_server_identity). A seller could delete a quote and
+--    save it again under the same id and time, with a new file at the same path, and a buyer's accept of the old one
+--    would have matched it.
 -- 3. A live listing's price edit stays live only when the unit is one the form offers and the currency is "₹". unit and
 --    currency are free text in the table, so a seller writing through the API could put words a buyer reads (a phone
 --    number, a link) there and skip review. The same holds for a listing the seller marked out of stock.
@@ -278,6 +282,26 @@ create or replace trigger trg_quote_file_pinned
   for each row when (old.bucket_id = 'quote-files')
   execute function public.quote_file_pinned();
 
+-- ── 4. A saved quote's id and time are the database's ──────────────────────────────────────────────────────────────
+create or replace function public.quotes_server_identity()
+returns trigger
+language plpgsql
+set search_path to ''
+as $$
+begin
+  if current_user = 'authenticated' then
+    new.id := gen_random_uuid();
+    new.created_at := now();
+  end if;
+  return new;
+end
+$$;
+revoke all on function public.quotes_server_identity() from public, anon, authenticated;
+
+create or replace trigger trg_quotes_server_identity
+  before insert on public.quotes
+  for each row execute function public.quotes_server_identity();
+
 -- ── 2. A new file is a revision ───────────────────────────────────────────────────────────────────────────────────
 CREATE OR REPLACE FUNCTION public.quotes_touch_updated_at()
  RETURNS trigger
@@ -308,17 +332,16 @@ CREATE OR REPLACE FUNCTION admin.notify_quote_activity()
  SET search_path TO ''
 AS $function$
 declare
-  v_rfq   record;
-  v_brand text;
-  v_link  text;
+  v_rfq      record;
+  v_brand    text;
+  v_link     text;
+  v_accepted boolean := false;
 begin
   begin
     if tg_op = 'UPDATE' then
-      -- A revision of an open quote only: the buyer accepting or rejecting it isn't news to the buyer.
-      if new.status not in ('pending', 'shortlisted') or old.status is distinct from new.status then
-        return new;
-      end if;
-      -- 20261223110000: a new file is a revision too.
+      -- A seller's revision only: the buyer's own decisions change no terms, and aren't news to the buyer.
+      -- 20261223110000: a new file is a revision too, and a revision of an accepted or shortlisted quote is told as well
+      -- (the seller's change put it back to pending; this used to return early whenever the status changed).
       if (new.price_per_unit, new.moq, new.lead_time, new.sampling_cost, new.sample_timeline, new.fabric, new.comment,
           new.currency, new.file_path, new.file_name)
          is not distinct from
@@ -326,6 +349,10 @@ begin
           old.currency, old.file_path, old.file_name) then
         return new;
       end if;
+      if new.status not in ('pending', 'shortlisted') then
+        return new;
+      end if;
+      v_accepted := old.status = 'accepted';
     end if;
 
     select r.id, r.buyer_id, r.vendor_id, r.title into v_rfq from public.rfqs r where r.id = new.rfq_id;
@@ -339,7 +366,9 @@ begin
     perform admin.notify_activity(
       v_rfq.buyer_id,
       case when tg_op = 'INSERT' then 'quote_received' else 'quote_revised' end,
-      case when tg_op = 'INSERT' then 'New quote on your requirement' else 'A seller updated their quote' end,
+      case when tg_op = 'INSERT' then 'New quote on your requirement'
+           when v_accepted then 'A seller changed a quote you accepted'
+           else 'A seller updated their quote' end,
       concat_ws(' · ', nullif(btrim(v_brand), ''), nullif(btrim(v_rfq.title), '')),
       v_link,
       new.vendor_id,
@@ -379,7 +408,8 @@ begin
     raise exception 'quote-files must have no update policy';
   end if;
   if not exists (select 1 from pg_trigger where tgname = 'trg_quotes_file_exists' and tgrelid = 'public.quotes'::regclass)
-     or not exists (select 1 from pg_trigger where tgname = 'trg_quote_file_pinned' and tgrelid = 'storage.objects'::regclass) then
+     or not exists (select 1 from pg_trigger where tgname = 'trg_quote_file_pinned' and tgrelid = 'storage.objects'::regclass)
+     or not exists (select 1 from pg_trigger where tgname = 'trg_quotes_server_identity' and tgrelid = 'public.quotes'::regclass) then
     raise exception 'quote file triggers self-check: missing';
   end if;
 end $$;
