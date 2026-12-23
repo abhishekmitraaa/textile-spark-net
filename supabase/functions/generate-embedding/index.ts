@@ -41,19 +41,30 @@ const BATCH = 20;
 // can't both claim the same message.
 const VT_SECONDS = 90;
 
-// text-embedding-3-small accepts 8192 tokens. 30k characters is a conservative
-// floor for that (English averages well under 4 chars/token, and this is a
-// safety valve, not a budget to spend).
+// text-embedding-3-small accepts 8192 TOKENS. A token is one or more UTF-8 bytes,
+// so a BYTE count is a hard upper bound on the token count: truncating each job's
+// text to MAX_BYTES bytes guarantees at most MAX_BYTES tokens — comfortably under
+// 8192 — for ANY input (digits, CJK, emoji, anything). A character count is NOT a
+// guarantee: dense multi-byte text carries more tokens than characters. (Security
+// audit 2026-12-23, D1 finding 3.)
 //
-// This matters because products.search_text concatenates products.description,
-// which has NO length constraint — checked, the table carries no CHECK
-// constraints at all. Live data maxes out at 97 characters today, so nothing
-// is close. But ONE vendor pasting a 40k-character description would 400 the
-// entire OpenAI call, and that call carries the whole batch of 20 — so a single
-// oversized row would fail 19 innocent jobs alongside it, on every retry,
-// forever. Truncating is lossless in practice: no useful embedding signal lives
-// in the 30,001st character of a product description.
-const MAX_CHARS = 30_000;
+// This is the SHARED SINK for every producer — products, rfqs AND product_videos —
+// so one bound here caps all of them (D1 finding 2: the DB char caps in migration
+// 20261223130000 only cover products/rfqs descriptions). Without it, one vendor
+// pasting a token-dense description or brand line would 400 the whole batch of 20
+// and fail 19 innocent jobs with it, on every retry. Truncating is lossless in
+// practice: live search_text is ~1k characters, nowhere near the bound.
+const MAX_BYTES = 8_000;
+
+const BYTE_ENC = new TextEncoder();
+const BYTE_DEC = new TextDecoder();
+// Truncate to at most maxBytes UTF-8 bytes without splitting a character (the
+// decoder drops a trailing partial sequence; a stray replacement char is trimmed).
+function truncateUtf8(s: string, maxBytes: number): string {
+  const bytes = BYTE_ENC.encode(s);
+  if (bytes.length <= maxBytes) return s;
+  return BYTE_DEC.decode(bytes.subarray(0, maxBytes)).replace(/\uFFFD+$/, "");
+}
 
 // After this many delivery attempts a message is archived instead of retried.
 // pgmq has always tracked read_ct and nothing has ever looked at it, so a job
@@ -191,7 +202,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       usable.push({
         msg_id: j.msg_id,
         id: m.id,
-        text: m.text.trim().slice(0, MAX_CHARS),
+        text: truncateUtf8(m.text.trim(), MAX_BYTES),
         writer,
         read_ct: j.read_ct,
       });
@@ -200,25 +211,23 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
   }
 
+  const embed = (inputs: string[]) =>
+    fetch("https://api.openai.com/v1/embeddings", {
+      method: "POST",
+      headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ model: MODEL, input: inputs, dimensions: DIMS }),
+    });
+
   let embeddings: number[][] = [];
   if (usable.length) {
     try {
-      const resp = await fetch("https://api.openai.com/v1/embeddings", {
-        method: "POST",
-        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-        body: JSON.stringify({ model: MODEL, input: usable.map((u) => u.text), dimensions: DIMS }),
-      });
+      const resp = await embed(usable.map((u) => u.text));
       if (!resp.ok) {
-        // Leave every message in-queue; the visibility timeout retries them.
-        // On a rate limit or a server-side fault, push those retries out
-        // exponentially instead of coming straight back in 90 seconds — a
-        // fixed-cadence retry against a 429 is what keeps an account limited.
-        // A 4xx that is NOT 429 is a request problem that waiting cannot fix,
-        // so those keep the default timeout and burn through MAX_ATTEMPTS
-        // instead of being backed off into invisibility.
         const detail = (await resp.text()).slice(0, 300);
-        const shouldBackOff = resp.status === 429 || resp.status >= 500;
-        if (shouldBackOff) {
+        // 429 / 5xx is transient. Leave every message in-queue and push the retries
+        // out exponentially instead of coming straight back in 90 seconds — a
+        // fixed-cadence retry against a 429 is what keeps an account limited.
+        if (resp.status === 429 || resp.status >= 500) {
           await Promise.all(
             usable.map((u) =>
               rpc("embedding_jobs_set_vt", {
@@ -227,26 +236,44 @@ Deno.serve(async (req: Request): Promise<Response> => {
               }).catch(() => {/* default VT still applies; next tick retries */}),
             ),
           );
+          return json(
+            {
+              error: "embed_failed",
+              status: resp.status,
+              detail,
+              retrying: usable.length,
+              backed_off: true,
+              next_retry_seconds: Math.max(...usable.map((u) => backoffSeconds(u.read_ct))),
+            },
+            200,
+          );
         }
-        return json(
-          {
-            error: "embed_failed",
-            status: resp.status,
-            detail,
-            retrying: usable.length,
-            backed_off: shouldBackOff,
-            next_retry_seconds: shouldBackOff
-              ? Math.max(...usable.map((u) => backoffSeconds(u.read_ct)))
-              : VT_SECONDS,
-          },
-          200,
+        // A 4xx that is NOT 429 is a request problem waiting cannot fix — e.g. one
+        // input the API rejects. Do NOT fail the whole batch: re-send each item
+        // ALONE, so the good 19 embed and only the bad row stays queued (and
+        // dead-letters after MAX_ATTEMPTS). With MAX_BYTES truncation an
+        // over-length 400 can no longer happen, so this covers any OTHER rejection
+        // without one row taking down its batch-mates. (Security audit 2026-12-23, D1.)
+        embeddings = await Promise.all(
+          usable.map(async (u) => {
+            try {
+              const r = await embed([u.text]);
+              if (!r.ok) return [] as number[];
+              const d = await r.json();
+              return (d?.data?.[0]?.embedding as number[] | undefined) ?? [];
+            } catch {
+              return [] as number[];
+            }
+          }),
         );
+        // Fall through to write-back: good items are archived, bad items stay queued.
+      } else {
+        const data = await resp.json();
+        // Index is authoritative — do not assume the API preserved input order.
+        const byIndex = new Map<number, number[]>();
+        for (const d of data?.data ?? []) byIndex.set(d.index, d.embedding);
+        embeddings = usable.map((_, i) => byIndex.get(i) ?? []);
       }
-      const data = await resp.json();
-      // Index is authoritative — do not assume the API preserved input order.
-      const byIndex = new Map<number, number[]>();
-      for (const d of data?.data ?? []) byIndex.set(d.index, d.embedding);
-      embeddings = usable.map((_, i) => byIndex.get(i) ?? []);
     } catch (e) {
       return json({ error: "embed_request_failed", detail: String(e), retrying: usable.length }, 200);
     }
