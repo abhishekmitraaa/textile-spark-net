@@ -174,5 +174,8 @@ the first buyer build: with production's longer Supabase address and key the fir
 (the local build passed). The seller-only half of `queries/products.ts` moved to `queries/myProducts.ts` (main 80bf6f6,
 first load 220.3 KB) and the core catalogues followed (6f3ac35); that build went live.
 
-Suggestion 7 (plain words, option A) and the security hardening of this release are on `fix/plain-words-2026-12-23`:
-`documentation/plain-words-plan-2026-12-23.md` §5.
+Suggestion 7 (plain words, option A) and the security hardening of this release went **live the same day** (Mitra:
+"release it"): migration `20261223110000_seller_suggestions_hardening.sql` by CLI first (its twelve functions then matched
+the tested local copy; `scripts/rls-policy-check.sql` on production: 0 findings), then main dfcb7b5. Live signed-out check:
+the seller menu's code reads My quotes and Plans & billing, `/seller` says "Already registered? Sign in", "shirts" still gives
+10 results with its pick, on a phone and a laptop. `documentation/plain-words-plan-2026-12-23.md` §5.

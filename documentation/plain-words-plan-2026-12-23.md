@@ -1,8 +1,8 @@
 # Plain words on the seller side: plan (2026-12-23)
 
 Seller suggestion 7 of `documentation/vendor-side-check-2026-12-23.md`. Mitra (2026-12-23): "just make the plan for the 7 and
-tell me what the plan is", then "do option A for the plain words". Built on branch `fix/plain-words-2026-12-23`: see
-section 5.
+tell me what the plan is", then "do option A for the plain words". Built and **live 2026-12-23** (main dfcb7b5, Mitra:
+"release it"): see section 5.
 
 The aim: a seller of about 40 who isn't used to apps reads every button and heading once and knows what it does. Words
 that only Cosora's team or the software uses (RFQ, MOQ, checkpoint, unlocked) give way to the words a seller uses at the
