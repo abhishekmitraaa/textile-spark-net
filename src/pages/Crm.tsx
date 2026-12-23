@@ -43,10 +43,12 @@ function LeadCard({ lead, onOpen }: { lead: CrmLead; onOpen: () => void }) {
   return (
     <button type="button" onClick={onOpen} data-testid="crm-lead"
       className="w-full rounded-xl border border-gray-200 bg-white p-3 text-left transition-colors hover:border-brand-vendor/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vendor/40">
-      <p data-no-translate className="line-clamp-2 text-sm font-semibold text-gray-900">{lead.title}</p>
+      <p data-no-translate className="line-clamp-2 text-sm font-semibold text-gray-900">{lead.heading.name}</p>
+      {lead.heading.category && <p className="truncate text-xs text-gray-500">{lead.heading.category}</p>}
       {lead.buyerName && <p data-no-translate className="mt-0.5 truncate text-xs text-gray-500">{lead.buyerName}</p>}
-      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
-        <span className="font-semibold text-gray-800">{formatLeadValue(lead.valueInr)}</span>
+      {(lead.valueInr != null || due || lead.tags.length > 0) && <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+        {/* No value yet shows nothing: a bare "—" on every card said nothing to a seller (2026-12-23). */}
+        {lead.valueInr != null && <span className="font-semibold text-gray-800">{formatLeadValue(lead.valueInr)}</span>}
         {due && (
           <span className={`inline-flex items-center gap-0.5 ${overdue ? "font-semibold text-red-700" : "text-gray-500"}`}>
             <CalendarClock className="h-3 w-3" aria-hidden />{DUE.format(due)}
@@ -55,7 +57,7 @@ function LeadCard({ lead, onOpen }: { lead: CrmLead; onOpen: () => void }) {
         {lead.tags.slice(0, 3).map((t) => (
           <span key={t} data-no-translate className="rounded-full bg-gray-100 px-1.5 py-0.5 text-gray-600">{t}</span>
         ))}
-      </div>
+      </div>}
     </button>
   );
 }
@@ -210,7 +212,7 @@ export default function Crm() {
           ) : shown === "board" ? (
             <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-2" data-testid="crm-board">
               {CRM_STAGES.map((s) => (
-                <div key={s} className="flex w-64 shrink-0 flex-col rounded-2xl bg-gray-50 p-2.5" data-testid={`crm-column-${s}`}>
+                <div key={s} className="flex min-w-44 flex-1 basis-0 flex-col rounded-2xl bg-gray-100/80 p-2.5" data-testid={`crm-column-${s}`}>
                   <div className="mb-2 flex items-center justify-between px-1">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-700">
                       <span className={`h-2 w-2 rounded-full ${STAGE_DOT[s]}`} />{STAGE_LABEL[s]}

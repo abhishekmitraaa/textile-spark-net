@@ -27,7 +27,7 @@ import {
   Eye, CheckCheck, Check, Star as StarIcon, Archive, Ban, Flag, Trash2, MailOpen, Loader2, Download, LifeBuoy,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useOverlayState } from "@/hooks/useBackCloses";
+import { isOverOverlay, useOverlayState } from "@/hooks/useBackCloses";
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 
@@ -172,7 +172,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
       <div className={cn("bg-white grid place-items-center px-6 text-center", fills ? "h-full" : "min-h-screen")}>
         <div>
           <p className="text-sm text-gray-500">This conversation no longer exists.</p>
-          <button onClick={() => navigate(inboxHref)} className="mt-3 text-sm font-semibold text-brand-side">Back to Messages</button>
+          <button onClick={() => navigate(inboxHref)} className="mt-3 text-sm font-semibold text-brand-side">Back to Chats</button>
         </div>
       </div>
     );
@@ -242,9 +242,11 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
     if (await shareContact()) toast.success("Contact card sent");
   };
 
-  const goProfile = () => (isSeller ? setBuyerCardOpen(true) : navigate(`/vendor/${conv.id}`));
+  // From the open menu these take its history entry, so Back returns to the chat in one press (2026-12-23).
+  const leaveFor = (path: string) => navigate(path, { replace: isOverOverlay() });
+  const goProfile = () => (isSeller ? setBuyerCardOpen(true) : leaveFor(`/vendor/${conv.id}`));
   // Sellers manage quotes they've sent (/quotes); buyers track quotes received.
-  const goQuote = () => navigate(isSeller ? "/quotes" : "/requirement/my-quotes");
+  const goQuote = () => leaveFor(isSeller ? "/quotes" : "/requirement/my-quotes");
   const hasText = draft.trim().length > 0;
 
   const toggleBlock = async () => {
@@ -257,9 +259,9 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
   };
 
   const menuItems: { label: string; icon: typeof Eye; danger?: boolean; onClick: () => void }[] = [
-    ...(hasQuotes ? [{ label: "View Quote details", icon: FileText, onClick: () => { setMenuOpen(false); goQuote(); } }] : []),
-    { label: isSeller ? "View Buyer Profile" : "View Vendor Profile", icon: Eye, onClick: () => { setMenuOpen(false); goProfile(); } },
-    { label: "Mark as Read", icon: MailOpen, onClick: () => { setMenuOpen(false); void markRead().then((ok) => ok && toast.success("Marked as read")); } },
+    ...(hasQuotes ? [{ label: "View quote details", icon: FileText, onClick: () => { setMenuOpen(false); goQuote(); } }] : []),
+    { label: isSeller ? "View buyer profile" : "View seller profile", icon: Eye, onClick: () => { setMenuOpen(false); goProfile(); } },
+    { label: "Mark as read", icon: MailOpen, onClick: () => { setMenuOpen(false); void markRead().then((ok) => ok && toast.success("Marked as read")); } },
     {
       label: memberState.starred ? "Unstar chat" : "Star chat", icon: StarIcon,
       onClick: () => { setMenuOpen(false); void updateState({ starred: !memberState.starred }).then((ok) => ok && toast.success(memberState.starred ? "Chat unstarred" : "Chat starred")); },
@@ -271,14 +273,14 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
         void updateState({ archived: !memberState.archived }).then((ok) => {
           if (!ok) return;
           toast.success(memberState.archived ? "Chat moved back to your chats" : "Chat archived", {
-            description: memberState.archived ? undefined : "Find it under Archived in Messages.",
+            description: memberState.archived ? undefined : "Find it under Archived in Chats.",
           });
         });
       },
     },
     { label: "Report", icon: Flag, onClick: () => { setMenuOpen(false); setReportOpen(true); } },
     // Help & Support P3e: a chat with Cosora Support about this conversation.
-    { label: "Get help with this chat", icon: LifeBuoy, onClick: () => { setMenuOpen(false); navigate(supportChatHref({ category: "buyer_chat", entityType: "conversation", entityId: conversationId })); } },
+    { label: "Get help with this chat", icon: LifeBuoy, onClick: () => { setMenuOpen(false); leaveFor(supportChatHref({ category: "buyer_chat", entityType: "conversation", entityId: conversationId })); } },
     { label: block.blockedByMe ? `Unblock ${otherLabel}` : `Block ${otherLabel}`, icon: Ban, danger: !block.blockedByMe, onClick: () => { setMenuOpen(false); void toggleBlock(); } },
     { label: "Delete chat", icon: Trash2, danger: true, onClick: () => { setMenuOpen(false); setConfirmDelete(true); } },
   ];
@@ -287,7 +289,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
   // The messages stay on Cosora (chats are monitored; a review needs the record).
   const deleteChat = async () => {
     if (await updateState({ clear: true })) {
-      toast.success("Chat deleted", { description: "It's gone from your Messages. New messages will bring it back." });
+      toast.success("Chat deleted", { description: "It's gone from your Chats. New messages will bring it back." });
       // Replace the deleted thread's entry (SH-102): Back used to reopen it and recreate its row.
       navigate(inboxHref, { replace: true });
     }
@@ -299,7 +301,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
       <div className="shrink-0 bg-white border-b border-gray-100">
         <div className={cn("mx-auto w-full max-w-2xl flex items-center gap-2 px-3 py-2.5", THREAD_WIDE, "lg:px-4 lg:py-3")}>
           {onBack && (
-            <button onClick={onBack} aria-label="Back to Messages" className="p-1 -ml-1 rounded-full hover:bg-gray-100"><ArrowLeft className="w-5 h-5 text-gray-700" /></button>
+            <button onClick={onBack} aria-label="Back to Chats" className="p-2 -ml-2 rounded-full hover:bg-gray-100"><ArrowLeft className="w-5 h-5 text-gray-700" /></button>
           )}
           <button onClick={goProfile} data-testid="chat-header" className="flex items-center gap-2.5 flex-1 min-w-0 text-left">
             <div className="relative shrink-0">
@@ -334,6 +336,15 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
                 </>
               )}
             </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Monitoring disclosure: legally required in every chat flow, so it stays in view, as in Support. At the top of
+            the messages it was out of sight whenever a chat opened at its newest one (2026-12-23). */}
+        <div className="w-full border-t border-amber-100 bg-amber-50" data-testid="chat-monitoring">
+          <div className={cn("mx-auto w-full max-w-2xl flex items-center gap-1.5 px-4 py-1.5", THREAD_WIDE)}>
+            <ShieldCheck className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+            <p className="text-[11px] text-amber-700 leading-snug">{CHAT_MONITORING_NOTICE}</p>
           </div>
         </div>
 
@@ -386,12 +397,6 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
       {/* Messages */}
       <div ref={scrollRef} onScroll={onThreadScroll} className="flex-1 overflow-y-auto">
         <div ref={contentRef} className={cn("mx-auto w-full max-w-2xl px-4 py-4 lg:py-6", THREAD_WIDE)}>
-          {/* Monitoring disclosure (legally required) */}
-          <div className="mx-auto mb-4 flex max-w-sm items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-center">
-            <ShieldCheck className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <p className="text-[11px] text-amber-700 leading-snug text-left">{CHAT_MONITORING_NOTICE}</p>
-          </div>
-
           {/* Older messages load as you scroll up; the button is the same for keyboard and screen-reader users. */}
           {hasOlder ? (
             <div className="mb-4 flex justify-center">
@@ -565,7 +570,7 @@ export function ChatThreadView({ vendorId, onBack, embedded = false }: ChatThrea
           <AlertDialogHeader>
             <AlertDialogTitle className="text-center">Delete this chat?</AlertDialogTitle>
             <AlertDialogDescription className="text-center">
-              It disappears from your Messages, with what was said so far. {displayName} still has their copy, and a new message brings the chat back.
+              It disappears from your Chats, with what was said so far. {displayName} still has their copy, and a new message brings the chat back.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
@@ -608,7 +613,9 @@ function QuoteCard({ message }: { message: ThreadMessage }) {
   const { role } = useUserRole();
   const mine = message.sender === "user";
   const isReply = message.kind === "quote_reply";
-  const [heading, ...details] = (message.text || "").split("\n").filter(Boolean);
+  const [heading, ...details] = (message.text || "").split("\n").filter(Boolean)
+    // Quotes sent before 2026-12-23 say "MOQ:" and "Lead time:"; the card reads in today's words.
+    .map((line) => line.replace(/^MOQ: /, "Minimum order: ").replace(/^Lead time: /, "Delivery time: "));
 
   return (
     <button

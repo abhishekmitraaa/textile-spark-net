@@ -30,7 +30,7 @@ import { useMyAds, setCampaignRunning, deleteAd, useVendorCategories, useVendorH
 import { useFeatureFlag } from "@/lib/queries/featureFlags";
 import { INDIA_STATES } from "@/data/indiaStates";
 import { useLang } from "@/lib/i18n";
-import { runStateOf, moderationReasonText } from "@/lib/campaignRunState";
+import { isBadgeCampaign, runStateOf, moderationReasonText } from "@/lib/campaignRunState";
 import { AdTypePicture, hasAdTypeShot } from "@/components/vendor/AdPlacementShot";
 import { EditCampaignDialog } from "@/components/vendor/EditCampaignDialog";
 import { paidAdOutcome, freeAdOutcome, type AdCheckoutMessage } from "@/lib/adPaymentOutcome";
@@ -64,6 +64,7 @@ import {
 } from "lucide-react";
 import { cdnUrl } from "@/lib/imageCdn";
 import { priceText } from "@/lib/currency";
+import { useBackCloses } from "@/hooks/useBackCloses";
 
 // ─────────────────────────────────────────────────────────────
 // TYPES
@@ -142,7 +143,7 @@ const GOAL_PLACEMENTS: Record<string, string[]> = Object.fromEntries(
 // Every line is something a vendor can check on Cosora (2026-11-14). It used to say every buyer is vetted, that
 // ads reach millions and that thousands of suppliers had joined: none of it was measured.
 const WHY_FEATURES = [
-  { title: "Built for Business Buying",   desc: "Buyers post requirements and ask for quotes in bulk, by MOQ.",                         Icon: Boxes },
+  { title: "Built for Business Buying",   desc: "Buyers post requirements and ask for quotes in bulk.",                         Icon: Boxes },
   { title: "Fashion & Sourcing Focus",    desc: "Built specifically for fashion, textiles, and related industries.",                   Icon: Shirt },
   { title: "Built for Suppliers",         desc: "Manufacturers, wholesalers, job workers and service providers sell here.",            Icon: Factory },
   { title: "India & Overseas Buyers",     desc: "Buyers in India and abroad post requirements on the same platform.",                  Icon: Globe },
@@ -191,7 +192,7 @@ function AdvHeader() {
             className="p-2 hover:bg-gray-100 rounded-full transition-colors">
             <ChevronLeft className="w-6 h-6 text-gray-700" />
           </button>
-          <h1 className="text-lg font-bold text-gray-900">ADVERTISE</h1>
+          <h1 className="text-lg font-bold text-gray-900">Advertisements</h1>
         </div>
       </div>
     </div>
@@ -288,10 +289,12 @@ function StatsGrid() {
       color: "text-brand-vendor", bg: "bg-brand-vendor/10",
     },
     {
-      Icon: Users, value: String(funnel.leads), label: "Open Leads",
+      // Posted in the last 30 days, closed ones included: not "Open Leads", which Seller Home counts (2026-12-23: 205
+      // here against 101 there).
+      Icon: Users, value: String(funnel.leads), label: "Buyer requirements",
       subtext: funnel.directLeads > 0
         ? `${funnel.directLeads} sent to you directly · last 30 days`
-        : "requirements you could quote · last 30 days",
+        : "you could quote on · last 30 days",
       trend: "flat", color: "text-brand-vendor", bg: "bg-brand-vendor/10",
     },
     {
@@ -978,6 +981,7 @@ function PaymentModal({
 }) {
   const [method, setMethod] = useState<"upi" | "card">("upi");
   const [paying, setPaying] = useState(false);
+  useBackCloses(open, () => { if (!paying) onClose(); });
 
   const pay = async () => {
     setPaying(true);
@@ -1585,7 +1589,9 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
                   <p className="text-sm font-semibold text-gray-900 truncate">{a.title}</p>
                   <p className="text-[11px] text-gray-400">
                     {/* Direct Broadcast is sold per message, not per day: its line under the campaign says how many. */}
-                    {a.dailyBudget != null && !perMessageOnly(a.placement) ? `₹${a.dailyBudget}/day · ` : ""}{a.impressions.toLocaleString("en-IN")} impressions · {a.clicks.toLocaleString("en-IN")} clicks · {ctr(a.clicks, a.impressions)}% CTR
+                    {isBadgeCampaign(a.placement) ? "A badge on your store and product cards" : (
+                      <>{a.dailyBudget != null && !perMessageOnly(a.placement) ? `₹${a.dailyBudget}/day · ` : ""}{a.impressions.toLocaleString("en-IN")} impressions · {a.clicks.toLocaleString("en-IN")} clicks · {ctr(a.clicks, a.impressions)}% CTR</>
+                    )}
                   </p>
                 </div>
                 <div className="ml-12 flex shrink-0 items-center gap-3 sm:ml-0">

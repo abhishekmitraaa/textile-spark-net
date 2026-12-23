@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useStepBack } from "@/hooks/useStepBack";
+import { useOverlayState } from "@/hooks/useBackCloses";
 import { motion, useReducedMotion } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
@@ -125,7 +126,7 @@ function Thread({ ticketNo, userId }: { ticketNo: string | undefined; userId: st
   const status = useSupportStatus(userId);
   const d = thread.data;
   const endRef = useRef<HTMLDivElement>(null);
-  const [confirmEnd, setConfirmEnd] = useState(false);
+  const [confirmEnd, setConfirmEnd] = useOverlayState();
 
   // Read up to the newest message, and keep reading as replies arrive.
   const newest = d?.messages.at(-1)?.id;

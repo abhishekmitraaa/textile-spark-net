@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { Loader2, ShieldCheck } from "lucide-react";
+import { useBackCloses } from "@/hooks/useBackCloses";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,6 +32,7 @@ export function RefundGuaranteeCard({ vendorId }: { vendorId: string | undefined
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
+  useBackCloses(open, () => { if (!busy) setOpen(false); });
 
   if (!g) return null;
   const offered = g.eligible;

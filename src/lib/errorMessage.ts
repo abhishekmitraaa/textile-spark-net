@@ -17,6 +17,10 @@ import { registrationErrorText } from "@/lib/registrationErrors";
  */
 export function errorMessage(e: unknown): string {
   const m = rawMessage(e);
+  // The browser's and supabase-js's own words for a request that got no answer. A seller was told "Edge Function
+  // returned a non-2xx status code" (2026-12-23).
+  if (/^(TypeError: )?(Failed to fetch|Load failed|NetworkError when|Failed to send a request to the Edge)/.test(m)) return "Check your connection and try again.";
+  if (/^(Edge Function returned a non-2xx|Relay Error invoking)/.test(m)) return "Cosora couldn't do that just now. Try again in a minute.";
   // Seller registration refuses with a key (submit_vendor_registration); the seller reads a sentence.
   return registrationErrorText(m) ?? m;
 }

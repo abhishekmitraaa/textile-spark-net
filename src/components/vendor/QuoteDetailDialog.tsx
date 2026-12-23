@@ -5,6 +5,7 @@ import { cdnUrl } from "@/lib/imageCdn";
 import { Link } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
 import { QuoteFileButton } from "@/components/vendor/QuoteFormFields";
+import { isOverOverlay, useBackCloses } from "@/hooks/useBackCloses";
 
 const STATUS_LABEL: Record<MySubmittedQuote["status"], string> = {
   awaiting: "Waiting for the buyer",
@@ -27,6 +28,7 @@ function Row({ label, children, userText = false }: { label: string; children: R
  * only"). Changing a price stays a conversation in chat. "View quote" and "View RFQ" used to open nothing.
  */
 export function QuoteDetailDialog({ quote, onClose }: { quote: MySubmittedQuote | null; onClose: () => void }) {
+  useBackCloses(quote !== null, onClose);
   return (
     <Dialog open={quote !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md" data-testid="quote-detail">
@@ -75,6 +77,7 @@ export function QuoteDetailDialog({ quote, onClose }: { quote: MySubmittedQuote 
             {quote.buyerId && (
               <Link
                 to={`/chats/${quote.buyerId}`}
+                replace={isOverOverlay()}
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand-vendor text-sm font-semibold text-white hover:bg-brand-vendor/90"
               >
                 <MessageCircle className="h-4 w-4" /> Chat with the buyer

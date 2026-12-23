@@ -241,7 +241,7 @@ for (const plan of PLANS) {
       results[`${plan}.ads.paidWall`] = paidWall;
       await page.screenshot({ path: `${SHOTS}/${plan}-advertisements.png`, fullPage: true });
       expect.soft(paidWall > 0, "only Free is told campaigns need a paid plan").toBe(plan === "free");
-      const reach = { none: "No ad targeting", state_1: "1 state", state_4: "Up to 4 states", pan_india: "Pan-India", global: "Custom / global" }[w.scope as "none"];
+      const reach = { none: "Ads not included", state_1: "1 state", state_4: "Up to 4 states", pan_india: "Pan-India", global: "Custom / global" }[w.scope as "none"];
       await expect.soft(page.getByTestId("ad-states"), "ad reach in the builder").toContainText(`Plan: ${reach}`);
 
       results[`${plan}.errors`] = errs;

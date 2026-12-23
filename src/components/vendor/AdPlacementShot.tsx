@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useOverlayState } from "@/hooks/useBackCloses";
 import { AD_SLOTS, type AdSlot } from "@/lib/adSlots";
 import { AdTypeArt } from "@/components/vendor/AdTypeArt";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -85,7 +85,7 @@ function Phone({ src, className }: { src: string; className?: string }) {
  * here is a button. `panel`: the phone's expanded panel, where the picture opens full size.
  */
 export function AdTypePicture({ id, variant, className }: { id: string; variant: "card" | "panel"; className?: string }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useOverlayState();
   const src = SHOTS[id];
   if (!src) return <AdTypeArt id={id} className={className} />;
 
@@ -112,7 +112,7 @@ export function AdTypePicture({ id, variant, className }: { id: string; variant:
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <Pages id={id} />
         <button type="button" onClick={() => setOpen(true)}
-          className="self-start text-[11px] font-semibold text-brand-vendor underline-offset-2 hover:underline">
+          className="-my-2 self-start py-2 text-xs font-semibold text-brand-vendor underline-offset-2 hover:underline">
           Tap to enlarge
         </button>
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Plus, Search, X } from "lucide-react";
 import { CATEGORY_GROUPS } from "@/data/businessCategoryGroups";
+import { useBackCloses } from "@/hooks/useBackCloses";
 
 // ─────────────────────────────────────────────────────────────
 // The business-category picker, shared by /onboarding and /business-profile.
@@ -25,6 +26,7 @@ function SelectCategoryModal({
   onToggle: (cat: string) => void;
 }) {
   const [search, setSearch] = useState("");
+  useBackCloses(isOpen, onClose);
   const filtered = useMemo(() => {
     if (!search.trim()) return CATEGORY_GROUPS;
     const q = search.toLowerCase();
@@ -36,7 +38,7 @@ function SelectCategoryModal({
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/50">
-      <div role="dialog" aria-modal="true" aria-label="Add Business Categories" onKeyDown={(ev) => { if (ev.key === "Escape") onClose(); }} className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl flex flex-col max-h-[90vh]">
+      <div role="dialog" aria-modal="true" aria-label="Add Business Categories" className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl flex flex-col max-h-[90vh]">
         <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
           <button type="button" onClick={onClose} aria-label="Back"><ArrowLeft className="w-5 h-5 text-gray-500" /></button>
           <h3 className="text-base font-bold text-gray-900">Add Business Categories</h3>
@@ -99,6 +101,8 @@ export function AddBusinessCategoriesModal({
   categories: string[];
   onCategoriesChange: (cats: string[]) => void;
 }) {
+  // The phone's Back and Escape close the one on top: the search list first, then this sheet (2026-12-23).
+  useBackCloses(isOpen, onClose);
   const [showSelect, setShowSelect] = useState(false);
   const [local, setLocal] = useState<string[]>(categories);
   const toggle = (cat: string) =>
@@ -115,7 +119,7 @@ export function AddBusinessCategoriesModal({
   return (
     <>
       <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50">
-        <div role="dialog" aria-modal="true" aria-label="Add Business Categories" onKeyDown={(ev) => { if (ev.key === "Escape") onClose(); }} className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl flex flex-col max-h-[90vh]">
+        <div role="dialog" aria-modal="true" aria-label="Add Business Categories" className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl flex flex-col max-h-[90vh]">
           <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
             <button type="button" onClick={onClose} aria-label="Back"><ArrowLeft className="w-5 h-5 text-gray-500" /></button>
             <h3 className="text-base font-bold text-gray-900">Add Business Categories</h3>

@@ -150,7 +150,7 @@ export default function VendorChatModal({ quote, onClose }: { quote: VendorQuote
                 // A block either way (guard_message_insert, 2026-10-18); unblocking is in the chat's menu.
                 <p className="flex items-center gap-1.5 rounded-xl bg-gray-100 px-3 py-2.5 text-[11px] font-medium text-gray-700">
                   <Ban className="h-3.5 w-3.5 shrink-0" />
-                  Messages are blocked in this chat. Open it in Messages to unblock.
+                  Messages are blocked in this chat. Open it in Chats to unblock.
                 </p>
               ) : (
                 <textarea

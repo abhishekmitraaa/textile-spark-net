@@ -257,7 +257,9 @@ function visit(node, file) {
     // (`/v1/${fn}`, `?id=${id}`, `${n}px`) is code, not text.
     const literal = norm(k.replace(/\{\d\}/g, " "));
     const codeLike = /^\S*[/?=&]\S*$/.test(literal) || /:\/\/|\b(px|rem|vh|vw|deg|ms)\b|calc\(|rgba?\(|url\(|\.eq\.|\.in\.|^Bearer\b|\.(csv|json|pdf|png|jpe?g|txt)$/i.test(k);
-    if (hasWord(literal) && !codeLike && looksHuman(literal.replace(/^[/|·•,.:;-]+\s*/, ""))) add(k, file);
+    // Written straight into the page, one small word is text too: "{0} units" and "{0} inquiries" stayed English in
+    // Hindi, taken for a slug (2026-12-23).
+    if (hasWord(literal) && !codeLike && looksHuman(literal.replace(/^[/|·•,.:;-]+\s*/, ""), displayStrength(node) === 2)) add(k, file);
   }
   ts.forEachChild(node, (c) => visit(c, file));
 }

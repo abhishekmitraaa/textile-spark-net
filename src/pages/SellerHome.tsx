@@ -24,6 +24,7 @@ import { useFeatureFlag } from "@/lib/queries/featureFlags";
 import { useProfileScoreState } from "@/lib/queries/vendorDashboard";
 import { useLeadAlerts, type LeadAlertChannel } from "@/lib/queries/leadAlerts";
 import { CdnImg } from "@/components/CdnImg";
+import { sellingUnit } from "@/lib/queries/myProducts";
 
 /** The alert channels by their short names, as /lead-alerts shows them (review L-79). */
 const CHANNEL_SHORT: Record<LeadAlertChannel, string> = {
@@ -250,7 +251,7 @@ const SellerHome = () => {
               ))}
             </motion.div>
 
-            <Link to="/analytics" className="mb-4 inline-flex min-h-[44px] -my-3 md:min-h-0 md:my-0 items-center gap-1 text-sm font-medium text-gray-600 hover:text-accent transition-colors">
+            <Link to="/analytics" className="inline-flex min-h-[44px] -mt-3 mb-1 md:mb-4 md:mt-0 md:min-h-0 items-center gap-1 text-sm font-medium text-gray-600 hover:text-accent transition-colors">
               View All <ArrowRight className="w-4 h-4" />
             </Link>
 
@@ -315,15 +316,15 @@ const SellerHome = () => {
                     : <div className="seller-icon-chip flex w-11 h-11 items-center justify-center rounded-lg shrink-0" aria-hidden><Package className="h-4 w-4" /></div>}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 truncate" data-no-translate>{p.name}</p>
-                    <p className="text-xs text-gray-500">{p.inquiries} inquiries</p>
+                    <p className="text-xs text-gray-500">{p.inquiries === 1 ? "1 inquiry" : `${p.inquiries} inquiries`}</p>
                   </div>
                   <div className="text-right shrink-0">
                     {/* With its unit, as on the listing (review L-75). */}
                     <p className="text-sm font-bold text-gray-900">
                       {p.priceValue != null ? priceText("₹", p.priceValue) : "Price not set"}
-                      {p.priceValue != null && p.unit && <span className="text-xs font-medium text-gray-500" data-no-translate>{` / ${p.unit}`}</span>}
+                      {p.priceValue != null && p.unit && <span className="text-xs font-medium text-gray-500" data-no-translate>{` / ${sellingUnit(p.unit)}`}</span>}
                     </p>
-                    <p className="text-xs text-gray-400">{p.views.toLocaleString("en-IN")} views</p>
+                    <p className="text-xs text-gray-400">{p.views === 1 ? "1 view" : `${p.views.toLocaleString("en-IN")} views`}</p>
                   </div>
                 </motion.div>
               ))}
@@ -334,7 +335,7 @@ const SellerHome = () => {
                 </p>
               )}
             </motion.div>
-            <Link to="/products" className="mt-3 inline-flex min-h-[44px] -my-3 md:min-h-0 md:my-0 items-center gap-1 text-sm font-medium text-gray-600 hover:text-accent transition-colors">
+            <Link to="/products" className="inline-flex min-h-[44px] -mb-3 md:mb-0 md:mt-3 md:min-h-0 items-center gap-1 text-sm font-medium text-gray-600 hover:text-accent transition-colors">
               View All <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -509,7 +510,7 @@ const SellerHome = () => {
                 <p className="py-6 text-center text-sm text-gray-400">No messages yet. Buyer conversations will show up here.</p>
               )}
             </motion.div>
-            <Link to="/chat" className="mt-3 inline-flex min-h-[44px] -my-3 md:min-h-0 md:my-0 items-center gap-1 text-sm font-medium text-gray-600 hover:text-accent transition-colors">
+            <Link to="/chat" className="inline-flex min-h-[44px] -mb-3 md:mb-0 md:mt-3 md:min-h-0 items-center gap-1 text-sm font-medium text-gray-600 hover:text-accent transition-colors">
               View All Messages <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

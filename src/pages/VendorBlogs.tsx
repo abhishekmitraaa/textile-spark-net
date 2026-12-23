@@ -58,11 +58,11 @@ const VendorBlogs = () => {
         <motion.div variants={section} className="space-y-2">
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
             <BookOpen className="h-3.5 w-3.5 text-accent" />
-            Vendor stories, product marketing, and growth tips
+            Seller stories, product marketing and growth tips
           </div>
           <h1 className="text-2xl font-semibold text-foreground lg:text-3xl">Blogs</h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            Read Cosora company updates and practical community advice for vendors looking to grow their textile and fashion business.
+            Cosora news and practical advice for sellers growing a textile or fashion business.
           </p>
         </motion.div>
 

@@ -72,7 +72,7 @@ const buyerNavigation: NavItem[] = [
   { name: "Recently Viewed", href: "/recently-viewed", icon: History },
   { name: "Cosora Studio", href: "/cosora-studio", icon: Camera },
   { name: "My Quotes", href: "/requirement/my-quotes", icon: ClipboardList },
-  { name: "Messages", href: "/chats", icon: MessageCircle },
+  { name: "Chats", href: "/chats", icon: MessageCircle },
   { name: "Blogs", href: "/blogs", icon: BookOpen, external: true },
 ];
 

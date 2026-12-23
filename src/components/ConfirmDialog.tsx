@@ -2,10 +2,12 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
   AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useBackCloses } from "@/hooks/useBackCloses";
 
 /**
  * Asks before something that can't be undone (Seller Home audit SH-070, SH-074: a video or catalogue was deleted on one
- * tap). `open` is driven by the caller; Cancel, Escape and a tap outside call `onCancel`.
+ * tap). `open` is driven by the caller; Cancel, Escape, the phone's Back and a tap outside call `onCancel`. An
+ * `onConfirm` that leaves for another page or step does it in `afterOverlay()`, once this dialog's own entry is gone.
  */
 export function ConfirmDialog({
   open, title, body, confirmLabel, onConfirm, onCancel,
@@ -17,6 +19,7 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  useBackCloses(open, onCancel);
   return (
     <AlertDialog open={open} onOpenChange={(o) => { if (!o) onCancel(); }}>
       <AlertDialogContent>

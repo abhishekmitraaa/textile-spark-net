@@ -44,6 +44,8 @@ import { COSORA_GOOGLE_REVIEW } from "@/lib/supportContact";
 import CosoraLogo from "@/components/CosoraLogo";
 import { displayPhone } from "@/lib/contactPhone";
 import { useVendorEntitlements } from "@/lib/queries/entitlements";
+import { afterOverlay, useOverlayState } from "@/hooks/useBackCloses";
+import { useOverlayCloses } from "@/hooks/useOverlayCloses";
 
 // ─────────────────────────────────────────────────────────────
 // SHARE APP MODAL
@@ -52,6 +54,7 @@ import { useVendorEntitlements } from "@/lib/queries/entitlements";
 function ShareAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const t = useT();
   const [copied, setCopied] = useState(false);
+  useOverlayCloses(isOpen, onClose);
   // The app IS the site: whatever origin this page is being served from is the
   // real, current URL. The previous hardcoded https://cosora.in/app pointed at a
   // path this SPA has no route for, so every share sent a 404 to a friend.
@@ -70,14 +73,15 @@ function ShareAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
   // Drawn into <body> above the phone's bottom bar (z-50), which covered the App Link at the end of the list
   // (Mitra, 2026-12-20). dvh, not vh: a phone browser's own bars count against the height.
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Share App" className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50">
+    <div role="dialog" aria-modal="true" aria-label="Share App" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50">
       <div className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl flex flex-col max-h-[90dvh] pb-[env(safe-area-inset-bottom)]">
         {/* Header */}
         <div className="flex items-center gap-3 px-4 py-4 border-b border-gray-100">
-          <button onClick={onClose} aria-label="Back" className="text-gray-600 hover:text-gray-900">
+          <button onClick={onClose} aria-label="Back" className="-m-2 p-2 text-gray-600 hover:text-gray-900">
             <ChevronRight className="w-6 h-6 rotate-180" />
           </button>
-          <h1 className="text-lg font-bold text-gray-900">{t("Share App")}</h1>
+          <h2 className="text-lg font-bold text-gray-900">{t("Share App")}</h2>
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-5 space-y-4">
@@ -215,7 +219,7 @@ const MyStore = () => {
   const { data: entitlements } = useVendorEntitlements(user?.id);
   const { score, isLoading: scoreLoading } = useProfileScoreState();
   const [shareOpen, setShareOpen] = useState(false);
-  const [logoutOpen, setLogoutOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useOverlayState();
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
   const reduced = useReducedMotion();
@@ -259,7 +263,7 @@ const MyStore = () => {
       });
       return;
     }
-    navigate("/");
+    afterOverlay(() => navigate("/"));
   };
 
   const brandName = store?.brandName?.trim() ?? "";

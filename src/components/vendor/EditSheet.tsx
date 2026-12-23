@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowLeft } from "lucide-react";
+import { useBackCloses } from "@/hooks/useBackCloses";
 
 // Shared chrome for the business profile's edit sheets: bottom sheet on mobile,
 // centered card on desktop, back-arrow header. First lifted out of
@@ -13,6 +14,8 @@ import { ArrowLeft } from "lucide-react";
 export function EditSheet({ title, onClose, children, footer }: {
   title: string; onClose: () => void; children: ReactNode; footer?: ReactNode;
 }) {
+  // The phone's Back closes the sheet, not the page under it (2026-12-23). Mounted only while open.
+  useBackCloses(true, onClose);
   return (
     <DialogPrimitive.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogPrimitive.Portal>

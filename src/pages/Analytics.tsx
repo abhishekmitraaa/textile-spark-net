@@ -644,7 +644,7 @@ const Analytics = () => {
                     )}
                     {(orderValue?.unpriced ?? 0) > 0 && (
                       <span className="mt-1 block">
-                        {orderValue?.unpriced} accepted quote{orderValue?.unpriced === 1 ? "" : "s"} had no quantity on the RFQ and count as ₹0.
+                        {orderValue?.unpriced} accepted quote{orderValue?.unpriced === 1 ? "" : "s"} had no quantity on the requirement and count as ₹0.
                       </span>
                     )}
                   </>
@@ -769,7 +769,7 @@ const Analytics = () => {
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden /> Every buyer thread has your reply
                   </p>
                 )}
-                <ActionRow icon={PhoneIncoming} onClick={() => navigate("/chat")}>
+                <ActionRow icon={PhoneIncoming} onClick={() => navigate("/chat?tab=calls")}>
                   {calls.total} call{calls.total === 1 ? "" : "s"} from buyers in the last {activeTime}
                 </ActionRow>
                 {/* Missed calls is deliberately absent as a number. See MISSED_CALLS_UNAVAILABLE. */}
@@ -1311,7 +1311,7 @@ const Analytics = () => {
           <Panel title="Your top listing" icon={TrendingUp} className="lg:col-span-2">
             <p className="text-sm leading-relaxed text-foreground">
               {sorted.length > 0 ? (
-                <>Your <span className="font-semibold">{sorted[0].name}</span> is your top listing with <span className="font-semibold text-brand-vendor">{sorted[0].views.toLocaleString("en-IN")} views</span> and {sorted[0].inquiries} inquiries. Consider running ads to maximize reach.</>
+                <>Your <span className="font-semibold">{sorted[0].name}</span> is your top listing with <span className="font-semibold text-brand-vendor">{sorted[0].views === 1 ? "1 view" : `${sorted[0].views.toLocaleString("en-IN")} views`}</span> and {sorted[0].inquiries === 1 ? "1 inquiry" : `${sorted[0].inquiries} inquiries`}. An ad shows it to more buyers.</>
               ) : (
                 <>Add products and they'll start collecting views and inquiries here. Running an ad boosts reach fast.</>
               )}

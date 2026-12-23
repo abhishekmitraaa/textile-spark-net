@@ -248,7 +248,7 @@ test("a seller uploads a Video Closeup end to end, and it waits for review", asy
   await p.reload();
   const errors = watchErrors(p);
   await p.locator('input[type="file"][accept="video/mp4,video/webm"]').setInputFiles("tests/fixtures/clip-2s.webm");
-  await p.getByPlaceholder(/Describe your product video closeup/).fill(`LB ${tag} close look at the weave`);
+  await p.getByPlaceholder(/What it's made of/).fill(`LB ${tag} close look at the weave`);
   await p.getByRole("button", { name: /Select a product/ }).click();
   await p.getByText(`LB ${tag} video listing`).last().click();
   await p.getByRole("button", { name: /Publish Video Closeup/ }).click();

@@ -174,7 +174,7 @@ export const SEAL_TIER_LABEL: Record<SealTier, string> = {
 
 // ── Ad-location scope ─────────────────────────────────────────
 export const AD_SCOPE_LABEL: Record<AdLocationScope, string> = {
-  none: "No ad targeting",
+  none: "Ads not included",
   state_1: "1 state",
   state_4: "Up to 4 states",
   pan_india: "Pan-India",

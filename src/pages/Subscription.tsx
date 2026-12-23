@@ -34,6 +34,7 @@ import { PlanCheckoutDialog } from "@/components/vendor/PlanCheckoutDialog";
 import {
   formatINR, tierStyle, isUnlimited, usagePct, yearlySavingsPct, yearlySavingsAmount,
   type Plan, type PlanId, type PlanDisplay,
+  AD_SCOPE_LABEL,
 } from "@/lib/plan";
 import { SUPPORT_EMAIL } from "@/lib/supportContact";
 import LoadFailed from "@/components/LoadFailed";
@@ -440,13 +441,13 @@ export default function Subscription() {
                 </div>
                 {/* A plan Cosora gave has no price to show (VS-M7): the list price read as a charge. */}
                 {vplan?.complimentary ? (
-                  <div className="text-right" data-testid="plan-complimentary">
+                  <div className="sm:text-right" data-testid="plan-complimentary">
                     <p className="text-sm text-muted-foreground">Billing</p>
                     <p className="text-2xl font-bold text-foreground">Complimentary</p>
                     <p className="text-xs text-muted-foreground">Given by Cosora. Nothing to pay.</p>
                   </div>
                 ) : (
-                <div className="text-right">
+                <div className="sm:text-right">
                   <p className="text-sm text-muted-foreground">Current billing</p>
                   <p className="text-2xl font-bold text-foreground">
                     {formatINR(vplan ? (vplan.billing_cycle === "yearly" ? currentPlan?.yearly_price ?? 0 : currentPlan?.monthly_price ?? 0) : 0)}
@@ -595,13 +596,16 @@ export default function Subscription() {
                       <ul className="space-y-2 text-left">
                         {[
                           `${plan.display.products} products`,
-                          plan.display.ad === "None" ? "No ad targeting" : `Ads: ${plan.display.ad}`,
+                          plan.display.ad === "None" ? AD_SCOPE_LABEL.none : `Ads: ${plan.display.ad}`,
                           plan.display.trust === "None" ? null : plan.display.trust,
-                          plan.display.search,
+                          plan.display.search === "Standard" ? "Standard place in search" : plan.display.search,
                         ].filter(Boolean).map((line, i) => (
                           <li key={i} className="flex items-start gap-2 text-xs">
-                            <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
-                            <span className="text-foreground">{line}</span>
+                            {/* What the plan leaves out carries a cross: Free had a green tick beside "No ad targeting" (2026-12-23). */}
+                            {line === AD_SCOPE_LABEL.none
+                              ? <X className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/60" />
+                              : <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />}
+                            <span className={line === AD_SCOPE_LABEL.none ? "text-muted-foreground" : "text-foreground"}>{line}</span>
                           </li>
                         ))}
                       </ul>

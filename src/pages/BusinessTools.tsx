@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useVendorReviews } from "@/lib/queries/reviews";
 import { ReviewLinkShare } from "@/components/vendor/ReviewLinkShare";
+import { useOverlayCloses } from "@/hooks/useOverlayCloses";
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const TAP = { scale: 0.97 };
@@ -47,13 +48,16 @@ const listItem = {
 // ─────────────────────────────────────────────────────────────
 
 function GetReviewsModal({ isOpen, onClose, vendorId }: { isOpen: boolean; onClose: () => void; vendorId: string | undefined }) {
+  useOverlayCloses(isOpen, onClose);
   if (!isOpen) return null;
+  // Above the phone's bottom bar (z-50), which covered the sheet's last buttons (2026-12-23).
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50">
-      <div className="w-full max-w-lg bg-white rounded-t-2xl sm:rounded-2xl flex flex-col max-h-[90vh]">
+    <div role="dialog" aria-modal="true" aria-label="Get Reviews" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50">
+      <div className="w-full max-w-lg bg-white rounded-t-2xl sm:rounded-2xl flex flex-col max-h-[90dvh] pb-[env(safe-area-inset-bottom)]">
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0">
           <h2 className="text-base font-bold text-gray-900">Get Reviews</h2>
-          <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded-full" aria-label="Close">
+          <button onClick={onClose} className="-mr-2 p-2 hover:bg-gray-100 rounded-full" aria-label="Close">
             <X className="w-5 h-5 text-gray-500" />
           </button>
         </div>

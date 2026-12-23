@@ -31,6 +31,7 @@ import {
   KYC_URL_TTL_SECONDS, type VendorDocumentRow,
 } from "@/lib/queries/vendorDocuments";
 import { useStepBack } from "@/hooks/useStepBack";
+import { useBackCloses, useOverlayState } from "@/hooks/useBackCloses";
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const TAP = { scale: 0.97 };
@@ -95,9 +96,12 @@ function ViewDocumentButton({ doc }: { doc: VendorDocumentRow }) {
   const open = async () => {
     if (!doc.fileUrl || loading) return;
     setLoading(true);
+    // Opened at once, filled in once the address is ready: an iPhone blocks a tab opened after a wait (as quote files).
+    const tab = window.open("", "_blank");
     const { url, error } = await signedKycUrl(doc.fileUrl, KYC_URL_TTL_SECONDS);
     setLoading(false);
     if (!url) {
+      tab?.close();
       // A missing object or an RLS refusal renders as a message, never as a
       // broken tab or a dead <img>.
       toast.error("File unavailable", {
@@ -106,14 +110,14 @@ function ViewDocumentButton({ doc }: { doc: VendorDocumentRow }) {
       });
       return;
     }
-    window.open(url, "_blank", "noopener,noreferrer");
+    if (tab) { tab.opener = null; tab.location.href = url; } else window.location.href = url;
   };
 
   return (
     <button
       onClick={open}
       disabled={loading}
-      className="flex items-center gap-1 rounded-full border border-gray-200 px-2.5 py-1 text-[11px] font-semibold text-gray-600 hover:bg-gray-50 disabled:opacity-60"
+      className="flex min-h-9 items-center gap-1 rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
     >
       {loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <ExternalLink className="h-3 w-3" />}
       {loading ? "Opening…" : "View"}
@@ -208,6 +212,7 @@ function AddDocumentButton({ vendorId, type, currentPan = "", gstin = "", countr
   const [address, setAddress] = useState("");
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  useBackCloses(open, () => { if (!busy) setOpen(false); });
   const [kind, setKind] = useState<BusinessRegistrationKind | "">("");
   const [number, setNumber] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -454,7 +459,7 @@ function SignAgreementCard({ onSigned }: { onSigned: () => void }) {
   const [name, setName] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useOverlayState();
   const sign = async () => {
     setBusy(true);
     const { error } = await supabase.rpc("sign_supplier_agreement", { p_signed_name: name.trim(), p_signature_path: null });

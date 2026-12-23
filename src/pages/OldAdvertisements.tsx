@@ -8,7 +8,7 @@ import { toast } from "@/lib/toast";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyAds, setCampaignRunning, type AdRow } from "@/lib/queries/ads";
-import { runStateOf } from "@/lib/campaignRunState";
+import { isBadgeCampaign, runStateOf } from "@/lib/campaignRunState";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, Eye, MousePointerClick, TrendingUp, Pause, Play, Megaphone } from "lucide-react";
 import { cdnUrl } from "@/lib/imageCdn";
@@ -89,7 +89,7 @@ function CampaignCard({ ad, status, onToggle }: { ad: AdRow; status: EffStatus; 
             </div>
             <div className="flex flex-col items-start gap-0.5 min-w-0">
               <StatusBadge status={status} archived={ad.status === "archived"} />
-              <p className="text-[10px] text-gray-400 leading-none truncate">{fmtDateRange(ad)}</p>
+              <p className="text-[11px] text-gray-500 leading-normal truncate">{fmtDateRange(ad)}</p>
             </div>
           </div>
           {/* Only what the seller can do: pause a live or scheduled campaign, resume one they paused. */}
@@ -114,13 +114,17 @@ function CampaignCard({ ad, status, onToggle }: { ad: AdRow; status: EffStatus; 
           )}
         </div>
 
+        {isBadgeCampaign(ad.placement) ? (
+          <p className="text-xs leading-relaxed text-gray-600">A badge on your store and product cards. It has no views or clicks to count.</p>
+        ) : (
         <div className="grid grid-cols-3 gap-x-4 gap-y-3">
           <StatItem icon={Eye} iconClass="text-gray-400" value={formatNum(ad.impressions)} label="Impressions" />
           <StatItem icon={MousePointerClick} iconClass="text-blue-400" value={formatNum(ad.clicks)} label="Clicks" />
           <StatItem icon={TrendingUp} iconClass="text-brand-vendor" value={`${ctr}%`} label="CTR" valueClass="text-gray-900" />
         </div>
+        )}
 
-        {ad.dailyBudget != null && (
+        {ad.dailyBudget != null && !isBadgeCampaign(ad.placement) && (
           <div className="pt-2 border-t border-gray-100 mt-auto flex items-center justify-between">
             <span className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Daily budget</span>
             <span className="text-[11px] font-bold text-gray-700">₹{ad.dailyBudget}/day</span>
@@ -216,7 +220,7 @@ export default function OldAdvertisements() {
             <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center justify-center py-20 text-gray-400">
               <Megaphone className="w-12 h-12 opacity-20 mb-3" />
               <p className="text-sm font-medium">No {activeTab === "All" ? "" : activeTab.toLowerCase() + " "}campaigns</p>
-              <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/advertisements")} className="mt-3 text-xs text-brand-vendor font-semibold hover:underline">Create a campaign</motion.button>
+              <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/advertisements")} className="mt-1 min-h-11 px-3 text-sm text-brand-vendor font-semibold hover:underline">Create a campaign</motion.button>
             </motion.div>
           ) : (
             <motion.div key={activeTab} variants={listContainer} initial="hidden" animate="show" exit={{ opacity: 0 }} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

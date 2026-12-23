@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useMySubmittedQuotes } from "@/lib/queries/rfqs";
 import type { MySubmittedQuote } from "@/lib/queries/rfqs";
 import { QuoteDetailDialog } from "@/components/vendor/QuoteDetailDialog";
+import { useOverlayState } from "@/hooks/useBackCloses";
 import { priceText } from "@/lib/currency";
 import { useCallBuyer } from "@/lib/queries/calls";
 import {
@@ -195,7 +196,7 @@ function SubmittedQuotesList({ quotes }: { quotes: MySubmittedQuote[] }) {
   }, [wanted, quotes, setParams]);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("recent");
-  const [sortOpen, setSortOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useOverlayState();
 
   const filtered = quotes.filter(q =>
     !search || q.rfqTitle.toLowerCase().includes(search.toLowerCase()) || q.buyerName.toLowerCase().includes(search.toLowerCase())

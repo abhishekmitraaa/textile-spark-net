@@ -966,8 +966,9 @@ export async function echoQuoteReplyToChat(
       `Quote for ${rfq.product_name ?? "your request"}`,
       `Price: ${cur}${reply.pricePerUnit} per unit`,
     ];
-    if (reply.moq != null) parts.push(`MOQ: ${reply.moq}`);
-    if (reply.leadTime) parts.push(`Lead time: ${reply.leadTime}`);
+    // Plain words, as on My quotes (2026-12-23); the chat card reads older messages the same way.
+    if (reply.moq != null) parts.push(`Minimum order: ${reply.moq}`);
+    if (reply.leadTime) parts.push(`Delivery time: ${reply.leadTime}`);
 
     const convId = await ensureConversation(vendorId, rfq.buyer_id);
     if (!convId) return;

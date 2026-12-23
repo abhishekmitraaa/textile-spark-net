@@ -122,9 +122,9 @@ test("a buyer abroad picks a country; VIP sees their requirement first, then Gol
   const gcard = gpage.locator("div.rounded-xl", { hasText: "P7 spec 900 linen trousers" });
   await expect(gcard.getByTestId("overseas-badge")).toHaveText("Overseas · Germany");
   await expect(gcard.getByTestId("vip-head-start")).toHaveCount(0);
-  await gcard.getByRole("button", { name: "Submit Quote" }).click();
+  await gcard.getByRole("button", { name: "Send quote" }).click();
   await gcard.getByPlaceholder("Price / unit (₹)").fill("240");
-  await gcard.getByRole("button", { name: "Send Quote" }).click();
+  await gcard.getByRole("button", { name: "Send quote" }).click();
   await expect(gcard.getByText("Quote submitted")).toBeVisible();
   expect(sql(`select count(*) from public.quotes where rfq_id = '${rfq}' and vendor_id = '${gold.id}'`)).toBe("1");
   expect(gerrors).toEqual([]);

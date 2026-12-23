@@ -93,15 +93,15 @@ test("#12 the quote form starts empty on another lead", async ({ browser }) => {
   }
   const page = await openAs(browser, seller.session, "/leads");
   const card = (t: string) => page.locator("div").filter({ has: page.getByText(`R12 ${tag} lead ${t}`, { exact: true }) })
-    .filter({ has: page.getByRole("button", { name: /Submit Quote|Send Quote/ }) }).last();
+    .filter({ has: page.getByRole("button", { name: "Send quote" }) }).last();
   const viewAll = page.getByRole("button", { name: /View all|Show all|See all/ });
   await expect(page.getByText(`R12 ${tag} lead A`, { exact: true }).or(viewAll.first())).toBeVisible({ timeout: 30_000 });
   if (!(await page.getByText(`R12 ${tag} lead A`, { exact: true }).isVisible())) await viewAll.first().click();
 
-  await card("A").getByRole("button", { name: "Submit Quote" }).click();
+  await card("A").getByRole("button", { name: "Send quote" }).click();
   await page.getByPlaceholder("Price / unit (₹)").fill("450");
   await page.getByLabel("Minimum order (optional)").fill("500");
-  await card("B").getByRole("button", { name: "Submit Quote" }).click();
+  await card("B").getByRole("button", { name: "Send quote" }).click();
   await expect(page.getByPlaceholder("Price / unit (₹)")).toHaveValue("");
   await expect(page.getByLabel("Minimum order (optional)")).toHaveValue("");
   await page.context().close();
