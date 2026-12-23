@@ -4,6 +4,8 @@
   - Fixed: the Business Profile's Edit opened an empty upload form; the phone's Back left the page from under a sheet; featured products
     couldn't be reordered by touch; an office photo deleted without asking; the chat's monitoring notice out of sight; Settings saying
     nothing is emailed; step numbers that disagreed; raw error text; documents, badge and plan wording that contradicted itself.
+  - Fixed later the same day: a refused registration's notice opened a page the seller is sent away from; "up to 0 location" for a seller
+    without a plan; the Call box in the buyer's coral on the seller side; pickers on a phone cutting the tails of g and y.
   - Look: product cards, CRM board, registration headings, cut-off letters, small buttons. The last RFQ, MOQ and lead time are gone.
   - Hindi and Gujarati for counted words ("50 units"), and `scripts/i18n-coverage-check.mjs` catches them.
   - Tests: `tests/local/vendor-signed-in-2026-12-23.spec.ts`; the local specs run against a built app too (`global-setup.ts`).

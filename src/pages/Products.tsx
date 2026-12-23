@@ -539,7 +539,7 @@ const Products = () => {
           <motion.div variants={section} className="lg:flex lg:items-center lg:justify-between lg:gap-6">
             <div>
               <h1 className="text-xl lg:text-2xl font-bold text-gray-900">Products</h1>
-              <p className="text-xs lg:text-sm text-gray-400">Manage your product catalog</p>
+              <p className="text-xs lg:text-sm text-gray-400">Manage your products</p>
             </div>
             {/* Desktop keeps the primary action in the header, where it stays in
                 view; mobile gets the full-width button and the floating one. */}
@@ -765,7 +765,7 @@ const Products = () => {
                 <StatePanel
                   icon={SearchX}
                   title="No products match these filters"
-                  body="Try a different search term, or reset the category and status filters to see your full catalog."
+                  body="Try a different search term, or reset the category and status filters to see all your products."
                 >
                   <motion.button
                     whileTap={TAP}
@@ -780,7 +780,7 @@ const Products = () => {
                 <StatePanel
                   icon={PackageOpen}
                   title="No products yet"
-                  body="Your catalog is empty. Upload a product and it goes live once our team reviews it, usually within 24 to 48 hours."
+                  body="Upload a product and it goes live once our team reviews it, usually within 24 to 48 hours."
                 >
                   <Link to="/upload" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand-vendor hover:underline">
                     + Upload your first product

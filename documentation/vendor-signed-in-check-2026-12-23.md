@@ -21,7 +21,8 @@ Nothing in the database changes: there is no migration.
   filters and search; a CRM lead from start to "lost"; every sheet of the Business Profile saved and put back; every switch in
   Settings; Hindi and back; the buyer side and back; log out; and in a chat text, a photo, a PDF, a voice note, a contact card,
   star, archive, block and unblock.
-- **Every sheet, menu and question** was opened and closed with Escape and with the phone's Back.
+- **Every sheet, menu and question** was opened and closed with Escape and with the phone's Back, and every button inside it pressed:
+  161 opened, 487 taps, on the phone and the laptop.
 - Every page was read in Hindi for English left behind.
 
 ## What was fixed
@@ -43,6 +44,8 @@ Nothing in the database changes: there is no migration.
   and marks the others "Not live yet".
 - **The registration's step numbers didn't match Seller Home's list**: business photos were step 5 on one and "Step 6 of 9" on the
   other. Both count 1 to 8.
+- **"Your registration needs changes" led nowhere useful**: the notice opened a page the seller is sent away from. It opens the form.
+- A seller without a plan who picked a place for an ad was told "up to 0 location". It says that ads need a paid plan.
 - A chat menu link needed two presses of Back; the calls line in Analytics opened the chats tab; the edit page's tab said "Add a
   Product"; Get Reviews' last buttons sat under the phone's bottom bar.
 
@@ -61,6 +64,7 @@ Nothing in the database changes: there is no migration.
 - "1 inquiries", "1 views", "1m" for a minute, "₹420 / pieces", "Gsm", "Product 6", "Reviewed by 1 User".
 - The chat list is called Chats everywhere; it was "Messages" on the page and "Chats" in the menu.
 - The plan's catalogue limit was said twice on one screen.
+- Products said "your product catalog", while Catalogue is the seller's PDF everywhere else. It says "products".
 
 ### Alignment and look
 - A product on a phone has its two buttons in one line, a thumb's height; they were 26 px tall, stacked at the edge.
@@ -70,14 +74,20 @@ Nothing in the database changes: there is no migration.
 - Tails of letters were cut off the seller's name on every phone page and off the dates in Your Campaigns.
 - Autopay's buttons and the plan comparison's "View all" ran past their card on a phone; the invoice's number block wrapped badly;
   the amount and status columns touched in My Payments; My Store's heading was out of line; "Starting soon" was ragged in Lead alerts.
+- **Pickers on a phone cut the tails off their letters** ("All Categories" on Products).
+- The seller's Call box on a laptop was the buyer's coral and ran the number together; it is blue and reads "+91 98765 01234". The
+  same coral ring showed around a field while a new seller typed in the registration's pop-ups.
+- The review QR sheet stuck to the bottom of a laptop screen; it opens in the middle, as on Business Tools.
+- An upgrade's credit broke in two ("−" on one line, "₹1,472" on the next).
+- The phone header had a gap between the logo and the seller's name, which pushed the name onto the line below.
 - Listing cards on the Business Profile had 8 and 9 px text. "Closes 30 / Dec" no longer breaks over two lines on Leads. The photo
   strip's dots show only when there is more to swipe to.
-- About 25 small links and buttons are easier to hit with a thumb.
+- About 30 small links and buttons, the close cross of every sheet among them, are easier to hit with a thumb.
 - Every page has one main heading and one main region; six had none or two.
 
 ### Hindi and Gujarati
 - Short counts ("50 units", "5 inquiries", "6 products", "1 min") stayed in English. They are translated, and the check that should have
-  caught them does now. 120 new lines in each language, 8,686 of 8,686.
+  caught them does now. 94 new lines in each language; 8,688 of 8,688 are translated.
 
 ## Suggestions (not done, for Mitra to choose)
 

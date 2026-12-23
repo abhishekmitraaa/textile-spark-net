@@ -401,6 +401,9 @@ undocumented. Deep technical rationale for each lives in
   - **"Open Leads" is what can still be quoted on**, on Seller Home and Leads only; a count over a period is "Buyer requirements".
   - A listing's edit page is `/upload?id=<id>`. A link that carries a setting in its address must use the name its page reads.
   - Dragging is never the only way: a finger gets buttons too.
+  - A seller page without `DashboardLayout` (registration, `/seller`, a bill) calls `useVendorTheme()`, or its pop-ups and the ring round a
+    field are the buyer's coral. What both sides open, such as the Call box, is `brand-side`.
+  - "Catalogue" is the seller's PDF. The things listed are "products", never "your catalog".
 - **A registered seller's business name changes only when Cosora approves it** (Mitra, 2026-12-23: "it should go to a re review
   and till the brand name change is accepted, it goes with the old name on the platform"; migration `20261223160000`).
   - The seller asks on the Business Profile (`BusinessNameCard`, `request_brand_name_change()`); `vendor_profiles.brand_name` is

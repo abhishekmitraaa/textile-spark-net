@@ -150,7 +150,7 @@ test("Business Profile: the seller's own listings get the same Type row and Filt
   await expect(typeRow).toBeVisible({ timeout: 20_000 });
   await expect(typeRow.getByRole("button")).toHaveCount(4);
   await typeRow.getByRole("button", { name: /^Kids Wear/ }).click();
-  await expect(page.getByText(/^Product 1/)).toBeVisible();
+  await expect(page.getByText(/^1 of \d+ products$/)).toBeVisible();
   await page.getByRole("button", { name: /^Filters/ }).click();
   const sheet = page.getByRole("dialog", { name: "Filters" });
   // The seller's blue, not the buyer's coral.
