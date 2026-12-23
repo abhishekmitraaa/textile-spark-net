@@ -129,7 +129,7 @@ globalThis.fetch = async (input, init = {}) => {
   // Razorpay: an order's payments (the reconciler), then order creation.
   const pays = /^\/v1\/orders\/([^/]+)\/payments$/.exec(p);
   if (url.startsWith("https://api.razorpay.com") && pays) {
-    if (S.rzpPaymentsFail) return res({ error: { description: "server error" } }, 502);
+    if (S.rzpPaymentsFail) return res({ error: { description: "server error" } }, S.rzpPaymentsFail === true ? 502 : S.rzpPaymentsFail);
     return res({ items: S.rzpPayments[decodeURIComponent(pays[1])] ?? [] });
   }
   if (url.startsWith("https://api.razorpay.com/v1/orders")) return res({ id: `order_T${++S.razorpaySeq}`, amount: body.amount });
@@ -878,6 +878,15 @@ reset({ candidates: [{ order_id: "order_T1", vendor_id: VENDOR, payment_mode: "t
 r = await call("billing-reconcile", {}, { token: SERVICE });
 check("J6 Razorpay unreachable: counted as failed and left unmarked for the next run",
   r.body.failed === 1 && rpcCalls("billing_reconcile_mark").length === 0 && rpcCalls("subscription_fulfil").length === 0, JSON.stringify(r.body));
+
+// 2026-12-23: an order Razorpay itself refuses (a test order once the live keys are in) waits its turn like the rest,
+// so it can't hold a place in every run. Wrong keys or a busy Razorpay say nothing about the order: unmarked, as J6.
+for (const [status, marked] of [[400, 1], [404, 1], [401, 0], [429, 0]]) {
+  reset({ candidates: [{ order_id: "order_T1", vendor_id: VENDOR, payment_mode: "test", created_at: "2026-10-08T00:00:00Z" }], rzpPaymentsFail: status });
+  r = await call("billing-reconcile", {}, { token: SERVICE });
+  check(`J7 Razorpay answers ${status}: failed, ${marked ? "and marked" : "left unmarked"}`,
+    r.body.failed === 1 && rpcCalls("billing_reconcile_mark").length === marked && rpcCalls("subscription_fulfil").length === 0, JSON.stringify(r.body));
+}
 
 console.table(rows);
 console.log(failures === 0

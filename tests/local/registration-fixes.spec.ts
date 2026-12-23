@@ -384,8 +384,12 @@ test("a registered seller outside India carries the International supplier label
 
   // Search Results, browsing with Supplier location: International (the database filters).
   await page.goto(`${BUYER_URL}/search/results`);
-  await page.getByRole("button", { name: /filter/i }).first().click();
-  await page.getByRole("button", { name: "International", exact: true }).click();
+  await page.getByRole("button", { name: /FILTER/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Filters" });
+  await sheet.getByRole("tab", { name: /^Supplier location/ }).click();
+  await sheet.getByRole("tabpanel").getByRole("radio", { name: "International", exact: true }).click();
+  await sheet.getByRole("button", { name: /^Show / }).click();
+  await expect(sheet).toHaveCount(0);
   const card = page.locator("div.rounded-xl").filter({ hasText: who.product });
   await expect(card.first()).toBeVisible({ timeout: 15_000 });
   await expect(card.first().getByTestId("international-supplier")).toHaveText("International supplier");
@@ -413,6 +417,7 @@ test("Supplier location: International lists only registered sellers outside Ind
 
 test("a Free seller publishes 1 PDF catalogue; the second is refused with the plan's message", async ({ browser }) => {
   const who = await freshAccount("rf-cat", { seller: true });
+  signContract(who.id);   // publishing needs a finished registration, the agreement included
   const ctx = await contextWithSession(browser, who.session);
   const page = await ctx.newPage();
   await page.goto(`${BUYER_URL}/upload-catalogue`);
