@@ -341,7 +341,8 @@ const KIND_META: Record<string, KindMeta> = {
   catalogue_rejected:    { type: "system", tone: "warning",  group: "updates", actionLabel: "See your catalogues", href: "/upload-catalogue", audience: "seller" },
   // Seller registration (2026-11-13): the decision, and a premises photo Cosora didn't approve.
   registration_approved: { type: "system", tone: "positive", group: "updates", actionLabel: "View KYC", href: "/kyc", audience: "seller" },
-  registration_rejected: { type: "system", tone: "warning",  group: "updates", actionLabel: "See what to change", href: "/kyc", audience: "seller" },
+  // The form itself, which shows Cosora's reason at its top; /kyc never said what to change (2026-12-23).
+  registration_rejected: { type: "system", tone: "warning",  group: "updates", actionLabel: "See what to change", href: "/onboarding", audience: "seller" },
   // A new business name decided by Cosora (admin_brand_name_decide, 2026-12-23).
   registration_name_approved: { type: "system", tone: "positive", group: "updates", actionLabel: "See your profile", href: "/business-profile?focus=business-name", audience: "seller" },
   registration_name_refused: { type: "system", tone: "warning", group: "updates", actionLabel: "See your profile", href: "/business-profile?focus=business-name", audience: "seller" },

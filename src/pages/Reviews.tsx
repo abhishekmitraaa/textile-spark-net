@@ -505,7 +505,8 @@ const Reviews = () => {
                 <h3 className="text-base font-bold text-gray-900">Ask for reviews</h3>
                 <button
                   onClick={() => setQrOpen(false)}
-                  className="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"
+                  aria-label="Close"
+                  className="-mr-2 flex h-10 w-10 items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"
                 >
                   <X className="h-5 w-5" />
                 </button>

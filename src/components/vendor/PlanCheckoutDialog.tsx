@@ -168,7 +168,7 @@ export function PlanCheckoutDialog({
               {credit > 0 && (
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted-foreground">Credit for the unused part of your current plan</dt>
-                  <dd className="tabular-nums text-brand-success">−{formatINR(credit)}</dd>
+                  <dd className="shrink-0 whitespace-nowrap tabular-nums text-brand-success">−{formatINR(credit)}</dd>
                 </div>
               )}
               {lines.discount > 0 && (
@@ -177,7 +177,7 @@ export function PlanCheckoutDialog({
                     <span>Discount</span>
                     <span className="font-mono text-xs" data-no-translate>{quote?.code}</span>
                   </dt>
-                  <dd className="tabular-nums text-brand-success">−{formatINR(lines.discount)}</dd>
+                  <dd className="shrink-0 whitespace-nowrap tabular-nums text-brand-success">−{formatINR(lines.discount)}</dd>
                 </div>
               )}
               {(credit > 0 || lines.discount > 0) && (

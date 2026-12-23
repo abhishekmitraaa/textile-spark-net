@@ -1,3 +1,12 @@
+- 2026-12-23 (built on `fix/vendor-signed-in-qa-2026-12-23`, not released) **The seller's signed-in pages, tried again as a
+  customer** (Mitra: "test the vendor side signed in pages"). 49 addresses as five sellers at four screen sizes, every button tapped, on
+  the local copy. `documentation/vendor-signed-in-check-2026-12-23.md` has what was fixed, what is suggested and the test data. No migration.
+  - Fixed: the Business Profile's Edit opened an empty upload form; the phone's Back left the page from under a sheet; featured products
+    couldn't be reordered by touch; an office photo deleted without asking; the chat's monitoring notice out of sight; Settings saying
+    nothing is emailed; step numbers that disagreed; raw error text; documents, badge and plan wording that contradicted itself.
+  - Look: product cards, CRM board, registration headings, cut-off letters, small buttons. The last RFQ, MOQ and lead time are gone.
+  - Hindi and Gujarati for counted words ("50 units"), and `scripts/i18n-coverage-check.mjs` catches them.
+  - Tests: `tests/local/vendor-signed-in-2026-12-23.spec.ts`; the local specs run against a built app too (`global-setup.ts`).
 - 2026-12-23 (released 2026-12-23, Mitra: "yes, release it": migrations `20261223160000` and `20261223170000` via CLI, not in the ledger;
   buyer main 74ef022, Cosora-Admin main a9aeeb4) **A seller's new business name waits for Cosora; the rest of the security deep
   dive** (Mitra: "if a brand wants to

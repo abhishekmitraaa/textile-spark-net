@@ -338,7 +338,11 @@ undocumented. Deep technical rationale for each lives in
     A page has one `<main>` and one `<h1>`.
   - `node scripts/buyer-pages-check.mjs` (CI) compares the table with the routes and the sitemap.
 - **An overlay closes with Back and with Escape** (2026-12-22): `useBackCloses(open, close)` answers both. A new sheet, picker
-  or enlarged photo calls it. Radix's own dialogs answer Escape themselves.
+  or enlarged photo calls it. Radix's own dialogs answer Escape themselves, but **not the phone's Back** (2026-12-23: it left the
+  page, with what was typed, from every sheet of the Business Profile): open one with `useOverlayState()`, or call
+  `useBackCloses()` beside it. `EditSheet`, `ConfirmDialog` and `PhoneSheet` (`backCloses`) do it themselves; don't add a second.
+  - Leaving from inside an overlay: a link or `navigate()` takes its history entry (`replace: isOverOverlay()`), and a confirm
+    that moves to another page or step does it in `afterOverlay()`. A plain push leaves an entry that eats one press of Back.
 - **A toast shows at the top on a phone** (2026-12-22): at the bottom it covered the menu, the chat box and a sheet's buttons.
 - **Buyer pages after the 2026-12-22 check** (Mitra chose these from its suggestions).
   - **One Chat and one Call for a quote, at the top**, above its terms ("place the cta higher in the listing"): the quote card,
@@ -385,6 +389,18 @@ undocumented. Deep technical rationale for each lives in
   The menu reads Leads, My quotes, Chats, Plans & billing. A seller page says "Requirement no.", "Minimum order",
   "Delivery time", never RFQ, MOQ or Lead time; asks a phone to add or choose a file, never to drag one; and is written in
   sentence case. A new seller page or label follows the same words; "Leads" stays "Leads" (sellers in the trade say it).
+- **The seller's signed-in pages after the second check of 2026-12-23** (`documentation/vendor-signed-in-check-2026-12-23.md`;
+  `tests/local/vendor-signed-in-2026-12-23.spec.ts`).
+  - **The chat's monitoring notice is pinned under the header**, never a line at the top of the messages, where a chat opened at
+    its newest message hides it.
+  - **Settings › Notifications says "emailed" only for a switch a sender reads** (`email_switch` in `admin.notification_templates`:
+    `emailNewRfq`, `emailPlanExpiry`), and only while `my_contact_channels().email_live`; the rest carry "Not live yet"
+    (`SAVED_ONLY` in `VendorSettings.tsx`). A new sender takes its key out of that set.
+  - **The registration counts 8 steps** (`stepCount()` in `Onboarding.tsx`), the ones on Seller Home's list; the opening screen isn't one.
+  - **A badge has no views, clicks or daily price** (`isBadgeCampaign()`): a new place that lists campaigns checks it.
+  - **"Open Leads" is what can still be quoted on**, on Seller Home and Leads only; a count over a period is "Buyer requirements".
+  - A listing's edit page is `/upload?id=<id>`. A link that carries a setting in its address must use the name its page reads.
+  - Dragging is never the only way: a finger gets buttons too.
 - **A registered seller's business name changes only when Cosora approves it** (Mitra, 2026-12-23: "it should go to a re review
   and till the brand name change is accepted, it goes with the old name on the platform"; migration `20261223160000`).
   - The seller asks on the Business Profile (`BusinessNameCard`, `request_brand_name_change()`); `vendor_profiles.brand_name` is
@@ -876,6 +892,8 @@ undocumented. Deep technical rationale for each lives in
     WhatsApp for an account with no email) is transactional.
   - The in-app bell also carries buyers' activity notices since 2026-12-02 (rule "Each side reads its own notices").
     They ignore the profile switches, and nothing is sent outside the app.
+  - Changed for sellers since email went live (2026-12-21): two of their email switches are read (rule "The seller's signed-in
+    pages after the second check"), and Settings says so.
   - Every surface that shows the switches, or a summary of them, says so:
     `/profile/notifications`, Vendor Settings and the `/profile` row ("Not live yet"). They all read
     `NOTIFICATION_DELIVERY_LIVE` in
@@ -884,6 +902,9 @@ undocumented. Deep technical rationale for each lives in
   - Building delivery is its own master prompt, not a profile-page change.
 - **The UI language (English, Hindi, Gujarati) covers all platform text and follows the account**
   (Mitra, 2026-09-26).
+  - A count and its word written in one template (`${n} units`) are one key, "{0} units"; as JSX (`{n} units`) they are two pieces of
+    text and the key is "units". The check catches the first in the page itself; through a function or an object it goes in
+    `external-strings.json` → `computed` (2026-12-23).
   - Translations are two catalogues keyed by the English text, `src/i18n/hi.json` and `gu.json`,
     applied to the rendered page by `AutoTranslate`. **A new string the app renders needs an entry
     in both: run `npm run i18n:check`**, which fails otherwise. Text that comes from the database or

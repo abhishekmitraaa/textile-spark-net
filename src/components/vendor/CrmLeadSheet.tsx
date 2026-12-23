@@ -135,12 +135,12 @@ export default function CrmLeadSheet({ lead, onClose }: { lead: CrmLead | null; 
             {(lead.buyerId || (lead.rfqId && !lead.closedAt)) && (
               <div className="mt-2 flex flex-wrap gap-3">
                 {lead.buyerId && (
-                  <Link to={`/chats/${lead.buyerId}`} replace={isOverOverlay()} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-vendor hover:underline">
+                  <Link to={`/chats/${lead.buyerId}`} replace={isOverOverlay()} className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-brand-vendor hover:underline">
                     <MessageCircle className="h-3.5 w-3.5" /> Chat with the buyer
                   </Link>
                 )}
                 {lead.rfqId && !lead.closedAt && (
-                  <Link to="/leads" replace={isOverOverlay()} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-vendor hover:underline">
+                  <Link to="/leads" replace={isOverOverlay()} className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-brand-vendor hover:underline">
                     See it on Leads
                   </Link>
                 )}
@@ -254,7 +254,7 @@ export default function CrmLeadSheet({ lead, onClose }: { lead: CrmLead | null; 
           </section>
 
           <button type="button" onClick={() => setConfirmDelete(true)}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:underline">
+            className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-red-700 hover:underline">
             <Trash2 className="h-3.5 w-3.5" /> Remove from your CRM
           </button>
         </div>

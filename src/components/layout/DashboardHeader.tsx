@@ -69,7 +69,7 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
                 type="button"
                 onClick={() => navigate(homeHref)}
                 aria-label={`Go to ${role === "buyer" ? "buyer" : "seller"} homepage`}
-                className="inline-flex items-center rounded-md transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="flex w-fit items-center rounded-md transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <img
                   src="/cosora-seller-logo.svg"

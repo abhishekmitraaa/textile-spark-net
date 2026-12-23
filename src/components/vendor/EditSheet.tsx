@@ -28,7 +28,7 @@ export function EditSheet({ title, onClose, children, footer }: {
         >
           <div className="flex max-h-[90vh] w-full max-w-md flex-col rounded-t-2xl bg-white sm:rounded-2xl">
             <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-4">
-              <DialogPrimitive.Close aria-label="Close" className="rounded-full p-0.5 hover:bg-gray-100">
+              <DialogPrimitive.Close aria-label="Close" className="-m-2.5 rounded-full p-2.5 hover:bg-gray-100">
                 <ArrowLeft className="h-5 w-5 text-gray-500" />
               </DialogPrimitive.Close>
               <DialogPrimitive.Title className="text-base font-bold text-gray-900">{title}</DialogPrimitive.Title>

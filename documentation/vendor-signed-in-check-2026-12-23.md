@@ -1,0 +1,114 @@
+# Seller side, signed in: second check, 2026-12-23
+
+After the seller side went live, Mitra asked for its signed-in pages to be tried again as a customer of about 40 would use them:
+every page, button and function, on a phone and a laptop; bugs, alignment, links and page titles fixed without asking, changes of
+opinion only suggested, and the test data kept.
+
+Everything was done on the local copy of Cosora (`.claude/tmp/localstack`), never on the live site. Branch
+`fix/vendor-signed-in-qa-2026-12-23` (`.worktrees/vendor-ui-1223`), on top of main after the business name review (bdc15a1).
+Nothing in the database changes: there is no migration.
+
+## What was tried
+
+- **Every signed-in seller page, 49 addresses, as five sellers**: Ramesh (Silver, with products, quotes, chats and bills),
+  Kavita (Free, no products, documents half sent), a Gold and a VIP seller (overseas requirements, CRM analytics, account team),
+  and Imran, who stopped half way through registration.
+- **Four screen sizes**: an ordinary phone (390 px), a small phone (360 px), a tablet (820 px) and a laptop (1440 px). No page
+  scrolls sideways at any of them, and nothing sits over a button.
+- **Every button on every page was tapped**, 628 taps on the phone and 810 on the laptop, with saving switched off, so each tap showed
+  what it would do and changed nothing. None is dead.
+- **The things that save were then done for real, by hand, on the phone**: out of stock and back, a copy made and deleted, product
+  filters and search; a CRM lead from start to "lost"; every sheet of the Business Profile saved and put back; every switch in
+  Settings; Hindi and back; the buyer side and back; log out; and in a chat text, a photo, a PDF, a voice note, a contact card,
+  star, archive, block and unblock.
+- **Every sheet, menu and question** was opened and closed with Escape and with the phone's Back.
+- Every page was read in Hindi for English left behind.
+
+## What was fixed
+
+### Things that didn't work
+- **"Edit" on a listing in the Business Profile opened an empty upload form.** A seller who filled it in made a second listing instead
+  of changing the first. It opens that listing.
+- **The phone's Back left the page instead of closing what was on top of it**, and took whatever had been typed with it. This was true of
+  every sheet of the Business Profile (12), Share App, Get Reviews, the video player, the product and sort menus, the delete
+  questions, a quote's details, the refund and document forms, and the photo and PAN help in registration. Back closes only what is
+  on top now, one at a time; Escape does the same on a laptop.
+- **The order of featured products couldn't be changed on a phone**: it needed a mouse to drag. Each has two arrows.
+- **An office photo was deleted with one tap**, without asking. It asks, like every other delete.
+- **A rejected listing was labelled "Draft"** on the Business Profile. It says "Rejected".
+- **A KYC document's "View" does nothing on an iPhone**, which blocks a tab opened after a wait. It is opened first now.
+- **Chat's safety notice was out of sight** whenever a chat opened at its newest message. The law wants it shown, so it stays under
+  the name at the top, as in Support.
+- **Settings said "Nothing is sent today"** above plan reminders and invoices that are emailed. It says which emails go out, by plan,
+  and marks the others "Not live yet".
+- **The registration's step numbers didn't match Seller Home's list**: business photos were step 5 on one and "Step 6 of 9" on the
+  other. Both count 1 to 8.
+- A chat menu link needed two presses of Back; the calls line in Analytics opened the chats tab; the edit page's tab said "Add a
+  Product"; Get Reviews' last buttons sat under the phone's bottom bar.
+
+### Words that were wrong or confusing
+- Seller Home told a new seller "Your documents are being checked" right under "3 business documents are missing". It counts the ones
+  Cosora has: "1 document is being checked".
+- KYC said "Verification in progress" when all five documents were verified.
+- Notices read "Your BUSINESS_REGISTRATION document was verified". They name the document.
+- When something failed, a seller could read "Edge Function returned a non-2xx status code". It is a sentence now, and a lost
+  connection says to check it.
+- The Verified Certificate was listed as a campaign with "₹1/day · 0 clicks · 0.0% CTR".
+- The Free plan had a green tick beside "No ad targeting". It is a cross beside "Ads not included".
+- The Advertisements page counted 205 "Open Leads" against 101 on Seller Home, because it included closed ones. It is called "Buyer
+  requirements".
+- The last RFQ, MOQ and lead time on seller pages are gone (17 places), and three names for one button are one: "Send quote".
+- "1 inquiries", "1 views", "1m" for a minute, "₹420 / pieces", "Gsm", "Product 6", "Reviewed by 1 User".
+- The chat list is called Chats everywhere; it was "Messages" on the page and "Chats" in the menu.
+- The plan's catalogue limit was said twice on one screen.
+
+### Alignment and look
+- A product on a phone has its two buttons in one line, a thumb's height; they were 26 px tall, stacked at the edge.
+- The CRM board shows all six stages on a laptop (Won and Lost were off the screen), with its columns visible.
+- Seller Home's "View All" was stuck to the box under it on tablets and laptops.
+- Registration's headings had three sizes; each step has one, the same.
+- Tails of letters were cut off the seller's name on every phone page and off the dates in Your Campaigns.
+- Autopay's buttons and the plan comparison's "View all" ran past their card on a phone; the invoice's number block wrapped badly;
+  the amount and status columns touched in My Payments; My Store's heading was out of line; "Starting soon" was ragged in Lead alerts.
+- Listing cards on the Business Profile had 8 and 9 px text. "Closes 30 / Dec" no longer breaks over two lines on Leads. The photo
+  strip's dots show only when there is more to swipe to.
+- About 25 small links and buttons are easier to hit with a thumb.
+- Every page has one main heading and one main region; six had none or two.
+
+### Hindi and Gujarati
+- Short counts ("50 units", "5 inquiries", "6 products", "1 min") stayed in English. They are translated, and the check that should have
+  caught them does now. 120 new lines in each language, 8,686 of 8,686.
+
+## Suggestions (not done, for Mitra to choose)
+
+1. **Add your first product.** Kavita has no products, and nothing in "Getting started" says so. Make it the first line until there is one.
+2. **Count a store catalogue for KYC.** Kavita uploaded a PDF catalogue to her store, and KYC still says "Product catalogue: not
+   provided" and counts it missing.
+3. **Capacity is asked twice**, and the second time in the wrong words: "Small-batch manufacturers (10–200 pcs per design)" means nothing
+   to a mill that sells metres, and Monthly Capacity is asked just above it. Drop it.
+4. **Business Category and Brand's Categories** on the Business Profile are the same list twice. Keep one.
+5. **The numbers on Advertisements and Analytics.** "Revenue Booked / Lead: ₹2" and "Missed Calls: not tracked" tell a seller nothing, and
+   notes such as "a call row records the dialer opening" are written for engineers. Remove the first two, and say "Times shown" and
+   "Taps" for Impressions and Clicks.
+6. **36 states as buttons** in the ad builder: a list you can type in would be shorter.
+7. **Plans page:** for a paying seller the Free card's button says "Default". "Free plan" would do.
+8. **Inquiry or enquiry:** sellers read "inquiries", buyers "enquiries". One spelling ("enquiry" is the usual one in India).
+9. **My quotes** shows the price twice on each card.
+10. **Money ranges:** "Rs 1 - 5 Cr" → "₹1–5 crore".
+11. **Seller Home, lead alerts:** "Sent today by: Bell" → "You're told in the app".
+12. **Settings:** the WhatsApp offer says "at this number" and shows none; "Product moderation" → "Product review".
+13. **Finding a business category:** typing "knit" or "denim" finds nothing, because the list is kinds of business. Say so under "No results".
+14. **Needs your word because it is legal or shared:** the Refund Policy and the plan emails still say "Subscription" where the page is now
+    "Plans & billing"; the registered address reads "SEC-53,Gurugram" with no space; the listing form asks "Lead Time" because buyers
+    filter by that name.
+
+## Test data (kept)
+
+On the local copy, on top of the data listed in `vendor-side-check-2026-12-23.md`:
+
+| Seller | Added by this check |
+|---|---|
+| Ramesh Agarwal, Agarwal Fabrics (98241 00231) | three featured products; five CRM leads tracked from Leads and one added by hand ("Hand check 500 polo shirts", with a note and a finished follow-up); in Meena's chat a text, a photo, a PDF, a voice note and a contact card |
+| Adt Gold Weaves, Adt VIP Mills | the Gold and VIP sellers used, made by the ad tests of 18 December; nothing changed |
+
+Pictures of every page at each size, the lists of taps and the scripts that made them are in `.claude/tmp/vqa/signedin/`.

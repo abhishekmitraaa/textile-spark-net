@@ -485,6 +485,11 @@ function AdCreationSteps({
     const isOn = selectedCities.includes(v);
     // Plan ad-location scope: cap how many locations a tier can target
     // (1 state / 4 states / pan-India = unlimited). Removing is always allowed.
+    if (!isOn && cityLimit === 0) {
+      // The Free plan: "Your plan targets up to 0 location (No ad targeting)" (2026-12-23).
+      toast.error("Ads need a paid plan", { description: "Upgrade to choose where your ads are shown." });
+      return;
+    }
     if (!isOn && Number.isFinite(cityLimit) && selectedCities.length >= cityLimit) {
       toast.error(`Your plan targets up to ${cityLimit} location${cityLimit > 1 ? "s" : ""} (${scopeLabel})`, {
         description: "Upgrade for wider ad reach.",
@@ -1828,7 +1833,7 @@ function GetVerified({ vendorId, planGrantsSeal, planName, registered, onCreated
             {quote && quote.discount > 0 && (
               <li className="flex justify-between gap-3">
                 <span>Discount <span className="font-mono text-xs text-gray-500" data-no-translate>{quote.code}</span></span>
-                <span className="tabular-nums text-brand-success">−₹{quote.discount.toLocaleString("en-IN")}</span>
+                <span className="shrink-0 whitespace-nowrap tabular-nums text-brand-success">−₹{quote.discount.toLocaleString("en-IN")}</span>
               </li>
             )}
             <li className="flex justify-between gap-3" data-testid="verify-gst">
