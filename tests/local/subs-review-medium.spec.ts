@@ -130,9 +130,9 @@ test("an invoice: Back to Subscription goes back; a failed read isn't 'not found
   const page = await ctx.newPage();
   await page.goto(`${BUYER_URL}/seller-home`);
   await page.goto(`${BUYER_URL}/subscription`);
-  await page.locator(`a[href="/subscription/invoice/${inv}"]`).first().click();
+  await page.locator(`a[href="/subscription/invoice/${inv}"]`).filter({ visible: true }).first().click();
   await expect(page).toHaveURL(new RegExp(`/subscription/invoice/${inv}$`));
-  await page.getByRole("button", { name: /Back to Subscription/ }).click();
+  await page.getByRole("button", { name: /Back to Plans & billing/ }).click();
   await expect(page).toHaveURL(/\/subscription$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/seller-home$/);

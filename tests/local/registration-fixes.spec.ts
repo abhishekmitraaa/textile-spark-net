@@ -385,7 +385,10 @@ test("a registered seller outside India carries the International supplier label
   // Search Results, browsing with Supplier location: International (the database filters).
   await page.goto(`${BUYER_URL}/search/results`);
   await page.getByRole("button", { name: /filter/i }).first().click();
-  await page.getByRole("button", { name: "International", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Filters" });
+  await sheet.getByRole("tab", { name: "Supplier location" }).click();
+  await sheet.getByRole("radio", { name: "International" }).click();
+  await sheet.getByRole("button", { name: /^Show/ }).click();
   const card = page.locator("div.rounded-xl").filter({ hasText: who.product });
   await expect(card.first()).toBeVisible({ timeout: 15_000 });
   await expect(card.first().getByTestId("international-supplier")).toHaveText("International supplier");

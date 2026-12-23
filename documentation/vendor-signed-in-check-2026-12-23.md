@@ -21,6 +21,8 @@ Nothing in the database changes: there is no migration.
   filters and search; a CRM lead from start to "lost"; every sheet of the Business Profile saved and put back; every switch in
   Settings; Hindi and back; the buyer side and back; log out; and in a chat text, a photo, a PDF, a voice note, a contact card,
   star, archive, block and unblock.
+- **Every form was filled half way and looked at**: all five upload steps, the ad builder with a choice made and a wrong code, a quote
+  being written, a catalogue picked, yearly plans, fraud, feedback, callback, support chat and social links with wrong answers.
 - **Every sheet, menu and question** was opened and closed with Escape and with the phone's Back, and every button inside it pressed:
   161 opened, 487 taps, on the phone and the laptop.
 - Every page was read in Hindi for English left behind.
@@ -64,6 +66,9 @@ Nothing in the database changes: there is no migration.
 - "1 inquiries", "1 views", "1m" for a minute, "₹420 / pieces", "Gsm", "Product 6", "Reviewed by 1 User".
 - The chat list is called Chats everywhere; it was "Messages" on the page and "Chats" in the menu.
 - The plan's catalogue limit was said twice on one screen.
+- Social Links ticked a box green, and counted it as connected, while a red line under it said the link was wrong.
+- With Yearly chosen, the plan comparison still showed monthly prices.
+- On a page under a menu entry (CRM's follow-ups, Reviews, Business Profile, a help request) the menu showed no entry lit.
 - Products said "your product catalog", while Catalogue is the seller's PDF everywhere else. It says "products".
 
 ### Alignment and look
@@ -78,6 +83,9 @@ Nothing in the database changes: there is no migration.
 - The seller's Call box on a laptop was the buyer's coral and ran the number together; it is blue and reads "+91 98765 01234". The
   same coral ring showed around a field while a new seller typed in the registration's pop-ups.
 - The review QR sheet stuck to the bottom of a laptop screen; it opens in the middle, as on Business Tools.
+- The ad's cost list was half centred: "Open Listing Ad" stood to the right of its own price line.
+- On a phone the ad's total was three squeezed columns ("Estimated / Cost:", the amount, "for 7 / days, incl. / GST"). It stacks.
+- The upload form's summary cut the product's name to 15 letters with half the line empty.
 - An upgrade's credit broke in two ("−" on one line, "₹1,472" on the next).
 - The phone header had a gap between the logo and the seller's name, which pushed the name onto the line below.
 - Listing cards on the Business Profile had 8 and 9 px text. "Closes 30 / Dec" no longer breaks over two lines on Leads. The photo

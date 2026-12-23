@@ -152,7 +152,8 @@ interface PlatformCardProps {
 
 function PlatformCard({ platform, fields, invalid, ready, onChange, onAdd, onRemove }: PlatformCardProps) {
   const reduced = useReducedMotion();
-  const isAnyFilled = fields.some((f) => f.value.trim().length > 0);
+  // Ticked for a link that can be saved, not for any text: a refused one had a green tick over its red line (2026-12-23).
+  const isLinked = fields.some((f) => normaliseSocialLink(platform.key, f.value) !== null);
 
   return (
     <motion.div
@@ -176,7 +177,7 @@ function PlatformCard({ platform, fields, invalid, ready, onChange, onAdd, onRem
 
         {/* Completion indicator — springs in when a link is filled */}
         <AnimatePresence>
-          {isAnyFilled && (
+          {isLinked && (
             <motion.div
               initial={reduced ? false : { scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -367,7 +368,7 @@ export default function AddSocialLinks() {
   };
 
   const filledCount = PLATFORMS.filter((p) =>
-    fieldMap[p.key].some((f) => f.value.trim())
+    fieldMap[p.key].some((f) => normaliseSocialLink(p.key, f.value) !== null)
   ).length;
 
   return (

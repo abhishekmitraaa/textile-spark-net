@@ -1327,21 +1327,21 @@ const Upload = () => {
                     Listing Summary
                   </h3>
                   <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Category</span>
-                      <span className="font-medium text-foreground">{category?.name}</span>
+                    <div className="flex justify-between gap-3">
+                      <span className="shrink-0 text-muted-foreground">Category</span>
+                      <span className="min-w-0 text-right font-medium text-foreground">{category?.name}</span>
                     </div>
                     {selectedSubCategory && (
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Sub-category</span>
-                        <span className="font-medium text-foreground">
+                      <div className="flex justify-between gap-3">
+                        <span className="shrink-0 text-muted-foreground">Sub-category</span>
+                        <span className="min-w-0 text-right font-medium text-foreground">
                           {category?.subCategories.find((s) => s.id === selectedSubCategory)?.name}
                         </span>
                       </div>
                     )}
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Name</span>
-                      <span className="max-w-[150px] truncate font-medium text-foreground">
+                    <div className="flex justify-between gap-3">
+                      <span className="shrink-0 text-muted-foreground">Name</span>
+                      <span className="min-w-0 break-words text-right font-medium text-foreground" data-no-translate>
                         {productName || "—"}
                       </span>
                     </div>

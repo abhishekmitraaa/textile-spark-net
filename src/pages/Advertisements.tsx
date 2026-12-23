@@ -1317,9 +1317,9 @@ function CostSummary({
   return (
     <div className="bg-white rounded-xl p-6 border border-gray-200 mt-6 min-[1400px]:mt-0 min-[1400px]:shadow-sm">
       <div className="text-center mb-6 min-[1400px]:text-left">
-        {/* One inline sentence reads well full-width; in the 360px rail it has to
-            stack, so the amount gets its own line. */}
-        <div className="flex items-center justify-center gap-2 mb-2 min-[1400px]:flex-col min-[1400px]:items-start min-[1400px]:gap-0 min-[1400px]:mb-3">
+        {/* One inline sentence reads well full-width; on a phone and in the 360px rail it
+            stacks, so the amount gets its own line. */}
+        <div className="flex flex-col items-center justify-center mb-3 sm:mb-2 sm:flex-row sm:gap-2 min-[1400px]:flex-col min-[1400px]:items-start min-[1400px]:gap-0 min-[1400px]:mb-3">
           <span className="text-gray-600 text-base min-[1400px]:text-xs min-[1400px]:font-semibold min-[1400px]:uppercase min-[1400px]:tracking-wider min-[1400px]:text-gray-400">Estimated Cost:</span>
           <span className="text-4xl font-bold text-gray-900 lg:tabular-nums min-[1400px]:leading-tight">₹{payable.toLocaleString("en-IN")}</span>
           <span className="text-gray-600 text-base min-[1400px]:text-sm">for {selectedDuration} days, incl. GST</span>
@@ -1328,7 +1328,7 @@ function CostSummary({
             sentence. That sentence is now false for account-level placements —
             a Trusted Seal does not multiply by product count — and a vendor
             who cannot see WHY the total changed just sees a different number. */}
-        <ul className="space-y-1 text-sm text-gray-500 min-[1400px]:text-xs min-[1400px]:leading-relaxed">
+        <ul className="space-y-1 text-left text-sm text-gray-500 min-[1400px]:text-xs min-[1400px]:leading-relaxed">
           {lines.map((l) => (
             <li key={l.id} className="flex items-baseline justify-between gap-3">
               <span className="min-w-0">

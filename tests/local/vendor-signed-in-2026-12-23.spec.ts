@@ -6,11 +6,12 @@
  *   * The phone's Back closes a sheet, a menu or a question, and leaves the page where it was.
  *   * Chats: one name, the monitoring notice always in view, one Back from the menu's links.
  *   * Settings says which emails go out; the registration's step number is the one on Seller Home.
+ *   * Half-filled forms: social links, an ad's cost; the menu's lit entry; the box with a buyer's number.
  */
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import type { Session } from "@supabase/supabase-js";
 import { BUYER_URL, contextWithSession, freshAccount, sql } from "./stack";
-import { liveProduct } from "./vendor-ft-fixtures";
+import { liveProduct, seller as sellerOnPlan } from "./vendor-ft-fixtures";
 
 const tag = Date.now().toString(36);
 
@@ -185,5 +186,67 @@ test("the registration counts its steps as Seller Home does", async ({ browser }
   await expect(page.getByRole("heading", { name: "Business Details", level: 1 })).toBeVisible();
   await expect(page.getByText("Step 1 of 8")).toBeVisible();
   await expect(page.locator("main")).toHaveCount(1);
+  await page.context().close();
+});
+
+test("half-filled forms: a wrong link isn't ticked, an ad's cost lines up, and the menu stays lit on a page under it", async ({ browser }) => {
+  test.setTimeout(150_000);
+  const seller = await sellerOnPlan(`vsih${tag}`, "silver", { pan: true });
+  const product = `Echo canvas ${tag}`;
+  await liveProduct(seller.id, product);
+
+  // Any text used to get the green tick and count as connected.
+  const page = await openAs(browser, seller.session, "/add-social-links");
+  const box = page.getByRole("main").getByRole("textbox").first();
+  await box.fill("not a link", { timeout: 30_000 });
+  await expect(page.getByText(/of \d+ platforms connected/)).toHaveCount(0);
+  await box.fill("https://facebook.com/echocanvas");
+  await expect(page.getByText(/^1 of \d+ platforms connected$/)).toBeVisible();
+
+  // The cost of an ad: every line starts at the same place, and on a phone the amount has its own line.
+  await page.goto(`${BUYER_URL}/advertisements`);
+  await page.getByRole("button", { name: new RegExp(product) }).first().tap({ timeout: 30_000 }); // an Open Listing Ad for 7 days is chosen already
+  const gst = page.getByTestId("campaign-gst");
+  await expect(gst).toBeVisible();
+  const lefts = await gst.locator("xpath=..").evaluate((ul) => [...ul.querySelectorAll("li > span:first-child, li > span:first-child > span:first-child")].map((el) => {
+    const range = document.createRange(); range.selectNodeContents(el); return Math.round(range.getBoundingClientRect().left);
+  }));
+  expect(new Set(lefts).size, `line starts: ${lefts}`).toBe(1);
+  const rows = await page.getByText("Estimated Cost:").locator("xpath=..").evaluate((d) => [...d.children].map((c) => Math.round(c.getBoundingClientRect().top)));
+  expect(new Set(rows).size, `tops: ${rows}`).toBe(3);
+
+  // The laptop's menu: Reviews opens from My Store, and nothing was lit there.
+  const wide = await openAs(browser, seller.session, "/reviews", 1280);
+  const lit = async (name: string) => wide.getByRole("link", { name, exact: true }).first().evaluate((a) => /(^| )(bg-sidebar-accent|bg-gradient-to-r)( |$)/.test(a.className));
+  await expect(wide.getByRole("link", { name: "My Store", exact: true }).first()).toBeVisible({ timeout: 30_000 });
+  expect(await lit("My Store")).toBe(true);
+  expect(await lit("Leads")).toBe(false);
+  await wide.context().close();
+  await page.context().close();
+});
+
+test("a buyer's number on a laptop is in the seller's blue and reads in groups", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const seller = await freshAccount(`vsic${tag}`, { seller: true });
+  const buyer = await freshAccount(`vsicb${tag}`);
+  sql(`update public.vendor_profiles set onboarding_complete = true where id = '${seller.id}';
+       update public.profiles set phone = '+919876501234', full_name = 'Vsi Caller' where id = '${buyer.id}'`);
+  const rfq = sql(`insert into public.rfqs (buyer_id, title, product_name, quantity, status)
+                   values ('${buyer.id}', 'Canvas ${tag}', 'Canvas ${tag}', 500, 'active') returning id`).split("\n")[0];
+  sql(`insert into public.quotes (rfq_id, vendor_id, price_per_unit, moq, status) values ('${rfq}', '${seller.id}', 120, '100', 'pending');
+       insert into public.conversations (user_a, user_b) values (least('${seller.id}', '${buyer.id}')::uuid, greatest('${seller.id}', '${buyer.id}')::uuid)`);
+  const page = await openAs(browser, seller.session, `/chats/${buyer.id}`, 1280);
+  await page.getByRole("button", { name: /^Call/ }).first().click({ timeout: 30_000 });
+  const box = page.getByTestId("call-number");
+  await expect(box.getByRole("link", { name: "+91 98765 01234" })).toBeVisible();
+  const [copy, blue] = await Promise.all([
+    box.getByRole("button", { name: "Copy number" }).evaluate((b) => getComputedStyle(b).backgroundColor),
+    page.evaluate(() => `rgb(${getComputedStyle(document.documentElement).getPropertyValue("--brand-vendor").trim().split(/\s+/).join(", ")})`),
+  ]);
+  expect(copy).toBe(blue);
+
+  // Registration and the seller landing page have no seller frame: their pop-ups and field rings were the buyer's coral.
+  await page.goto(`${BUYER_URL}/seller`);
+  await expect(page.locator("body")).toHaveClass(/vendor-theme/);
   await page.context().close();
 });

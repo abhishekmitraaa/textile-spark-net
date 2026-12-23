@@ -648,7 +648,7 @@ export default function Subscription() {
                       {plans.map((p) => (
                         <div key={p.id} className={`p-4 text-center ${p.id === currentPlanId ? "bg-brand-vendor/10" : ""}`}>
                           <p className={`text-sm font-bold ${p.id === "gold" ? "text-brand-vendor" : "text-foreground"}`}>{p.name}</p>
-                          <p className="text-[11px] text-muted-foreground">{formatINR(p.monthly_price)}/mo</p>
+                          <p className="text-[11px] text-muted-foreground">{isYearly ? <>{formatINR(p.yearly_price)}/yr</> : <>{formatINR(p.monthly_price)}/mo</>}</p>
                         </div>
                       ))}
                     </div>
