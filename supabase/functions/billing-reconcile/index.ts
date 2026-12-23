@@ -7,7 +7,9 @@
 // live or test plan orders between 15 minutes and 3 days old
 // (billing_reconcile_candidates), asks Razorpay for each order's payments, and fulfils
 // any order with a captured payment through the same transaction verify-payment uses.
-// Each order is then marked so it isn't asked about again for 15 minutes.
+// Each order is then marked so it isn't asked about again for 15 minutes, and goes behind the
+// ones not asked about yet. The list gives every seller a turn before anyone's second
+// (20261223180000), so one seller's unpaid orders can't hold back another's payment.
 //
 // A payment Razorpay authorised but didn't capture is left alone and recorded: capture is
 // Razorpay's setting, not ours to force.
@@ -65,6 +67,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const keys = { keyId, keySecret };
   const mark = (orderRef: string) =>
     fetch(`${url}/rest/v1/rpc/billing_reconcile_mark`, { method: "POST", headers: db, body: JSON.stringify({ p_order_ref: orderRef }) });
+  // Razorpay refused this order itself (it doesn't know it: a test order once the live keys are in). Asking again next
+  // run changes nothing, so it is marked and waits its turn; unmarked, it held a place in every run for 3 days.
+  // Unreachable, busy or wrong keys say nothing about the order: it stays unmarked for the next run.
+  const refused = (status: number) => status === 400 || status === 404;
   const count = (f: { ok: boolean; already?: boolean }) => {
     if (f.ok && !f.already) tally.fulfilled++;
     else if (f.ok) tally.already++;
@@ -84,7 +90,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     // the subscription was set up, and which payment its upfront amount was.
     if (o.order_id.startsWith("sub_")) {
       const s = await fetchSubscription(keys, o.order_id);
-      if (!s.ok || !s.data) { tally.failed++; continue; }
+      if (!s.ok || !s.data) {
+        tally.failed++;
+        if (refused(s.status)) await mark(o.order_id);
+        continue;
+      }
       const status = s.data.status;
       if (status === "authenticated" || status === "active") {
         const ev = await mandateEvent(url, serviceKey, o.order_id, status, s.data.payment_method, s.data.charge_at);
@@ -102,7 +112,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     const paid = await orderPayments(keys, o.order_id);
-    if (!paid.ok) { tally.failed++; continue; }
+    if (!paid.ok) {
+      tally.failed++;
+      if (refused(paid.status)) await mark(o.order_id);
+      continue;
+    }
     const payments: RazorpayPayment[] = paid.data?.items ?? [];
 
     const captured = payments.find((p) => p.status === "captured");

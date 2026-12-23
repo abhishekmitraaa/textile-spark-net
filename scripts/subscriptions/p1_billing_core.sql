@@ -14,7 +14,8 @@
 --   S-3       a browser role can't edit or delete an issued invoice, admins included
 --   S-7       demo invoices earn credit only until live payments begin
 --   events    a webhook event is recorded once; refund and dispute events are handled
---   reconcile unpaid live/test intents are listed, then skipped once marked
+--   reconcile unpaid live/test intents are listed, then skipped once marked; one seller's unpaid orders never hold
+--             back another's, and the ones not asked about yet go first (20261223180000)
 --   incidents finance reads and resolves (with a reason, in the Admin Log); others refused
 -- HOW TO RUN (local stack, P0 and P1 applied, or: begin; <P1>; <this>; rollback;). Never commits.
 -- ─────────────────────────────────────────────────────────────────────────────
@@ -52,7 +53,9 @@ declare
     'credit notes: the vendor reads its own, another vendor none',  -- 23
     'free refusal undoes the claim and the code''s confirmation',    -- 24
     'invoices bucket: the vendor reads its own folder, no other',   -- 25
-    'transitional: a missing mode is filled, refused once live'];   -- 26
+    'transitional: a missing mode is filled, refused once live',    -- 26
+    'reconcile: 150 unpaid orders of one seller, another is reached', -- 27
+    'reconcile: the next run takes the ones not asked about yet'];  -- 28
   got text; want text; i int; n int; j jsonb; inv uuid;
   out text := '';
 begin
@@ -357,6 +360,26 @@ begin
         exception when not_null_violation then got := got || ' | live: refused';
         end;
         want := 'test,demo | test/test,demo/demo | live: refused';
+      elsif i in (27, 28) then
+        reset role;
+        insert into public.subscription_payment_orders (order_id, vendor_id, plan_id, billing_cycle, amount, status, payment_mode, created_at)
+        select 'order_p1_flood_' || g, vendor, 'gold', 'monthly', 271300, 'created', 'live', now() - interval '2 days' + g * interval '1 minute'
+          from generate_series(1, 150) g;
+        insert into public.subscription_payment_orders (order_id, vendor_id, plan_id, billing_cycle, amount, status, payment_mode, created_at)
+        values ('order_p1_other', other, 'gold', 'monthly', 271300, 'created', 'live', now() - interval '20 minutes');
+        set local role service_role;
+        if i = 27 then
+          select 'other=' || count(*) filter (where order_id = 'order_p1_other') || ' rows=' || count(*) into got from public.billing_reconcile_candidates(50);
+          want := 'other=1 rows=50';
+        else
+          reset role;
+          update public.subscription_payment_orders set reconciled_at = now() - interval '16 minutes'
+           where order_id in (select order_id from public.billing_reconcile_candidates(50));
+          set local role service_role;
+          select 'asked again=' || count(*) into got from public.billing_reconcile_candidates(50) c
+            join public.subscription_payment_orders o using (order_id) where o.order_id like 'order_p1_flood_%' and o.reconciled_at is not null;
+          want := 'asked again=0';
+        end if;
       end if;
       reset role;
       raise exception using errcode = 'P0099',

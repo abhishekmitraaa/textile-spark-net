@@ -55,7 +55,7 @@ function reset(over = {}) {
     check: { ok: true, code: "LAUNCH25", discount_rupees: 458 }, reserve: null,
     gatewayPlan: null, orders: new Map(), mandates: new Map(), failIntent: false,
     vendorSub: null, open: null,
-    rzpSeq: 0, rzpPlans: [], rzpSubs: [], rzpCancels: [], rzpCancelFails: false, rzpSubStatus: {}, rzpInvoices: {},
+    rzpSeq: 0, rzpPlans: [], rzpSubs: [], rzpCancels: [], rzpCancelFails: false, rzpSubStatus: {}, rzpSubFails: 0, rzpInvoices: {},
     events: new Map(), fulfil: null, dbDown: false, incidents: [], candidates: [],
     ...over,
   };
@@ -81,6 +81,7 @@ globalThis.fetch = async (input, init = {}) => {
       return S.rzpCancelFails ? res({ error: { description: "Internal server error" } }, 500) : res({ id: cancel[1], status: "cancelled" });
     }
     const one = /^\/v1\/subscriptions\/([^/]+)$/.exec(p);
+    if (one && S.rzpSubFails) return res({ error: { description: "refused" } }, S.rzpSubFails);
     if (one) return res({ id: one[1], status: S.rzpSubStatus[one[1]] ?? "created", payment_method: "upi", charge_at: 1800000000 });
     if (p === "/v1/invoices") return res({ items: S.rzpInvoices[new URL(url).searchParams.get("subscription_id")] ?? [] });
     if (/^\/v1\/orders\/[^/]+\/payments$/.test(p)) return res({ items: [] });
@@ -408,6 +409,14 @@ check("E1 a subscription set up at Razorpay: its first order fulfilled with the 
 check("E2 one still at checkout: left unpaid", S.orders.get("sub_B").status === "created" && S.mandates.get("sub_B").status === "created");
 check("E3 a renewal order: fulfilled with the payment its id names", fulfils.includes("subchg_pay_R9:pay_R9:reconcile"));
 check("E4 all three marked; the tally adds up", rpcCalls("billing_reconcile_mark").length === 3 && r.body.fulfilled === 2 && r.body.unpaid === 1 && r.body.failed === 0, JSON.stringify(r.body));
+
+for (const [status, marked] of [[400, 1], [502, 0]]) {
+  reset({ candidates: [{ order_id: "sub_A", vendor_id: VENDOR, payment_mode: "test" }], rzpSubFails: status });
+  seed();
+  r = await call("billing-reconcile", {}, { token: SERVICE });
+  check(`E5 Razorpay answers ${status} about a subscription: failed, ${marked ? "and marked, so it waits its turn" : "left unmarked for the next run"}`,
+    r.body.failed === 1 && rpcCalls("billing_reconcile_mark").length === marked && rpcCalls("subscription_fulfil").length === 0, JSON.stringify(r.body));
+}
 
 // ── F. one-off checkout while autopay is on ─────────────────────────────────
 reset({ open: { sub_id: "sub_A", status: "active" } });

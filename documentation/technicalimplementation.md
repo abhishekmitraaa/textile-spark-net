@@ -3628,9 +3628,12 @@ Migrations `20261009171650_subscriptions_p1_billing_core.sql` (guard: `admin.sub
   lost, closed) appended to `detail.events` with `detail.event` the latest; payment.failed recorded; the rest ignored.
 - **S-7:** `admin.subscription_quote`'s credit counts only `payment_mode = 'live'` invoices once `live_since` is set.
 - **Reconciliation:** `billing_reconcile_candidates(limit)` (unpaid live/test orders 15 minutes to 3 days old, not
-  checked in the last 15 minutes) and `billing_reconcile_mark()`, service role. `billing-reconcile` (service-role
+  checked in the last 15 minutes) and `billing_reconcile_mark()`, service role. Since `20261223180000` the list takes
+  turns: each vendor's first waiting order before anyone's second, never-asked first, then asked longest ago (it was
+  the 50 oldest, so one vendor's unpaid orders could hold back another's). `billing-reconcile` (service-role
   token only) asks `GET /v1/orders/{id}/payments`: captured → recorded as `reconcile:<order>:<payment>` and fulfilled
-  as `reconcile`; authorised only → recorded `authorized_not_captured`; a Razorpay error leaves the order unmarked.
+  as `reconcile`; authorised only → recorded `authorized_not_captured`; Razorpay refusing the order itself (400,
+  404) marks it, any other Razorpay error leaves it unmarked for the next run.
   The `*/15` job posts only when a candidate exists and raises without the Vault key.
 - **PDF:** `invoice-render` (verify_jwt; the caller confirmed by Auth must be the invoice's vendor, or a super, finance
   or support admin; anyone else gets 404). `invoice-render/document.ts` builds the text (rule-46 fields, amount in

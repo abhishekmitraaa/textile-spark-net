@@ -542,6 +542,9 @@ undocumented. Deep technical rationale for each lives in
   - `public.subscription_fulfil(order, payment, source)` (service role) claims the order, confirms its code,
     activates the plan and issues the invoice together. verify-payment, the webhook and `billing-reconcile` call
     it through `_shared/fulfil.ts`; no function writes a plan or an invoice itself. A new way to pay calls it too.
+  - **The backup payment check gives every seller a turn** (2026-12-23, security audit D4; `20261223180000`):
+    `billing_reconcile_candidates()` takes each seller's first waiting order before anyone's second. A queue that works
+    through a fixed number of rows a run, and that one account can fill, takes turns by account, never oldest first.
   - A refusal after money was taken opens a **billing incident** (Cosora-Admin Subscriptions; super and finance admins
     are told and resolve it with a note). A demo or ₹0 order that can't be activated keeps nothing and frees its code.
 - **An issued invoice never changes** (P1). No browser role may update or delete one, admins included (a trigger);
