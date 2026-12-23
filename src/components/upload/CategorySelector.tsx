@@ -114,7 +114,7 @@ export const CategorySelector = ({ selectedCategory, onSelectCategory, includeBu
                     {category.name}
                   </span>
                   <span className="text-[9px] text-muted-foreground sm:text-[10px] lg:text-xs">
-                    {category.buyerOnly ? "Reaches every seller" : `${category.subCategories.length} sub-cat`}
+                    {category.buyerOnly ? "Reaches every seller" : `${category.subCategories.length} types`}
                   </span>
                 </motion.button>
               );

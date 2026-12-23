@@ -67,13 +67,15 @@ export function InvoiceSheet({ invoice, planName, legacyBillTo }: {
       data-no-translate
       className="mx-auto max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8 print:border-0 print:shadow-none"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
-        <div>
+      {/* Side by side from sm, the notice wrapping in its own half: a long one pushed the number under it, still set to the
+          right, so it hung in the middle of the page (2026-12-23). */}
+      <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-wider text-brand-vendor">Cosora</p>
-          <p className="mt-0.5 text-xl font-bold text-foreground" data-testid="invoice-title">{TITLES[doc]}</p>
+          <h1 className="mt-0.5 text-xl font-bold text-foreground" data-testid="invoice-title">{TITLES[doc]}</h1>
           {notice && <p className="mt-2 text-sm font-semibold text-amber-700" data-testid="invoice-notice">{notice}</p>}
         </div>
-        <div className="sm:text-right">
+        <div className="sm:shrink-0 sm:text-right">
           <p className="font-mono text-base font-bold text-foreground">{invoice.invoiceNumber ?? `#${invoice.id.slice(0, 8)}`}</p>
           <p className="text-sm text-muted-foreground">Issued: <span className="text-foreground">{fmtDate(invoice.createdAt)}</span></p>
           <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${invoice.status === "paid" ? "bg-green-500/10 text-green-700" : "bg-amber-500/10 text-amber-700"}`}>

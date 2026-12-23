@@ -54,7 +54,7 @@ check("₹ amounts in the Indian short scale",
      ["₹0", "₹999", "₹1.5K", "₹25K", "₹45K", "₹1.5L", "₹12L", "₹1.2Cr"]),
   [0, 999, 1500, 25_000, 45_000, 1_50_000, 12_00_000, 1_20_00_000].map(va.formatInrCompact).join(" "));
 check("a reply delay reads as minutes, hours or days",
-  eq([0.5, 2, 21, 40, 72].map(va.formatDelay), ["30m", "2h", "21h", "40h", "3 days"]), [0.5, 2, 21, 40, 72].map(va.formatDelay).join(" "));
+  eq([0.01, 0.5, 0.995, 2, 21, 40, 72].map(va.formatDelay), ["1 min", "30 min", "1 hour", "2 hours", "21 hours", "40 hours", "3 days"]), [0.01, 0.5, 0.995, 2, 21, 40, 72].map(va.formatDelay).join(" "));
 
 // ── The day axis: India days, whatever the browser's clock ──
 for (const tz of ["Asia/Kolkata", "America/Los_Angeles", "Pacific/Pago_Pago", "Pacific/Kiritimati"]) {

@@ -112,7 +112,7 @@ function CatalogueCard({
             <button
               onClick={() => onDelete(catalogue.id)}
               aria-label={`Delete ${catalogue.name}`}
-              className="p-1 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-500 transition-colors shrink-0"
+              className="-m-2.5 p-2.5 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-500 transition-colors shrink-0"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -331,20 +331,9 @@ const UploadCatalogue = () => {
           </div>
         </motion.div>
 
-        {/* ── Plan allowance (Free = 1 PDF catalogue, Mitra 2026-11-13) ── */}
-        {autoCatalogBlocked ? (
-          <motion.button
-            variants={section}
-            onClick={() => navigate("/subscription")}
-            data-testid="catalogue-allowance"
-            className="w-full flex items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-left"
-          >
-            <span className="text-sm font-semibold text-amber-800">
-              The Free plan includes 1 PDF catalogue. Upgrade to Basic or above to add more.
-            </span>
-            <span className="shrink-0 text-sm font-bold text-amber-900">Upgrade →</span>
-          </motion.button>
-        ) : catalogueMax !== null && (
+        {/* ── Plan allowance (Free = 1 PDF catalogue, Mitra 2026-11-13) ── Once it is used, the locked form below says
+            so: a banner here said the same a second time (2026-12-23). */}
+        {!autoCatalogBlocked && catalogueMax !== null && (
           <motion.p variants={section} data-testid="catalogue-allowance" className="rounded-2xl bg-gray-50 px-4 py-3 text-sm text-gray-700">
             Your Free plan includes 1 PDF catalogue. Paid plans add as many as you like.
           </motion.p>
@@ -356,8 +345,8 @@ const UploadCatalogue = () => {
           <motion.div variants={section} data-testid="catalogue-form-locked" className="rounded-2xl border border-gray-100 bg-white p-5 text-center shadow-sm">
             <BookOpen className="mx-auto h-8 w-8 text-gray-300" />
             <p className="mt-2 text-sm font-semibold text-gray-900">You've used your plan's PDF catalogue</p>
-            <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-gray-500">
-              To add another, delete the one below or upgrade to Basic or above, where you can add as many as you like.
+            <p data-testid="catalogue-allowance" className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-gray-600">
+              The Free plan includes 1 PDF catalogue. Upgrade to Basic or above to add more. To replace it, delete the one below first.
             </p>
             <button
               onClick={() => navigate("/subscription")}
@@ -450,7 +439,7 @@ const UploadCatalogue = () => {
             </label>
             <input
               type="text"
-              placeholder="e.g. Summer Collection 2025"
+              placeholder="e.g. Summer collection"
               value={catalogueName}
               onChange={(e) => setCatalogueName(e.target.value)}
               className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-vendor/30 focus:border-brand-vendor/50 transition-all"
@@ -465,7 +454,7 @@ const UploadCatalogue = () => {
             </label>
             <textarea
               rows={3}
-              placeholder="Briefly describe what's in this catalogue — categories, season, MOQ range, etc."
+              placeholder="What's in this catalogue: categories, season, MOQ…"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-vendor/30 focus:border-brand-vendor/50 resize-none transition-all"

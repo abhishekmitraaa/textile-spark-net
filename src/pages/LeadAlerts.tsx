@@ -121,7 +121,7 @@ export default function LeadAlerts() {
                       return (
                         <li key={c} className="flex items-center gap-3 text-sm" data-testid={`lead-channel-${c}`} data-live={live.has(c)}>
                           <Icon className="h-4 w-4 shrink-0 text-brand-vendor" />
-                          <span className="text-foreground">{CHANNEL[c].label}</span>
+                          <span className="min-w-0 flex-1 text-foreground">{CHANNEL[c].label}</span>
                           {!live.has(c) && <Badge variant="outline" className="shrink-0 whitespace-nowrap text-muted-foreground">Starting soon</Badge>}
                         </li>
                       );

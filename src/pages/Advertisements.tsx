@@ -30,7 +30,7 @@ import { useMyAds, setCampaignRunning, deleteAd, useVendorCategories, useVendorH
 import { useFeatureFlag } from "@/lib/queries/featureFlags";
 import { INDIA_STATES } from "@/data/indiaStates";
 import { useLang } from "@/lib/i18n";
-import { runStateOf, moderationReasonText } from "@/lib/campaignRunState";
+import { isBadgeCampaign, runStateOf, moderationReasonText } from "@/lib/campaignRunState";
 import { AdTypePicture, hasAdTypeShot } from "@/components/vendor/AdPlacementShot";
 import { EditCampaignDialog } from "@/components/vendor/EditCampaignDialog";
 import { paidAdOutcome, freeAdOutcome, type AdCheckoutMessage } from "@/lib/adPaymentOutcome";
@@ -64,6 +64,7 @@ import {
 } from "lucide-react";
 import { cdnUrl } from "@/lib/imageCdn";
 import { priceText } from "@/lib/currency";
+import { useBackCloses } from "@/hooks/useBackCloses";
 
 // ─────────────────────────────────────────────────────────────
 // TYPES
@@ -142,7 +143,7 @@ const GOAL_PLACEMENTS: Record<string, string[]> = Object.fromEntries(
 // Every line is something a vendor can check on Cosora (2026-11-14). It used to say every buyer is vetted, that
 // ads reach millions and that thousands of suppliers had joined: none of it was measured.
 const WHY_FEATURES = [
-  { title: "Built for Business Buying",   desc: "Buyers post requirements and ask for quotes in bulk, by MOQ.",                         Icon: Boxes },
+  { title: "Built for Business Buying",   desc: "Buyers post requirements and ask for quotes in bulk, by MOQ.",                 Icon: Boxes },
   { title: "Fashion & Sourcing Focus",    desc: "Built specifically for fashion, textiles, and related industries.",                   Icon: Shirt },
   { title: "Built for Suppliers",         desc: "Manufacturers, wholesalers, job workers and service providers sell here.",            Icon: Factory },
   { title: "India & Overseas Buyers",     desc: "Buyers in India and abroad post requirements on the same platform.",                  Icon: Globe },
@@ -191,7 +192,7 @@ function AdvHeader() {
             className="p-2 hover:bg-gray-100 rounded-full transition-colors">
             <ChevronLeft className="w-6 h-6 text-gray-700" />
           </button>
-          <h1 className="text-lg font-bold text-gray-900">ADVERTISE</h1>
+          <h1 className="text-lg font-bold text-gray-900">Advertisements</h1>
         </div>
       </div>
     </div>
@@ -288,10 +289,12 @@ function StatsGrid() {
       color: "text-brand-vendor", bg: "bg-brand-vendor/10",
     },
     {
-      Icon: Users, value: String(funnel.leads), label: "Open Leads",
+      // Posted in the last 30 days, closed ones included: not "Open Leads", which Seller Home counts (2026-12-23: 205
+      // here against 101 there).
+      Icon: Users, value: String(funnel.leads), label: "Buyer requirements",
       subtext: funnel.directLeads > 0
         ? `${funnel.directLeads} sent to you directly · last 30 days`
-        : "requirements you could quote · last 30 days",
+        : "you could quote on · last 30 days",
       trend: "flat", color: "text-brand-vendor", bg: "bg-brand-vendor/10",
     },
     {
@@ -482,6 +485,11 @@ function AdCreationSteps({
     const isOn = selectedCities.includes(v);
     // Plan ad-location scope: cap how many locations a tier can target
     // (1 state / 4 states / pan-India = unlimited). Removing is always allowed.
+    if (!isOn && cityLimit === 0) {
+      // The Free plan: "Your plan targets up to 0 location (No ad targeting)" (2026-12-23).
+      toast.error("Ads need a paid plan", { description: "Upgrade to choose where your ads are shown." });
+      return;
+    }
     if (!isOn && Number.isFinite(cityLimit) && selectedCities.length >= cityLimit) {
       toast.error(`Your plan targets up to ${cityLimit} location${cityLimit > 1 ? "s" : ""} (${scopeLabel})`, {
         description: "Upgrade for wider ad reach.",
@@ -978,6 +986,7 @@ function PaymentModal({
 }) {
   const [method, setMethod] = useState<"upi" | "card">("upi");
   const [paying, setPaying] = useState(false);
+  useBackCloses(open, () => { if (!paying) onClose(); });
 
   const pay = async () => {
     setPaying(true);
@@ -1308,9 +1317,9 @@ function CostSummary({
   return (
     <div className="bg-white rounded-xl p-6 border border-gray-200 mt-6 min-[1400px]:mt-0 min-[1400px]:shadow-sm">
       <div className="text-center mb-6 min-[1400px]:text-left">
-        {/* One inline sentence reads well full-width; in the 360px rail it has to
-            stack, so the amount gets its own line. */}
-        <div className="flex items-center justify-center gap-2 mb-2 min-[1400px]:flex-col min-[1400px]:items-start min-[1400px]:gap-0 min-[1400px]:mb-3">
+        {/* One inline sentence reads well full-width; on a phone and in the 360px rail it
+            stacks, so the amount gets its own line. */}
+        <div className="flex flex-col items-center justify-center mb-3 sm:mb-2 sm:flex-row sm:gap-2 min-[1400px]:flex-col min-[1400px]:items-start min-[1400px]:gap-0 min-[1400px]:mb-3">
           <span className="text-gray-600 text-base min-[1400px]:text-xs min-[1400px]:font-semibold min-[1400px]:uppercase min-[1400px]:tracking-wider min-[1400px]:text-gray-400">Estimated Cost:</span>
           <span className="text-4xl font-bold text-gray-900 lg:tabular-nums min-[1400px]:leading-tight">₹{payable.toLocaleString("en-IN")}</span>
           <span className="text-gray-600 text-base min-[1400px]:text-sm">for {selectedDuration} days, incl. GST</span>
@@ -1319,7 +1328,7 @@ function CostSummary({
             sentence. That sentence is now false for account-level placements —
             a Trusted Seal does not multiply by product count — and a vendor
             who cannot see WHY the total changed just sees a different number. */}
-        <ul className="space-y-1 text-sm text-gray-500 min-[1400px]:text-xs min-[1400px]:leading-relaxed">
+        <ul className="space-y-1 text-left text-sm text-gray-500 min-[1400px]:text-xs min-[1400px]:leading-relaxed">
           {lines.map((l) => (
             <li key={l.id} className="flex items-baseline justify-between gap-3">
               <span className="min-w-0">
@@ -1585,7 +1594,9 @@ function MyCampaigns({ ads, onToggle, onDelete }: {
                   <p className="text-sm font-semibold text-gray-900 truncate">{a.title}</p>
                   <p className="text-[11px] text-gray-400">
                     {/* Direct Broadcast is sold per message, not per day: its line under the campaign says how many. */}
-                    {a.dailyBudget != null && !perMessageOnly(a.placement) ? `₹${a.dailyBudget}/day · ` : ""}{a.impressions.toLocaleString("en-IN")} impressions · {a.clicks.toLocaleString("en-IN")} clicks · {ctr(a.clicks, a.impressions)}% CTR
+                    {isBadgeCampaign(a.placement) ? "A badge on your store and product cards" : (
+                      <>{a.dailyBudget != null && !perMessageOnly(a.placement) ? `₹${a.dailyBudget}/day · ` : ""}{a.impressions.toLocaleString("en-IN")} impressions · {a.clicks.toLocaleString("en-IN")} clicks · {ctr(a.clicks, a.impressions)}% CTR</>
+                    )}
                   </p>
                 </div>
                 <div className="ml-12 flex shrink-0 items-center gap-3 sm:ml-0">
@@ -1822,7 +1833,7 @@ function GetVerified({ vendorId, planGrantsSeal, planName, registered, onCreated
             {quote && quote.discount > 0 && (
               <li className="flex justify-between gap-3">
                 <span>Discount <span className="font-mono text-xs text-gray-500" data-no-translate>{quote.code}</span></span>
-                <span className="tabular-nums text-brand-success">−₹{quote.discount.toLocaleString("en-IN")}</span>
+                <span className="shrink-0 whitespace-nowrap tabular-nums text-brand-success">−₹{quote.discount.toLocaleString("en-IN")}</span>
               </li>
             )}
             <li className="flex justify-between gap-3" data-testid="verify-gst">

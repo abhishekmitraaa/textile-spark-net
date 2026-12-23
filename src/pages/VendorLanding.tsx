@@ -37,6 +37,7 @@ import { LEGAL_LINKS } from "@/lib/legalLinks";
 import { useOverlayState } from "@/hooks/useBackCloses";
 import { useAuth } from "@/contexts/AuthContext";
 import { useHomePath } from "@/hooks/useHomePath";
+import { useVendorTheme } from "@/hooks/useVendorTheme";
 import { useCareersPageOn } from "@/lib/queries/careers";
 import { YouTubeFacade } from "@/components/YouTubeFacade";
 import sellerVideoPoster from "@/assets/seller-video-poster.webp";
@@ -99,6 +100,7 @@ const menuLinks = [
 ];
 
 const VendorLanding = () => {
+  useVendorTheme();
   // Signed in, the header offers the account's home instead of Login (review L-67).
   const { user } = useAuth();
   const home = useHomePath();

@@ -5,6 +5,7 @@ import { toast } from "@/lib/toast";
 import { Star, Link2, Share2, Download } from "lucide-react";
 import { useVendorReviews } from "@/lib/queries/reviews";
 import { useMyVendorProfile } from "@/lib/queries/vendorStore";
+import { useOverlayState } from "@/hooks/useBackCloses";
 
 // ─────────────────────────────────────────────────────────────
 // The one way a vendor collects reviews: hand a buyer the link to their public
@@ -55,7 +56,7 @@ export function ReviewLinkShare({ vendorId }: { vendorId: string | undefined }) 
 
   // Through <ShareSheet> (SH-108, claude.md "Sharing goes through <ShareSheet>"): WhatsApp and the rest, and the
   // device's own menu, not a bare navigator.share.
-  const [shareOpen, setShareOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useOverlayState();
   const share = () => { if (reviewUrl) setShareOpen(true); };
 
   const downloadQr = () => {

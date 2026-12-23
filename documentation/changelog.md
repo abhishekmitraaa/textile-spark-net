@@ -3,6 +3,19 @@
   - `tests/profile-quotes-chats-stat.spec.ts` skips per account, so its buyer half runs. The admin half stays a hand-run check,
     because the admin's password is kept off GitHub on purpose: run it after changing `useProfileStats()` or the policies on
     quotes and conversations.
+- 2026-12-23 (released 2026-12-23, Mitra: "Just change MOQ back … and then release") **The seller's signed-in pages, tried again as a
+  customer** (Mitra: "test the vendor side signed in pages"). 49 addresses as five sellers at four screen sizes, every button tapped, on
+  the local copy. `documentation/vendor-signed-in-check-2026-12-23.md` has what was fixed, what is suggested and the test data. No migration.
+  - Fixed: the Business Profile's Edit opened an empty upload form; the phone's Back left the page from under a sheet; featured products
+    couldn't be reordered by touch; an office photo deleted without asking; the chat's monitoring notice out of sight; Settings saying
+    nothing is emailed; step numbers that disagreed; raw error text; documents, badge and plan wording that contradicted itself.
+  - Fixed later the same day: a refused registration's notice opened a page the seller is sent away from; "up to 0 location" for a seller
+    without a plan; the Call box in the buyer's coral on the seller side; pickers on a phone cutting the tails of g and y.
+  - Look: product cards, CRM board, registration headings, cut-off letters, small buttons. RFQ and lead time are gone from more places (what is left is in the report).
+  - "MOQ" is back wherever it had become "Minimum order" that day: the quote cards and the quote form, the filters, registration, the
+    Business Profile and the chat's quote card (Mitra: "Just change MOQ back").
+  - Hindi and Gujarati for counted words ("50 units"), and `scripts/i18n-coverage-check.mjs` catches them.
+  - Tests: `tests/local/vendor-signed-in-2026-12-23.spec.ts`; the local specs run against a built app too (`global-setup.ts`).
 - 2026-12-23 (released 2026-12-23, Mitra: "yes, release it": migration `20261223180000` via CLI, not in the ledger;
   `billing-reconcile` version 4) **The backup payment check takes turns by seller** (security audit D4; Mitra: "fix D4 and the two older registration tests").
   - It asked Razorpay about the 50 oldest unpaid plan orders, so one seller's abandoned checkouts could keep another's paid order

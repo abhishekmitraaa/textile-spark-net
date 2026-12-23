@@ -34,6 +34,7 @@ import { PlanCheckoutDialog } from "@/components/vendor/PlanCheckoutDialog";
 import {
   formatINR, tierStyle, isUnlimited, usagePct, yearlySavingsPct, yearlySavingsAmount,
   type Plan, type PlanId, type PlanDisplay,
+  AD_SCOPE_LABEL,
 } from "@/lib/plan";
 import { SUPPORT_EMAIL } from "@/lib/supportContact";
 import LoadFailed from "@/components/LoadFailed";
@@ -440,13 +441,13 @@ export default function Subscription() {
                 </div>
                 {/* A plan Cosora gave has no price to show (VS-M7): the list price read as a charge. */}
                 {vplan?.complimentary ? (
-                  <div className="text-right" data-testid="plan-complimentary">
+                  <div className="sm:text-right" data-testid="plan-complimentary">
                     <p className="text-sm text-muted-foreground">Billing</p>
                     <p className="text-2xl font-bold text-foreground">Complimentary</p>
                     <p className="text-xs text-muted-foreground">Given by Cosora. Nothing to pay.</p>
                   </div>
                 ) : (
-                <div className="text-right">
+                <div className="sm:text-right">
                   <p className="text-sm text-muted-foreground">Current billing</p>
                   <p className="text-2xl font-bold text-foreground">
                     {formatINR(vplan ? (vplan.billing_cycle === "yearly" ? currentPlan?.yearly_price ?? 0 : currentPlan?.monthly_price ?? 0) : 0)}
@@ -595,13 +596,16 @@ export default function Subscription() {
                       <ul className="space-y-2 text-left">
                         {[
                           `${plan.display.products} products`,
-                          plan.display.ad === "None" ? "No ad targeting" : `Ads: ${plan.display.ad}`,
+                          plan.display.ad === "None" ? AD_SCOPE_LABEL.none : `Ads: ${plan.display.ad}`,
                           plan.display.trust === "None" ? null : plan.display.trust,
-                          plan.display.search,
+                          plan.display.search === "Standard" ? "Standard place in search" : plan.display.search,
                         ].filter(Boolean).map((line, i) => (
                           <li key={i} className="flex items-start gap-2 text-xs">
-                            <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
-                            <span className="text-foreground">{line}</span>
+                            {/* What the plan leaves out carries a cross: Free had a green tick beside "No ad targeting" (2026-12-23). */}
+                            {line === AD_SCOPE_LABEL.none
+                              ? <X className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/60" />
+                              : <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />}
+                            <span className={line === AD_SCOPE_LABEL.none ? "text-muted-foreground" : "text-foreground"}>{line}</span>
                           </li>
                         ))}
                       </ul>
@@ -644,7 +648,7 @@ export default function Subscription() {
                       {plans.map((p) => (
                         <div key={p.id} className={`p-4 text-center ${p.id === currentPlanId ? "bg-brand-vendor/10" : ""}`}>
                           <p className={`text-sm font-bold ${p.id === "gold" ? "text-brand-vendor" : "text-foreground"}`}>{p.name}</p>
-                          <p className="text-[11px] text-muted-foreground">{formatINR(p.monthly_price)}/mo</p>
+                          <p className="text-[11px] text-muted-foreground">{isYearly ? <>{formatINR(p.yearly_price)}/yr</> : <>{formatINR(p.monthly_price)}/mo</>}</p>
                         </div>
                       ))}
                     </div>
@@ -666,12 +670,13 @@ export default function Subscription() {
                         </motion.div>
                       ))}
                     </AnimatePresence>
-                    <div className="flex justify-center border-b border-border p-3">
-                      <Button variant="ghost" onClick={() => setShowAllFeatures(!showAllFeatures)} className="text-muted-foreground hover:text-foreground">
-                        {showAllFeatures ? (<>Show Less <ChevronUp className="ml-1 h-4 w-4" /></>) : (<>View all {FEATURE_ROWS.length} features <ChevronDown className="ml-1 h-4 w-4" /></>)}
-                      </Button>
-                    </div>
                   </div>
+                </div>
+                {/* Outside the sideways scroll: inside it, a phone showed "View all 10" cut at the edge (2026-12-23). */}
+                <div className="flex justify-center p-3">
+                  <Button variant="ghost" onClick={() => setShowAllFeatures(!showAllFeatures)} className="text-muted-foreground hover:text-foreground">
+                    {showAllFeatures ? (<>Show Less <ChevronUp className="ml-1 h-4 w-4" /></>) : (<>View all {FEATURE_ROWS.length} features <ChevronDown className="ml-1 h-4 w-4" /></>)}
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -749,7 +754,7 @@ export default function Subscription() {
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-semibold text-foreground">{formatINR(inv.amount + (inv.gstAmount ?? 0))}</span>
                           <Badge className={inv.status === "paid" ? "bg-green-500/10 text-green-600 hover:bg-green-500/20" : "bg-amber-500/10 text-amber-600"}>
-                            {inv.status === "paid" && <Check className="mr-1 h-3 w-3" />}{inv.status}
+                            {inv.status === "paid" && <Check className="mr-1 h-3 w-3" />}<span className="capitalize">{inv.status}</span>
                           </Badge>
                         </div>
                         <p className="mt-0.5 truncate text-xs text-muted-foreground">
@@ -789,7 +794,7 @@ export default function Subscription() {
                           </td>
                           <td className="py-4">
                             <Badge className={inv.status === "paid" ? "bg-green-500/10 text-green-600 hover:bg-green-500/20" : "bg-amber-500/10 text-amber-600"}>
-                              {inv.status === "paid" && <Check className="mr-1 h-3 w-3" />}{inv.status}
+                              {inv.status === "paid" && <Check className="mr-1 h-3 w-3" />}<span className="capitalize">{inv.status}</span>
                             </Badge>
                           </td>
                           <td className="py-4 text-right">

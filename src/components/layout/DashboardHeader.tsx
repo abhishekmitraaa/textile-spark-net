@@ -69,7 +69,7 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
                 type="button"
                 onClick={() => navigate(homeHref)}
                 aria-label={`Go to ${role === "buyer" ? "buyer" : "seller"} homepage`}
-                className="inline-flex items-center rounded-md transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="flex w-fit items-center rounded-md transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <img
                   src="/cosora-seller-logo.svg"
@@ -81,7 +81,8 @@ export const DashboardHeader = ({ onMenuClick }: DashboardHeaderProps) => {
               {/* The seller's own name and city; nothing while loading or when the store has no name yet. */}
               {role === "seller" && store?.brandName && (
                 <div className="flex min-w-0 items-center gap-1" data-no-translate>
-                  <span className="min-w-0 truncate text-sm font-semibold text-brand-ink leading-none">{store.brandName}</span>
+                  {/* leading-snug: at leading-none the clip that shortens a long name also cut the tails of g, y and p (2026-12-23). */}
+                  <span className="min-w-0 truncate text-sm font-semibold leading-snug text-brand-ink">{store.brandName}</span>
                   {store.city && <span className="shrink-0 text-xs text-muted-foreground">• {store.city}</span>}
                 </div>
               )}

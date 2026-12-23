@@ -63,7 +63,7 @@ export function DiscountCodeField({
         type="button"
         onClick={() => setOpen(true)}
         disabled={disabled}
-        className={cn("text-sm font-medium text-brand-vendor hover:underline disabled:opacity-50", className)}
+        className={cn("-my-2 py-2 text-sm font-medium text-brand-vendor hover:underline disabled:opacity-50", className)}
       >
         Have a discount code?
       </button>

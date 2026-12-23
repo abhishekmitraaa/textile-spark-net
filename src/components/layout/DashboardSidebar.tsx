@@ -72,7 +72,7 @@ const buyerNavigation: NavItem[] = [
   { name: "Recently Viewed", href: "/recently-viewed", icon: History },
   { name: "Cosora Studio", href: "/cosora-studio", icon: Camera },
   { name: "My Quotes", href: "/requirement/my-quotes", icon: ClipboardList },
-  { name: "Messages", href: "/chats", icon: MessageCircle },
+  { name: "Chats", href: "/chats", icon: MessageCircle },
   { name: "Blogs", href: "/blogs", icon: BookOpen, external: true },
 ];
 
@@ -103,6 +103,21 @@ const LEAD_ALERTS: NavItem = { name: "Lead alerts", href: "/lead-alerts", icon: 
 const OVERSEAS_LEADS: NavItem = { name: "Overseas leads", href: "/overseas-leads", icon: Globe2 };
 const CRM: NavItem = { name: "CRM", href: "/crm", icon: KanbanSquare };
 const VISIBILITY: NavItem = { name: "Visibility", href: "/visibility", icon: Eye };
+
+/** Seller pages reached from a menu entry without sitting under its address: that entry stays lit on them (2026-12-23). */
+const OPENED_FROM: Record<string, string> = {
+  "/business-profile": "/my-store",
+  "/business-profile-score": "/my-store",
+  "/add-social-links": "/my-store",
+  "/reviews": "/my-store",
+  "/old-advertisements": "/advertisements",
+  "/competitor-ads": "/advertisements",
+};
+
+/** Is `item` where the person is? Its own page, a page under it (/crm/follow-ups lit nothing), or one opened from it. */
+const isHere = (item: { href: string }, pathname: string, items: { href: string }[]) =>
+  pathname === item.href ||
+  (!items.some((i) => i.href === pathname) && (pathname.startsWith(`${item.href}/`) || OPENED_FROM[pathname] === item.href));
 
 interface DashboardSidebarProps {
   isOpen: boolean;
@@ -260,7 +275,7 @@ export const DashboardSidebar = ({ isOpen, onClose }: DashboardSidebarProps) => 
             // "Chats" stays lit inside an open thread (/chats/:id), which is
             // shared by both sides and so can't match either hub href exactly.
             const isActive =
-              location.pathname === item.href ||
+              isHere(item, location.pathname, navigation) ||
               (item.icon === MessageCircle && location.pathname.startsWith("/chats/"));
             const itemClass = cn(
               "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 lg:py-2.5",
@@ -312,7 +327,7 @@ export const DashboardSidebar = ({ isOpen, onClose }: DashboardSidebarProps) => 
             {t("Support")}
           </p>
           {supportNav.map((item) => {
-            const isActive = location.pathname === item.href;
+            const isActive = isHere(item, location.pathname, supportNav);
             return (
               <Link
                 key={item.name}

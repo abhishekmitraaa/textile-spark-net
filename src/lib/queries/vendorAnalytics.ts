@@ -260,13 +260,15 @@ export function useVendorResponsiveness(vendorId: string | undefined) {
   });
 }
 
-/** "1.5 days" / "4h" / "35m" — a delay in hours, rendered for a vendor. */
+/** "1.5 days" / "4 hours" / "35 min" — a delay in hours, in words a seller reads ("1m" could be a month, 2026-12-23). */
 export function formatDelay(hours: number | null): string {
   if (hours == null) return "—";
-  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))}m`;
-  if (hours < 48) return `${hours < 10 ? hours.toFixed(1).replace(/\.0$/, "") : Math.round(hours)}h`;
-  const days = hours / 24;
-  return `${days < 10 ? days.toFixed(1).replace(/\.0$/, "") : Math.round(days)} days`;
+  const count = (n: number) => (n < 10 ? n.toFixed(1).replace(/\.0$/, "") : String(Math.round(n)));
+  // 59.6 minutes rounds to 60: that is "1 hour".
+  const minutes = Math.max(1, Math.round(hours * 60));
+  if (minutes < 60) return `${minutes} min`;
+  if (hours < 48) return count(hours) === "1" ? "1 hour" : `${count(hours)} hours`;
+  return `${count(hours / 24)} days`;
 }
 
 // ─────────────────────────────────────────────────────────────

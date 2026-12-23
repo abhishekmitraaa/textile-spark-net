@@ -1,3 +1,4 @@
+import { requirementHeading } from "@/lib/requirementHeading";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { formatInrCompact } from "@/lib/queries/vendorAnalytics";
@@ -43,6 +44,8 @@ export interface CrmLead {
   rfqId: string | null;
   buyerId: string | null;
   title: string;
+  /** How a list shows it: the product, its category in small text (requirementHeading); a renamed lead as it stands. */
+  heading: { name: string; category: string | null };
   buyerName: string | null;
   stage: CrmStage;
   valueInr: number | null;
@@ -60,14 +63,20 @@ interface RawLead {
   id: string; rfq_id: string | null; buyer_id: string | null; title: string; buyer_name: string | null;
   stage: string; value_inr: number | string | null; tags: string[] | null; source: string; lost_reason: string | null;
   next_follow_up_at: string | null; stage_changed_at: string; closed_at: string | null; created_at: string; updated_at: string;
+  /** Its requirement, while the seller can read it. */
+  rfqs?: { product_name: string | null } | { product_name: string | null }[] | null;
 }
 
+type RfqName = RawLead["rfqs"];
+const headingOf = (title: string, rfq: RfqName) =>
+  requirementHeading({ title, productName: (Array.isArray(rfq) ? rfq[0] : rfq)?.product_name ?? "" });
+
 const LEAD_COLUMNS =
-  "id, rfq_id, buyer_id, title, buyer_name, stage, value_inr, tags, source, lost_reason, next_follow_up_at, stage_changed_at, closed_at, created_at, updated_at" as const;
+  "id, rfq_id, buyer_id, title, buyer_name, stage, value_inr, tags, source, lost_reason, next_follow_up_at, stage_changed_at, closed_at, created_at, updated_at, rfqs(product_name)" as const;
 
 function mapLead(r: RawLead): CrmLead {
   return {
-    id: r.id, rfqId: r.rfq_id, buyerId: r.buyer_id, title: r.title, buyerName: r.buyer_name,
+    id: r.id, rfqId: r.rfq_id, buyerId: r.buyer_id, title: r.title, heading: headingOf(r.title, r.rfqs), buyerName: r.buyer_name,
     stage: (CRM_STAGES as readonly string[]).includes(r.stage) ? (r.stage as CrmStage) : "new",
     valueInr: r.value_inr == null ? null : Number(r.value_inr),
     tags: r.tags ?? [], source: (r.source as CrmSource) ?? "manual", lostReason: r.lost_reason,
@@ -180,16 +189,16 @@ export function useCrmFollowUps(vendorId: string | undefined) {
     queryFn: async (): Promise<CrmOpenFollowUp[]> => {
       const { data, error } = await supabase
         .from("vendor_lead_followups")
-        .select("id, pipeline_id, due_at, note, done_at, vendor_lead_pipeline(title, stage)")
+        .select("id, pipeline_id, due_at, note, done_at, vendor_lead_pipeline(title, stage, rfqs(product_name))")
         .is("done_at", null)
         .order("due_at", { ascending: true })
         .limit(1000);
       if (error) throw error;
       return (data ?? []).map((f) => {
-        const lead = (Array.isArray(f.vendor_lead_pipeline) ? f.vendor_lead_pipeline[0] : f.vendor_lead_pipeline) as { title: string; stage: string } | null;
+        const lead = (Array.isArray(f.vendor_lead_pipeline) ? f.vendor_lead_pipeline[0] : f.vendor_lead_pipeline) as { title: string; stage: string; rfqs?: RfqName } | null;
         return {
           id: f.id, pipelineId: f.pipeline_id, dueAt: f.due_at, note: f.note, doneAt: f.done_at,
-          leadTitle: lead?.title ?? "", leadStage: (lead?.stage as CrmStage) ?? "new",
+          leadTitle: lead ? headingOf(lead.title, lead.rfqs).name : "", leadStage: (lead?.stage as CrmStage) ?? "new",
         };
       });
     },

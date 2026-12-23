@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useStepBack } from "@/hooks/useStepBack";
+import { useOverlayState } from "@/hooks/useBackCloses";
 import { motion, useReducedMotion } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
@@ -125,7 +126,7 @@ function Thread({ ticketNo, userId }: { ticketNo: string | undefined; userId: st
   const status = useSupportStatus(userId);
   const d = thread.data;
   const endRef = useRef<HTMLDivElement>(null);
-  const [confirmEnd, setConfirmEnd] = useState(false);
+  const [confirmEnd, setConfirmEnd] = useOverlayState();
 
   // Read up to the newest message, and keep reading as replies arrive.
   const newest = d?.messages.at(-1)?.id;
@@ -171,7 +172,7 @@ function Thread({ ticketNo, userId }: { ticketNo: string | undefined; userId: st
   let lastDay = "";
 
   return (
-    <div className="h-[100dvh] bg-gray-50 lg:bg-slate-100 lg:py-6 lg:px-4" data-clarity-mask="True">
+    <main className="h-[100dvh] bg-gray-50 lg:bg-slate-100 lg:py-6 lg:px-4" data-clarity-mask="True">
       <div className="mx-auto flex h-full w-full max-w-2xl flex-col overflow-hidden bg-gray-50 lg:rounded-3xl lg:border lg:border-gray-200 lg:bg-white lg:shadow-xl">
 
         {/* ── Header: the team, never a person ── */}
@@ -182,7 +183,7 @@ function Thread({ ticketNo, userId }: { ticketNo: string | undefined; userId: st
             </button>
             <div className={cn("w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-white text-base font-bold", accent.bg)} aria-hidden>C</div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-gray-900 leading-tight truncate">Cosora Support</p>
+              <h1 className="text-sm font-bold text-gray-900 leading-tight truncate">Cosora Support</h1>
               <p className="text-[11px] leading-snug text-gray-500">
                 {/* A fraud report's topic is "Fraud report" too: say it once. */}
                 {CHANNEL_TEXT[t.channel]}{t.channel !== "fraud_report" && <> · {labelIn(t.category_label)}</>} · <span className="font-mono" data-no-translate>{t.ticket_no}</span>
@@ -277,7 +278,7 @@ function Thread({ ticketNo, userId }: { ticketNo: string | undefined; userId: st
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </main>
   );
 }
 

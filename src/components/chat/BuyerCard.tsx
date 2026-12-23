@@ -60,7 +60,7 @@ export function BuyerCard({ buyerId, open, onOpenChange }: { buyerId: string; op
                 <dd className="mt-1 flex flex-wrap gap-2">
                   {(links.data ?? []).map(([key, url]) => (
                     <a key={key} href={url} target="_blank" rel="noopener noreferrer nofollow ugc"
-                      className="rounded-full border border-gray-200 px-2.5 py-1 text-xs font-medium text-brand-vendor hover:underline">
+                      className="inline-flex min-h-9 items-center rounded-full border border-gray-200 px-3 text-xs font-medium text-brand-vendor hover:underline">
                       {SOCIAL_PLATFORMS.find((p) => p.key === key)?.label ?? "Link"}
                     </a>
                   ))}

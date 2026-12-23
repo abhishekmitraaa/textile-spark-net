@@ -8,7 +8,7 @@ import {
   AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { isOverOverlay, useBackCloses } from "@/hooks/useBackCloses";
+import { isOverOverlay, useBackCloses, useOverlayState } from "@/hooks/useBackCloses";
 import { errorMessage } from "@/lib/errorMessage";
 import {
   CRM_STAGES, SOURCE_LABEL, STAGE_LABEL, addFollowUp, addNote, deleteFollowUp, deleteLead, setFollowUpDone, updateLead,
@@ -46,9 +46,9 @@ export default function CrmLeadSheet({ lead, onClose }: { lead: CrmLead | null; 
 
   const [form, setForm] = useState({ title: "", buyerName: "", value: "", tags: "" });
   const [busy, setBusy] = useState<string | null>(null);
-  const [lostOpen, setLostOpen] = useState(false);
+  const [lostOpen, setLostOpen] = useOverlayState();
   const [lostReason, setLostReason] = useState("");
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useOverlayState();
   const [note, setNote] = useState("");
   const [due, setDue] = useState(() => localInput(new Date(Date.now() + 24 * 3600_000)));
   const [dueNote, setDueNote] = useState("");
@@ -60,7 +60,7 @@ export default function CrmLeadSheet({ lead, onClose }: { lead: CrmLead | null; 
       tags: lead.tags.join(", "),
     });
     setNote(""); setDueNote(""); setLostReason(""); setLostOpen(false);
-  }, [lead]);
+  }, [lead, setLostOpen]);
 
   if (!lead) return null;
 
@@ -113,8 +113,9 @@ export default function CrmLeadSheet({ lead, onClose }: { lead: CrmLead | null; 
         data-testid="crm-lead-sheet"
       >
         <SheetHeader className="text-left">
-          <SheetTitle data-no-translate className="pr-6 text-base leading-snug">{lead.title}</SheetTitle>
+          <SheetTitle data-no-translate className="pr-6 text-base leading-snug">{lead.heading.name}</SheetTitle>
           <SheetDescription>
+            {lead.heading.category && <><span>{lead.heading.category}</span> · </>}
             {SOURCE_LABEL[lead.source]}
             {lead.closedAt ? ` · closed ${WHEN.format(new Date(lead.closedAt))}` : ` · since ${WHEN.format(new Date(lead.createdAt))}`}
           </SheetDescription>
@@ -134,12 +135,12 @@ export default function CrmLeadSheet({ lead, onClose }: { lead: CrmLead | null; 
             {(lead.buyerId || (lead.rfqId && !lead.closedAt)) && (
               <div className="mt-2 flex flex-wrap gap-3">
                 {lead.buyerId && (
-                  <Link to={`/chats/${lead.buyerId}`} replace={isOverOverlay()} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-vendor hover:underline">
+                  <Link to={`/chats/${lead.buyerId}`} replace={isOverOverlay()} className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-brand-vendor hover:underline">
                     <MessageCircle className="h-3.5 w-3.5" /> Chat with the buyer
                   </Link>
                 )}
                 {lead.rfqId && !lead.closedAt && (
-                  <Link to="/leads" replace={isOverOverlay()} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-vendor hover:underline">
+                  <Link to="/leads" replace={isOverOverlay()} className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-brand-vendor hover:underline">
                     See it on Leads
                   </Link>
                 )}
@@ -161,7 +162,7 @@ export default function CrmLeadSheet({ lead, onClose }: { lead: CrmLead | null; 
               </div>
               <div>
                 <label htmlFor="crm-value" className="mb-1 block text-xs font-semibold text-gray-500">Value (₹)</label>
-                <input id="crm-value" className={input} inputMode="decimal" placeholder="Expected order value" value={form.value}
+                <input id="crm-value" className={input} inputMode="decimal" placeholder="Order value" value={form.value}
                   onChange={(e) => setForm((f) => ({ ...f, value: e.target.value }))} data-testid="crm-value" />
               </div>
             </div>
@@ -253,7 +254,7 @@ export default function CrmLeadSheet({ lead, onClose }: { lead: CrmLead | null; 
           </section>
 
           <button type="button" onClick={() => setConfirmDelete(true)}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:underline">
+            className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-red-700 hover:underline">
             <Trash2 className="h-3.5 w-3.5" /> Remove from your CRM
           </button>
         </div>

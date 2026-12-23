@@ -94,7 +94,7 @@ export default function Visibility() {
               <div className="rounded-2xl border border-gray-200 bg-white p-4">
                 <p className="flex items-center gap-1.5 text-xs font-semibold text-gray-500"><Megaphone className="h-3.5 w-3.5" /> Your ads, all time</p>
                 <p className="mt-1 text-2xl font-bold text-gray-900">{v.impressions.ads.toLocaleString("en-IN")}</p>
-                <Link to="/advertisements" className="text-xs font-medium text-brand-vendor hover:underline">Open Advertisements</Link>
+                <Link to="/advertisements" className="-mb-1.5 inline-block py-1.5 text-xs font-medium text-brand-vendor hover:underline">Open Advertisements</Link>
               </div>
             </motion.div>
 

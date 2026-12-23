@@ -232,7 +232,8 @@ function ProductRow({ product, onDelete, onDuplicate, onStock }: {
       />
 
       {/* ── Mobile card ── */}
-      <div className="relative z-10 pointer-events-none flex items-start gap-3 p-3 text-left lg:hidden">
+      <div className="relative z-10 pointer-events-none p-3 text-left lg:hidden">
+      <div className="flex items-start gap-3">
         <div className="w-20 h-20 rounded-lg overflow-hidden bg-gray-100 shrink-0 relative">
           <img src={cdnUrl(product.image)} alt={product.name} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-end justify-start p-1">
@@ -246,16 +247,16 @@ function ProductRow({ product, onDelete, onDuplicate, onStock }: {
           </p>
           <div className="flex items-center gap-1 mt-1">
             <span className="text-sm font-bold text-gray-900">{product.priced ? priceText("₹", Number(product.price)) : "Price not set"}</span>
-            <span className="text-xs text-gray-400">/ {product.unit}</span>
+            {product.priced && <span className="text-xs text-gray-400">/ {product.unit}</span>}
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
             <div className="flex items-center gap-1 whitespace-nowrap text-xs text-gray-500">
               <Eye className="w-3.5 h-3.5 shrink-0" />
-              <span>{product.views}</span>
+              <span>{product.views.toLocaleString("en-IN")}</span>
             </div>
             <div className="flex items-center gap-1 whitespace-nowrap text-xs text-gray-500">
               <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-              <span>{product.inquiries} inquiries</span>
+              <span>{product.inquiries === 1 ? "1 inquiry" : `${product.inquiries} inquiries`}</span>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5">
@@ -274,22 +275,26 @@ function ProductRow({ product, onDelete, onDuplicate, onStock }: {
             <ShareButton id={product.id} />
             <RowMenu id={product.id} open={menuOpen} onOpenChange={setMenuOpen} onDelete={onDelete} onDuplicate={onDuplicate} stock={stock} onStock={onStock} />
           </div>
-          <span className="text-[9px] text-gray-300 font-mono">{product.productCode}</span>
-          {!removed && (
-            <button
-              onClick={() => navigate(editHref)}
-              className="flex items-center gap-1 px-2.5 py-1 border border-brand-vendor text-brand-vendor rounded-lg text-xs font-semibold hover:bg-blue-50 transition-colors"
-            >
-              <Edit2 className="w-3 h-3" /> Edit
-            </button>
-          )}
-          <button
-            onClick={() => navigate(previewHref)}
-            className="flex items-center gap-1 px-2.5 py-1 border border-gray-200 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-50 transition-colors"
-          >
-            <Eye className="w-3 h-3" /> Buyer view
-          </button>
+          <span className="text-[10px] text-gray-500 font-mono">{product.productCode}</span>
         </div>
+      </div>
+      {/* One line, a thumb's height (2026-12-23): stacked at the card's edge they were 26 px tall. */}
+      <div className="pointer-events-auto mt-2.5 flex gap-2">
+        {!removed && (
+          <button
+            onClick={() => navigate(editHref)}
+            className="flex min-h-10 flex-1 items-center justify-center gap-1.5 border border-brand-vendor text-brand-vendor rounded-lg text-xs font-semibold hover:bg-blue-50 transition-colors"
+          >
+            <Edit2 className="w-3.5 h-3.5" /> Edit
+          </button>
+        )}
+        <button
+          onClick={() => navigate(previewHref)}
+          className="flex min-h-10 flex-1 items-center justify-center gap-1.5 border border-gray-200 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-50 transition-colors"
+        >
+          <Eye className="w-3.5 h-3.5" /> Buyer view
+        </button>
+      </div>
       </div>
 
       {/* ── Desktop row ── */}
@@ -321,7 +326,7 @@ function ProductRow({ product, onDelete, onDuplicate, onStock }: {
         {/* Price */}
         <div className="min-w-0">
           <p className="text-[15px] font-bold text-gray-900 truncate">{product.priced ? priceText("₹", Number(product.price)) : "Price not set"}</p>
-          <p className="text-[11px] text-gray-400">per {product.unit}</p>
+          {product.priced && <p className="text-[11px] text-gray-400">per {product.unit}</p>}
         </div>
 
         {/* Performance: engagement + listing completeness */}
@@ -329,10 +334,10 @@ function ProductRow({ product, onDelete, onDuplicate, onStock }: {
           {/* Wraps rather than overflowing once the counts get into the thousands. */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] xl:text-xs text-gray-500">
             <span className="flex items-center gap-1 whitespace-nowrap">
-              <Eye className="w-3.5 h-3.5 shrink-0" />{product.views} views
+              <Eye className="w-3.5 h-3.5 shrink-0" />{product.views === 1 ? "1 view" : `${product.views.toLocaleString("en-IN")} views`}
             </span>
             <span className="flex items-center gap-1 whitespace-nowrap">
-              <MessageSquare className="w-3.5 h-3.5 shrink-0" />{product.inquiries} inquiries
+              <MessageSquare className="w-3.5 h-3.5 shrink-0" />{product.inquiries === 1 ? "1 inquiry" : `${product.inquiries} inquiries`}
             </span>
           </div>
           <ScoreBar value={product.profileScore} barClass="w-20 xl:w-24" />
@@ -485,6 +490,7 @@ const Products = () => {
 
   // Delete asks first (2026-10-21): one tap in the row menu used to delete a listing for good.
   const [deleting, setDeleting] = useState<VendorProductRow | null>(null);
+  useOverlayCloses(deleting !== null, () => setDeleting(null));
   const handleDelete = async (id: string) => {
     try {
       await deleteProduct(id);
@@ -533,7 +539,7 @@ const Products = () => {
           <motion.div variants={section} className="lg:flex lg:items-center lg:justify-between lg:gap-6">
             <div>
               <h1 className="text-xl lg:text-2xl font-bold text-gray-900">Products</h1>
-              <p className="text-xs lg:text-sm text-gray-400">Manage your product catalog</p>
+              <p className="text-xs lg:text-sm text-gray-400">Manage your products</p>
             </div>
             {/* Desktop keeps the primary action in the header, where it stays in
                 view; mobile gets the full-width button and the floating one. */}
@@ -759,7 +765,7 @@ const Products = () => {
                 <StatePanel
                   icon={SearchX}
                   title="No products match these filters"
-                  body="Try a different search term, or reset the category and status filters to see your full catalog."
+                  body="Try a different search term, or reset the category and status filters to see all your products."
                 >
                   <motion.button
                     whileTap={TAP}
@@ -774,12 +780,10 @@ const Products = () => {
                 <StatePanel
                   icon={PackageOpen}
                   title="No products yet"
-                  body="Your catalog is empty. Upload a product and it goes live once our team reviews it, usually within 24 to 48 hours."
+                  body="Upload a product and it goes live once our team reviews it, usually within 24 to 48 hours."
                 >
-                  <Link to="/upload">
-                    <motion.button whileTap={TAP} transition={TAP_T} className="mt-3 text-brand-vendor text-sm font-semibold hover:underline">
-                      + Upload your first product
-                    </motion.button>
+                  <Link to="/upload" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand-vendor hover:underline">
+                    + Upload your first product
                   </Link>
                 </StatePanel>
               )}

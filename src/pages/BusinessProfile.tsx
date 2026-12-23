@@ -36,6 +36,8 @@ import {
 } from "@/lib/queries/premisesPhotos";
 import PhotoStatusBadge from "@/components/vendor/PhotoStatusBadge";
 import { AddBusinessCategoriesModal } from "@/components/vendor/AddBusinessCategoriesModal";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { moqWithUnit } from "@/lib/moq";
 import { BusinessNameCard } from "@/components/vendor/BusinessNameCard";
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
@@ -58,16 +60,19 @@ const listItem = {
   show: { opacity: 1, y: 0, transition: { ease: E, duration: 0.26 } },
 };
 import {
-  AlertTriangle, ChevronDown, Download, FileText, GripVertical, MapPin,
+  AlertTriangle, ChevronDown, ChevronLeft, ChevronRight, Download, FileText, MapPin,
   MessageCircle, Package, Pencil, Phone, Play, Plus, Search, Star, Tag, Users,
   Mail, Globe, ArrowUpDown, Grid2X2, Grid3X3, X, Upload, ArrowLeft, Check, SlidersHorizontal,
 } from "lucide-react";
 import { useListingFilters } from "@/hooks/useListingFilters";
-import { useOverlayState } from "@/hooks/useBackCloses";
+import { useBackCloses, useOverlayState } from "@/hooks/useBackCloses";
 import { AppliedFilters, FilterSheet, TypeChips } from "@/components/filters/FilterPanels";
 
 // The seller's own listings: its rating, seal and location are the same on every one, so they filter nothing.
 const OWN_SKIP = ["supplier", "rating", "verified"] as const;
+
+/** A listing's minimum order as buyers read it ("100 pieces"), or null when it has none. */
+const minimumOrder = (p: VendorProductRow) => (/\d/.test(p.moq) ? moqWithUnit(p.moq, p.unit) : null);
 import { priceText } from "@/lib/currency";
 import { cdnUrl } from "@/lib/imageCdn";
 import { CdnImg } from "@/components/CdnImg";
@@ -482,7 +487,7 @@ const BusinessProfile = () => {
   const [showStatesSheet, setShowStatesSheet]         = useState(false);
   const [showCapacitySheet, setShowCapacitySheet]     = useState(false);
   const [showYearModal, setShowYearModal]             = useState(false);
-  const [showRecommendPicker, setShowRecommendPicker] = useState(false);
+  const [showRecommendPicker, setShowRecommendPicker] = useOverlayState();
   const [showTurnoverModal, setShowTurnoverModal] = useState(false);
   const [annualTurnover, setAnnualTurnover] = useState("");
   const [capacity, setCapacity] = useState<string[]>([]);
@@ -496,6 +501,9 @@ const BusinessProfile = () => {
   const [dragIndex, setDragIndex]           = useState<number | null>(null);
 
   const selectedVideo = activeVideo === null ? null : videos.find((v) => v.id === activeVideo) ?? null;
+  useBackCloses(selectedVideo !== null, () => setActiveVideo(null));
+  // Asked before an office photo goes, as for every other delete (2026-12-23: one tap on the x removed it).
+  const [photoToDelete, setPhotoToDelete] = useState<PremisesPhoto | null>(null);
 
   // ── Persistence ───────────────────────────────────────────────
   // Every editable field on this page funnels through here so the two cache
@@ -591,6 +599,16 @@ const BusinessProfile = () => {
   // The strip's dot indicator tracks real scroll position rather than being a
   // fixed row of four dots that always highlighted the first one.
   const [photoPage, setPhotoPage] = useState(0);
+  // Dots only while there is something to scroll to: a laptop shows every photo at once (2026-12-23).
+  const photoStrip = useRef<HTMLDivElement | null>(null);
+  const [photosScroll, setPhotosScroll] = useState(false);
+  useEffect(() => {
+    const el = photoStrip.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const seen = new ResizeObserver(() => setPhotosScroll(el.scrollWidth > el.clientWidth + 8));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [officePhotos.length, uploadingPhotos]);
 
   const handlePhotoFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const picked = Array.from(e.target.files ?? []);
@@ -745,6 +763,15 @@ const BusinessProfile = () => {
     if (!(await persist({ recommendedProductIds: ids }, "Featured products updated"))) setRecommendIds(previous);
   };
 
+  /** Moves a featured product to another place. The arrows work with a finger; dragging needs a mouse. */
+  const moveRecommended = (from: number, to: number) => {
+    if (from === to || to < 0 || to >= recommendItems.length) return;
+    const next = recommendItems.map((p) => p.id);
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    void saveRecommendations(next);
+  };
+
   const toggleRecommend = (id: string) => {
     const next = recommendIds.includes(id) ? recommendIds.filter((x) => x !== id) : [...recommendIds, id];
     void saveRecommendations(next);
@@ -792,7 +819,7 @@ const BusinessProfile = () => {
     .map((st) => (st ? (lang === "hi" ? st.hi : lang === "gu" ? st.gu : st.name) : ""))
     .filter(Boolean).join(", ");
   const capacitySummary = capacityRows
-    .map((r) => `${categoryRootName(r.categoryRoot)}: ${r.monthlyCapacity.toLocaleString("en-IN")} ${r.unit}`)
+    .map((r) => `${tr(categoryRootName(r.categoryRoot))}: ${r.monthlyCapacity.toLocaleString("en-IN")} ${tr(r.unit)}`)
     .join("; ");
   // The database sets primary_type (the first) and the joined labels from business_types.
   const saveType = (types: string[], capabilities: string[]) =>
@@ -927,7 +954,7 @@ const BusinessProfile = () => {
               </div>
 
               {/* Vendor type */}
-              {vendorTypeLabel && <p className="text-xs text-white/80 font-medium lg:text-sm">{vendorTypeLabel}</p>}
+              {vendorTypeLabel && <p className="text-xs text-white/80 font-medium lg:text-sm">{vendorTypeLabel.split(",").map((s) => tr(s.trim())).join(", ")}</p>}
             </div>
           </div>
 
@@ -942,6 +969,7 @@ const BusinessProfile = () => {
               <span className="shrink-0 text-xs font-medium text-gray-400">{countedPhotos(officePhotos)}/{PREMISES_PHOTO_LIMIT}</span>
             </div>
             <div
+              ref={photoStrip}
               className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-hide"
               onScroll={(e) => {
                 const el = e.currentTarget;
@@ -981,7 +1009,7 @@ const BusinessProfile = () => {
               ))}
             </div>
             {/* Scroll dots — one per photo, hidden entirely when there's nothing to scroll */}
-            {officePhotos.length > 1 && (
+            {officePhotos.length > 1 && photosScroll && (
               <div className="flex items-center justify-center gap-1 mt-2">
                 {officePhotos.map((photo, i) => (
                   <span key={photo.id} className={`h-1.5 rounded-full transition-all ${i === photoPage ? "w-4 bg-blue-500" : "w-1.5 bg-gray-300"}`} />
@@ -1063,7 +1091,7 @@ const BusinessProfile = () => {
                 {value ? (
                   <span className="text-sm text-gray-700">{value}</span>
                 ) : (
-                  <button onClick={() => setShowContactModal(true)} className="text-left text-sm text-gray-400 hover:text-gray-600">{empty}</button>
+                  <button onClick={() => setShowContactModal(true)} className="-my-1.5 py-1.5 text-left text-sm text-gray-500 hover:text-gray-700">{empty}</button>
                 )}
               </div>
             ))}
@@ -1076,7 +1104,7 @@ const BusinessProfile = () => {
                 {store?.whatsapp?.trim() ? (
                   <span className="text-sm text-gray-700" data-no-translate>{displayPhone(store.whatsapp)}</span>
                 ) : (
-                  <button onClick={() => setShowContactModal(true)} className="text-sm text-gray-400 hover:text-gray-600">
+                  <button onClick={() => setShowContactModal(true)} className="-my-1.5 py-1.5 text-sm text-gray-500 hover:text-gray-700">
                     Add WhatsApp number
                   </button>
                 )}
@@ -1093,7 +1121,7 @@ const BusinessProfile = () => {
                 {store?.ownerEmail?.trim() ? (
                   <span className="text-sm text-gray-700 break-all">{store.ownerEmail}</span>
                 ) : (
-                  <button onClick={() => setShowContactModal(true)} className="text-sm text-gray-400 hover:text-gray-600">Add email ID</button>
+                  <button onClick={() => setShowContactModal(true)} className="-my-1.5 py-1.5 text-sm text-gray-500 hover:text-gray-700">Add email ID</button>
                 )}
               </div>
               {!store?.ownerEmail?.trim() && (
@@ -1110,7 +1138,7 @@ const BusinessProfile = () => {
                 {store?.website?.trim() ? (
                   <span className="text-sm text-gray-700 break-all">{store.website}</span>
                 ) : (
-                  <button onClick={() => setShowContactModal(true)} className="text-sm text-gray-400 hover:text-gray-600">Add Website</button>
+                  <button onClick={() => setShowContactModal(true)} className="-my-1.5 py-1.5 text-sm text-gray-500 hover:text-gray-700">Add Website</button>
                 )}
               </div>
               {!store?.website?.trim() && (
@@ -1128,11 +1156,12 @@ const BusinessProfile = () => {
                 <span className="text-sm font-semibold text-gray-800">Social Media</span>
                 {socialLinks.length > 0 ? (
                   <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/add-social-links")}
-                    className="flex items-center gap-1 text-xs font-semibold text-blue-600">
+                    aria-label="Edit social links"
+                    className="-my-1.5 -mr-2 flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50">
                     Edit <Pencil className="h-3 w-3" />
                   </motion.button>
                 ) : (
-                  <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/add-social-links")} className="text-xs font-semibold text-blue-600 underline">
+                  <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/add-social-links")} className="-my-1.5 -mr-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50">
                     Add your social links
                   </motion.button>
                 )}
@@ -1194,7 +1223,7 @@ const BusinessProfile = () => {
                       <Star key={i} className={`h-5 w-5 ${i <= Math.round(reviewAvg) ? "text-yellow-400 fill-yellow-400" : "text-gray-200 fill-gray-200"}`} />
                     ))}
                   </div>
-                  <p className="text-xs text-gray-400">Reviewed by {reviewCount.toLocaleString("en-IN")} {reviewCount === 1 ? "User" : "Users"}</p>
+                  <p className="text-xs text-gray-500">{reviewCount === 1 ? "1 review" : `${reviewCount.toLocaleString("en-IN")} reviews`}</p>
                 </div>
               </div>
 
@@ -1238,7 +1267,7 @@ const BusinessProfile = () => {
                   <div key={row.label} className="flex items-center justify-between gap-4 text-sm pt-3 first:pt-0">
                     <span className="text-gray-500">{row.label}</span>
                     {row.clickable
-                      ? <button onClick={row.onClick} className="font-semibold text-blue-600 text-right">{row.value}</button>
+                      ? <button onClick={row.onClick} className="-my-1.5 -mr-2 rounded-lg px-2 py-1.5 font-semibold text-blue-600 text-right hover:bg-blue-50">{row.value}</button>
                       : <span className="font-semibold text-gray-800 text-right">{row.value}</span>}
                   </div>
                 ))}
@@ -1278,7 +1307,7 @@ const BusinessProfile = () => {
                 <div className="mb-3 flex items-center justify-between">
                   <p className="text-sm font-bold text-gray-900">Catalogue</p>
                   {(catalogues?.length ?? 0) > 0 && (
-                    <button onClick={() => navigate("/upload-catalogue")} className="text-xs font-semibold text-blue-600">
+                    <button onClick={() => navigate("/upload-catalogue")} className="-my-1.5 -mr-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50">
                       Upload
                     </button>
                   )}
@@ -1321,7 +1350,7 @@ const BusinessProfile = () => {
                             href={webUrl(cat.fileUrl) as string}
                             target="_blank"
                             rel="noreferrer"
-                            className="flex shrink-0 items-center gap-1 text-xs font-semibold text-blue-600"
+                            className="-my-1.5 -mr-1 flex shrink-0 items-center gap-1 rounded-lg px-2 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50"
                           >
                             <Download className="h-3.5 w-3.5" /> Download
                           </a>
@@ -1390,11 +1419,11 @@ const BusinessProfile = () => {
                 <PhotoStatusBadge status={photo.status} />
                 <button
                   type="button"
-                  onClick={() => void removePhoto(photo)}
+                  onClick={() => setPhotoToDelete(photo)}
                   aria-label={`Delete office photo ${i + 1}`}
-                  className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/75"
+                  className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/75"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" />
                 </button>
               </motion.div>
             ))}
@@ -1473,7 +1502,7 @@ const BusinessProfile = () => {
               )}
             </div>
           </div>
-          {editMode && <p className="text-xs text-gray-400 mb-3">Drag to rearrange — the order is saved to your storefront.</p>}
+          {editMode && <p className="text-xs text-gray-500 mb-3">Use the arrows to change the order. It is saved to your storefront.</p>}
 
           {/* Real live products, in the vendor's saved order. The drag-to-reorder
               was already well built and persisted NOTHING: four invented products
@@ -1502,19 +1531,25 @@ const BusinessProfile = () => {
                   onDragStart={() => setDragIndex(idx)}
                   onDragOver={e => e.preventDefault()}
                   onDrop={() => {
-                    if (dragIndex === null || dragIndex === idx) return;
-                    const next = recommendItems.map((p) => p.id);
-                    const [moved] = next.splice(dragIndex, 1);
-                    next.splice(idx, 0, moved);
+                    if (dragIndex === null) return;
                     setDragIndex(null);
-                    void saveRecommendations(next);
+                    moveRecommended(dragIndex, idx);
                   }}
                   className={`rounded-xl border border-gray-200 overflow-hidden ${editMode ? "cursor-grab active:cursor-grabbing" : ""}`}
                 >
                   <div className="relative aspect-[3/4] bg-gray-100">
                     {editMode && (
-                      <div className="absolute left-1.5 top-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white shadow">
-                        <GripVertical className="h-3 w-3 text-gray-500" />
+                      <div className="absolute inset-x-1 top-1 z-10 flex justify-between">
+                        <button type="button" onClick={() => moveRecommended(idx, idx - 1)} disabled={idx === 0}
+                          aria-label={`Move ${product.name} earlier`}
+                          className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-gray-700 shadow disabled:opacity-40">
+                          <ChevronLeft className="h-5 w-5" />
+                        </button>
+                        <button type="button" onClick={() => moveRecommended(idx, idx + 1)} disabled={idx === recommendItems.length - 1}
+                          aria-label={`Move ${product.name} later`}
+                          className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-gray-700 shadow disabled:opacity-40">
+                          <ChevronRight className="h-5 w-5" />
+                        </button>
                       </div>
                     )}
                     <img src={cdnUrl(product.image)} alt={product.name} className="h-full w-full object-cover" loading="lazy" />
@@ -1527,10 +1562,10 @@ const BusinessProfile = () => {
                     )}
                   </div>
                   <div className="p-1.5">
-                    <p className="text-[10px] font-bold text-gray-900">
-                      {product.priced ? priceText(product.currency, Number(product.price)) : "Price not set"} · MOQ {product.moq}
+                    <p className="text-[11px] font-bold text-gray-900">
+                      {product.priced ? priceText(product.currency, Number(product.price)) : "Price not set"}
                     </p>
-                    <p className="text-[9px] text-gray-500 truncate">{product.name}</p>
+                    <p className="text-[10px] text-gray-600 truncate" data-no-translate>{product.name}</p>
                   </div>
                 </motion.div>
               ))}
@@ -1545,7 +1580,7 @@ const BusinessProfile = () => {
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-bold text-gray-900">Brand Product Videos</h2>
             {videos.length > 0 && (
-              <button onClick={() => navigate("/upload-video")} className="text-xs font-semibold text-blue-600">Upload</button>
+              <button onClick={() => navigate("/upload-video")} className="-my-1.5 -mr-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50">Upload</button>
             )}
           </div>
 
@@ -1629,7 +1664,7 @@ const BusinessProfile = () => {
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-bold text-gray-900">{brandDisplay}</h2>
             <motion.button whileTap={TAP} transition={TAP_T} onClick={() => navigate("/products")}
-              className="text-xs font-semibold text-blue-600">
+              className="-my-1.5 -mr-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50">
               Manage listings
             </motion.button>
           </div>
@@ -1688,10 +1723,9 @@ const BusinessProfile = () => {
 
           {/* Real count. Was "3,538" for every vendor. */}
           <p className="text-sm font-semibold text-gray-700 mb-3">
-            Product <span className="text-blue-600">{filteredProducts.length.toLocaleString("en-IN")}</span>
-            {filteredProducts.length !== myProducts.length && (
-              <span className="text-gray-400"> of {myProducts.length.toLocaleString("en-IN")}</span>
-            )}
+            {filteredProducts.length !== myProducts.length
+              ? `${filteredProducts.length.toLocaleString("en-IN")} of ${myProducts.length.toLocaleString("en-IN")} products`
+              : myProducts.length === 1 ? "1 product" : `${myProducts.length.toLocaleString("en-IN")} products`}
           </p>
 
           {productsLoading ? (
@@ -1726,9 +1760,10 @@ const BusinessProfile = () => {
                         : product.status === "pending" ? "bg-black/60 text-white"
                         : product.outOfStock ? "bg-orange-500 text-white"
                         : product.status === "paused" ? "bg-blue-600 text-white"
+                        : product.status === "rejected" ? "bg-red-600 text-white"
                         : "bg-gray-200 text-gray-700"
                     }`}>
-                      {product.status === "active" ? "Live" : product.status === "pending" ? "In review" : product.outOfStock ? "Out of stock" : product.status === "paused" ? "Paused" : "Draft"}
+                      {product.status === "active" ? "Live" : product.status === "pending" ? "In review" : product.outOfStock ? "Out of stock" : product.status === "paused" ? "Paused" : product.status === "rejected" ? "Rejected" : "Draft"}
                     </span>
                     {product.reviewsCount > 0 && (
                       <div className="absolute bottom-2 left-2 flex items-center gap-0.5 rounded-full bg-white/90 px-1.5 py-0.5">
@@ -1739,34 +1774,39 @@ const BusinessProfile = () => {
                     )}
                   </div>
                   <div className={`flex flex-1 flex-col ${gridCols === 2 ? "p-2" : "px-1.5 py-1.5"}`}>
-                    <p className={`font-bold leading-tight text-gray-900 ${gridCols === 2 ? "text-xs" : "text-[9px]"}`}>
-                      {product.priced ? priceText(product.currency, Number(product.price)) : "Price not set"} · MOQ {product.moq}
+                    <p className={`font-bold leading-tight text-gray-900 ${gridCols === 2 ? "text-sm" : "text-[11px]"}`}>
+                      {product.priced ? priceText(product.currency, Number(product.price)) : "Price not set"}
                     </p>
-                    <p className={`mt-0.5 truncate text-gray-600 ${gridCols === 2 ? "text-[10px]" : "text-[8px]"}`}>
+                    <p className={`mt-0.5 truncate text-gray-700 ${gridCols === 2 ? "text-xs" : "text-[10px]"}`} data-no-translate>
                       {product.name}
                     </p>
+                    {minimumOrder(product) && (
+                      <p className={`mt-0.5 truncate text-gray-600 ${gridCols === 2 ? "text-[11px]" : "text-[10px]"}`}>
+                        {`MOQ: ${minimumOrder(product)}`}
+                      </p>
+                    )}
                     {product.location && (
                       <div className="mt-0.5 flex items-center gap-0.5">
-                        <MapPin className={`shrink-0 text-gray-500 ${gridCols === 2 ? "h-2.5 w-2.5" : "h-2 w-2"}`} />
-                        <span className={`truncate font-bold text-gray-700 ${gridCols === 2 ? "text-[10px]" : "text-[8px]"}`}>
+                        <MapPin className="h-2.5 w-2.5 shrink-0 text-gray-500" />
+                        <span className={`truncate text-gray-600 ${gridCols === 2 ? "text-[11px]" : "text-[10px]"}`}>
                           {product.location}
                         </span>
                       </div>
                     )}
                     {(product.fabric || product.gsm) && (
-                      <p className={`truncate text-gray-500 ${gridCols === 2 ? "text-[10px]" : "text-[8px]"}`}>
+                      <p className={`truncate text-gray-500 ${gridCols === 2 ? "text-[11px]" : "text-[10px]"}`}>
                         {[product.fabric && `Fabric: ${product.fabric}`, product.gsm && `GSM: ${product.gsm}`].filter(Boolean).join(" | ")}
                       </p>
                     )}
                     {product.fitType && (
-                      <p className={`truncate text-gray-500 ${gridCols === 2 ? "text-[10px]" : "text-[8px]"}`}>
+                      <p className={`truncate text-gray-500 ${gridCols === 2 ? "text-[11px]" : "text-[10px]"}`}>
                         Fit Type: {product.fitType}
                       </p>
                     )}
                     <button
-                      onClick={() => navigate(`/upload?edit=${product.id}`)}
+                      onClick={() => navigate(`/upload?id=${product.id}`)}
                       className={`mt-auto flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-vendor font-bold text-white transition-colors hover:bg-brand-vendor-deep ${
-                        gridCols === 2 ? "mt-2 py-2 text-xs" : "mt-1.5 py-1.5 text-[9px]"
+                        gridCols === 2 ? "mt-2 py-2 text-xs" : "mt-1.5 py-1.5 text-[11px]"
                       }`}
                     >
                       <Pencil className={gridCols === 2 ? "h-3 w-3" : "h-2.5 w-2.5"} /> Edit
@@ -1790,10 +1830,11 @@ const BusinessProfile = () => {
 
       {/* ── Video Modal ── */}
       {selectedVideo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+        <div role="dialog" aria-modal="true" aria-label="Video" onClick={(e) => { if (e.target === e.currentTarget) setActiveVideo(null); }}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4">
           <div className="relative w-full max-w-sm overflow-hidden rounded-2xl bg-white">
-            <button onClick={() => setActiveVideo(null)}
-              className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/80">
+            <button onClick={() => setActiveVideo(null)} aria-label="Close"
+              className="absolute right-2 top-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90">
               <X className="h-4 w-4 text-gray-800" />
             </button>
             {/* Plays the real video_url. This used to be a static thumbnail
@@ -1843,10 +1884,11 @@ const BusinessProfile = () => {
           so picking is the same gesture as ordering for a vendor who has never
           dragged anything. */}
       {showRecommendPicker && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 sm:items-center">
-          <div className="flex max-h-[90vh] w-full max-w-md flex-col rounded-t-2xl bg-white sm:rounded-2xl">
+        <div role="dialog" aria-modal="true" aria-label="Feature products" onClick={(e) => { if (e.target === e.currentTarget) setShowRecommendPicker(false); }}
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 sm:items-center">
+          <div className="flex max-h-[90dvh] w-full max-w-md flex-col rounded-t-2xl bg-white sm:rounded-2xl">
             <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-4">
-              <button onClick={() => setShowRecommendPicker(false)} aria-label="Close">
+              <button onClick={() => setShowRecommendPicker(false)} aria-label="Close" className="-m-2 p-2">
                 <ArrowLeft className="h-5 w-5 text-gray-500" />
               </button>
               <h3 className="text-base font-bold text-gray-900">Feature products</h3>
@@ -1875,7 +1917,7 @@ const BusinessProfile = () => {
                         <img src={cdnUrl(product.image)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium text-gray-900">{product.name}</p>
-                          <p className="text-xs text-gray-500">{product.priced ? priceText(product.currency, Number(product.price)) : "Price not set"} · MOQ {product.moq}</p>
+                          <p className="text-xs text-gray-500">{product.priced ? priceText(product.currency, Number(product.price)) : "Price not set"}{minimumOrder(product) && ` · MOQ: ${minimumOrder(product)}`}</p>
                         </div>
                         <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
                           picked ? "bg-brand-vendor text-white" : "border-2 border-gray-300 text-transparent"
@@ -1899,6 +1941,15 @@ const BusinessProfile = () => {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={photoToDelete !== null}
+        title="Delete this photo?"
+        body="It is removed from your store for good. You can add another any time."
+        confirmLabel="Delete"
+        onCancel={() => setPhotoToDelete(null)}
+        onConfirm={() => { const photo = photoToDelete; setPhotoToDelete(null); if (photo) void removePhoto(photo); }}
+      />
 
       <AddBusinessCategoriesModal
         isOpen={showCategoriesModal}

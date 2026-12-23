@@ -193,6 +193,10 @@
       [class*="text-[12px]"], [class*="text-[13px]"], [class*="text-[14px]"], [class*="text-[15px]"]) {
       font-size: 16px;
     }
+    /* text-xs and text-sm set a line for smaller letters: a picker cut the tails of g, y and p off ("All Categories"). */
+    select:is([class*="text-xs"], [class*="text-sm"], [class*="text-[1"]) {
+      line-height: 1.5;
+    }
   }
 
   /* The vendor side uses the exact same typography as the buyer side:

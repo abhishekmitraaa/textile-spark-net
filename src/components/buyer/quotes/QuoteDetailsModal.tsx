@@ -178,7 +178,7 @@ export default function QuoteDetailsModal({ quote, forProduct, onClose, onChat, 
                 <h4 className="text-sm font-bold text-gray-900 mb-2">Vendor Quote</h4>
                 <div className="grid grid-cols-2 gap-2">
                   <QuoteStat icon={IndianRupee} label="Price per unit" value={showBoth(quote.pricePerUnit, fmtMoney(quote.currency, quote.pricePerUnit), quote.currency)} />
-                  <QuoteStat icon={Package} label="Minimum order" value={`${quote.moq.toLocaleString("en-IN")} units`} />
+                  <QuoteStat icon={Package} label="MOQ" value={`${quote.moq.toLocaleString("en-IN")} units`} />
                   <QuoteStat icon={Clock} label="Delivery time" value={quote.leadTime} />
                   <QuoteStat icon={FlaskConical} label="Sampling Cost" value={samplingText(quote, showBoth)} />
                   <QuoteStat icon={Star} label="Rating" value={quoteRatingText(quote)} />

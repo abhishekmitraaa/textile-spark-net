@@ -165,7 +165,7 @@ const fab = (moq, unit, price) => row({ categoryName: "Woven Fabrics", parentCat
 const mixed = [fab(40, "metres", 120), fab(300, "Meters", 90), fab(1000, "metres", 60), fab(20, "pieces", 15), fab(800, "pcs", 4)];
 f = buildResultFacets({ rows: mixed, selections: { category: ["Woven Fabrics"] }, vocab, ranked: false });
 ok("MOQ: one filter per unit", ids(f).includes("moq.metre") && ids(f).includes("moq.piece"), ids(f).join(","));
-ok("MOQ: the unit in the name", facet(f, "moq.metre")?.label === "Minimum order (metres)" && facet(f, "moq.piece")?.label === "Minimum order (pieces)",
+ok("MOQ: the unit in the name", facet(f, "moq.metre")?.label === "MOQ (metres)" && facet(f, "moq.piece")?.label === "MOQ (pieces)",
   JSON.stringify([facet(f, "moq.metre")?.label, facet(f, "moq.piece")?.label]));
 ok("MOQ: ranges without a unit word", JSON.stringify(facet(f, "moq.metre")?.options) === JSON.stringify(["Up to 50", "100 – 500", "500+"]),
   JSON.stringify(facet(f, "moq.metre")?.options));

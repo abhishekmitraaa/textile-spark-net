@@ -58,7 +58,7 @@ test("upload a tagged clip: it waits for review, with its file stored", async ({
   const errs = watch(page);
   await page.goto(`${BUYER_URL}/upload-video`);
   await page.locator('input[type="file"][accept="video/mp4,video/webm"]').setInputFiles("tests/fixtures/clip-2s.webm");
-  await page.getByPlaceholder(/Describe your product video closeup/).fill(CAPTION);
+  await page.getByPlaceholder(/What it's made of/).fill(CAPTION);
   await page.getByRole("button", { name: /Select a product/ }).click();
   await page.getByRole("button", { name: /Poplin for the reel/ }).click();
   await page.getByRole("button", { name: /Publish Video Closeup/ }).click();

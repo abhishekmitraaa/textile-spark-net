@@ -341,7 +341,8 @@ const KIND_META: Record<string, KindMeta> = {
   catalogue_rejected:    { type: "system", tone: "warning",  group: "updates", actionLabel: "See your catalogues", href: "/upload-catalogue", audience: "seller" },
   // Seller registration (2026-11-13): the decision, and a premises photo Cosora didn't approve.
   registration_approved: { type: "system", tone: "positive", group: "updates", actionLabel: "View KYC", href: "/kyc", audience: "seller" },
-  registration_rejected: { type: "system", tone: "warning",  group: "updates", actionLabel: "See what to change", href: "/kyc", audience: "seller" },
+  // The form itself, which shows Cosora's reason at its top; /kyc never said what to change (2026-12-23).
+  registration_rejected: { type: "system", tone: "warning",  group: "updates", actionLabel: "See what to change", href: "/onboarding", audience: "seller" },
   // A new business name decided by Cosora (admin_brand_name_decide, 2026-12-23).
   registration_name_approved: { type: "system", tone: "positive", group: "updates", actionLabel: "See your profile", href: "/business-profile?focus=business-name", audience: "seller" },
   registration_name_refused: { type: "system", tone: "warning", group: "updates", actionLabel: "See your profile", href: "/business-profile?focus=business-name", audience: "seller" },
@@ -422,6 +423,26 @@ const supportRequestHref = (row: RawNotification): string | null => {
   return ticket ? `/help/requests/${ticket}` : null;
 };
 
+/**
+ * The database titles a document's verdict with the document's code ("Your BUSINESS_REGISTRATION document was verified").
+ * The reader gets its name (2026-12-23); rows written before read the same way.
+ */
+const KYC_TITLES: Record<string, [verified: string, attention: string]> = {
+  pan: ["Your PAN card was verified", "Your PAN card needs attention"],
+  gst: ["Your GST certificate was verified", "Your GST certificate needs attention"],
+  cin: ["Your CIN was verified", "Your CIN needs attention"],
+  aadhaar: ["Your Aadhaar was verified", "Your Aadhaar needs attention"],
+  business_registration: ["Your business registration was verified", "Your business registration needs attention"],
+  catalog: ["Your catalogue was verified", "Your catalogue needs attention"],
+  tax_id: ["Your tax ID was verified", "Your tax ID needs attention"],
+  owner_id: ["The owner's ID was verified", "The owner's ID needs attention"],
+};
+function noticeTitle(title: string): string {
+  const m = /^Your ([A-Z_]+) document (was verified|needs attention)$/.exec(title);
+  const names = m && KYC_TITLES[m[1].toLowerCase()];
+  return names ? names[m[2] === "was verified" ? 0 : 1] : title;
+}
+
 export function toVendorNotification(row: RawNotification): VendorNotification {
   const meta = notificationKindMeta(row.kind);
   return {
@@ -429,7 +450,7 @@ export function toVendorNotification(row: RawNotification): VendorNotification {
     type: meta.type,
     tone: meta.tone,
     group: meta.group,
-    title: row.title,
+    title: noticeTitle(row.title),
     body: row.body ?? "",
     createdAt: row.created_at,
     read: row.read,

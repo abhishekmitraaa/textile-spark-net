@@ -22,6 +22,7 @@ import { NOTIFICATION_DELIVERY_LIVE } from "@/lib/notificationDelivery";
 import LoadFailed from "@/components/LoadFailed";
 import { useFeatureFlag } from "@/lib/queries/featureFlags";
 import { setContactConsent, useContactChannels } from "@/lib/queries/contactChannels";
+import { useLeadAlerts } from "@/lib/queries/leadAlerts";
 import {
   ChevronLeft, ChevronRight, Building2, Mail, Smartphone,
   ShieldCheck, Phone, LogOut, Headphones, FileText, MessageCircle,
@@ -47,21 +48,23 @@ const section = {
 
 // ─────────────────────────────────────────────────────────────
 // Notification rows — plain-language description of what each toggle controls.
-// Honest by design: these persist a preference; nothing yet *sends* on them
-// (no delivery pipeline). So copy describes the event, never promises an email,
-// and while NOTIFICATION_DELIVERY_LIVE is false the section says so (MPF-12, the
-// same wording as the buyer's /profile/notifications).
+// Honest by design: a row says "emailed" only where a sender reads its switch and email is live. Today that is two:
+// emailNewRfq (lead_alert, lead_digest) and emailPlanExpiry (plan_expiring, plan_grace), the `email_switch` of
+// admin.notification_templates. The rest are saved choices and carry "Not live yet" (seller check 2026-12-23: the page
+// said "Nothing is sent today" above a plan reminder that is). A new sender takes its row out of SAVED_ONLY.
 // ─────────────────────────────────────────────────────────────
 const EMAIL_ROWS: { key: keyof VendorNotificationSettings; label: string; description: string }[] = [
-  { key: "emailNewRfq",        label: "New requirements (RFQs)", description: "When a buyer posts a requirement in your categories" },
+  { key: "emailNewRfq",        label: "New requirements",        description: "When a buyer posts a requirement in your categories" },
   { key: "emailNewMessage",    label: "New messages",            description: "When a buyer messages you about a product or quote" },
   { key: "emailAdStatus",      label: "Ad status changes",       description: "When an ad is approved, rejected, or taken down" },
   { key: "emailPlanExpiry",    label: "Plan expiry reminders",   description: "Ahead of your subscription's renewal date" },
   { key: "emailProductStatus", label: "Product moderation",      description: "When a product goes live or needs changes" },
 ];
+/** Email switches no sender reads yet: saved for when one does. */
+const SAVED_ONLY = new Set<keyof VendorNotificationSettings>(["emailNewMessage", "emailAdStatus", "emailProductStatus"]);
 
 const PUSH_ROWS: { key: keyof VendorNotificationSettings; label: string; description: string }[] = [
-  { key: "pushNewRfq",     label: "New requirements (RFQs)", description: "When a matching requirement is posted" },
+  { key: "pushNewRfq",     label: "New requirements",        description: "When a matching requirement is posted" },
   { key: "pushNewMessage", label: "New messages",            description: "When a buyer messages you" },
   { key: "pushNewLead",    label: "New leads",               description: "When a new buyer enquiry reaches your dashboard" },
 ];
@@ -113,12 +116,19 @@ function InfoRow({ icon: Icon, label, value }: { icon: React.ElementType; label:
 }
 
 function ToggleRow({
-  label, description, checked, onChange, disabled = false,
-}: { label: string; description: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+  label, description, checked, onChange, disabled = false, soon = false,
+}: {
+  label: string; description: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean;
+  /** Nothing is sent on this switch yet. */
+  soon?: boolean;
+}) {
   return (
     <div className="flex items-start justify-between gap-4 px-4 py-3.5">
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-gray-900">{label}</p>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-semibold text-gray-900">
+          <span>{label}</span>
+          {soon && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-600">Not live yet</span>}
+        </p>
         <p className="text-xs text-gray-500 mt-0.5">{description}</p>
       </div>
       <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} aria-label={label} className="data-[state=checked]:bg-brand-vendor mt-0.5 shrink-0" />
@@ -162,6 +172,22 @@ const VendorSettings = () => {
   const lifecycleOn = useFeatureFlag("subscription_lifecycle") === true;
   const emailLive = Boolean(channels?.live.email);
   const planRemindersLive = Boolean(channels?.deliveryOn) && lifecycleOn && emailLive;
+  // Cosora emails this account at all: the rows then say which ones, instead of "nothing is sent today".
+  const emailing = Boolean(channels?.deliveryOn) && emailLive;
+  // New requirements are emailed by the plan: as they come (Gold, VIP), each morning (Basic, Silver), or not (Free).
+  const { data: alerts } = useLeadAlerts(user?.id);
+  const leadEmail = (["email", "digest"] as const).find((c) => alerts?.channels.includes(c) && alerts.liveChannels.includes(c)) ?? null;
+  const emailDescription = (r: { key: keyof VendorNotificationSettings; description: string }) => {
+    if (r.key === "emailPlanExpiry" && planRemindersLive) {
+      return "Emailed 7, 4, 2 and 1 days before your plan ends, and on the day. Off stops the emails, not the notices in your bell.";
+    }
+    if (r.key === "emailNewRfq" && emailing && alerts) {
+      if (leadEmail === "email") return "Emailed when a buyer posts a requirement in your categories.";
+      if (leadEmail === "digest") return "Emailed each morning when buyers have posted requirements in your categories.";
+      if (alerts.channels.length === 0) return "Emails about new requirements come with the Basic plan and above.";
+    }
+    return r.description;
+  };
   const [waBusy, setWaBusy] = useState(false);
   const toggleWhatsApp = async (v: boolean) => {
     setWaBusy(true);
@@ -256,6 +282,10 @@ const VendorSettings = () => {
                 <p className="px-4 pt-4 text-xs text-gray-500">
                   Choose what you'd like to be notified about.
                 </p>
+              ) : emailing ? (
+                <p className="px-4 pt-4 text-xs text-gray-500">
+                  Choose what Cosora emails you about. A choice marked “Not live yet” is saved for when it starts.
+                </p>
               ) : (
                 <p role="note" className="mx-4 mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-700">
                   Email and push notifications aren&rsquo;t live yet. Your choices here are saved and will apply when they launch. Nothing is sent today.
@@ -270,15 +300,12 @@ const VendorSettings = () => {
               )}
 
               <SubgroupHeader icon={Mail} label="Email" />
-              {!NOTIFICATION_DELIVERY_LIVE && (
+              {!NOTIFICATION_DELIVERY_LIVE && !emailing && (
                 <p className="px-4 text-xs text-gray-400">Saved for when Cosora starts sending email</p>
               )}
               <div className="divide-y divide-gray-100">
                 {EMAIL_ROWS.map((r) => (
-                  <ToggleRow key={r.key} label={r.label}
-                    description={r.key === "emailPlanExpiry" && planRemindersLive
-                      ? "Emailed 7, 4, 2 and 1 days before your plan ends, and on the day. Off stops the emails, not the notices in your bell."
-                      : r.description}
+                  <ToggleRow key={r.key} label={r.label} description={emailDescription(r)} soon={emailing && SAVED_ONLY.has(r.key)}
                     checked={notif[r.key]} onChange={(v) => toggleNotif(r.key, v)} disabled={!settings} />
                 ))}
               </div>
@@ -313,6 +340,7 @@ const VendorSettings = () => {
                     description={channels.whatsapp
                       ? `Cosora may send account, billing and lead alerts to ${channels.whatsapp}. You can turn this off any time.`
                       : "Add a WhatsApp or phone number to your business profile to get alerts on WhatsApp."}
+                    soon={!channels.live.whatsapp}
                     checked={channels.consent.whatsapp}
                     disabled={waBusy || (!channels.whatsapp && !channels.consent.whatsapp)}
                     onChange={toggleWhatsApp}
@@ -322,7 +350,7 @@ const VendorSettings = () => {
                     {!channels.email
                       ? "Add an email to your business profile to get invoices by email."
                       : !emailLive
-                        ? `Cosora doesn't send email yet. Invoices and receipts are on your Subscription page; once email starts they go to ${channels.email}.`
+                        ? `Cosora doesn't send email yet. Invoices and receipts are on your Plans & billing page; once email starts they go to ${channels.email}.`
                         : planRemindersLive
                           ? `Invoices, payment receipts and plan reminders are emailed to ${channels.email}.`
                           : `Invoices and payment receipts are emailed to ${channels.email}.`}

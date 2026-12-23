@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
+import { useVendorTheme } from "@/hooks/useVendorTheme";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSellerRegistration } from "@/lib/queries/sellerRegistration";
 import { useUserRole } from "@/contexts/UserRoleContext";
@@ -46,10 +47,7 @@ export const DashboardLayout = ({ children, variant = "default", registrationBan
   }, [pathname, role, vendorRegistered, setRole]);
 
   // Portalled dialogs live on <body>, outside this shell: give them the vendor colours too (SH-005).
-  useEffect(() => {
-    document.body.classList.add("vendor-theme");
-    return () => document.body.classList.remove("vendor-theme");
-  }, []);
+  useVendorTheme();
 
   if (gated) return <Navigate to="/seller-home" replace />;
 

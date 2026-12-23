@@ -423,7 +423,7 @@ test("a Free seller publishes 1 PDF catalogue; the second is refused with the pl
   await page.goto(`${BUYER_URL}/upload-catalogue`);
   await expect(page.getByTestId("catalogue-allowance")).toContainText("Your Free plan includes 1 PDF catalogue", { timeout: 15_000 });
   await page.locator('input[type="file"][accept="application/pdf"]').setInputFiles({ name: "range.pdf", mimeType: "application/pdf", buffer: PDF });
-  await page.getByPlaceholder("e.g. Summer Collection 2025").fill("Spec range");
+  await page.getByPlaceholder("e.g. Summer collection").fill("Spec range");
   await page.getByRole("button", { name: "Upload Catalogue" }).click();
   await expect(page.getByTestId("catalogue-allowance"))
     .toContainText("The Free plan includes 1 PDF catalogue. Upgrade to Basic or above to add more.", { timeout: 15_000 });

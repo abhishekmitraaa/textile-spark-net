@@ -70,7 +70,8 @@ function humanise(key: string): string {
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .trim()
     .toLowerCase();
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  // The trade writes these in capitals ("GSM range", never "Gsm range").
+  return (words.charAt(0).toUpperCase() + words.slice(1)).replace(/\b(gsm|uv|led|pvc)\b/gi, (w) => w.toUpperCase());
 }
 
 /**

@@ -30,14 +30,16 @@ export default function HelpGuide() {
       });
 
   return (
-    <SupportFrame title="Quick Guide">
+    // The guide's own name is the page's heading, as its tab and its row in a search result say (it was "Quick Guide" on
+    // every guide, 2026-12-23).
+    <SupportFrame title="Quick Guide" heading={!g}>
       {guides.isPending ? (
         <div className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>
       ) : !g ? (
         <p className="text-sm text-gray-600">This guide isn't available. <Link to="/help" className="underline">Back to Help</Link></p>
       ) : (
         <div className="space-y-4">
-          <h2 className="text-xl font-bold text-gray-900" data-no-translate>{labelIn(g.title, lang)}</h2>
+          <h1 className="text-xl font-bold text-gray-900" data-no-translate>{labelIn(g.title, lang)}</h1>
           <Card>
             <CardContent className="p-4">
               <ol className="space-y-3" data-no-translate>

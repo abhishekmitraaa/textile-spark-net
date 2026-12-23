@@ -22,7 +22,14 @@ export function gettingStartedRows(r: SellerHomeReview): Row[] {
   else if (status === "pending" && r.documentsMissing === 0) rows.push({ key: "pending", label: "Your registration is waiting for Cosora's approval", href: "/kyc", Icon: Clock, action: false });
   else if (status === "registered" && !r.contractSigned) rows.push({ key: "sign", label: "Sign the Supplier Agreement", href: "/kyc", Icon: FileSignature, action: true });
   if (r.documentsRejected > 0) rows.push({ key: "doc-rejected", label: "A document needs replacing", href: "/kyc", Icon: AlertCircle, action: true });
-  if (r.documentsPending > 0) rows.push({ key: "docs", label: "Your documents are being checked (usually 3–5 days)", href: "/kyc", Icon: FileText, action: false });
+  // While some are still missing (<DocumentsMissingAlert>, right above), it counts the ones Cosora has: "Your documents
+  // are being checked" read as if nothing were left to send (2026-12-23).
+  if (r.documentsPending > 0) rows.push({
+    key: "docs", href: "/kyc", Icon: FileText, action: false,
+    label: r.documentsMissing === 0 ? "Your documents are being checked (usually 3–5 days)"
+      : r.documentsPending === 1 ? "1 document is being checked (usually 3–5 days)"
+      : `${r.documentsPending} documents are being checked (usually 3–5 days)`,
+  });
   // Sent back or paused, said here with where to deal with it (review L-77: Seller Home showed neither).
   if (r.productsRejected === 1) rows.push({ key: "rejected-listings", label: "1 listing needs changes. See Cosora's reason", href: "/products?status=rejected", Icon: AlertCircle, action: true });
   else if (r.productsRejected > 1) rows.push({ key: "rejected-listings", label: `${r.productsRejected} listings need changes. See Cosora's reasons`, href: "/products?status=rejected", Icon: AlertCircle, action: true });

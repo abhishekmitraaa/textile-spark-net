@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import StateSelect from "@/components/StateSelect";
 import PincodeStateNote from "@/components/PincodeStateNote";
 import { usePincodeState } from "@/hooks/usePincodeState";
+import { afterOverlay, useOverlayState } from "@/hooks/useBackCloses";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
@@ -65,6 +66,7 @@ import { saveMarketingOptIns, type MarketingChoice } from "@/lib/marketingConsen
 import { addressAt, bestPosition, type GpsFix } from "@/lib/sellerLocation";
 import { deleteRegistrationDraft, saveRegistrationDraft, useRegistrationDraft, type DraftAnswers } from "@/lib/queries/registrationDraft";
 import { EmailVerify } from "@/components/EmailVerify";
+import { useVendorTheme } from "@/hooks/useVendorTheme";
 
 // The help button reaches Cosora Support's number, SUPPORT_PHONE (the company's since 2026-11-24); it used to open
 // wa.me/918821826465, which isn't Cosora's support line.
@@ -84,6 +86,8 @@ interface StepEntry { onboardingVisit: string; onboardingStep: number; contract?
 // 1 overview · 2 details · 3 address · 4 owner · 5 category · 6 images
 // · 7 documents · 8 product · 9 contract
 const TOTAL_STEPS = 9;
+/** "Step 5 of 8": the opening screen (step 1 here) isn't counted, so the number is the one on Seller Home's list (2026-12-23). */
+const stepCount = (step: number) => `Step ${step - 1} of ${TOTAL_STEPS - 1}`;
 
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "Free Size"];
 
@@ -183,6 +187,7 @@ function KycDocumentUpload({
 }
 
 export default function Onboarding() {
+  useVendorTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const { user, loading: authLoading, chooseRole, profile } = useAuth();
@@ -247,8 +252,9 @@ export default function Onboarding() {
   // Step 6 — premises photos. Holds PUBLIC STORAGE URLS, not blob: URLs:
   // these are uploaded as they are picked so they survive a reload and mean
   // something to everyone else.
-  const [businessImagePickerOpen, setBusinessImagePickerOpen] = useState(false);
-  const [businessImageGuidelinesOpen, setBusinessImageGuidelinesOpen] = useState(false);
+  // These close with the phone's Back, which used to leave the step under them (2026-12-23).
+  const [businessImagePickerOpen, setBusinessImagePickerOpen] = useOverlayState();
+  const [businessImageGuidelinesOpen, setBusinessImageGuidelinesOpen] = useOverlayState();
   // Held until submit (nothing uploads on pick, so an abandoned form leaves nothing in storage).
   const [businessImages, setBusinessImages] = useState<HeldImage[]>([]);
 
@@ -293,7 +299,7 @@ export default function Onboarding() {
   const [osTaxFile, setOsTaxFile] = useState<File | null>(null);
   const [osIdKind, setOsIdKind] = useState<OwnerIdKind>("passport");
   const [osIdFile, setOsIdFile] = useState<File | null>(null);
-  const [panGuidelinesOpen, setPanGuidelinesOpen] = useState(false);
+  const [panGuidelinesOpen, setPanGuidelinesOpen] = useOverlayState();
   const [documentsSuccess, setDocumentsSuccess] = useState(false);
   // Skipped for now (Mitra, 2026-12-08): the registration goes without identity documents, which are added on /kyc
   // later; Seller Home says which are missing. Next with the documents filled in undoes it.
@@ -643,7 +649,8 @@ export default function Onboarding() {
     setAadhaarFile(null); setAadhaarFileName(""); setAadhaarConsent(false);
     setOsRegNumber(""); setOsRegFile(null); setOsHasTax(false); setOsTaxNumber(""); setOsTaxFile(null); setOsIdFile(null);
     setDocumentsSkipped(true);
-    goToStep(8);
+    // Once the question's own history entry is gone, so step 8 follows step 7.
+    afterOverlay(() => goToStep(8));
   };
 
   const goNext = () => {
@@ -1454,13 +1461,13 @@ export default function Onboarding() {
             </div>
           </header>
 
-          <div className="mx-auto max-w-2xl px-4 pt-3">
+          <main className="mx-auto max-w-2xl px-4 pt-3">
             {/* Step 9 had no way back: a mistake spotted here could only be fixed by the phone's back, which lost everything. */}
-            <button type="button" onClick={goPrev} className="mb-2 flex items-center gap-1 text-sm text-brand-ink">
+            <button type="button" onClick={goPrev} className="-ml-2 mb-1 flex min-h-10 items-center gap-1 px-2 text-sm text-brand-ink">
               <ArrowLeft className="h-4 w-4" /> Back
             </button>
             <div className="rounded-[1.75rem] bg-[#f5f5f5] p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-vendor">{`Step ${TOTAL_STEPS} of ${TOTAL_STEPS} · Last step`}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-vendor">{`Step ${TOTAL_STEPS - 1} of ${TOTAL_STEPS - 1} · Last step`}</p>
               {/* Plain words (Mitra, 2026-12-23): "Partner contract checkpoint", "unlocked", "e-signature screen". */}
               <h1 className="mt-2 text-2xl font-bold text-brand-ink">Sign the supplier agreement</h1>
               <p className="mt-2 text-sm text-brand-ink">
@@ -1521,7 +1528,7 @@ export default function Onboarding() {
                 </Button>
               </div>
             </div>
-          </div>
+          </main>
 
           <button
             type="button"
@@ -1583,15 +1590,15 @@ export default function Onboarding() {
           </div>
         </header>
 
-        <div className="mx-auto max-w-2xl px-4 pt-3">
-          <button type="button" onClick={goPrev} className="mb-2 flex items-center gap-1 text-sm text-brand-ink">
+        <main className="mx-auto max-w-2xl px-4 pt-3">
+          <button type="button" onClick={goPrev} className="-ml-2 mb-1 flex min-h-10 items-center gap-1 px-2 text-sm text-brand-ink">
             <ArrowLeft className="h-4 w-4" /> Back
           </button>
           <div className="rounded-[1.75rem] border border-brand-border bg-white p-4 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-vendor">Partner Contract</p>
-                <h1 className="mt-1 text-2xl font-bold text-brand-ink">E-Signature</h1>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-vendor">Supplier agreement</p>
+                <h1 className="mt-1 text-2xl font-bold text-brand-ink">Your signature</h1>
                 <p className="mt-2 text-sm text-[#6b7280]">Sign below with your finger or mouse, as you sign on paper.</p>
               </div>
               <div className="rounded-full bg-[#f0fdf4] px-3 py-1 text-xs font-medium text-brand-success">Final step</div>
@@ -1723,7 +1730,7 @@ export default function Onboarding() {
               </Button>
             </div>
           </div>
-        </div>
+        </main>
 
         <button
           type="button"
@@ -1838,17 +1845,17 @@ export default function Onboarding() {
         <header className="sticky top-0 z-50 border-b border-brand-border bg-[#ffffff]">
           <div className="mx-auto max-w-2xl px-4 py-3">
             <div className="mb-2 flex items-center justify-between">
-              <button type="button" onClick={goPrev} className="flex items-center gap-1 text-sm text-brand-ink">
+              <button type="button" onClick={goPrev} className="-my-2 -ml-2 flex min-h-10 items-center gap-1 px-2 text-sm text-brand-ink">
                 <ArrowLeft className="h-4 w-4" /> Back
               </button>
               <span className="flex items-center gap-3">
-                <span className="text-sm font-medium text-brand-ink">Step {currentStep} of {TOTAL_STEPS}</span>
-                <Link to="/help" className="text-sm font-medium text-brand-vendor" onClick={leaveTo("/help")}>
+                <span className="text-sm font-medium text-brand-ink">{stepCount(currentStep)}</span>
+                <Link to="/help" className="-my-2 -mr-2 px-2 py-2.5 text-sm font-medium text-brand-vendor" onClick={leaveTo("/help")}>
                   Help?
                 </Link>
               </span>
             </div>
-            <Progress value={(currentStep / TOTAL_STEPS) * 100} className="h-2 [&>div]:bg-brand-vendor" />
+            <Progress value={((currentStep - 1) / (TOTAL_STEPS - 1)) * 100} className="h-2 [&>div]:bg-brand-vendor" />
           </div>
         </header>
       ) : (
@@ -1903,20 +1910,20 @@ export default function Onboarding() {
         <div className="sticky top-16 z-40 border-b bg-background/95 p-4 backdrop-blur">
           <div className="max-w-2xl mx-auto">
             <div className="flex items-center justify-between mb-2">
-              <button onClick={goPrev} disabled={currentStep === 1} className="text-sm text-brand-ink disabled:opacity-30 flex items-center gap-1">
+              <button onClick={goPrev} disabled={currentStep === 1} className="-my-2 -ml-2 flex min-h-10 items-center gap-1 px-2 text-sm text-brand-ink disabled:opacity-30">
                 <ArrowLeft className="w-4 h-4" /> Back
               </button>
               <span className="flex items-center gap-3">
-                <span className="text-sm font-medium text-brand-ink">Step {currentStep} of {TOTAL_STEPS}</span>
-                <Link to="/help" className="text-sm font-medium text-brand-vendor lg:hidden" onClick={leaveTo("/help")}>Help?</Link>
+                <span className="text-sm font-medium text-brand-ink">{stepCount(currentStep)}</span>
+                <Link to="/help" className="-my-2 -mr-2 px-2 py-2.5 text-sm font-medium text-brand-vendor lg:hidden" onClick={leaveTo("/help")}>Help?</Link>
               </span>
             </div>
-            <Progress value={(currentStep / TOTAL_STEPS) * 100} className="h-2 [&>div]:bg-brand-vendor" />
+            <Progress value={((currentStep - 1) / (TOTAL_STEPS - 1)) * 100} className="h-2 [&>div]:bg-brand-vendor" />
           </div>
         </div>
       )}
 
-      <div className="max-w-2xl mx-auto p-4">
+      <main className="max-w-2xl mx-auto p-4">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentStep + "-" + (ownerSuccess ? "owner" : documentsSuccess ? "docs" : productSuccess ? "product" : "main")}
@@ -1963,7 +1970,7 @@ export default function Onboarding() {
                 )}
                 {/* Drawn by the app, never a picture with words in it (review M-70). The wording is Mitra's (2026-12-17). */}
                 <div className="w-full rounded-2xl bg-gradient-to-b from-[#0b1f4a] to-brand-vendor px-5 py-6 text-center text-white">
-                  <h2 className="text-lg font-bold">Get started, it takes only 10 minutes</h2>
+                  <h1 className="text-lg font-bold">Get started, it takes only 10 minutes</h1>
                   <p className="mt-1.5 text-sm text-white/85">0% commission, get sales across the globe.</p>
                 </div>
 
@@ -2055,7 +2062,7 @@ export default function Onboarding() {
             {/* STEP 2 */}
             {currentStep === 2 && (
               <div className="space-y-6">
-                <h2 className="text-2xl font-bold text-brand-ink">Business Details</h2>
+                <h1 className="text-2xl font-bold text-brand-ink">Business Details</h1>
 
                 {/* The country decides the address and the documents the form asks for (2026-11-13). Sellers outside
                     India can register only while the overseas_seller_registration switch allows the account. */}
@@ -2231,7 +2238,7 @@ export default function Onboarding() {
             {/* STEP 3 */}
             {currentStep === 3 && (
               <div className="space-y-6">
-                <h2 className="text-2xl font-bold text-brand-ink">Business Address</h2>
+                <h1 className="text-2xl font-bold text-brand-ink">Business Address</h1>
 
                 <div className="space-y-3">
                   {/* The search box that stood here searched nothing; the map follows the address typed below. */}
@@ -2421,7 +2428,7 @@ export default function Onboarding() {
             {currentStep === 4 && !ownerSuccess && (
               <div className="space-y-6">
                 <div>
-                  <h2 className="text-2xl font-bold text-brand-ink">Owner details</h2>
+                  <h1 className="text-2xl font-bold text-brand-ink">Owner details</h1>
                   <p className="mt-1 text-xs text-brand-ink/70">
                     Cosora will use these details for all business communications and updates
                   </p>
@@ -2478,7 +2485,7 @@ export default function Onboarding() {
                 {/* The header already shows the seller logo; a second one here said For Sellers twice (vendor check 2026-12-23). */}
 
                 <div className="space-y-2">
-                  <h2 className="text-lg font-semibold text-brand-ink">What kind of business are you?</h2>
+                  <h1 className="text-2xl font-bold text-brand-ink">What kind of business are you?</h1>
                 </div>
 
                 {/* Ranking F2's type and capabilities: the storefront's "Business Type" reads the type, and ranking
@@ -2620,7 +2627,7 @@ export default function Onboarding() {
                 {/* The header already shows the seller logo; a second one here said For Sellers twice (vendor check 2026-12-23). */}
 
                 <div className="space-y-2">
-                  <h2 className="text-lg font-semibold text-brand-ink">Add business images</h2>
+                  <h1 className="text-2xl font-bold text-brand-ink">Add business images</h1>
                   <p className="text-sm font-normal text-brand-ink">
                     Add an entrance image of your business along with interior images, for your Cosora page.
                   </p>
@@ -2798,7 +2805,7 @@ export default function Onboarding() {
               <div className="space-y-6 pb-14">
                 <div className="flex items-center justify-between">
                   <div className="h-8 w-8" />
-                  <h2 className="text-base font-semibold text-brand-ink">Business documents</h2>
+                  <h1 className="text-2xl font-bold text-brand-ink">Business documents</h1>
                   <span className="rounded-full bg-[#f5f5f5] px-3 py-1 text-sm text-brand-ink">{india ? "India" : "Outside India"}</span>
                 </div>
 
@@ -3310,7 +3317,7 @@ export default function Onboarding() {
             {currentStep === 8 && !productSuccess && (
               <div className="space-y-5">
                 <div className="space-y-1">
-                  <h2 className="text-2xl font-bold">Add your first product</h2>
+                  <h1 className="text-2xl font-bold text-brand-ink">Add your first product</h1>
                   <p className="text-sm text-brand-ink/80">A photo and a name are enough. Add the rest now or later.</p>
                 </div>
                 {!productStarted && (
@@ -3479,7 +3486,7 @@ export default function Onboarding() {
             {/* No Skip: it stepped round the categories and premises photos the next screens rely on. */}
           </div>
         )}
-      </div>
+      </main>
 
       {!showWelcome && (
         // Not on a phone: there it sat over fields, photos and Skip buttons on every step (vendor check 2026-12-23). Each

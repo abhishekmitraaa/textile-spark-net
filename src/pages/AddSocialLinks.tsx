@@ -152,7 +152,8 @@ interface PlatformCardProps {
 
 function PlatformCard({ platform, fields, invalid, ready, onChange, onAdd, onRemove }: PlatformCardProps) {
   const reduced = useReducedMotion();
-  const isAnyFilled = fields.some((f) => f.value.trim().length > 0);
+  // Ticked for a link that can be saved, not for any text: a refused one had a green tick over its red line (2026-12-23).
+  const isLinked = fields.some((f) => normaliseSocialLink(platform.key, f.value) !== null);
 
   return (
     <motion.div
@@ -176,7 +177,7 @@ function PlatformCard({ platform, fields, invalid, ready, onChange, onAdd, onRem
 
         {/* Completion indicator — springs in when a link is filled */}
         <AnimatePresence>
-          {isAnyFilled && (
+          {isLinked && (
             <motion.div
               initial={reduced ? false : { scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -225,7 +226,7 @@ function PlatformCard({ platform, fields, invalid, ready, onChange, onAdd, onRem
                   transition={TAP_T}
                   aria-label="Remove this link"
                   onClick={() => onRemove(field.id)}
-                  className="w-7 h-7 rounded-lg flex items-center justify-center text-red-400 hover:bg-red-50 transition-colors shrink-0"
+                  className="-m-1 h-9 w-9 rounded-lg flex items-center justify-center text-red-400 hover:bg-red-50 transition-colors shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </motion.button>
@@ -367,7 +368,7 @@ export default function AddSocialLinks() {
   };
 
   const filledCount = PLATFORMS.filter((p) =>
-    fieldMap[p.key].some((f) => f.value.trim())
+    fieldMap[p.key].some((f) => normaliseSocialLink(p.key, f.value) !== null)
   ).length;
 
   return (

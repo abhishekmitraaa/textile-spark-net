@@ -50,7 +50,7 @@ async function openHome(browser: Browser, session: Parameters<typeof contextWith
 
 // ─────────────────────────── Task 4: data and states ───────────────────────────
 
-test("home makes at most 8 API calls on load", async ({ browser }) => {
+test("home makes at most 9 API calls on load", async ({ browser }) => {
   const who = await seller("sh-calls");
   const ctx = await contextWithSession(browser, who.session);
   const page = await ctx.newPage();
@@ -64,14 +64,15 @@ test("home makes at most 8 API calls on load", async ({ browser }) => {
   // App-wide start-up reads every page makes (session profile, saved items, recently viewed, preferences) aren't
   // Seller Home's; the page and its shell are what this counts.
   const appBoot = /^(profiles\?|rpc\/my_contact_info|rpc\/is_admin|saved_|recently_viewed|buyer_profiles\?|vendor_profiles\?select=onboarding_complete)/;
-  // The unread-chat count is read once more when its live channel joins (by design: a message could have arrived in
-  // between), which may or may not land before the network goes quiet: counted once.
+  // The unread-chat count and the bell's are read once more when their live channel joins (by design: something could
+  // have arrived in between), which may or may not land before the network goes quiet: counted once.
   const own = calls.filter((u) => !appBoot.test(u))
-    .filter((u, i, all) => u !== "rpc/chat_unread_counts" || all.indexOf(u) === i);
+    .filter((u, i, all) => !/^(rpc\/chat_unread_counts|notifications\?select=id)/.test(u) || all.indexOf(u) === i);
   expect(own.filter((u) => u.startsWith("rpc/seller_home_summary")).length, own.join("\n")).toBe(1);
   // None of the old per-list downloads and counts.
   expect(own.filter((u) => /^(products|rfqs|quotes|conversations|conversation_member_state|product_videos)\?/.test(u)), own.join("\n")).toEqual([]);
-  expect(own.length, own.join("\n")).toBeLessThanOrEqual(8);
+  // 9 since the header shows the business name (2026-12-12) and the email's Verify alert (2026-12-21); it was 8.
+  expect(own.length, own.join("\n")).toBeLessThanOrEqual(9);
   await ctx.close();
 });
 
@@ -280,7 +281,8 @@ test("seller pages are vendor blue", async ({ browser }) => {
     await page.goto(`${BUYER_URL}${path}`);
     await page.waitForLoadState("networkidle");
     const active = page.locator(`aside a[href="${path}"]`).first();
-    expect(await active.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(37, 111, 239)");
+    // The open page's row is a gradient from the vendor blue since the menu's redesign.
+    expect(await active.evaluate((e) => { const s = getComputedStyle(e); return `${s.backgroundColor} ${s.backgroundImage}`; })).toContain("37, 111, 239");
     // Dialogs and sheets render in a portal on <body>, outside the seller shell: body carries the vendor colours too.
     expect(await bodyPrimary()).toBe("218 86% 54%");
   }
@@ -388,7 +390,8 @@ test("getting started lists what is waiting", async ({ browser }) => {
   const page = await openHome(browser, who.session);
   const card = page.getByTestId("getting-started");
   await expect(card).toBeVisible({ timeout: 20_000 });
-  await expect(card.getByRole("link", { name: "Your documents are being checked (usually 3–5 days)" })).toHaveAttribute("href", "/kyc");
+  // One sent, the rest still missing: it counts the one Cosora has (2026-12-23).
+  await expect(card.getByRole("link", { name: "1 document is being checked (usually 3–5 days)" })).toHaveAttribute("href", "/kyc");
   await expect(card.getByRole("link", { name: "1 listing waiting for review (24–48 hours)" })).toHaveAttribute("href", "/products");
   await expect(card.getByRole("link", { name: "Premises photos waiting for review" })).toHaveAttribute("href", "/business-profile?focus=office-pictures");
   await expect(card.getByText("Sign the Supplier Agreement")).toHaveCount(0);

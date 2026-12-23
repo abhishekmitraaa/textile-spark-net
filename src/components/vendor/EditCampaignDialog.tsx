@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, X } from "lucide-react";
+import { useBackCloses } from "@/hooks/useBackCloses";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -58,6 +59,7 @@ export function EditCampaignDialog({
   const [cities, setCities] = useState<string[]>([]);
   const [countries, setCountries] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  useBackCloses(Boolean(adId), () => { if (!saving) onClose(); });
   const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {

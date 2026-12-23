@@ -563,8 +563,8 @@ export function buildResultFacets({ rows, selections, vocab, ranked, impliedGend
   const moqUnitCount = new Map<string, number>();
   for (const p of core) if (p.moqValue != null) moqUnitCount.set(unitKey(p.unit) ?? "", (moqUnitCount.get(unitKey(p.unit) ?? "") ?? 0) + 1);
   const moqFacets: Facet[] = [...moqUnitCount].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([u]) => ({
-    // The unit in the name (2026-12-23): two "Minimum order" rows side by side said nothing.
-    id: u ? `moq.${u}` : "moq", label: u ? `Minimum order (${unitPlural(u)})` : "Minimum order", field: "moq", moqUnit: u, options: MOQ_RANGES,
+    // The unit in the name (2026-12-23): two "MOQ" rows side by side said nothing.
+    id: u ? `moq.${u}` : "moq", label: u ? `MOQ (${unitPlural(u)})` : "MOQ", field: "moq", moqUnit: u, options: MOQ_RANGES,
   }));
   const origin: Facet = {
     id: "origin", label: "Country of Origin", field: "countryOfOrigin",

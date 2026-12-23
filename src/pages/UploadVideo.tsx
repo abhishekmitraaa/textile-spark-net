@@ -2,6 +2,7 @@ import { errorMessage } from "@/lib/errorMessage";
 import { useState, useRef } from "react";
 
 import { useStepBack } from "@/hooks/useStepBack";
+import { useOverlayState } from "@/hooks/useBackCloses";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
@@ -303,7 +304,7 @@ const UploadVideo = () => {
   const [thumbnailUrl, setThumbnailUrl]       = useState<string | null>(null);
   const [caption, setCaption]                 = useState("");
   const [selectedProduct, setSelectedProduct] = useState<string>("");
-  const [productOpen, setProductOpen]         = useState(false);
+  const [productOpen, setProductOpen]         = useOverlayState();
   const [isSubmitting, setIsSubmitting]       = useState(false);
   // Duration / intrinsic size / generated poster, read off the picked file.
   const [probe, setProbe]                     = useState<VideoProbe | null>(null);
@@ -696,7 +697,7 @@ const UploadVideo = () => {
                 id="video-caption"
                 rows={3}
                 maxLength={150}
-                placeholder="Describe your product video closeup — what it's made of, MOQ, why buyers love it…"
+                placeholder="What it's made of, the MOQ, why buyers like it…"
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
                 className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-vendor/30 focus:border-brand-vendor/50 resize-none transition-all"

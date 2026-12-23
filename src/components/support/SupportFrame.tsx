@@ -32,7 +32,9 @@ export function useSupportSide() {
   };
 }
 
-export function SupportFrame({ title, children, back }: { title: string; children: ReactNode; back?: string }) {
+/** `heading={false}`: the page has a better heading of its own (a guide's name), so the bar's title is plain text. */
+export function SupportFrame({ title, children, back, heading = true }: { title: string; children: ReactNode; back?: string; heading?: boolean }) {
+  const Title = heading ? "h1" : "p";
   const { isSeller } = useSupportSide();
   // Falls back in place of this entry (review L-40).
   const goBack = useStepBack(back ?? "/help");
@@ -44,7 +46,7 @@ export function SupportFrame({ title, children, back }: { title: string; childre
             <button onClick={goBack} aria-label="Back" className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full hover:bg-gray-100">
               <ArrowLeft className="w-5 h-5 text-gray-700" />
             </button>
-            <h1 className="text-lg font-bold text-gray-900">{title}</h1>
+            <Title className="text-lg font-bold text-gray-900">{title}</Title>
           </div>
           {children}
         </div>
@@ -59,7 +61,7 @@ export function SupportFrame({ title, children, back }: { title: string; childre
           <button onClick={goBack} aria-label="Back" className="-ml-1 p-1">
             <ArrowLeft className="w-5 h-5 text-gray-700" />
           </button>
-          <h1 className="text-base font-bold text-gray-900">{title}</h1>
+          <Title className="text-base font-bold text-gray-900">{title}</Title>
         </div>
       </div>
       <div className="max-w-2xl mx-auto px-4 py-6 pb-28">{children}</div>

@@ -175,7 +175,7 @@ const Chat = () => {
                   <ArrowLeft className="w-5 h-5 text-gray-700" />
                 </button>
                 <div>
-                  <h1 className="text-xl font-extrabold text-gray-900">Messages</h1>
+                  <h1 className="text-xl font-extrabold text-gray-900">Chats</h1>
                   <p className="text-xs text-gray-500">
                     {tab === "chats"
                       ? convos.length === 1 ? "1 Conversation" : `${convos.length} Conversations`

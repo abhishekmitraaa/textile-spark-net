@@ -25,7 +25,7 @@ async function enter(browser: import("@playwright/test").Browser, prefix: string
 }
 
 const heading = (page: Page, name: string) => page.getByRole("heading", { name, exact: true });
-const step = (page: Page, n: number) => page.getByText(`Step ${n} of 9`);
+const step = (page: Page, n: number) => page.getByText(`Step ${n - 1} of 8`);
 
 async function toStep2(page: Page) {
   await page.getByRole("button", { name: "Start registration", exact: true }).click();
@@ -85,7 +85,7 @@ async function toContract(page: Page) {
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(heading(page, "Sign the supplier agreement")).toBeVisible({ timeout: 10_000 });
   await page.getByRole("button", { name: "Read and sign", exact: true }).click();
-  await expect(heading(page, "E-Signature")).toBeVisible();
+  await expect(heading(page, "Your signature")).toBeVisible();
 }
 
 test("the phone's back walks the steps and keeps every answer; forward walks them again", async ({ browser }) => {
@@ -174,7 +174,7 @@ test("step 9 has a Back on both screens, and the phone's back works there too", 
 
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Read and sign", exact: true }).click({ timeout: 10_000 });
-  await expect(heading(page, "E-Signature")).toBeVisible();
+  await expect(heading(page, "Your signature")).toBeVisible();
   await page.goBack();
   await expect(heading(page, "Sign the supplier agreement")).toBeVisible();
   await ctx.close();

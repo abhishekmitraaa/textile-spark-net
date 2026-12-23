@@ -230,9 +230,11 @@ function PaymentsTable({ payments, loading, error, reduced }: {
             <li key={`${p.kind}-${p.id}`} className="py-3.5">
               <div className="flex items-start justify-between gap-3">
                 <p className="flex min-w-0 items-start gap-1.5 text-sm text-foreground">
-                  {p.kind === "ad"
-                    ? <Megaphone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
-                    : <Crown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />}
+                  {p.badge
+                    ? <Award className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                    : p.kind === "ad"
+                      ? <Megaphone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                      : <Crown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />}
                   <span className="min-w-0 break-words">{p.description}</span>
                 </p>
                 <p className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{formatINR(p.amountRupees)}</p>
@@ -258,10 +260,11 @@ function PaymentsTable({ payments, loading, error, reduced }: {
           <table className="w-full min-w-[38rem]">
             <thead>
               <tr className="border-b border-border">
-                <th className="pb-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date</th>
-                <th className="pb-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">What for</th>
-                <th className="pb-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Reference</th>
-                <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Amount</th>
+                {/* Every column keeps a gap: Amount and Status touched ("AMOUNTSTATUS", 2026-12-23). */}
+                <th className="pb-3 pr-4 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date</th>
+                <th className="pb-3 pr-4 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">What for</th>
+                <th className="pb-3 pr-4 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Reference</th>
+                <th className="pb-3 pr-6 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Amount</th>
                 <th className="pb-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</th>
                 <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Bill</th>
               </tr>
@@ -275,17 +278,19 @@ function PaymentsTable({ payments, loading, error, reduced }: {
                   transition={{ delay: Math.min(i * 0.03, 0.3) }}
                   className="border-b border-border/60 last:border-0"
                 >
-                  <td className="py-3.5 text-sm text-muted-foreground">{fmtDate(p.paidAt ?? p.createdAt)}</td>
+                  <td className="whitespace-nowrap py-3.5 pr-4 text-sm text-muted-foreground">{fmtDate(p.paidAt ?? p.createdAt)}</td>
                   <td className="py-3.5 pr-4 text-sm text-foreground">
                     <span className="inline-flex items-center gap-1.5">
-                      {p.kind === "ad"
-                        ? <Megaphone className="h-3.5 w-3.5 shrink-0 text-accent" />
-                        : <Crown className="h-3.5 w-3.5 shrink-0 text-accent" />}
+                      {p.badge
+                        ? <Award className="h-3.5 w-3.5 shrink-0 text-accent" />
+                        : p.kind === "ad"
+                          ? <Megaphone className="h-3.5 w-3.5 shrink-0 text-accent" />
+                          : <Crown className="h-3.5 w-3.5 shrink-0 text-accent" />}
                       {p.description}
                     </span>
                   </td>
                   <td className="py-3.5 pr-4 font-mono text-xs text-muted-foreground">{p.reference}</td>
-                  <td className="py-3.5 text-right text-sm font-semibold text-foreground">{formatINR(p.amountRupees)}</td>
+                  <td className="py-3.5 pr-6 text-right text-sm font-semibold tabular-nums text-foreground">{formatINR(p.amountRupees)}</td>
                   <td className="py-3.5"><StatusPill status={p.status} /></td>
                   <td className="py-3.5 text-right">
                     {p.documentPath ? (

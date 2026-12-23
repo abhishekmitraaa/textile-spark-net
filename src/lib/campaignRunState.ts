@@ -88,6 +88,15 @@ export function showsInApp(placement: string | null | undefined): boolean {
   return ps.length === 0 || ps.some((p) => IN_APP_PLACEMENTS.has(p));
 }
 
+/**
+ * A campaign of badges only (the Trusted Seal, the Verified Certificate): nothing in it is a card a buyer can view or
+ * click, so its line shows no impressions, clicks or daily price (2026-12-23: a certificate read "₹1/day · 0 clicks").
+ */
+export function isBadgeCampaign(placement: string | null | undefined): boolean {
+  const ps = (placement ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  return ps.length > 0 && ps.every((p) => SEAL_PLACEMENTS.includes(p));
+}
+
 /** Trusted Seal and Verified Certificate: the badge stays on the profile while paused, so the days keep running. */
 export function isSealCampaign(placement: string | null | undefined): boolean {
   return (placement ?? "").split(",").some((p) => SEAL_PLACEMENTS.includes(p.trim()));

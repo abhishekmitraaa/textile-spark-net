@@ -70,9 +70,9 @@ test("notification switches are presented as saved preferences, and still load t
  * MPF-12 (2026-09-25): the same honesty everywhere the switches, or a summary of
  * them, appear. All three read NOTIFICATION_DELIVERY_LIVE (lib/notificationDelivery.ts).
  *   /profile          the Notifications row says "Not live yet", not "On" / "Off";
- *   /settings         Vendor Settings: the amber note and "saved for when it
- *                     launches" subtitles, and the switches still load the vendor's
- *                     saved choices;
+ *   /settings         Vendor Settings: which choices are emailed today and "Not live
+ *                     yet" on the rest (the amber note while Cosora can't send email),
+ *                     and the switches still load the vendor's saved choices;
  *   /seller-home      the RFQ card points to Leads instead of offering alerts.
  * Read-only. Tracking RPCs are answered in the browser.
  */
@@ -108,14 +108,27 @@ test("MPF-12: /profile, Vendor Settings and the seller home don't imply live del
   const saved = (vp?.notifications ?? {}) as Record<string, boolean>;
   await page.goto("/settings", { waitUntil: "networkidle" });
   const section = page.locator("section").filter({ hasText: "Notifications" }).first();
-  await expect(section.getByRole("note")).toContainText("aren’t live yet");
-  await expect(section.getByText("Saved for when Cosora starts sending email")).toBeVisible();
+  // Email is live since 2026-12-21: the page says what is emailed and tags the choices nothing is sent on yet
+  // (2026-12-23). Where Cosora can't send email, the old note stands.
+  const { data: ch } = await db.rpc("my_contact_channels");
+  const channels = ch as { delivery_on?: boolean; email_live?: boolean } | null;
+  if (channels?.delivery_on && channels.email_live) {
+    await expect(section.getByText(/Choose what Cosora emails you about/)).toBeVisible();
+    await expect(section.getByText(/Nothing is sent today/)).toHaveCount(0);
+    for (const label of ["New messages", "Ad status changes", "Product moderation"]) {
+      const row = section.locator("div.flex.items-start").filter({ has: page.getByRole("switch", { name: label }) }).first();
+      await expect(row, label).toContainText("Not live yet");
+    }
+  } else {
+    await expect(section.getByRole("note")).toContainText("aren’t live yet");
+    await expect(section.getByText("Saved for when Cosora starts sending email")).toBeVisible();
+  }
   await expect(section.getByText("Saved for when browser and app notifications launch")).toBeVisible();
   await expect(section.getByText("Choose what you'd like to be notified about.")).toHaveCount(0);
   // Nine saved preferences, and the two offers consent switches (WhatsApp, email; 2026-11-24).
   await expect(section.getByRole("switch")).toHaveCount(11);
   if (typeof saved.emailNewRfq === "boolean") {
-    const rfqRow = section.locator("div.flex.items-start").filter({ hasText: "When a buyer posts a requirement" });
+    const rfqRow = section.locator("div.flex.items-start").filter({ has: page.getByRole("switch", { name: "New requirements" }) }).first();
     await expect(rfqRow.getByRole("switch")).toHaveAttribute("data-state", saved.emailNewRfq ? "checked" : "unchecked");
   }
   await section.screenshot({ path: path.join(SHOTS, "mpf12-vendor-settings-notifications.png") });

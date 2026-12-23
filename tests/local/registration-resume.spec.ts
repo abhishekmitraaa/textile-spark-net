@@ -105,7 +105,7 @@ test("a draft past the photos step reopens at the photos, whose files aren't kep
   const ctx = await sellerContext(browser, half, true);
   const page = await ctx.newPage();
   await page.goto(`${BUYER_URL}/onboarding`);
-  await expect(page.getByText("Step 6 of 9")).toBeVisible();
+  await expect(page.getByText("Step 5 of 8")).toBeVisible();
   await expect(page.getByTestId("registration-resumed")).toBeVisible();
   await ctx.close();
 });

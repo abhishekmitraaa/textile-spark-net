@@ -49,7 +49,7 @@ export default function DirectQuoteRequests({ focusRfqId = null }: { focusRfqId?
     const price = quotePrice(form.price);
     if (price === null) { toast.error("Enter a price per unit above 0, like 450 or 450.75"); return; }
     const moq = quoteMoq(form.moq);
-    if (moq === undefined) { toast.error("Enter the minimum order as a whole number, or leave it blank"); return; }
+    if (moq === undefined) { toast.error("Enter the MOQ as a whole number, or leave it blank"); return; }
     setBusy(true);
     let filePath: string | null = null;
     try {
@@ -150,13 +150,13 @@ export default function DirectQuoteRequests({ focusRfqId = null }: { focusRfqId?
                 <div className="flex gap-2">
                   <button onClick={() => setOpenId(null)} className="flex-1 rounded-lg bg-gray-100 py-2 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-200">Cancel</button>
                   <button onClick={() => submit(r.id)} disabled={busy} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60" style={{ backgroundColor: BLUE }}>
-                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send Quote
+                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send quote
                   </button>
                 </div>
               </div>
             ) : (
               <button onClick={() => openQuote(r.id)} className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors hover:bg-brand-vendor/5" style={{ borderColor: BLUE, color: BLUE }}>
-                <Send className="h-3.5 w-3.5" /> Send Quote
+                <Send className="h-3.5 w-3.5" /> Send quote
               </button>
             )}
           </div>

@@ -107,7 +107,7 @@ export function ReportReviewButton({
         disabled={reported}
         onClick={() => setOpen(true)}
         className={cn(
-          "inline-flex items-center gap-1 text-[11px] font-medium text-gray-400 transition-colors hover:text-gray-600 disabled:cursor-default disabled:hover:text-gray-400",
+          "-my-1.5 inline-flex items-center gap-1 py-1.5 text-[11px] font-medium text-gray-500 transition-colors hover:text-gray-600 disabled:cursor-default disabled:hover:text-gray-400",
           className,
         )}
       >

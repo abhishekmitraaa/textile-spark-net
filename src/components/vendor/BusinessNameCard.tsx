@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Clock, Pencil } from "lucide-react";
 import { EditSheet, editFieldClass } from "@/components/vendor/EditSheet";
-import { useBackCloses } from "@/hooks/useBackCloses";
 import { errorMessage } from "@/lib/errorMessage";
 import {
   brandNameRequestKey, requestBrandNameChange, useBrandNameRequest, withdrawBrandNameChange,
@@ -99,7 +98,6 @@ export function BusinessNameCard({ accountId, name }: { accountId: string | unde
 function ChangeNameSheet({ initial, onClose, onSend }: {
   initial: string; onClose: () => void; onSend: (name: string) => Promise<void>;
 }) {
-  useBackCloses(true, onClose);
   const [value, setValue] = useState(initial);
   const [sending, setSending] = useState(false);
   const next = value.trim().replace(/\s+/g, " ");
