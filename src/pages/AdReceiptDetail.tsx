@@ -6,6 +6,7 @@ import LoadFailed from "@/components/LoadFailed";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchAdInvoice, fetchAdReceipt, type AdInvoice, type AdReceipt } from "@/lib/queries/vendorPayments";
 import { AdInvoiceSheet } from "@/components/vendor/AdInvoiceSheet";
+import { useVendorTheme } from "@/hooks/useVendorTheme";
 import { formatINR } from "@/lib/plan";
 import { fetchBillTo, type BillTo } from "@/lib/queries/vendorStore";
 
@@ -45,6 +46,7 @@ const PLACEMENT_LABELS: Record<string, string> = {
 };
 
 export default function AdReceiptDetail() {
+  useVendorTheme();
   const { orderId } = useParams<{ orderId: string }>();
   const { user } = useAuth();
   const [receipt, setReceipt] = useState<AdReceipt | null>(null);

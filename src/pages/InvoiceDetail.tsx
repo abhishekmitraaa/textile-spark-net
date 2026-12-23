@@ -8,6 +8,7 @@ import { fetchBillTo, type BillTo } from "@/lib/queries/vendorStore";
 import { InvoiceSheet } from "@/components/vendor/InvoiceSheet";
 import LoadFailed from "@/components/LoadFailed";
 import { useStepBack } from "@/hooks/useStepBack";
+import { useVendorTheme } from "@/hooks/useVendorTheme";
 import { errorMessage } from "@/lib/errorMessage";
 
 // ─────────────────────────────────────────────────────────────
@@ -23,6 +24,7 @@ import { errorMessage } from "@/lib/errorMessage";
 // ─────────────────────────────────────────────────────────────
 
 export default function InvoiceDetail() {
+  useVendorTheme();
   const { id } = useParams<{ id: string }>();
   const [invoice, setInvoice] = useState<SubscriptionInvoice | null>(null);
   const [billTo, setBillTo] = useState<BillTo | null>(null);

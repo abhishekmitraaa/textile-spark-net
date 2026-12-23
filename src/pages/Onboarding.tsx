@@ -66,6 +66,7 @@ import { saveMarketingOptIns, type MarketingChoice } from "@/lib/marketingConsen
 import { addressAt, bestPosition, type GpsFix } from "@/lib/sellerLocation";
 import { deleteRegistrationDraft, saveRegistrationDraft, useRegistrationDraft, type DraftAnswers } from "@/lib/queries/registrationDraft";
 import { EmailVerify } from "@/components/EmailVerify";
+import { useVendorTheme } from "@/hooks/useVendorTheme";
 
 // The help button reaches Cosora Support's number, SUPPORT_PHONE (the company's since 2026-11-24); it used to open
 // wa.me/918821826465, which isn't Cosora's support line.
@@ -186,6 +187,7 @@ function KycDocumentUpload({
 }
 
 export default function Onboarding() {
+  useVendorTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const { user, loading: authLoading, chooseRole, profile } = useAuth();
