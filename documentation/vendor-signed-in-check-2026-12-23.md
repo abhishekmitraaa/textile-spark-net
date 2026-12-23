@@ -108,7 +108,8 @@ Nothing in the database changes: there is no migration.
 5. **The numbers on Advertisements and Analytics.** "Revenue Booked / Lead: ₹2" and "Missed Calls: not tracked" tell a seller nothing, and
    notes such as "a call row records the dialer opening" are written for engineers. Remove the first two, and say "Times shown" and
    "Taps" for Impressions and Clicks.
-6. **36 states as buttons** in the ad builder: a list you can type in would be shorter.
+6. **36 states as buttons** in the ad builder: a list you can type in would be shorter. And Direct Broadcast, sold by the message, still
+   says "for 7 days" beside its total.
 7. **Plans page:** for a paying seller the Free card's button says "Default". "Free plan" would do.
 8. **Inquiry or enquiry:** sellers read "inquiries", buyers "enquiries". One spelling ("enquiry" is the usual one in India).
 9. **My quotes** shows the price twice on each card.
@@ -126,7 +127,28 @@ On the local copy, on top of the data listed in `vendor-side-check-2026-12-23.md
 
 | Seller | Added by this check |
 |---|---|
-| Ramesh Agarwal, Agarwal Fabrics (98241 00231) | three featured products; five CRM leads tracked from Leads and one added by hand ("Hand check 500 polo shirts", with a note and a finished follow-up); in Meena's chat a text, a photo, a PDF, a voice note and a contact card |
+| Ramesh Agarwal, Agarwal Fabrics (98241 00231) | three featured products; five CRM leads tracked from Leads and one added by hand ("Hand check 500 polo shirts", with a note and a finished follow-up); in Meena's chat a text, a photo, a PDF, a voice note and a contact card; a catalogue "Signed-in check range" waiting for review |
 | Adt Gold Weaves, Adt VIP Mills | the Gold and VIP sellers used, made by the ad tests of 18 December; nothing changed |
 
 Pictures of every page at each size, the lists of taps and the scripts that made them are in `.claude/tmp/vqa/signedin/`.
+
+## Checks
+
+The final build is 00e8eb3. The taps and the size were measured one commit earlier, before two delete buttons were made bigger.
+
+- **Taps again, after the fixes**: 638 on the phone and 814 on the laptop, 49 pages each. No page error and no sideways scroll. The
+  only taps that change nothing are states over the plan's limit (they say so), a tab already open, and "New Product" on the upload page.
+- **Seller pages at four widths** (360, 390, 768, 1440 px; `overflow-sweep.spec.ts`): 4 of 4.
+- **Local tests**: about 500 in 82 files (home, products, upload, documents, registration, chat, leads, CRM, ads, plans and billing,
+  support), most of them on builds a few fixes earlier; on the final build the 60 closest to these changes and 26 uploads through the
+  form in categories across the list. All pass but the ones named below; 9 are
+  skipped: seven admin ones and one autopay one need server functions this copy doesn't run, one needs empty billing details.
+- `vendor-signed-in-2026-12-23.spec.ts` (8 tests) covers the fixes above; its first six fail on the build from before them.
+- Typecheck and lint clean; every offline check CI runs passes; 8,688 lines translated in Hindi and Gujarati, none missing.
+- First load with production's settings: 220.5 KB, limit 222.
+- Tests that only pass with a switch off, or without payment keys, because they were written before the switch went on for everyone:
+  the live-updates-off test in `seller-home-fixes`, `manual-ads` (ad KYC, states), `subs-review-low` (autopay), `subs-review-medium`
+  (featured listings), and `subscriptions-p5` "chooses the state" (needs a payment server without keys; it fails on the old build too).
+- `upload-qa` "Trims & Accessories › Interlining": that type left the form on 2026-12-16; the test's saved list is older.
+- `buyer-minor-fixes` "the text under a product's picture" fails on the old build too: its new listing no longer reaches Most Popular
+  among the local copy's 300 listings.
