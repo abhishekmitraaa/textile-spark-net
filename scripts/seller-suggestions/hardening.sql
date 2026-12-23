@@ -124,6 +124,39 @@ do $$ begin
   end if;
   raise notice 'PASS a seller taking an accepted quote back is told; the buyer''s own accept isn''t'; end $$;
 
+-- The 20-a-day cap per seller and buyer doesn't stop that notice: fill it, then change an accepted quote.
+update public.notifications set read = true
+ where profile_id = (select buyer_id from public.rfqs where id = (select v::uuid from _t where k = 'rfq'));
+insert into public.notifications (profile_id, kind, title, actor_id, audience, read)
+select (select buyer_id from public.rfqs where id = (select v::uuid from _t where k = 'rfq')), 'chat_message', 'cap filler',
+       :'seller', 'buyer', true
+  from generate_series(1, 20);
+set local role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'buyer', 'role', 'authenticated')::text, true);
+update public.quotes set status = 'accepted' where id = :'qid';
+select set_config('request.jwt.claims', json_build_object('sub', :'seller', 'role', 'authenticated')::text, true);
+update public.quotes set comment = 'Past the cap' where id = :'qid';
+reset role;
+do $$ begin
+  if not exists (select 1 from public.notifications n where not n.read and n.title = 'A seller changed a quote you accepted'
+                  and n.profile_id = (select buyer_id from public.rfqs where id = (select v::uuid from _t where k = 'rfq'))) then
+    raise exception 'FAIL: the cap dropped the accepted-quote notice';
+  end if;
+  raise notice 'PASS the accepted-quote notice gets past the daily cap'; end $$;
+
+-- A browser's updated_at alone changes nothing: the accepted quote stays accepted.
+set local role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'buyer', 'role', 'authenticated')::text, true);
+update public.quotes set status = 'accepted' where id = :'qid';
+select set_config('request.jwt.claims', json_build_object('sub', :'seller', 'role', 'authenticated')::text, true);
+update public.quotes set updated_at = now() - interval '1 day' where id = :'qid';
+reset role;
+do $$ begin
+  if (select status::text from public.quotes where id = (select v::uuid from _t where k = 'quote')) <> 'accepted' then
+    raise exception 'FAIL: a browser''s updated_at alone took the quote back';
+  end if;
+  raise notice 'PASS a browser''s updated_at alone changes nothing'; end $$;
+
 -- 4. A seller can't choose a saved quote's id or time.
 do $$ declare r uuid; mine uuid := gen_random_uuid(); got record; begin
   insert into public.rfqs (buyer_id, title, quantity, status, expires_at)

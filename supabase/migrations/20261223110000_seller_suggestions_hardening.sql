@@ -386,10 +386,133 @@ begin
 end
 $function$;
 
+-- Every update (5, below): a column list misses a status a BEFORE trigger changed.
 create or replace trigger trg_quotes_notify_revised
-  after update of price_per_unit, price_inr, moq, lead_time, sampling_cost, sample_timeline, fabric, comment, currency,
-                  file_path, file_name, status
-  on public.quotes for each row execute function admin.notify_quote_activity();
+  after update on public.quotes for each row execute function admin.notify_quote_activity();
+
+-- ── 5. Every seller update is seen, and the accepted-quote notice isn't capped ───────────────────────────────────────
+-- enforce_quote_update_roles puts an accepted quote back to pending on any other column a seller writes; a trigger
+-- watching named columns missed that when the seller wrote a column outside the list. The notice trigger now runs on
+-- every update (the function returns early unless a term changed or the seller took the quote back), a browser's
+-- updated_at alone no longer counts as a change, and the accepted-quote notice is outside notify_activity's 20-a-day cap
+-- per seller and buyer. Production's bodies as read on 2026-12-23: enforce_quote_update_roles 0801e2f3…,
+-- admin.notify_activity d01f7efa…; changed only where a comment says so.
+CREATE OR REPLACE FUNCTION public.enforce_quote_update_roles()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+declare
+  v_uid    uuid := auth.uid();
+  v_vendor boolean;
+  v_owner  boolean;
+begin
+  if current_user <> 'authenticated' then
+    return new;
+  end if;
+  if coalesce(public.is_admin(), false) then
+    return new;
+  end if;
+
+  if new.id is distinct from old.id
+     or new.rfq_id is distinct from old.rfq_id
+     or new.vendor_id is distinct from old.vendor_id
+     or new.created_at is distinct from old.created_at then
+    raise exception 'A quote''s request, vendor and creation time can''t be changed'
+      using errcode = '42501';
+  end if;
+
+  v_vendor := old.vendor_id = v_uid;
+  v_owner  := coalesce(public.owns_rfq(old.rfq_id), false);
+
+  -- Revised terms go back to the buyer. updated_at is the database's (quotes_touch_updated_at), so a browser's
+  -- updated_at alone changes nothing and doesn't move the quote (20261223110000).
+  -- Revised terms go back to the buyer. Without this a vendor could raise the
+  -- price of a quote the buyer had accepted, and it would stay "accepted" at a
+  -- price nobody agreed to (and count in Total Order Value).
+  if v_vendor and not v_owner
+     and (to_jsonb(new) - array['status', 'updated_at']) is distinct from (to_jsonb(old) - array['status', 'updated_at']) then
+    new.status := 'pending';
+  end if;
+
+  if new.status is distinct from old.status
+     and not (v_owner or (v_vendor and new.status = 'pending')) then
+    raise exception 'Only the buyer who posted the request can shortlist, accept or reject a quote'
+      using errcode = '42501';
+  end if;
+
+  if not v_vendor and (to_jsonb(new) - array['status', 'updated_at']) is distinct from (to_jsonb(old) - array['status', 'updated_at']) then
+    raise exception 'Only the vendor who sent a quote can change its price or terms'
+      using errcode = '42501';
+  end if;
+
+  return new;
+end;
+$function$;
+
+CREATE OR REPLACE FUNCTION admin.notify_activity(p_profile uuid, p_kind text, p_title text, p_body text, p_link text, p_actor uuid, p_dedupe_key text, p_audience text DEFAULT NULL::text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_body text;
+begin
+  if p_profile is null or p_kind is null or p_title is null then
+    return;
+  end if;
+  -- The switch lists the RECIPIENT.
+  if not admin.feature_on_for('buyer_activity_notices', p_profile) then
+    return;
+  end if;
+  -- Not to a deleted (or missing) account, not to yourself, and not across a block either way.
+  if coalesce((select p.account_status from public.profiles p where p.id = p_profile), 'deleted') = 'deleted' then
+    return;
+  end if;
+  -- A burst (a seller sending ten messages in a row) bumps its open notice at most every 30 seconds: the notice is
+  -- already unread at the top, and each bump is a row write and a live-update event.
+  if p_dedupe_key is not null and exists (
+       select 1 from public.notifications n
+        where n.profile_id = p_profile and n.dedupe_key = p_dedupe_key and not n.read
+          and n.kind = p_kind and n.created_at > now() - interval '30 seconds') then
+    return;
+  end if;
+  if p_actor is not null then
+    if p_actor = p_profile or public.chat_blocked_between(p_actor, p_profile) then
+      return;
+    end if;
+    -- The cap counts rows, so it is checked under a lock per sender and recipient (never a global one).
+    perform pg_advisory_xact_lock(hashtextextended('cosora.notify:' || p_actor::text || ':' || p_profile::text, 0));
+    -- Bumping the open notice with this key is never capped; a new row is, at 20 per pair per 24 hours.
+    -- 20261223110000: except the notice that a quote the buyer accepted changed ('quote_accepted_changed:'): a seller
+    -- could fill the cap first and then take the quote back silently. Each one needs the buyer to have accepted again.
+    if not exists (select 1 from public.notifications n
+                    where n.profile_id = p_profile and n.dedupe_key = p_dedupe_key and not n.read)
+       and coalesce(p_dedupe_key, '') not like 'quote\_accepted\_changed:%'
+       and (select count(*) from public.notifications n
+             where n.profile_id = p_profile and n.actor_id = p_actor
+               and n.created_at > now() - interval '24 hours') >= 20 then
+      return;
+    end if;
+  end if;
+
+  -- alert_text answers 'A new requirement' when nothing is left; here that would be a wrong line, so nothing instead.
+  if nullif(btrim(coalesce(p_body, '')), '') is not null then
+    v_body := admin.alert_text(p_body, 160);
+    if v_body = 'A new requirement' and strpos(p_body, 'A new requirement') = 0 then
+      v_body := null;
+    end if;
+  end if;
+
+  insert into public.notifications as n (profile_id, kind, title, body, link, actor_id, dedupe_key, audience)
+  values (p_profile, p_kind, left(p_title, 200), v_body, p_link, p_actor, p_dedupe_key,
+          coalesce(p_audience, admin.notification_audience(p_kind)))
+  on conflict (profile_id, dedupe_key) where not read and dedupe_key is not null
+  do update set created_at = now(), kind = excluded.kind, title = excluded.title, body = excluded.body,
+                link = excluded.link, actor_id = excluded.actor_id;
+end
+$function$;
 
 -- ── Self-checks ───────────────────────────────────────────────────────────────────────────────────────────────────
 do $$
@@ -406,8 +529,8 @@ begin
                      and with_check like '%storage_object_in_use%') then
     raise exception 'quote-files policy self-check failed';
   end if;
-  if position('file_path' in pg_get_triggerdef((select oid from pg_trigger where tgname = 'trg_quotes_notify_revised'))) = 0 then
-    raise exception 'trg_quotes_notify_revised self-check: file_path missing';
+  if pg_get_triggerdef((select oid from pg_trigger where tgname = 'trg_quotes_notify_revised')) like '%UPDATE OF%' then
+    raise exception 'trg_quotes_notify_revised self-check: must watch every update';
   end if;
   if exists (select 1 from pg_policies where schemaname = 'storage' and cmd = 'UPDATE' and permissive = 'PERMISSIVE'
               and coalesce(qual, '') || coalesce(with_check, '') like '%quote-files%') then
