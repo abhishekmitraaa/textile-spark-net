@@ -1,5 +1,5 @@
 // Second column sweep: the other tables a browser may write. LOCAL ONLY.
-import { TAG, sql, section, rest, seller, buyer, buy, cleanup } from "./lib.mjs";
+import { env, TAG, sql, section, rest, seller, buyer, buy, cleanup } from "./lib.mjs";
 const cat = sql("select id from public.categories where parent_id is not null order by name limit 1");
 const valueFor = (type, cur) => {
   if (type === "boolean") return !(cur === true || cur === "t");
@@ -46,7 +46,7 @@ try {
   sql(`update public.products set status = 'live' where id = '${p}';`);
 
   await step("product_videos", async () => {
-    const r = await rest("POST", "product_videos?select=id,status,likes_count,views_count,rating", s.h, { vendor_id: s.id, product_id: p, video_url: "https://example.com/v.mp4", thumbnail_url: "https://example.com/t.jpg", likes_count: 5000, views_count: 5000, rating: 5, status: "live", created_at: "2099-01-01T00:00:00Z" });
+    const r = await rest("POST", "product_videos?select=id,status,likes_count,views_count,rating", s.h, { vendor_id: s.id, product_id: p, video_url: `${env.API}/storage/v1/object/public/product-videos/${s.id}/v.mp4`, thumbnail_url: `${env.API}/storage/v1/object/public/product-videos/${s.id}/t.jpg`, likes_count: 5000, views_count: 5000, rating: 5, status: "live", created_at: "2099-01-01T00:00:00Z" });
     console.log(`\nproduct_videos, created with counters, rating and 'live' preset: ${r.status} ${JSON.stringify(r.body).slice(0, 220)}`);
     const id = r.body[0].id;
     await probe("product_videos", `id=eq.${id}`, `id = '${id}'`, s, ["id", "vendor_id"]);

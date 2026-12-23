@@ -6455,6 +6455,9 @@ export type Database = {
         Returns: string
       }
       my_seller_registration: { Args: never; Returns: Json }
+      my_brand_name_request: { Args: never; Returns: Json }
+      request_brand_name_change: { Args: { p_name: string }; Returns: Json }
+      withdraw_brand_name_change: { Args: never; Returns: undefined }
       my_block_peers: { Args: never; Returns: string[] }
       seller_home_summary: { Args: never; Returns: Json }
       product_review_stats: {

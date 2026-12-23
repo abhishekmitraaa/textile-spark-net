@@ -85,7 +85,10 @@ test("the same edit through the API, not the app, also goes back to review", asy
   // Asks to stay live while changing the name, then swaps the picture: both are edits.
   const { error } = await api.from("products").update({ name: `${seller.name} SALE`, status: "live" }).eq("id", seller.productId);
   expect(error).toBeNull();
-  const pic = await api.from("product_images").insert({ product_id: seller.productId, url: "https://picsum.photos/seed/swap/400/500", position: 1 });
+  // A picture on another site is refused (migration 20261223140000); one of the seller's own uploads is an edit.
+  const offsite = await api.from("product_images").insert({ product_id: seller.productId, url: "https://picsum.photos/seed/swap/400/500", position: 1 });
+  expect(offsite.error?.message).toContain("must be uploaded to Cosora");
+  const pic = await api.from("product_images").insert({ product_id: seller.productId, url: `${s.API}/storage/v1/object/public/product-images/${seller.id}/swap.jpg`, position: 1 });
   expect(pic.error).toBeNull();
   expect(sql(`select status from public.products where id = '${seller.productId}'`)).toBe("under_review");
   expect(sql(`select (changes -> 'name' ->> 'to') || ' | ' || (changes -> 'images' ->> 'added') from admin.listing_edits

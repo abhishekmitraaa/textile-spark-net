@@ -385,6 +385,17 @@ undocumented. Deep technical rationale for each lives in
   The menu reads Leads, My quotes, Chats, Plans & billing. A seller page says "Requirement no.", "Minimum order",
   "Delivery time", never RFQ, MOQ or Lead time; asks a phone to add or choose a file, never to drag one; and is written in
   sentence case. A new seller page or label follows the same words; "Leads" stays "Leads" (sellers in the trade say it).
+- **A registered seller's business name changes only when Cosora approves it** (Mitra, 2026-12-23: "it should go to a re review
+  and till the brand name change is accepted, it goes with the old name on the platform"; migration `20261223160000`).
+  - The seller asks on the Business Profile (`BusinessNameCard`, `request_brand_name_change()`); `vendor_profiles.brand_name` is
+    untouched until staff approve, so every reader keeps the old name. `admin.brand_name_guard()` refuses a browser's own write
+    for anyone `admin.is_real_seller()`, a registration waiting for approval included. Nothing in the app saves `brandName`.
+  - Cosora-Admin › Registrations › Business names (super admin, vendor ops, support) decides one request by its id; asking for
+    another name gives it a new id. The verified badge stays. `tests/local/brand-name-review.spec.ts`.
+- **A listing's pictures, videos and catalogues are Cosora's own files** (2026-12-23; `20261223140000`, `20261223170000`,
+  `listing_media_urls_check`): own Storage, or for a video Bunny, on a host in `admin.allowed_media_hosts` and with a Bunny id
+  issued to that seller (`admin.bunny_upload_slots`). A new Bunny library needs its host added there, or every video upload is
+  refused. Bringing the CSV import back means deciding where its photo links go.
 - **Every list of listings filters the same way** (Mitra, 2026-12-23: "filters relevant to just shirts should come up";
   `documentation/filters-plan-2026-12-23.md`). `buildResultFacets()` (`src/lib/searchFacets.ts`) decides the filters from the
   listings themselves; `<FilterSheet>` (phone: the filter names on the left, the choices on the right), `<FilterSidebar>`
@@ -726,6 +737,10 @@ undocumented. Deep technical rationale for each lives in
 - **"Is this a browser?" is `admin.trusted_caller()`**: everything through the API connects as `authenticator` and
   is trusted only when its token says `service_role`; jobs and migrations connect as someone else. Don't write
   `coalesce(auth.role(), 'service_role')`: it trusts a request that has no role claim.
+  **In a trigger that a definer function's own write must pass, use `current_user = 'authenticated'` instead** (in the trigger's
+  WHEN clause, or an invoker function): `trusted_caller()` reads `session_user`, which stays `authenticator` inside the
+  function, so an admin's approval is taken for a browser's write (2026-12-23, the first draft of the name review). A test
+  run as `postgres` or `supabase_admin` hides this: test such a flow signed in, through the API.
 - **`rfqs.embedding` is the embedding worker's column.** A browser's write is ignored
   (`trg_rfqs_embedding_guard`). Don't compare vectors in a function with an empty search path: their operators
   live in `extensions`.
@@ -3056,6 +3071,7 @@ storage-limit ordering above: doing them late looks like it worked and is not.
    **not** a secret (it is in every playback URL) but it lives with the others so the
    edge function can compose complete URLs and the client needs no constant at all —
    which is what lets the delivery domain change later without a client release.
+   **A new hostname also goes in `admin.allowed_media_hosts`** (2026-12-23), or the database refuses every video upload.
 3. **Deploy the three functions**, all with `verify_jwt = true` (declared in
    `supabase/config.toml`; the manual JWT decode inside each is only sound because of it):
    `bunny-upload-url`, `bunny-delete-video`, `bunny-reconcile`.

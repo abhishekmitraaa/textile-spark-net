@@ -1,3 +1,14 @@
+- 2026-12-23 **A seller's new business name waits for Cosora; the rest of the security deep dive** (Mitra: "if a brand wants to
+  change its name it should go to a re review and till the brand name change is accepted, it goes with the old name").
+  - Business Profile has a **Business name** card: the seller sends a new name, sees it waiting, can withdraw it, and reads the
+    reason if it's refused. Buyers keep seeing the old name. Cosora-Admin › Registrations › **Business names** approves or refuses,
+    and says when the seller is verified or another seller already uses the name (`20261223160000_brand_name_review`).
+  - A video may name only a Bunny id issued to its seller, Cosora's Bunny host is on the allowlist (uploads would have been refused
+    the day Bunny is paid), and a row's id can't be changed from a browser (`20261223170000_video_and_row_ids`).
+  - `generate-embedding` cuts each text to 8,000 bytes and retries a refused batch one by one, so one listing can't stop the
+    others being indexed (deployed 2026-12-23). Listing videos on Bunny are held to a host allowlist
+    (`20261223150000_bunny_media_host_allowlist`, applied 2026-12-23).
+  - Tests: `tests/local/brand-name-review.spec.ts`; two older specs expected off-site listing pictures to be accepted.
 - 2026-12-23 (applied to production via CLI, not in the ledger; files committed to `supabase/migrations/`) **Security
   audit deep-dive fixes D1 + D2** (from `/security-audit`, `documentation/2026-12-23-security-pentest.md`). Backend only;
   no frontend change.

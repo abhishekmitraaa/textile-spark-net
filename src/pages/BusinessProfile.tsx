@@ -24,6 +24,7 @@ import {
 } from "@/lib/queries/vendorStore";
 import { memberSinceLabel } from "@/lib/memberSince";
 import { useVendorReviews } from "@/lib/queries/reviews";
+import { useSellerRegistration } from "@/lib/queries/sellerRegistration";
 import { useVendorDashboard } from "@/lib/queries/vendorDashboard";
 import { useMyCatalogues, webUrl } from "@/lib/queries/catalogues";
 import { useMyVideos, onThumbError } from "@/lib/queries/videos";
@@ -35,6 +36,7 @@ import {
 } from "@/lib/queries/premisesPhotos";
 import PhotoStatusBadge from "@/components/vendor/PhotoStatusBadge";
 import { AddBusinessCategoriesModal } from "@/components/vendor/AddBusinessCategoriesModal";
+import { BusinessNameCard } from "@/components/vendor/BusinessNameCard";
 
 const E = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const TAP = { scale: 0.97 };
@@ -441,6 +443,9 @@ const BusinessProfile = () => {
   // another company's name on an un-named vendor's storefront.
   const brand = store?.brandName?.trim() || "";
   const brandDisplay = brand || "Your brand";
+  // A registered seller asks for a new name here; anyone else names the business on the registration form.
+  const { data: registration } = useSellerRegistration(user?.id);
+  const canRename = registration?.status === "registered" || registration?.status === "exempt";
 
   // Real ratings for this vendor. No demo bars: an empty breakdown renders an
   // empty state, not an 80/5/0/0/15 split (see the Reviews section below).
@@ -649,7 +654,7 @@ const BusinessProfile = () => {
       turnover: () => setShowTurnoverModal(true),
     };
     // "capacity" is the Capacity bands (vendor_profiles.capacity), the field the score reads (SH-049), not Monthly Capacity.
-    const SECTION_TARGETS = ["about-us", "contact-details", "office-pictures", "detailed-information", "capacity"];
+    const SECTION_TARGETS = ["business-name", "about-us", "contact-details", "office-pictures", "detailed-information", "capacity"];
     const target = searchParams.get("focus");
     if (!target || focusHandledRef.current) return;
     focusHandledRef.current = true;
@@ -1008,6 +1013,13 @@ const BusinessProfile = () => {
                 </button>
               )}
             </div>
+          </motion.section>
+        )}
+
+        {/* The business name: a new one goes to Cosora for review (Mitra, 2026-12-23). */}
+        {canRename && (
+          <motion.section id="business-name" variants={section} className={`rounded-2xl border bg-white p-4 transition-colors duration-500 ${highlight === "business-name" ? "border-blue-400 ring-2 ring-blue-200" : "border-gray-200"}`}>
+            <BusinessNameCard accountId={user?.id} name={brandDisplay} />
           </motion.section>
         )}
 

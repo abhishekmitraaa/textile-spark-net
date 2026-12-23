@@ -342,6 +342,9 @@ const KIND_META: Record<string, KindMeta> = {
   // Seller registration (2026-11-13): the decision, and a premises photo Cosora didn't approve.
   registration_approved: { type: "system", tone: "positive", group: "updates", actionLabel: "View KYC", href: "/kyc", audience: "seller" },
   registration_rejected: { type: "system", tone: "warning",  group: "updates", actionLabel: "See what to change", href: "/kyc", audience: "seller" },
+  // A new business name decided by Cosora (admin_brand_name_decide, 2026-12-23).
+  registration_name_approved: { type: "system", tone: "positive", group: "updates", actionLabel: "See your profile", href: "/business-profile?focus=business-name", audience: "seller" },
+  registration_name_refused: { type: "system", tone: "warning", group: "updates", actionLabel: "See your profile", href: "/business-profile?focus=business-name", audience: "seller" },
   premises_photo_rejected: { type: "system", tone: "warning", group: "updates", actionLabel: "See your photos", href: "/business-profile?focus=office-pictures", audience: "seller" },
   // Account deletion (Phase 2 of the My Profile brief): the request and its cancellation.
   account_deletion_scheduled: { type: "system", tone: "warning", group: "updates", actionLabel: "See the request", href: "/profile/help", audience: "account" },

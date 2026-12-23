@@ -153,7 +153,10 @@
   "A seller replied to your review",
   "Your requirement closes within a day",
   "New listings from a seller you follow",
-  "Sellers you follow added new listings"
+  "Sellers you follow added new listings",
+  "Your new business name is live",
+  "Buyers now see it on your store and listings.",
+  "Your new business name wasn't approved"
  ],
  "faqs_source": "public.faqs, active rows (question and answer), as of 2026-09-26. Edited in Cosora-Admin /faqs: an edited FAQ shows in English until its new text is added here and translated. Since Help & Support P5 (2026-10-01) an FAQ can carry its own Hindi and Gujarati (faqs.translations), which the app shows first; this list is then the fallback. The category headings are listed at the end. Five answers were rewritten by the subscriptions P13 truth pass (2026-10-09): autopay, renewal, the lead limit, the lowest plan and how leads are managed.",
  "faqs": [
@@ -776,5 +779,15 @@
  "buyer_terms_server_source": "Raised by admin.enforce_buyer_terms() (migration 20261119110000_buyer_terms_db_check.sql) when an account that hasn't accepted the buyer Terms posts a requirement, chats or reviews; shown through errorMessage().",
  "buyer_terms_server": [
   "Accept the Cosora Terms to continue"
+ ],
+ "business_name_server_source": "What the database refuses with when a business name changes, or a listing's photo or video isn't Cosora's own (migrations 20261223140000, 20261223160000, 20261223170000).",
+ "business_name_server": [
+  "This account can't change its business name.",
+  "A business name is 2 to 120 characters.",
+  "Finish your seller registration first.",
+  "That is already your business name.",
+  "Your business name changes once Cosora approves the new one. Ask for the change on your Business Profile.",
+  "This video wasn't uploaded from your account. Upload it again.",
+  "Listing media must be uploaded to Cosora, not linked from another site."
  ]
 }

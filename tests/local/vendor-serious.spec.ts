@@ -162,8 +162,9 @@ test("#3 a photo a listing uses can't be overwritten or replaced in Storage", as
     const r = await db.from("product_images").insert({ product_id: pid, url, position: 9 });
     expect(r.error, `listing photo link ${url}`).not.toBeNull();
   }
-  expect((await db.from("product_images").insert({ product_id: pid, url: "https://images.example.com/a.jpg", position: 9 })).error,
-    "outside link").toBeNull();
+  // Allowed until 2026-12-23 for the CSV import; refused since (migration 20261223140000).
+  expect((await db.from("product_images").insert({ product_id: pid, url: "https://images.example.com/a.jpg", position: 9 })).error?.message,
+    "outside link").toContain("must be uploaded to Cosora");
   sql(`delete from public.product_images where product_id = '${pid}' and position = 9`);
 
   // Another seller can't put this seller's file on their own listing (a stolen photo, which also froze the
