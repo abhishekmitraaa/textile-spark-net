@@ -14,6 +14,8 @@
 --    swapped and swapped back included. A seller's change puts an accepted or shortlisted quote back to pending (as
 --    before, enforce_quote_update_roles), and now the buyer is told so: notify_quote_activity skipped every update
 --    whose status changed, which hid exactly that case.
+-- 6. A seller can't delete a quote the buyer accepted or shortlisted (quotes_delete_guard): deleting was the last way to
+--    take one away unseen.
 -- 4. A quote a seller saves gets the database's id and time (quotes_server_identity). A seller could delete a quote and
 --    save it again under the same id and time, with a new file at the same path, and a buyer's accept of the old one
 --    would have matched it.
@@ -514,6 +516,31 @@ begin
 end
 $function$;
 
+-- ── 6. A seller can't delete a quote the buyer accepted or shortlisted ────────────────────────────────────────────
+-- Deleting was the one way left to take an accepted quote away without the buyer being told (the app offers no delete;
+-- quotes_delete lets a seller delete their own). An accepted quote is also the order Total Order Value counts. The seller
+-- changes it instead, which puts it back to pending and tells the buyer (5); a pending or rejected one can still go.
+-- Only the seller's own delete is refused: staff, jobs and cascades pass.
+create or replace function public.quotes_delete_guard()
+returns trigger
+language plpgsql
+set search_path to ''
+as $$
+begin
+  if current_user = 'authenticated' and auth.uid() is not distinct from old.vendor_id
+     and old.status::text in ('accepted', 'shortlisted') then
+    raise exception 'The buyer has accepted or shortlisted this quote, so it can''t be deleted. Change it instead, and the buyer will be told.'
+      using errcode = '42501';
+  end if;
+  return old;
+end
+$$;
+revoke all on function public.quotes_delete_guard() from public, anon, authenticated;
+
+create or replace trigger trg_quotes_delete_guard
+  before delete on public.quotes
+  for each row execute function public.quotes_delete_guard();
+
 -- ── Self-checks ───────────────────────────────────────────────────────────────────────────────────────────────────
 do $$
 begin
@@ -538,7 +565,8 @@ begin
   end if;
   if not exists (select 1 from pg_trigger where tgname = 'trg_quotes_file_exists' and tgrelid = 'public.quotes'::regclass)
      or not exists (select 1 from pg_trigger where tgname = 'trg_quote_file_pinned' and tgrelid = 'storage.objects'::regclass)
-     or not exists (select 1 from pg_trigger where tgname = 'trg_quotes_server_identity' and tgrelid = 'public.quotes'::regclass) then
+     or not exists (select 1 from pg_trigger where tgname = 'trg_quotes_server_identity' and tgrelid = 'public.quotes'::regclass)
+     or not exists (select 1 from pg_trigger where tgname = 'trg_quotes_delete_guard' and tgrelid = 'public.quotes'::regclass) then
     raise exception 'quote file triggers self-check: missing';
   end if;
 end $$;

@@ -157,6 +157,17 @@ do $$ begin
   end if;
   raise notice 'PASS a browser''s updated_at alone changes nothing'; end $$;
 
+-- 6. The seller can't delete it while it is accepted; changed back to pending it can go (here, rolled back).
+set local role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'seller', 'role', 'authenticated')::text, true);
+do $$ begin
+  begin
+    delete from public.quotes where id = (select v::uuid from _t where k = 'quote');
+    raise exception 'FAIL: a seller deleted an accepted quote';
+  exception when insufficient_privilege then raise notice 'PASS a seller can''t delete an accepted quote';
+  end; end $$;
+reset role;
+
 -- 4. A seller can't choose a saved quote's id or time.
 do $$ declare r uuid; mine uuid := gen_random_uuid(); got record; begin
   insert into public.rfqs (buyer_id, title, quantity, status, expires_at)
