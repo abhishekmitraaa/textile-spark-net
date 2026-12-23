@@ -30,6 +30,9 @@ import { readEnvText } from "./support/envFile";
  *   - demo-buyer@cosora.dev. Owns quotes and a chat, so a stat stuck at "0"
  *     (which is demo-admin's correct value) still fails.
  *
+ * Each account needs only its own password. CI has the buyer's and not the admin's (a live super admin), so there the
+ * admin half skips: run it by hand after changing useProfileStats() or the policies on quotes and conversations.
+ *
  * Every cell renders 0 before its query returns, so each page waits for the
  * count responses before asserting. Read-only: creates, mutates and deletes
  * nothing. Requires `npm run dev` on :8080.
@@ -50,10 +53,6 @@ const SHOTS = path.join(REPO_ROOT, "screenshots");
 
 const ADMIN = "demo-admin@cosora.dev";
 const BUYER = "demo-buyer@cosora.dev";
-test.skip(
-  !hasCredentials("DEMO_ADMIN_PASSWORD", "DEMO_BUYER_PASSWORD"),
-  "set DEMO_ADMIN_PASSWORD and DEMO_BUYER_PASSWORD in .env (see .env.example)",
-);
 
 async function signIn(email: string) {
   const db = createClient(SUPABASE_URL, ANON, { auth: { persistSession: false } });
@@ -115,10 +114,11 @@ function statValue(page: Page, label: string) {
 }
 
 for (const account of [
-  { email: ADMIN, shot: "profile-quotes-chats-stat-admin.png", mustDiscriminate: true },
-  { email: BUYER, shot: "profile-quotes-chats-stat-buyer.png", mustDiscriminate: false },
+  { email: ADMIN, secret: "DEMO_ADMIN_PASSWORD", shot: "profile-quotes-chats-stat-admin.png", mustDiscriminate: true },
+  { email: BUYER, secret: "DEMO_BUYER_PASSWORD", shot: "profile-quotes-chats-stat-buyer.png", mustDiscriminate: false },
 ]) {
   test(`Profile Quotes and Chats equal ${account.email}'s own counts and the pages they link to`, async ({ browser }) => {
+    test.skip(!hasCredentials(account.secret), `set ${account.secret} in .env (see .env.example)`);
     test.setTimeout(120_000);
     const { db, session } = await signIn(account.email);
     const uid = session.user.id;

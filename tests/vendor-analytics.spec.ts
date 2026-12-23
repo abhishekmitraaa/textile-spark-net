@@ -40,7 +40,7 @@ const PROJECT_REF = new URL(SUPABASE_URL).hostname.split(".")[0];
 const STORAGE_KEY = `sb-${PROJECT_REF}-auth-token`;
 
 const VENDOR = "demo-vendor@cosora.dev";
-test.skip(!hasCredentials("DEMO_VENDOR_PASSWORD", "DEMO_BUYER_PASSWORD", "DEMO_ADMIN_PASSWORD"), "set DEMO_*_PASSWORD in .env (see .env.example)");
+test.skip(!hasCredentials("DEMO_VENDOR_PASSWORD"), "set DEMO_VENDOR_PASSWORD in .env (see .env.example)");
 // `screenshots/`, not `test-results/` — Playwright wipes test-results at the
 // start of every run, and documentation/test.md references these by path.
 const SHOTS = path.join(REPO_ROOT, "screenshots");

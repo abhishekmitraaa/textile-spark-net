@@ -1,3 +1,8 @@
+- 2026-12-23 (tests only) **Six tests GitHub skipped run there again** (Mitra: "Yes change and rerun").
+  - `tests/vendor-analytics.spec.ts` (5) asked for the demo admin's password and never used it: it asks for the seller's only.
+  - `tests/profile-quotes-chats-stat.spec.ts` skips per account, so its buyer half runs. The admin half stays a hand-run check,
+    because the admin's password is kept off GitHub on purpose: run it after changing `useProfileStats()` or the policies on
+    quotes and conversations.
 - 2026-12-23 (released 2026-12-23, Mitra: "Just change MOQ back … and then release") **The seller's signed-in pages, tried again as a
   customer** (Mitra: "test the vendor side signed in pages"). 49 addresses as five sellers at four screen sizes, every button tapped, on
   the local copy. `documentation/vendor-signed-in-check-2026-12-23.md` has what was fixed, what is suggested and the test data. No migration.
